@@ -47,7 +47,7 @@ node tests/browser-smoke.mjs
 Get-ChildItem experiments/awaji/*.mjs,experiments/scene/*.mjs,experiments/catalog/*.mjs,experiments/tokyo/*.mjs,tests/*.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) { throw "構文チェック失敗" } }
 ```
 
-単体テスト68件、計測ログ、描画画像48枚とブラウザーログが得られる。ブラウザー検証は別のローカルポートと新規プロファイルを使用する。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。共通規格の比較計測は `node experiments/scene/evaluate-design.mjs --write` で再生成する。実物制作、寸法、材質、保持は [実物検証票](docs/06_human_validation.md) に従って評価する。[実験結果](docs/03_findings.md) · [証拠一覧](evidence/README.md)
+単体テスト70件、計測ログ、描画画像49枚とブラウザーログが得られる。ブラウザー検証は別のローカルポートと新規プロファイルを使用する。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。共通規格の比較計測は `node experiments/scene/evaluate-design.mjs --write`、変形の計測は `node experiments/scene/evaluate-edit.mjs --write` で再生成する。実物制作、寸法、材質、保持は [実物検証票](docs/06_human_validation.md) に従って評価する。[実験結果](docs/03_findings.md) · [証拠一覧](evidence/README.md)
 
 ## 最初に読むもの
 

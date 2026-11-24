@@ -1,0 +1,419 @@
+{
+  "node": "v24.22.3",
+  "staticEndpoints": [
+    {
+      "geometryStatus": "pass",
+      "crossings": [
+        {
+          "id": "work/keep:over.1/under",
+          "cords": [
+            "over.1",
+            "under"
+          ],
+          "sense": 1,
+          "indices": [
+            0.49398625429553267,
+            0.9278350515463918
+          ]
+        },
+        {
+          "id": "work/keep:over.2/under",
+          "cords": [
+            "over.2",
+            "under"
+          ],
+          "sense": 1,
+          "indices": [
+            0.5233333333333334,
+            2.466666666666667
+          ]
+        }
+      ]
+    },
+    {
+      "geometryStatus": "pass",
+      "crossings": [
+        {
+          "id": "work/keep:over.1/under",
+          "cords": [
+            "over.1",
+            "under"
+          ],
+          "sense": 1,
+          "indices": [
+            0.49398625429553267,
+            0.9278350515463918
+          ]
+        },
+        {
+          "id": "work/keep:over.2/under",
+          "cords": [
+            "over.2",
+            "under"
+          ],
+          "sense": 1,
+          "indices": [
+            0.6303030303030304,
+            4.2727272727272725
+          ]
+        }
+      ]
+    }
+  ],
+  "results": {
+    "replacement": [
+      {
+        "steps": 8,
+        "fraction": 0.39990234375,
+        "blocked": {
+          "fraction": 0.400390625,
+          "reason": "crossing-ambiguous",
+          "id": "work/keep"
+        },
+        "trials": 12,
+        "crossings": [
+          {
+            "id": "work/keep:over.1/under",
+            "cords": [
+              "over.1",
+              "under"
+            ],
+            "sense": 1,
+            "indices": [
+              0.49398625429553267,
+              0.9278350515463918
+            ]
+          },
+          {
+            "id": "work/keep:over.2/under",
+            "cords": [
+              "over.2",
+              "under"
+            ],
+            "sense": 1,
+            "indices": [
+              0.533650212426355,
+              2.673004248527099
+            ]
+          }
+        ],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 1.3,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      {
+        "steps": 16,
+        "fraction": 0.400146484375,
+        "blocked": {
+          "fraction": 0.400390625,
+          "reason": "crossing-ambiguous",
+          "id": "work/keep"
+        },
+        "trials": 15,
+        "crossings": [
+          {
+            "id": "work/keep:over.1/under",
+            "cords": [
+              "over.1",
+              "under"
+            ],
+            "sense": 1,
+            "indices": [
+              0.49398625429553267,
+              0.9278350515463918
+            ]
+          },
+          {
+            "id": "work/keep:over.2/under",
+            "cords": [
+              "over.2",
+              "under"
+            ],
+            "sense": 1,
+            "indices": [
+              0.5336592982167804,
+              2.6731859643356066
+            ]
+          }
+        ],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 1.3,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      {
+        "steps": 32,
+        "fraction": 0.4002685546875,
+        "blocked": {
+          "fraction": 0.400390625,
+          "reason": "crossing-ambiguous",
+          "id": "work/keep"
+        },
+        "trials": 21,
+        "crossings": [
+          {
+            "id": "work/keep:over.1/under",
+            "cords": [
+              "over.1",
+              "under"
+            ],
+            "sense": 1,
+            "indices": [
+              0.49398625429553267,
+              0.9278350515463918
+            ]
+          },
+          {
+            "id": "work/keep:over.2/under",
+            "cords": [
+              "over.2",
+              "under"
+            ],
+            "sense": 1,
+            "indices": [
+              0.5336638429521613,
+              2.6732768590432245
+            ]
+          }
+        ],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 1.3,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    ],
+    "rim": [
+      {
+        "steps": 8,
+        "fraction": 0.759765625,
+        "blocked": {
+          "fraction": 0.76025390625,
+          "reason": "passage-constraint",
+          "id": "inserted"
+        },
+        "trials": 15,
+        "crossings": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "traveler": "tail",
+            "status": "pass",
+            "hits": [
+              {
+                "point": [
+                  15.1953125,
+                  0,
+                  0
+                ],
+                "direction": 1,
+                "state": "through",
+                "gap": 0.00445006740509668,
+                "index": 0.5
+              }
+            ],
+            "index": 0.5
+          }
+        ],
+        "attachmentGaps": [],
+        "minBetween": 0.00445006740509668,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      {
+        "steps": 16,
+        "fraction": 0.759765625,
+        "blocked": {
+          "fraction": 0.760009765625,
+          "reason": "passage-constraint",
+          "id": "inserted"
+        },
+        "trials": 21,
+        "crossings": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "traveler": "tail",
+            "status": "pass",
+            "hits": [
+              {
+                "point": [
+                  15.1953125,
+                  0,
+                  0
+                ],
+                "direction": 1,
+                "state": "through",
+                "gap": 0.00445006740509668,
+                "index": 0.5
+              }
+            ],
+            "index": 0.5
+          }
+        ],
+        "attachmentGaps": [],
+        "minBetween": 0.00445006740509668,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      {
+        "steps": 32,
+        "fraction": 0.7598876953125,
+        "blocked": {
+          "fraction": 0.760009765625,
+          "reason": "passage-constraint",
+          "id": "inserted"
+        },
+        "trials": 33,
+        "crossings": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "traveler": "tail",
+            "status": "pass",
+            "hits": [
+              {
+                "point": [
+                  15.19775390625,
+                  0,
+                  0
+                ],
+                "direction": 1,
+                "state": "through",
+                "gap": 0.002009381520979292,
+                "index": 0.5
+              }
+            ],
+            "index": 0.5
+          }
+        ],
+        "attachmentGaps": [],
+        "minBetween": 0.002009381520979292,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    ],
+    "fixed": [
+      {
+        "steps": 8,
+        "fraction": 0.099609375,
+        "blocked": {
+          "fraction": 0.10009765625,
+          "reason": "attachment-constraint",
+          "id": "tether"
+        },
+        "trials": 9,
+        "crossings": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "traveler": "tail",
+            "status": "pass",
+            "hits": [
+              {
+                "point": [
+                  1.9921875,
+                  0,
+                  0
+                ],
+                "direction": 1,
+                "state": "through",
+                "gap": 13.203679328712022,
+                "index": 0.5
+              }
+            ],
+            "index": 0.5
+          }
+        ],
+        "attachmentGaps": [
+          {
+            "id": "tether",
+            "gap": 13.2078125,
+            "status": "within-range"
+          }
+        ],
+        "minBetween": 13.203679328712022,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      {
+        "steps": 16,
+        "fraction": 0.099853515625,
+        "blocked": {
+          "fraction": 0.10009765625,
+          "reason": "attachment-constraint",
+          "id": "tether"
+        },
+        "trials": 10,
+        "crossings": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "traveler": "tail",
+            "status": "pass",
+            "hits": [
+              {
+                "point": [
+                  1.9970703125,
+                  0,
+                  0
+                ],
+                "direction": 1,
+                "state": "through",
+                "gap": 13.198797956943787,
+                "index": 0.5
+              }
+            ],
+            "index": 0.5
+          }
+        ],
+        "attachmentGaps": [
+          {
+            "id": "tether",
+            "gap": 13.2029296875,
+            "status": "within-range"
+          }
+        ],
+        "minBetween": 13.198797956943787,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      {
+        "steps": 32,
+        "fraction": 0.0999755859375,
+        "blocked": {
+          "fraction": 0.10009765625,
+          "reason": "attachment-constraint",
+          "id": "tether"
+        },
+        "trials": 12,
+        "crossings": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "traveler": "tail",
+            "status": "pass",
+            "hits": [
+              {
+                "point": [
+                  1.99951171875,
+                  0,
+                  0
+                ],
+                "direction": 1,
+                "state": "through",
+                "gap": 13.196357271059671,
+                "index": 0.5
+              }
+            ],
+            "index": 0.5
+          }
+        ],
+        "attachmentGaps": [
+          {
+            "id": "tether",
+            "gap": 13.20048828125,
+            "status": "within-range"
+          }
+        ],
+        "minBetween": 13.196357271059671,
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    ]
+  }
+}

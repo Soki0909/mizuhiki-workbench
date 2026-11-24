@@ -1,0 +1,210 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene",
+    "version": 1,
+    "units": "mm",
+    "parts": [
+      {
+        "id": "ring",
+        "paths": [
+          {
+            "id": "rim",
+            "start": [
+              16,
+              0,
+              0
+            ],
+            "segments": [
+              {
+                "id": "s0",
+                "kind": "cubic",
+                "controls": [
+                  [
+                    16,
+                    9,
+                    0
+                  ],
+                  [
+                    9,
+                    16,
+                    0
+                  ]
+                ],
+                "to": [
+                  0,
+                  16,
+                  0
+                ]
+              },
+              {
+                "id": "s1",
+                "kind": "cubic",
+                "controls": [
+                  [
+                    -9,
+                    16,
+                    0
+                  ],
+                  [
+                    -16,
+                    9,
+                    0
+                  ]
+                ],
+                "to": [
+                  -16,
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "s2",
+                "kind": "cubic",
+                "controls": [
+                  [
+                    -16,
+                    -9,
+                    0
+                  ],
+                  [
+                    -9,
+                    -16,
+                    0
+                  ]
+                ],
+                "to": [
+                  0,
+                  -16,
+                  0
+                ]
+              },
+              {
+                "id": "s3",
+                "kind": "cubic",
+                "controls": [
+                  [
+                    9,
+                    -16,
+                    0
+                  ],
+                  [
+                    16,
+                    -9,
+                    0
+                  ]
+                ],
+                "to": [
+                  16,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": []
+      },
+      {
+        "id": "route",
+        "paths": [
+          {
+            "id": "stem",
+            "start": [
+              0,
+              0,
+              -12
+            ],
+            "segments": [
+              {
+                "id": "mid",
+                "kind": "line",
+                "to": [
+                  0,
+                  0,
+                  12
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": []
+      }
+    ],
+    "instances": [
+      {
+        "id": "ring",
+        "part": "ring",
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      },
+      {
+        "id": "route",
+        "part": "route",
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      }
+    ],
+    "cords": [
+      {
+        "id": "loop",
+        "radius": 0.4,
+        "color": "#98566d",
+        "closed": true,
+        "route": [
+          {
+            "instance": "ring",
+            "path": "rim"
+          }
+        ]
+      },
+      {
+        "id": "tail",
+        "radius": 0.4,
+        "color": "#367a76",
+        "closed": false,
+        "route": [
+          {
+            "instance": "route",
+            "path": "stem"
+          }
+        ]
+      }
+    ],
+    "crossings": []
+  },
+  "passages": [
+    {
+      "id": "inserted",
+      "rim": "loop",
+      "traveler": "tail",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "direction": 1
+    }
+  ]
+}

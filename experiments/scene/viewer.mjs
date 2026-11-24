@@ -3,6 +3,7 @@ import {makeAssembly, makeMorningGlory, makeOriginal} from "./examples.mjs";
 import {createRenderer} from "../awaji/renderer.mjs";
 import {placeBeside} from "../catalog/models.mjs";
 import {compileDesign, designFormat, recolorDesign} from "./design.mjs";
+import {guardDesignEdit} from "./design-edit.mjs";
 
 const studies = new Map([
   ["layered-ume", {name: "梅結びを重ねる配置試験", file: "layered-ume-study.json", view: [-15, 15]}],
@@ -13,7 +14,8 @@ const studies = new Map([
   ["leaf-passage-miss", {name: "葉っぱ結びの輪を外れる試験", file: "leaf-passage-miss.json", view: [36, 22]}],
   ["spatial-design", {name: "自由設計の試験 · 空間経路と束", file: "spatial-design.json", directory: "./", view: [25, 18]}],
   ["spatial-crossing", {name: "自由設計の試験 · 交差と固定点", file: "spatial-crossing.json", directory: "./", view: [22, 26]}],
-  ["derived-design", {name: "自由設計の試験 · 交差と接続の自動計算", file: "derived-design.json", directory: "./", view: [20, 30]}]
+  ["derived-design", {name: "自由設計の試験 · 交差と接続の自動計算", file: "derived-design.json", directory: "./", view: [20, 30]}],
+  ["guarded-design", {name: "自由設計の試験 · 交差を追跡する変形", file: "guarded-design.json", directory: "./", view: [15, 28]}]
 ]);
 const byId = id => document.getElementById(id);
 const canvas = byId("scene-view"), status = byId("scene-status"), example = byId("example");
@@ -73,6 +75,7 @@ async function start() {
     const compiled = design?.model ?? compileScene(scene);
     renderer.setGeometry(compiled);
     current = data;
+    byId("scene-guard").hidden = !design;
     model = compiled;
     sources = design?.sources;
     example.value = kind;
@@ -106,6 +109,10 @@ async function start() {
       const joins = design.report.joins.filter(join=>join.mode === "derived" && join.handle !== null).length;
       if (derived) status.textContent += ` · 交差の探索範囲を導出 ${derived}件`;
       if (joins) status.textContent += ` · 接続長を導出 ${joins}件`;
+      if (design.report.passages.length) {
+        const passed = design.report.passages.filter(passage=>passage.status === "pass").length;
+        status.textContent += ` · 輪の通過 ${passed}/${design.report.passages.length}件`;
+      }
       if (bendIssues) status.textContent += ` · 材料の曲げ条件に未成立 ${bendIssues}本`;
     }
     if (model.attachments?.length) {
@@ -194,6 +201,20 @@ async function start() {
   byId("scene-apply").addEventListener("click",()=>{
     try { read(editor.value); }
     catch (error) { byId("scene-edit-status").textContent = "適用エラー · "+error.message; }
+  });
+  byId("scene-guard").addEventListener("click",()=>{
+    try {
+      request++;
+      const result = guardDesignEdit(current,JSON.parse(editor.value));
+      load(result.document,"custom");
+      const quantity = (result.fraction*100).toFixed(1);
+      const reasons = {"crossing-ambiguous":"交差候補が複数", "passage-constraint":"輪の通過条件",
+        "attachment-constraint":"固定の間隔条件", "material-constraint":"材料の曲げ条件"};
+      const reason = reasons[result.blocked?.reason] ?? "構造・幾何の条件";
+      const message = result.blocked ? `変更量 ${quantity}%で停止 · ${reason}` : "変形の全標本を確認";
+      byId("scene-edit-status").textContent = message;
+      status.textContent += " · " + message;
+    } catch (error) { byId("scene-edit-status").textContent = "変形エラー · "+error.message; }
   });
   byId("scene-load").addEventListener("change",async event=>{
     const input = event.currentTarget, file = input.files[0];

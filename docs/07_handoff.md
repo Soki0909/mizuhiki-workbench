@@ -50,3 +50,5 @@ T12 の写真採点は `experiments/tokyo/leaf-outer-arc.json`。外側の弧が
 研究の優先対象を共通規格と処理へ移した。[規格・再現方法](12_design_engine.md)を起点に、`node experiments/scene/evaluate-design.mjs --write` で互換性と新しいデータの計測を追試する。D3で交差・固定参照と閉路の束を検証した。次は交点候補が複数になる形状と、適応分割による距離・曲率の検査を比較する。
 
 D5の試験入力は `experiments/scene/derived-design.json`。局所窓が複数候補を持つ負例は `tests/design.test.mjs`。次は、元の交差が消えた場合に近傍の別の唯一の候補を採用するかを検査し、途中の変形の追跡と比較する。
+
+D6の交差の反例は `experiments/scene/guarded-design.json`、輪と固定の追試は `tests/fixtures/guarded-aperture.json`。 `node experiments/scene/evaluate-edit.mjs --write` で再現する。D7では標本の間を検査する方式と局所的な形の修正を比較する。

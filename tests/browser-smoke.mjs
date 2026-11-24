@@ -786,6 +786,19 @@ try {
     return !("crossingWindows" in design) && !("handle" in design.joins[0]);
   })()`),true);
   await capture("design-derived-edited");
+  await call("Page.navigate", {url:origin+"/scene/?work=guarded-design"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#scene-stats')?.textContent.includes('指定交差 2件')")); i++) await delay(60);
+  await evaluate(`(() => {
+    const editor = document.querySelector("#scene-json"), design = JSON.parse(editor.value);
+    const spans = design.scene.parts[0].paths[1].segments;
+    spans[2].to[1] = 0.65;
+    spans[3].to[1] = 0.4;
+    editor.value = JSON.stringify(design);
+    document.querySelector("#scene-guard").click();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/変更量 40\.0%で停止 · 交差候補が複数/);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/紐 3本 · 指定交差 2件/);
+  await capture("design-guarded-crossing");
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
@@ -795,7 +808,8 @@ try {
     designChecks:["portable JSON saved with lane color and join", "five lanes after changing placement",
       "unknown closed orbit and vertical bundle imported from data", "multi-axis crossings and attachment lane",
       "narrow crossing window diagnostics", "data-only closed bundle crossing at seam",
-      "derived crossing windows and join retained after a placement and count edit"],
+      "derived crossing windows and join retained after a placement and count edit",
+      "guarded editing stops before replacing a declared crossing"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

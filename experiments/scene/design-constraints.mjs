@@ -75,7 +75,15 @@ function windowFor({route:{strand,lengths},center}, [before,after]) {
     for (let i = Math.floor(from)+1; i < to; i++) samples.push(i);
     samples.push(to);
   }
-  return {ranges,samples};
+  return {ranges,samples,last:lengths.length-1};
+}
+
+function sourceIndex(window, index) {
+  const lower = Math.floor(index);
+  if (lower === index) return window.samples[lower];
+  const from = window.samples[lower], to = window.samples[lower+1];
+  const result = from + (index-lower)*(to >= from ? to-from : to+window.last-from);
+  return result > window.last ? result-window.last : result;
 }
 
 function onCrossing(axis, pointsA, pointsB) {
@@ -95,6 +103,9 @@ function onCrossing(axis, pointsA, pointsB) {
       hit.i >= a.length-1-epsilon || hit.j >= b.length-1-epsilon) return false;
     const pa = around(a,hit.i), pb = around(b,hit.j);
     return straddles(pa,sub(pb[1],pb[0]),hit.xy) && straddles(pb,sub(pa[1],pa[0]),hit.xy);
+  }).map(hit => {
+    const pa = around(a,hit.i), pb = around(b,hit.j);
+    return {...hit,sense:Math.sign(side(sub(pa[1],pa[0]),sub(pb[1],pb[0])))};
   });
 }
 
@@ -105,6 +116,7 @@ export function expandConstraints(base, groups, document) {
   const sites = crossingSites(base.strands,model.crossings,anchorSamples.crossings);
   const crossingIssues = [];
   const crossingSearches = [];
+  const crossingWitnesses = [];
   const witnesses = new Map();
   function issue(crossing, reason, over, under) {
     crossingIssues.push({crossing,reason,over,under});
@@ -113,7 +125,11 @@ export function expandConstraints(base, groups, document) {
     const above = groups.get(crossing.over.cord), below = groups.get(crossing.under.cord);
     const rule = windows.get(crossing.id);
     if (rule && (!Number.isFinite(rule.radius) || rule.radius <= 0)) throw new Error("Invalid crossing radius: "+crossing.id);
-    if (above.length === 1 && below.length === 1) return [crossing];
+    if (above.length === 1 && below.length === 1) {
+      crossingWitnesses.push({id:crossing.id,cords:[crossing.over.cord,crossing.under.cord],
+        indices:anchorSamples.crossings.get(crossing.id)});
+      return [crossing];
+    }
     const [a,b] = sites.get(crossing.id);
     const sides = rule ? [[rule.radius,rule.radius],[rule.radius,rule.radius]] : [a.extent,b.extent];
     crossingSearches.push({id:crossing.id,mode:rule ? "authored" : "derived",over:sides[0],under:sides[1]});
@@ -150,7 +166,10 @@ export function expandConstraints(base, groups, document) {
       }
       seen.push(pair);
       witnesses.set(key,seen);
-      return [{id:crossing.id+":"+over.id+"/"+under.id,axis:crossing.axis,
+      const id = crossing.id+":"+over.id+"/"+under.id;
+      crossingWitnesses.push({id,cords:[over.id,under.id],sense:hits[0].sense,
+        indices:[sourceIndex(from,hits[0].i),sourceIndex(to,hits[0].j)]});
+      return [{id,axis:crossing.axis,
         over:{cord:over.id,point:pointA},under:{cord:under.id,point:pointB},depth,
         gap:depth-over.radius-under.radius}];
     }));
@@ -173,5 +192,5 @@ export function expandConstraints(base, groups, document) {
     return {...attachment,cords:strands.map(strand => strand.id),points,gap,
       status:gap < range[0]-1e-5 ? "too-close" : gap > range[1]+1e-5 ? "too-far" : "within-range"};
   });
-  return {crossings,crossingIssues,crossingSearches,...(expanded && {attachments:expanded})};
+  return {crossings,crossingIssues,crossingSearches,crossingWitnesses,...(expanded && {attachments:expanded})};
 }

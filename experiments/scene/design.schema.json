@@ -58,6 +58,19 @@
         }
       }
     },
+    "passages": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id","rim","traveler","axis","direction"], "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/$defs/id"},
+          "rim": {"$ref":"#/$defs/id"},
+          "traveler": {"$ref":"#/$defs/id"},
+          "axis": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},
+          "direction": {"enum":[-1,1]}
+        }
+      }
+    },
     "materials": {
       "type": "array",
       "items": {

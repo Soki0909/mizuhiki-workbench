@@ -1,0 +1,186 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene",
+    "version": 1,
+    "units": "mm",
+    "parts": [
+      {
+        "id": "weave",
+        "paths": [
+          {
+            "id": "over",
+            "start": [
+              -30,
+              0,
+              3
+            ],
+            "segments": [
+              {
+                "id": "s",
+                "kind": "line",
+                "to": [
+                  30,
+                  0,
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "id": "under",
+            "start": [
+              -5,
+              -10,
+              0
+            ],
+            "segments": [
+              {
+                "id": "s0",
+                "kind": "line",
+                "to": [
+                  0,
+                  -0.3,
+                  0
+                ]
+              },
+              {
+                "id": "s1",
+                "kind": "line",
+                "to": [
+                  0,
+                  0.3,
+                  0
+                ]
+              },
+              {
+                "id": "s2",
+                "kind": "line",
+                "to": [
+                  3,
+                  1.8,
+                  0
+                ]
+              },
+              {
+                "id": "s3",
+                "kind": "line",
+                "to": [
+                  7,
+                  1.4,
+                  0
+                ]
+              },
+              {
+                "id": "s4",
+                "kind": "line",
+                "to": [
+                  10,
+                  2.6,
+                  0
+                ]
+              },
+              {
+                "id": "s5",
+                "kind": "line",
+                "to": [
+                  35,
+                  8,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": [
+          {
+            "id": "keep",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "over": {
+              "path": "over",
+              "segment": "s",
+              "t": 0.5
+            },
+            "under": {
+              "path": "under",
+              "segment": "s1",
+              "t": 0.5
+            }
+          }
+        ]
+      }
+    ],
+    "instances": [
+      {
+        "id": "work",
+        "part": "weave",
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      }
+    ],
+    "cords": [
+      {
+        "id": "over",
+        "radius": 0.35,
+        "color": "#a4546c",
+        "closed": false,
+        "route": [
+          {
+            "instance": "work",
+            "path": "over"
+          }
+        ]
+      },
+      {
+        "id": "under",
+        "radius": 0.35,
+        "color": "#487b82",
+        "closed": false,
+        "route": [
+          {
+            "instance": "work",
+            "path": "under"
+          }
+        ]
+      }
+    ],
+    "crossings": []
+  },
+  "bundles": [
+    {
+      "cord": "over",
+      "count": 2,
+      "pitch": 2,
+      "lateral": [
+        0,
+        1,
+        0
+      ],
+      "colors": [
+        "#af7750",
+        "#a4546c"
+      ]
+    }
+  ],
+  "crossingWindows": [
+    {
+      "id": "work/keep",
+      "radius": 20
+    }
+  ]
+}

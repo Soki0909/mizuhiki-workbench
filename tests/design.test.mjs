@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import {compileDesign, recolorDesign} from "../experiments/scene/design.mjs";
+import {guardDesignEdit} from "../experiments/scene/design-edit.mjs";
 import {compileScene} from "../experiments/scene/format.mjs";
 
 const read = relative => JSON.parse(readFileSync(new URL(relative,import.meta.url),"utf8").replace(/^\uFEFF/,""));
@@ -176,4 +177,48 @@ test("derived crossing searches leave multiple candidates and coincident intent 
   asset.crossings.push({...asset.crossings[0],id:"coincident"});
   const coincident = compileDesign(document);
   assert.deepEqual(coincident.report.crossingIssues.map(issue=>issue.reason),["unisolated-reference","unisolated-reference"]);
+});
+test("a guarded edit rejects a replacement crossing even when both endpoint documents pass", () => {
+  const before = read("../experiments/scene/guarded-design.json");
+  const target = structuredClone(before);
+  const spans = target.scene.parts[0].paths[1].segments;
+  spans[2].to[1] = 0.65;
+  spans[3].to[1] = 0.4;
+  const first = compileDesign(before), final = compileDesign(target);
+  assert.equal(first.report.geometryStatus,"pass");
+  assert.equal(final.report.geometryStatus,"pass");
+  assert.deepEqual(first.model.crossings.map(cross=>cross.id),final.model.crossings.map(cross=>cross.id));
+  assert.ok(first.report.crossingWitnesses[1].indices[1] < 3 && final.report.crossingWitnesses[1].indices[1] > 4);
+  const result = guardDesignEdit(before,target);
+  assert.ok(result.fraction > 0.39 && result.fraction < 0.41);
+  assert.equal(result.blocked.reason,"crossing-ambiguous");
+  assert.equal(result.compiled.report.geometryStatus,"pass");
+  assert.equal(compileDesign(JSON.parse(JSON.stringify(result.document))).report.geometryStatus,"pass");
+  const safe = structuredClone(before);
+  safe.scene.parts[0].paths[1].segments[2].to[1] = 1.6;
+  assert.equal(guardDesignEdit(before,safe).fraction,1);
+  target.bundles[0].count++;
+  assert.throws(() => guardDesignEdit(before,target),/Only position edits/);
+});
+
+test("guarded motion preserves a directed passage and respects a separately authored fixation gap", () => {
+  const before = read("./fixtures/guarded-aperture.json");
+  const target = structuredClone(before);
+  target.scene.instances[1].translation[0] = 20;
+  assert.equal(compileDesign(before).report.passages[0].status,"pass");
+  assert.equal(compileDesign(target).report.passages[0].status,"issues");
+  const result = guardDesignEdit(before,target);
+  assert.ok(result.fraction > 0.74 && result.fraction < 0.77);
+  assert.equal(result.blocked.reason,"passage-constraint");
+  assert.equal(result.compiled.report.passages[0].status,"pass");
+  const fixed = structuredClone(before);
+  fixed.scene.attachments = [{id:"tether",kind:"contact",
+    a:{instance:"ring",path:"rim",segment:"s0",t:0},
+    b:{instance:"route",path:"stem",segment:"mid",t:0.5},gap:[13.2,15.3]}];
+  const moved = structuredClone(fixed);
+  moved.scene.instances[1].translation[0] = 20;
+  const constrained = guardDesignEdit(fixed,moved);
+  assert.equal(constrained.blocked.reason,"attachment-constraint");
+  assert.equal(constrained.blocked.id,"tether");
+  assert.ok(constrained.fraction > 0.09 && constrained.fraction < 0.11);
 });

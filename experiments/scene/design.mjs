@@ -1,6 +1,7 @@
 import {add, arcLengths, cross3, distance, dot, measureBends, measureGeometry, mul, sub, transportNormal, unit} from "../awaji/geometry.mjs";
 import {attachPath, compileScene, recolorScene, transformPoint} from "./format.mjs";
 import {expandConstraints} from "./design-constraints.mjs";
+import {measureLoopPassage} from "./loop-passage.mjs";
 
 export const designFormat = "mizuhiki-design";
 const positive = value => Number.isFinite(value) && value > 0;
@@ -131,9 +132,9 @@ function bundleStrands(model, rules, document) {
       return {...strand,id,color:rule.colors?.[i] ?? strand.color,points:swept};
     });
   }
-  const {crossingIssues,crossingSearches,...constraints} = expandConstraints(model,groups,document);
+  const {crossingIssues,crossingSearches,crossingWitnesses,...constraints} = expandConstraints(model,groups,document);
   const strands = [...groups.values()].flat();
-  return {model:{strands,...constraints},sources,crossingIssues,crossingSearches};
+  return {model:{strands,...constraints},sources,crossingIssues,crossingSearches,crossingWitnesses};
 }
 
 function evaluate(model, scene, sources, crossingIssues, document) {
@@ -148,6 +149,23 @@ function evaluate(model, scene, sources, crossingIssues, document) {
     if (!base.has(cord) || !materials.has(material)) fail("Unknown material or cord: " + cord);
   }
   const {minSelf,minBetween} = measureGeometry(model.strands);
+  const strands = indexed(model.strands,"strands");
+  const passages = [...indexed(document.passages,"passages").values()].map(({id,rim,traveler,axis,direction}) => {
+    const loop = strands.get(rim), cord = strands.get(traveler);
+    if (!loop?.closed || !cord || cord.closed || !vector(axis) || Math.abs(Math.hypot(...axis)-1)>1e-5 ||
+      ![-1,1].includes(direction)) fail("Invalid loop passage: "+id);
+    let hits;
+    try {
+      ({hits} = measureLoopPassage(loop.points.slice(0,-1),cord.points,axis,
+        {loopRadius:loop.radius,travelerRadius:cord.radius,includeIndex:true}));
+    } catch (error) {
+      return {id,traveler,status:"indeterminate",reason:error.message};
+    }
+    const inside = hits.filter(hit=>hit.state === "through");
+    const matches = inside.length === 1 && inside[0].direction === direction && hits.every(hit=>hit.state !== "blocked");
+    return {id,traveler,status:matches ? "pass" : "issues",hits,
+      ...(matches && {index:inside[0].index})};
+  });
   const bends = measureBends(model.strands).map(({strand,maxRatio}) => {
     const material = materials.get(assignments.get(sources.get(strand))?.material);
     const radius = model.strands.find(({id}) => id === strand).radius;
@@ -156,23 +174,24 @@ function evaluate(model, scene, sources, crossingIssues, document) {
       materialStatus:!material ? "unknown" : sampledRadius === null || sampledRadius >= material.minBendRadius
         ? "within-limit" : "below-limit"};
   });
-  const geometryStatus = crossingIssues.length === 0 && minSelf > 0 && (minBetween === null || minBetween > 0) &&
+  const geometryStatus = crossingIssues.length === 0 && passages.every(passage=>passage.status === "pass") &&
+    minSelf > 0 && (minBetween === null || minBetween > 0) &&
     bends.every(bend => bend.maxRatio < 1) && model.crossings.every(crossing => crossing.gap > 0) &&
     (model.attachments ?? []).every(attachment => attachment.status === "within-range") ? "pass" : "issues";
-  return {geometryStatus,minSelf:Number.isFinite(minSelf) ? minSelf : null,minBetween,bends,crossingIssues,
+  return {geometryStatus,minSelf:Number.isFinite(minSelf) ? minSelf : null,minBetween,bends,crossingIssues,passages,
     physicalStatus:"NEEDS_HUMAN_VALIDATION"};
 }
 
 export function compileDesign(document, {subdivisions = 32} = {}) {
-  const fields = new Set(["format","version","scene","joins","bundles","materials","materialByCord","crossingWindows","attachmentLanes"]);
+  const fields = new Set(["format","version","scene","joins","bundles","materials","materialByCord","crossingWindows","attachmentLanes","passages"]);
   if (document?.format !== designFormat || document.version !== 1 || document.scene?.format !== "mizuhiki-scene" ||
     Object.keys(document).some(key => !fields.has(key))) {
     fail("Unsupported design format");
   }
   const {scene,resolved} = resolveJoins(document.scene,document.joins);
   const base = compileScene(scene,{subdivisions,includeAnchorSamples:true});
-  const {model,sources,crossingIssues,crossingSearches} = bundleStrands(base,document.bundles,document);
-  return {scene,model,report:{subdivisions,joins:resolved,crossingSearches,
+  const {model,sources,crossingIssues,crossingSearches,crossingWitnesses} = bundleStrands(base,document.bundles,document);
+  return {scene,model,report:{subdivisions,joins:resolved,crossingSearches,crossingWitnesses,
     ...evaluate(model,scene,sources,crossingIssues,document)},sources};
 }
 

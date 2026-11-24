@@ -56,3 +56,4 @@
 - [配置を変更して5本へ展開](design-spatial-five.png) · [未登録の閉路と縦方向の束](design-holdout.png)。共通ビューアーへの保存・編集・読込を確認した。[規格と検証手順](../docs/12_design_engine.md)
 - [異なる軸の交差と固定点](design-crossing-lanes.png) · [継ぎ目で交差する閉路の束](design-closed-bundle.png)。D3のChrome描画と読み込み結果。
 - [自動計算した接続と交差](design-derived-edited.png) はD5で部品配置と本数を変更した3D結果。画面で幅と接続長を再計算し、JSONには省略状態を保持した。
+- [構造を調べながら変形](design-guarded-crossing.png) はD6の交差の反例で停止した3D画面。交差・輪への通過・固定点の [変形計測](design-edit-measurements.json) は `node experiments/scene/evaluate-edit.mjs --write` で再生成。

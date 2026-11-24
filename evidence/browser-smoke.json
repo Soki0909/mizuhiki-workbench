@@ -309,7 +309,8 @@
     "multi-axis crossings and attachment lane",
     "narrow crossing window diagnostics",
     "data-only closed bundle crossing at seam",
-    "derived crossing windows and join retained after a placement and count edit"
+    "derived crossing windows and join retained after a placement and count edit",
+    "guarded editing stops before replacing a declared crossing"
   ],
   "catalogChecks": [
     "48 records",

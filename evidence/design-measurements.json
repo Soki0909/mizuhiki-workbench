@@ -13,6 +13,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.575129954389659,
         "minBetween": 1.0619714057674783,
@@ -43,6 +44,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -80,6 +82,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.226146223307013,
         "minBetween": 1.1645799842300877,
@@ -110,6 +113,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -147,6 +151,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.200031603249761,
         "minBetween": 1.1911682889022834,
@@ -177,6 +182,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -214,6 +220,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.2000231255579477,
         "minBetween": 1.1977948665524607,
@@ -244,6 +251,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -283,6 +291,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.435246246584678,
         "minBetween": 1.170024212157769,
@@ -329,6 +338,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -378,6 +388,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.2158367538838057,
         "minBetween": 1.1912685568690586,
@@ -424,6 +435,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -473,6 +485,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.200031603249761,
         "minBetween": 1.1977054038370099,
@@ -519,6 +532,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -568,6 +582,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.1978734717244819,
         "minBetween": 1.1994163786604466,
@@ -614,6 +629,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -665,6 +681,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.575129954389659,
         "minBetween": 1.038889640691387,
@@ -695,6 +712,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -732,6 +750,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.2205510486295161,
         "minBetween": 1.1157913011833924,
@@ -762,6 +781,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -799,6 +819,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "issues",
         "minSelf": 1.186904532009213,
         "minBetween": 1.1746005929697898,
@@ -829,6 +850,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -866,6 +888,7 @@
           }
         ],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "issues",
         "minSelf": 1.0400504463979978,
         "minBetween": 1.1933009460302533,
@@ -896,6 +919,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -928,6 +952,7 @@
         "subdivisions": 8,
         "joins": [],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.853272280464411,
         "minBetween": 1.0992187100300987,
@@ -958,6 +983,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -988,6 +1014,7 @@
         "subdivisions": 16,
         "joins": [],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.1108916194470555,
         "minBetween": 1.0997579184960329,
@@ -1018,6 +1045,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -1048,6 +1076,7 @@
         "subdivisions": 32,
         "joins": [],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.0696048142683923,
         "minBetween": 1.0999324141642952,
@@ -1078,6 +1107,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -1108,6 +1138,7 @@
         "subdivisions": 64,
         "joins": [],
         "crossingSearches": [],
+        "crossingWitnesses": [],
         "geometryStatus": "pass",
         "minSelf": 1.0478011992540193,
         "minBetween": 1.0999821319942105,
@@ -1138,6 +1169,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -1192,6 +1224,104 @@
             "under": [
               8,
               8
+            ]
+          }
+        ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.7801888296142563,
+              0.4556620609979508
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.175353301467581,
+              0.45913678815036296
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.802316602316602,
+              0.49826254826254823
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.197683397683398,
+              0.5017374517374517
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.8246466985324195,
+              0.540863211849637
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.219811170385744,
+              0.5443379390020491
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              4.010521868791203,
+              0.4805788112226179
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              3.9894781312087964,
+              0.5194211887773821
             ]
           }
         ],
@@ -1265,6 +1395,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -1373,6 +1504,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.55750764527444,
+              0.45556627392571825
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.347569640875811,
+              0.45921278744662086
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.604862049006367,
+              0.49817673162261233
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.395137950993632,
+              0.5018232683773876
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.652430359124189,
+              0.540787212553379
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.442492354725559,
+              0.5444337260742818
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              8.022019997296065,
+              0.4805745973670021
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              7.977980002703935,
+              0.5194254026329979
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 1.5048852663645524,
         "minBetween": 0.6495262262922098,
@@ -1443,6 +1672,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -1551,6 +1781,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.113195486006799,
+              0.45554295494671304
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.69330136259402,
+              0.4592323660335805
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.209838437424644,
+              0.4981552929828792
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.790161562575356,
+              0.5018447070171208
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.30669863740598,
+              0.5407676339664195
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.8868045139932,
+              0.544457045053287
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              16.04448893441504,
+              0.4805737812228391
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              15.955511065584961,
+              0.519426218777161
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 1.4994964358853706,
         "minBetween": 0.6498649809053766,
@@ -1621,6 +1949,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -1729,6 +2058,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.225905347888784,
+              0.45554271385053485
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.385868120561994,
+              0.4592349731331952
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.419692055415556,
+              0.4981538698047916
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.58030794458445,
+              0.5018461301952084
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.614131879438006,
+              0.5407650268668047
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.774094652111216,
+              0.5444572861494651
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              32.089163942722095,
+              0.4805737214063304
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              31.9108360572779,
+              0.5194262785936696
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.9004766108846557,
         "minBetween": 0.6499642116335363,
@@ -1799,6 +2226,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -1909,6 +2337,128 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.7801888296142563,
+              0.4556620609979508
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.175353301467581,
+              0.45913678815036296
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.802316602316602,
+              0.49826254826254823
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.197683397683398,
+              0.5017374517374517
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.8246466985324195,
+              0.540863211849637
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.219811170385744,
+              0.5443379390020491
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              4.034904277228406,
+              0.4352628510245846
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              4.011688276524305,
+              0.4784209037017204
+            ]
+          },
+          {
+            "id": "raised/weave:arch.3/upright",
+            "cords": [
+              "arch.3",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              3.9883117234756953,
+              0.5215790962982798
+            ]
+          },
+          {
+            "id": "raised/weave:arch.4/upright",
+            "cords": [
+              "arch.4",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              3.9650957227715944,
+              0.5647371489754156
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 3.426888056008369,
         "minBetween": 0.6485877880205827,
@@ -1995,6 +2545,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -2115,6 +2666,128 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.55750764527444,
+              0.45556627392571825
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.347569640875811,
+              0.45921278744662086
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.604862049006367,
+              0.49817673162261233
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.395137950993632,
+              0.5018232683773876
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.652430359124189,
+              0.540787212553379
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.442492354725559,
+              0.5444337260742818
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              8.073224645530328,
+              0.4352486769355067
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              8.024463874054314,
+              0.47841621959966796
+            ]
+          },
+          {
+            "id": "raised/weave:arch.3/upright",
+            "cords": [
+              "arch.3",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              7.975536125945686,
+              0.5215837804003323
+            ]
+          },
+          {
+            "id": "raised/weave:arch.4/upright",
+            "cords": [
+              "arch.4",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              7.926775354469673,
+              0.5647513230644936
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 1.22786840109604,
         "minBetween": 0.6495227290872206,
@@ -2201,6 +2874,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -2321,6 +2995,128 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.113195486006799,
+              0.45554295494671304
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.69330136259402,
+              0.4592323660335805
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.209838437424644,
+              0.4981552929828792
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.790161562575356,
+              0.5018447070171208
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.30669863740598,
+              0.5407676339664195
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.8868045139932,
+              0.544457045053287
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              16.148119645357408,
+              0.43524593980811555
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              16.049429339767947,
+              0.4784153125079384
+            ]
+          },
+          {
+            "id": "raised/weave:arch.3/upright",
+            "cords": [
+              "arch.3",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              15.950570660232051,
+              0.5215846874920619
+            ]
+          },
+          {
+            "id": "raised/weave:arch.4/upright",
+            "cords": [
+              "arch.4",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              15.851880354642592,
+              0.5647540601918847
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 1.220300054379364,
         "minBetween": 0.649864197334325,
@@ -2407,6 +3203,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -2527,6 +3324,128 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.225905347888784,
+              0.45554271385053485
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.385868120561994,
+              0.4592349731331952
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.419692055415556,
+              0.4981538698047916
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.58030794458445,
+              0.5018461301952084
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.614131879438006,
+              0.5407650268668047
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.774094652111216,
+              0.5444572861494651
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              32.29703607593437,
+              0.43524573832132285
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              32.09906823529448,
+              0.4784152460118021
+            ]
+          },
+          {
+            "id": "raised/weave:arch.3/upright",
+            "cords": [
+              "arch.3",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              31.900931764705522,
+              0.5215847539881981
+            ]
+          },
+          {
+            "id": "raised/weave:arch.4/upright",
+            "cords": [
+              "arch.4",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              31.702963924065628,
+              0.5647542616786774
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.9004766108846557,
         "minBetween": 0.6499639621801335,
@@ -2613,6 +3532,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -2735,6 +3655,32 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              4.010521868791203,
+              0.4805788112226179
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              3.9894781312087964,
+              0.5194211887773821
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 3.969755241849852,
         "minBetween": 0.6486074318167175,
@@ -2842,6 +3788,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -2947,6 +3894,32 @@
             "under": [
               8,
               8
+            ]
+          }
+        ],
+        "crossingWitnesses": [
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              8.022019997296065,
+              0.4805745973670021
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              7.977980002703935,
+              0.5194254026329979
             ]
           }
         ],
@@ -3057,6 +4030,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -3162,6 +4136,32 @@
             "under": [
               8,
               8
+            ]
+          }
+        ],
+        "crossingWitnesses": [
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              16.04448893441504,
+              0.4805737812228391
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              15.955511065584961,
+              0.519426218777161
             ]
           }
         ],
@@ -3272,6 +4272,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -3377,6 +4378,32 @@
             "under": [
               8,
               8
+            ]
+          }
+        ],
+        "crossingWitnesses": [
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              32.089163942722095,
+              0.4805737214063304
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              31.9108360572779,
+              0.5194262785936696
             ]
           }
         ],
@@ -3487,6 +4514,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -3597,6 +4625,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.802316602316602,
+              0.49826254826254823
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.197683397683398,
+              0.5017374517374517
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.8551850097334017,
+              0.4980050834812918
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.249431569672662,
+              0.5014790106845888
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              4.010521868791203,
+              0.4805788112226179
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              3.9894781312087964,
+              0.5194211887773821
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 3.8080562846745036,
         "minBetween": 0.037720838496505094,
@@ -3680,6 +4782,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -3788,6 +4891,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.604862049006367,
+              0.49817673162261233
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.395137950993632,
+              0.5018232683773876
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.717130544669827,
+              0.4976629181557972
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.50622216256775,
+              0.5013093262771727
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              8.022019997296065,
+              0.4805745973670021
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              7.977980002703935,
+              0.5194254026329979
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 1.3992058064935873,
         "minBetween": 0.034985093463071104,
@@ -3871,6 +5048,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -3979,6 +5157,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.209838437424644,
+              0.4981552929828792
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.790161562575356,
+              0.5018447070171208
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.438091889033359,
+              0.49747109194534145
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              17.01712676325439,
+              0.5011595518246258
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              16.04448893441504,
+              0.4805737812228391
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              15.955511065584961,
+              0.519426218777161
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 1.3859524171072093,
         "minBetween": 0.034245203913947364,
@@ -4062,6 +5314,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -4170,6 +5423,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.419692055415556,
+              0.4981538698047916
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.58030794458445,
+              0.5018461301952084
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.878242973434148,
+              0.49736982120945583
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              34.03515545360647,
+              0.5010615952943749
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              32.089163942722095,
+              0.4805737214063304
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              31.9108360572779,
+              0.5194262785936696
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 0.9025852993581728,
         "minBetween": 0.03409191071826334,
@@ -4253,6 +5580,7 @@
             "under": "east.2"
           }
         ],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -4363,6 +5691,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.7801888296142563,
+              0.4556620609979508
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.175353301467581,
+              0.45913678815036296
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.802316602316602,
+              0.49826254826254823
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.197683397683398,
+              0.5017374517374517
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.8246466985324195,
+              0.540863211849637
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.219811170385744,
+              0.5443379390020491
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              4.010521868791203,
+              0.4805788112226179
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              3.9894781312087964,
+              0.5194211887773821
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 3.969755241849852,
         "minBetween": 0.6486074318167175,
@@ -4433,6 +5859,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -4541,6 +5968,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.55750764527444,
+              0.45556627392571825
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.347569640875811,
+              0.45921278744662086
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.604862049006367,
+              0.49817673162261233
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.395137950993632,
+              0.5018232683773876
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.652430359124189,
+              0.540787212553379
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.442492354725559,
+              0.5444337260742818
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              8.022019997296065,
+              0.4805745973670021
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              7.977980002703935,
+              0.5194254026329979
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 1.5048852663645524,
         "minBetween": 0.6495262262922098,
@@ -4611,6 +6136,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -4719,6 +6245,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.113195486006799,
+              0.45554295494671304
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.69330136259402,
+              0.4592323660335805
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.209838437424644,
+              0.4981552929828792
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.790161562575356,
+              0.5018447070171208
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.30669863740598,
+              0.5407676339664195
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.8868045139932,
+              0.544457045053287
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              16.04448893441504,
+              0.4805737812228391
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              15.955511065584961,
+              0.519426218777161
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 1.4994964358853706,
         "minBetween": 0.6498649809053766,
@@ -4789,6 +6413,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -4897,6 +6522,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.225905347888784,
+              0.45554271385053485
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.385868120561994,
+              0.4592349731331952
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.419692055415556,
+              0.4981538698047916
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.58030794458445,
+              0.5018461301952084
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.614131879438006,
+              0.5407650268668047
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.774094652111216,
+              0.5444572861494651
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              32.089163942722095,
+              0.4805737214063304
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              31.9108360572779,
+              0.5194262785936696
+            ]
+          }
+        ],
         "geometryStatus": "issues",
         "minSelf": 0.9004766108846557,
         "minBetween": 0.6499642116335363,
@@ -4967,6 +6690,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -5065,6 +6789,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              31.78657326194115,
+              0.5789522795703754
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.2129919478853921,
+              0.5789548629957162
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              31.80131343283582,
+              0.5039533582089553
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.19868656716418087,
+              0.5039533582089553
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              31.81414909760381,
+              0.4289542974818657
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.1861818580024064,
+              0.4289520428353092
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 2.1589619023248767,
         "minBetween": 0.5337297100468045,
@@ -5111,6 +6909,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -5166,6 +6965,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              63.58075565922484,
+              0.5769739389770375
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41876868657786304,
+              0.5769746717198466
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              63.60910292174424,
+              0.5019742879166056
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3908970782557617,
+              0.5019742879166056
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              63.63385955706496,
+              0.4269745926574822
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.36650400314856313,
+              0.4269739520141639
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.7508965077816073,
         "minBetween": 0.5384507864382225,
@@ -5212,6 +7085,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -5267,6 +7141,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              127.16857514675056,
+              0.5759869980946213
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.8309296137650222,
+              0.5759871921944191
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              127.22410112564205,
+              0.5009870997413574
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.7758988743579494,
+              0.5009870997413574
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              127.27267489428664,
+              0.42598718866126734
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.7277045182469237,
+              0.4259870187735958
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.7509984599095677,
         "minBetween": 0.5396136222987787,
@@ -5313,6 +7261,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -5368,6 +7317,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              254.33831720379996,
+              0.5758860197340996
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              1.6607755386992196,
+              0.5758858861166051
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              254.44983684475116,
+              0.5008435254410576
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              1.5501631552488462,
+              0.5008435254410576
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              254.54724378361053,
+              0.42580103419236015
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              1.4533842355818685,
+              0.4258011736340474
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.6608813671701715,
         "minBetween": 0.5399037085274095,
@@ -5414,6 +7437,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -5480,6 +7504,104 @@
             "under": [
               9.000000000000002,
               9.000000000000002
+            ]
+          }
+        ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.7801888296142563,
+              0.4556620609979508
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.175353301467581,
+              0.45913678815036296
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.802316602316602,
+              0.49826254826254823
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.197683397683398,
+              0.5017374517374518
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              3.8246466985324195,
+              0.540863211849637
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              4.219811170385744,
+              0.5443379390020491
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              4.010521868791203,
+              0.4805788112226179
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              3.9894781312087964,
+              0.5194211887773821
             ]
           }
         ],
@@ -5553,6 +7675,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -5661,6 +7784,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.55750764527444,
+              0.45556627392571825
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.347569640875811,
+              0.45921278744662086
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.604862049006367,
+              0.4981767316226124
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.395137950993632,
+              0.5018232683773876
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              7.652430359124189,
+              0.5407872125533791
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              8.442492354725559,
+              0.5444337260742818
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              8.022019997296065,
+              0.4805745973670021
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              7.977980002703935,
+              0.5194254026329979
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 1.5048852663645524,
         "minBetween": 0.6495262262922098,
@@ -5731,6 +7952,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -5839,6 +8061,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.113195486006799,
+              0.45554295494671304
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.69330136259402,
+              0.45923236603358053
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.209838437424644,
+              0.4981552929828792
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.790161562575356,
+              0.5018447070171208
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              15.30669863740598,
+              0.5407676339664195
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              16.886804513993205,
+              0.544457045053287
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              16.04448893441504,
+              0.4805737812228391
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              15.955511065584961,
+              0.519426218777161
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 1.4994964358853706,
         "minBetween": 0.6498649809053766,
@@ -5909,6 +8229,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -6017,6 +8338,104 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "flat/weave:north.1/east.1",
+            "cords": [
+              "north.1",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.225905347888784,
+              0.4555427138505349
+            ]
+          },
+          {
+            "id": "flat/weave:north.1/east.2",
+            "cords": [
+              "north.1",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.385868120561994,
+              0.4592349731331953
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.1",
+            "cords": [
+              "north.2",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.419692055415556,
+              0.4981538698047916
+            ]
+          },
+          {
+            "id": "flat/weave:north.2/east.2",
+            "cords": [
+              "north.2",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.58030794458445,
+              0.5018461301952084
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.1",
+            "cords": [
+              "north.3",
+              "east.1"
+            ],
+            "sense": 1,
+            "indices": [
+              30.614131879438006,
+              0.5407650268668047
+            ]
+          },
+          {
+            "id": "flat/weave:north.3/east.2",
+            "cords": [
+              "north.3",
+              "east.2"
+            ],
+            "sense": 1,
+            "indices": [
+              33.774094652111216,
+              0.5444572861494652
+            ]
+          },
+          {
+            "id": "raised/weave:arch.1/upright",
+            "cords": [
+              "arch.1",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              32.089163942722095,
+              0.48057372140633037
+            ]
+          },
+          {
+            "id": "raised/weave:arch.2/upright",
+            "cords": [
+              "arch.2",
+              "upright"
+            ],
+            "sense": -1,
+            "indices": [
+              31.9108360572779,
+              0.5194262785936696
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.9004766108846557,
         "minBetween": 0.6499642116335363,
@@ -6087,6 +8506,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 2,
         "cords": [
@@ -6185,6 +8605,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              31.78657326194115,
+              0.5789522795703754
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.2129919478853921,
+              0.5789548629957163
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              31.80131343283582,
+              0.5039533582089553
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.19868656716418087,
+              0.5039533582089553
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              31.81414909760381,
+              0.42895429748186575
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.18618185800239928,
+              0.4289520428353093
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 2.1589619023248767,
         "minBetween": 0.5337297100468045,
@@ -6231,6 +8725,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -6286,6 +8781,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              63.58075565922485,
+              0.5769739389770375
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41876868657786304,
+              0.5769746717198467
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              63.60910292174424,
+              0.5019742879166056
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3908970782557617,
+              0.5019742879166056
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              63.63385955706496,
+              0.42697459265748233
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.36650400314856313,
+              0.4269739520141638
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.7508965077816073,
         "minBetween": 0.5384507864382225,
@@ -6332,6 +8901,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -6387,6 +8957,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              127.16857514675056,
+              0.5759869980946213
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.8309296137650222,
+              0.5759871921944191
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              127.22410112564205,
+              0.5009870997413574
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.7758988743579494,
+              0.5009870997413574
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              127.27267489428664,
+              0.4259871886612674
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.7277045182469237,
+              0.4259870187735958
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.7509984599095677,
         "minBetween": 0.5396136222987787,
@@ -6433,6 +9077,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -6488,6 +9133,80 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "frame/near-seam:rim.1/inset.1",
+            "cords": [
+              "rim.1",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              254.33831720379996,
+              0.5758860197340996
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.1/inset.2",
+            "cords": [
+              "rim.1",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              1.6607755386992125,
+              0.5758858861166051
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.1",
+            "cords": [
+              "rim.2",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              254.44983684475116,
+              0.5008435254410577
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.2/inset.2",
+            "cords": [
+              "rim.2",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              1.550163155248839,
+              0.5008435254410577
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.1",
+            "cords": [
+              "rim.3",
+              "inset.1"
+            ],
+            "sense": 1,
+            "indices": [
+              254.54724378361053,
+              0.42580103419236026
+            ]
+          },
+          {
+            "id": "frame/near-seam:rim.3/inset.2",
+            "cords": [
+              "rim.3",
+              "inset.2"
+            ],
+            "sense": 1,
+            "indices": [
+              1.453384235581865,
+              0.42580117363404746
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.6608813671701715,
         "minBetween": 0.5399037085274095,
@@ -6534,6 +9253,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 1,
         "cords": [
@@ -6610,6 +9330,152 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38113614275009033,
+              0.44642921931606766
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41862494367632874,
+              0.4464292830427066
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38125000000000003,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41875000000000007,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38136392529565843,
+              0.5535707802967282
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4188751310624445,
+              0.5535707165320036
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6060689483075207,
+              0.4464296016759015
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6435577492337591,
+              0.4464296654025405
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062500000000001,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.64375,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6064311598963749,
+              0.5535703977083806
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.643942365663161,
+              0.553570333943656
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 2.1097911704726915,
         "minBetween": 0.6925236232820513,
@@ -6672,6 +9538,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -6758,6 +9625,152 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38121913155525766,
+              0.44642861903842035
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41871609531479115,
+              0.44642862372135633
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38125000000000003,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41875000000000007,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812808734441664,
+              0.5535713809538687
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187839101763795,
+              0.5535713762701744
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062009141124589,
+              0.44642864713603614
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6436978778719924,
+              0.4464286518189721
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062500000000001,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.64375,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062990938374448,
+              0.5535713528517022
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.643802130569658,
+              0.5535713481680078
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.8103466210543175,
         "minBetween": 0.6978516953227611,
@@ -6820,6 +9833,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -6906,6 +9920,152 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38124196103847946,
+              0.4464285746573628
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187411703209528,
+              0.44642857497494887
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38125000000000003,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41875000000000007,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812580393005508,
+              0.553571425342501
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41875883005142456,
+              0.5535714250249015
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062372167333198,
+              0.44642857656287904
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437364260157932,
+              0.4464285768804651
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062500000000001,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.64375,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062627838057938,
+              0.5535714234369044
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437635745566677,
+              0.553571423119305
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.8103466210543175,
         "minBetween": 0.6994152000285485,
@@ -6968,6 +10128,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -7054,6 +10215,152 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812479485297138,
+              0.4464285716388348
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187477467457512,
+              0.44642857165951644
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38125000000000003,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41875000000000007,
+              0.5
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38125205149236396,
+              0.5535714283611628
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187522532784982,
+              0.553571428340481
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062467378259383,
+              0.44642857176292466
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437465360419757,
+              0.4464285717836063
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062500000000001,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.64375,
+              0.49999999999999994
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.606253262209169,
+              0.5535714282370716
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437534639953031,
+              0.5535714282163898
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.8031619940551995,
         "minBetween": 0.6998495941662122,
@@ -7116,6 +10423,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -7204,6 +10512,200 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.380999893361866,
+              0.41964494220734266
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4184752927089348,
+              0.4196451472956527
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3811665946437114,
+              0.473214981039878
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4186583908381748,
+              0.4732150494325592
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3813334418651332,
+              0.5267850186557586
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41884164926170364,
+              0.52678495023314
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.1",
+            "cords": [
+              "body.4",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3815004352178607,
+              0.580355055053386
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.2",
+            "cords": [
+              "body.4",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4190250681901093,
+              0.5803548496956394
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6058522894442788,
+              0.41964617273720295
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6433276887913475,
+              0.41964637782551306
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6061173718104919,
+              0.47321539139596525
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6436091680049553,
+              0.4732154597886465
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.606382686244556,
+              0.5267846081200471
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6438908936411265,
+              0.5267845396974284
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.1",
+            "cords": [
+              "body.4",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6066482330513523,
+              0.5803538229069065
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.2",
+            "cords": [
+              "body.4",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6441728660236008,
+              0.58035361754916
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 2.1305046485754584,
         "minBetween": 0.6909853300156841,
@@ -7274,6 +10776,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -7366,6 +10869,200 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38118145576767165,
+              0.41964301366033585
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4186747137120328,
+              0.41964302905549766
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38122714918368655,
+              0.4732143378930327
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41872490156240977,
+              0.47321434302536847
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38127285355584084,
+              0.5267856621007116
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41877510144657926,
+              0.5267856569677606
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.1",
+            "cords": [
+              "body.4",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38131856888807547,
+              0.580356986283364
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.2",
+            "cords": [
+              "body.4",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4188253133688698,
+              0.5803569708826644
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6061410034338386,
+              0.41964310603130683
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6436342613781997,
+              0.41964312142646865
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062136634560261,
+              0.47321436868704725
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437114158347493,
+              0.473214373819383
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062863409002716,
+              0.5267856313030053
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.64378858879101,
+              0.5267856261700541
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.1",
+            "cords": [
+              "body.4",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6063590357728413,
+              0.5803568938791666
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.2",
+            "cords": [
+              "body.4",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6438657802536356,
+              0.580356878478467
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.8072606880508106,
         "minBetween": 0.6972307399994695,
@@ -7436,6 +11133,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -7528,6 +11226,200 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38123203741447353,
+              0.4196428678901225
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41873027060278245,
+              0.4196428689472306
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38124401228341703,
+              0.47321428929681997
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187434233276876,
+              0.4732142896492004
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.38125598790466886,
+              0.5267857107030673
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187565768788986,
+              0.5267857103506759
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.1",
+            "cords": [
+              "body.4",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812679642782997,
+              0.5803571321088645
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.2",
+            "cords": [
+              "body.4",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187697312564931,
+              0.5803571310516569
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062214365443267,
+              0.41964287423277097
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437196697326356,
+              0.419642875289879
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062404785490402,
+              0.47321429141110255
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437398895933107,
+              0.47321429176348295
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062595217500472,
+              0.5267857085887184
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.643760110724277,
+              0.526785708236327
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.1",
+            "cords": [
+              "body.4",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062785661474601,
+              0.5803571257656184
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.2",
+            "cords": [
+              "body.4",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437803331256535,
+              0.5803571247084107
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.8033788100491444,
         "minBetween": 0.6992499270373129,
@@ -7598,6 +11490,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [
@@ -7690,6 +11583,200 @@
             ]
           }
         ],
+        "crossingWitnesses": [
+          {
+            "id": "grid/pass-1:body.1/rail-1.1",
+            "cords": [
+              "body.1",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812454006060525,
+              0.4196428578474627
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.1/rail-1.2",
+            "cords": [
+              "body.1",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187449482066478,
+              0.41964285791676814
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.1",
+            "cords": [
+              "body.2",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812484668563536,
+              0.47321428594915604
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.2/rail-1.2",
+            "cords": [
+              "body.2",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41874831605533924,
+              0.4732142859722581
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.1",
+            "cords": [
+              "body.3",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812515331559771,
+              0.526785714050842
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.3/rail-1.2",
+            "cords": [
+              "body.3",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.41875168395820433,
+              0.5267857140277398
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.1",
+            "cords": [
+              "body.4",
+              "rail-1.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.3812545995049242,
+              0.5803571421525202
+            ]
+          },
+          {
+            "id": "grid/pass-1:body.4/rail-1.2",
+            "cords": [
+              "body.4",
+              "rail-1.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.4187550519152446,
+              0.5803571420832131
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.1",
+            "cords": [
+              "body.1",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062426862096245,
+              0.4196428582632955
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.1/rail-2.2",
+            "cords": [
+              "body.1",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437422338102198,
+              0.41964285833260095
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.1",
+            "cords": [
+              "body.2",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062475620502672,
+              0.47321428608776817
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.2/rail-2.2",
+            "cords": [
+              "body.2",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437474112492529,
+              0.47321428611087013
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.1",
+            "cords": [
+              "body.3",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062524379693407,
+              0.5267857139122287
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.3/rail-2.2",
+            "cords": [
+              "body.3",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437525887715679,
+              0.5267857138891265
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.1",
+            "cords": [
+              "body.4",
+              "rail-2.1"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6062573139668467,
+              0.5803571417366774
+            ]
+          },
+          {
+            "id": "grid/pass-2:body.4/rail-2.2",
+            "cords": [
+              "body.4",
+              "rail-2.2"
+            ],
+            "sense": 1,
+            "indices": [
+              0.6437577663771671,
+              0.5803571416673703
+            ]
+          }
+        ],
         "geometryStatus": "pass",
         "minSelf": 0.8019049691274396,
         "minBetween": 0.6998109852431564,
@@ -7760,6 +11847,7 @@
           }
         ],
         "crossingIssues": [],
+        "passages": [],
         "physicalStatus": "NEEDS_HUMAN_VALIDATION",
         "sourcePlacements": 3,
         "cords": [

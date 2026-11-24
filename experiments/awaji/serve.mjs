@@ -21,6 +21,7 @@ const sceneFiles = {
   "/scene/design.mjs":"text/javascript",
   "/scene/design-constraints.mjs":"text/javascript",
   "/scene/design-edit.mjs":"text/javascript",
+  "/scene/design-sculpt.mjs":"text/javascript",
   "/scene/design-detour.mjs":"text/javascript",
   "/scene/swept-design.json":"application/json",
   "/scene/swept-clearance.mjs":"text/javascript",

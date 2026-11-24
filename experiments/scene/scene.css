@@ -16,3 +16,17 @@ textarea {
 #scene-stats, #scene-status, #scene-help { font-size: .88rem; overflow-wrap: anywhere; }
 #scene-origin { font-size: .85rem; color:#5e5147; }
 .add-knot { margin: 8px 0; }
+.scene-stage { position: relative; }
+#sculpt-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #91264b;
+  box-shadow: 0 0 0 1px #622139;
+  pointer-events: none;
+}
+.sculpt-offset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sculpt-offset input { width: 100%; }

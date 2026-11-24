@@ -812,6 +812,33 @@ try {
   assert.match(await evaluate("document.querySelector('#translation-status').textContent"),/迂回経路で到達/);
   assert.equal(await evaluate("JSON.parse(document.querySelector('#scene-json').value).scene.instances[0].translation[0]"),16);
   await capture("design-swept-detour");
+  await call("Page.navigate",{url:origin+"/scene/?work=spatial-design"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#sculpt-span option')?.value === 'near / curve / s1'")); i++) await delay(60);
+  const beforeSculpt = await sceneHash();
+  await evaluate(`(() => {
+    const study = document.querySelector("#sculpt-study"), span = document.querySelector("#sculpt-span");
+    study.open = true;
+    span.value = "far / curve / s1";
+    span.dispatchEvent(new Event("change"));
+    document.querySelector("#sculpt-z").value = 4;
+    document.querySelector("#sculpt-form").requestSubmit();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#sculpt-status').textContent"),/変更を保留 · 指定した曲げ条件/);
+  assert.equal(await sceneHash(),beforeSculpt);
+  assert.equal(await evaluate("document.querySelector('#sculpt-marker').hidden"),false);
+  await evaluate(`(() => {
+    document.querySelector("#sculpt-z").value = 1;
+    document.querySelector("#sculpt-form").requestSubmit();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#sculpt-status').textContent"),/指定位置に到達/);
+  assert.notEqual(await sceneHash(),beforeSculpt);
+  assert.equal(await evaluate(`(() => {
+    const {scene} = JSON.parse(document.querySelector("#scene-json").value);
+    return scene.parts.find(part=>part.id === scene.instances[0].part).paths[0].segments.length === 1 &&
+      scene.parts.find(part=>part.id === scene.instances[1].part).paths[0].segments.length === 2;
+  })()`),true);
+  await call("Emulation.setDeviceMetricsOverride",{width:1200,height:1120,deviceScaleFactor:1,mobile:false});
+  await capture("design-sculpt-point");
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
@@ -823,7 +850,8 @@ try {
       "narrow crossing window diagnostics", "data-only closed bundle crossing at seam",
       "derived crossing windows and join retained after a placement and count edit",
       "guarded editing stops before replacing a declared crossing",
-      "coordinate form detects swept collision and applies a checked detour"],
+      "coordinate form detects swept collision and applies a checked detour",
+      "local curve control marks a point, preserves a shared part, and rejects a bend-limit violation"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

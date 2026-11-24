@@ -1,0 +1,507 @@
+{
+  "node": "v24.22.3",
+  "trials": {
+    "spatial": {
+      "source": "spatial-design.json",
+      "command": {
+        "instance": "far",
+        "path": "curve",
+        "segment": "s1",
+        "t": 0.5,
+        "offset": [
+          0,
+          0,
+          1
+        ]
+      },
+      "status": "applied",
+      "bounds": [
+        0,
+        1
+      ],
+      "targetError": 0,
+      "joinControlDrift": 0,
+      "before": {
+        "lanes": [
+          {
+            "id": "ribbon.1",
+            "color": "#235568",
+            "closed": false
+          },
+          {
+            "id": "ribbon.2",
+            "color": "#b58051",
+            "closed": false
+          },
+          {
+            "id": "ribbon.3",
+            "color": "#864260",
+            "closed": false
+          }
+        ],
+        "crossingIds": [],
+        "attachments": [],
+        "passages": [],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "after": {
+        "lanes": [
+          {
+            "id": "ribbon.1",
+            "color": "#235568",
+            "closed": false
+          },
+          {
+            "id": "ribbon.2",
+            "color": "#b58051",
+            "closed": false
+          },
+          {
+            "id": "ribbon.3",
+            "color": "#864260",
+            "closed": false
+          }
+        ],
+        "crossingIds": [],
+        "attachments": [],
+        "passages": [],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    },
+    "bendLimit": {
+      "source": "spatial-design.json",
+      "command": {
+        "instance": "far",
+        "path": "curve",
+        "segment": "s1",
+        "t": 0.5,
+        "offset": [
+          0,
+          0,
+          4
+        ]
+      },
+      "status": "blocked",
+      "reason": "material-constraint",
+      "documentOffered": false,
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    },
+    "crossing": {
+      "source": "spatial-crossing.json",
+      "command": {
+        "instance": "flat",
+        "path": "under",
+        "segment": "span",
+        "t": 0.25,
+        "offset": [
+          0,
+          0,
+          2
+        ]
+      },
+      "status": "applied",
+      "bounds": [
+        0,
+        0.5
+      ],
+      "targetError": 0,
+      "joinControlDrift": null,
+      "before": {
+        "lanes": [
+          {
+            "id": "north.1",
+            "color": "#a23e60",
+            "closed": false
+          },
+          {
+            "id": "north.2",
+            "color": "#c08955",
+            "closed": false
+          },
+          {
+            "id": "north.3",
+            "color": "#a23e60",
+            "closed": false
+          },
+          {
+            "id": "east.1",
+            "color": "#426f7f",
+            "closed": false
+          },
+          {
+            "id": "east.2",
+            "color": "#426f7f",
+            "closed": false
+          },
+          {
+            "id": "arch.1",
+            "color": "#ae7942",
+            "closed": false
+          },
+          {
+            "id": "arch.2",
+            "color": "#ae7942",
+            "closed": false
+          },
+          {
+            "id": "upright",
+            "color": "#497555",
+            "closed": false
+          }
+        ],
+        "crossingIds": [
+          "flat/weave:north.1/east.1",
+          "flat/weave:north.1/east.2",
+          "flat/weave:north.2/east.1",
+          "flat/weave:north.2/east.2",
+          "flat/weave:north.3/east.1",
+          "flat/weave:north.3/east.2",
+          "raised/weave:arch.1/upright",
+          "raised/weave:arch.2/upright"
+        ],
+        "attachments": [
+          {
+            "id": "pin",
+            "gap": 2.262277660168379,
+            "status": "within-range"
+          }
+        ],
+        "passages": [],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "after": {
+        "lanes": [
+          {
+            "id": "north.1",
+            "color": "#a23e60",
+            "closed": false
+          },
+          {
+            "id": "north.2",
+            "color": "#c08955",
+            "closed": false
+          },
+          {
+            "id": "north.3",
+            "color": "#a23e60",
+            "closed": false
+          },
+          {
+            "id": "east.1",
+            "color": "#426f7f",
+            "closed": false
+          },
+          {
+            "id": "east.2",
+            "color": "#426f7f",
+            "closed": false
+          },
+          {
+            "id": "arch.1",
+            "color": "#ae7942",
+            "closed": false
+          },
+          {
+            "id": "arch.2",
+            "color": "#ae7942",
+            "closed": false
+          },
+          {
+            "id": "upright",
+            "color": "#497555",
+            "closed": false
+          }
+        ],
+        "crossingIds": [
+          "flat/weave:north.1/east.1",
+          "flat/weave:north.1/east.2",
+          "flat/weave:north.2/east.1",
+          "flat/weave:north.2/east.2",
+          "flat/weave:north.3/east.1",
+          "flat/weave:north.3/east.2",
+          "raised/weave:arch.1/upright",
+          "raised/weave:arch.2/upright"
+        ],
+        "attachments": [
+          {
+            "id": "pin",
+            "gap": 2.262277660168379,
+            "status": "within-range"
+          }
+        ],
+        "passages": [],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    },
+    "lockedCrossing": {
+      "source": "spatial-crossing.json",
+      "command": {
+        "instance": "flat",
+        "path": "under",
+        "segment": "span",
+        "t": 0.5,
+        "offset": [
+          0,
+          0,
+          2
+        ]
+      },
+      "status": "blocked",
+      "reason": "locked-point",
+      "documentOffered": false,
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    },
+    "loop": {
+      "source": "../../tests/fixtures/guarded-aperture.json",
+      "command": {
+        "instance": "ring",
+        "path": "rim",
+        "segment": "s1",
+        "t": 0.5,
+        "offset": [
+          8,
+          0,
+          0
+        ]
+      },
+      "status": "applied",
+      "bounds": [
+        0,
+        1
+      ],
+      "targetError": 0,
+      "joinControlDrift": null,
+      "before": {
+        "lanes": [
+          {
+            "id": "loop",
+            "color": "#98566d",
+            "closed": true
+          },
+          {
+            "id": "tail",
+            "color": "#367a76",
+            "closed": false
+          }
+        ],
+        "crossingIds": [],
+        "attachments": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "status": "pass"
+          }
+        ],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "after": {
+        "lanes": [
+          {
+            "id": "loop",
+            "color": "#98566d",
+            "closed": true
+          },
+          {
+            "id": "tail",
+            "color": "#367a76",
+            "closed": false
+          }
+        ],
+        "crossingIds": [],
+        "attachments": [],
+        "passages": [
+          {
+            "id": "inserted",
+            "status": "pass"
+          }
+        ],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    },
+    "oversizedLoop": {
+      "source": "../../tests/fixtures/guarded-aperture.json",
+      "command": {
+        "instance": "ring",
+        "path": "rim",
+        "segment": "s1",
+        "t": 0.5,
+        "offset": [
+          25,
+          0,
+          0
+        ]
+      },
+      "status": "blocked",
+      "reason": "geometry-constraint",
+      "documentOffered": false,
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    },
+    "closedBundle": {
+      "source": "../../tests/fixtures/seam-and-crossing.json",
+      "command": {
+        "instance": "frame",
+        "path": "rim",
+        "segment": "b",
+        "t": 0.5,
+        "offset": [
+          0,
+          0,
+          2
+        ]
+      },
+      "status": "applied",
+      "bounds": [
+        0,
+        1
+      ],
+      "targetError": 0,
+      "joinControlDrift": null,
+      "before": {
+        "lanes": [
+          {
+            "id": "rim.1",
+            "color": "#af6d42",
+            "closed": true
+          },
+          {
+            "id": "rim.2",
+            "color": "#c48357",
+            "closed": true
+          },
+          {
+            "id": "rim.3",
+            "color": "#8f4f65",
+            "closed": true
+          },
+          {
+            "id": "inset.1",
+            "color": "#366c73",
+            "closed": false
+          },
+          {
+            "id": "inset.2",
+            "color": "#366c73",
+            "closed": false
+          }
+        ],
+        "crossingIds": [
+          "frame/near-seam:rim.1/inset.1",
+          "frame/near-seam:rim.1/inset.2",
+          "frame/near-seam:rim.2/inset.1",
+          "frame/near-seam:rim.2/inset.2",
+          "frame/near-seam:rim.3/inset.1",
+          "frame/near-seam:rim.3/inset.2"
+        ],
+        "attachments": [],
+        "passages": [],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "after": {
+        "lanes": [
+          {
+            "id": "rim.1",
+            "color": "#af6d42",
+            "closed": true
+          },
+          {
+            "id": "rim.2",
+            "color": "#c48357",
+            "closed": true
+          },
+          {
+            "id": "rim.3",
+            "color": "#8f4f65",
+            "closed": true
+          },
+          {
+            "id": "inset.1",
+            "color": "#366c73",
+            "closed": false
+          },
+          {
+            "id": "inset.2",
+            "color": "#366c73",
+            "closed": false
+          }
+        ],
+        "crossingIds": [
+          "frame/near-seam:rim.1/inset.1",
+          "frame/near-seam:rim.1/inset.2",
+          "frame/near-seam:rim.2/inset.1",
+          "frame/near-seam:rim.2/inset.2",
+          "frame/near-seam:rim.3/inset.1",
+          "frame/near-seam:rim.3/inset.2"
+        ],
+        "attachments": [],
+        "passages": [],
+        "geometryStatus": "pass",
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    }
+  },
+  "repeatedPoint": [
+    {
+      "total": 0.1,
+      "baked": {
+        "status": "applied",
+        "from": [
+          66.375,
+          38.625,
+          31.5
+        ]
+      },
+      "replayed": {
+        "status": "applied",
+        "from": [
+          66.375,
+          38.625,
+          31.5
+        ]
+      },
+      "anchorDrift": 0
+    },
+    {
+      "total": 0.2,
+      "baked": {
+        "status": "applied",
+        "from": [
+          72.703125,
+          41.109375,
+          30.33125
+        ]
+      },
+      "replayed": {
+        "status": "applied",
+        "from": [
+          66.375,
+          38.625,
+          31.5
+        ]
+      },
+      "anchorDrift": 6.8980621712731764
+    },
+    {
+      "total": 0.3,
+      "baked": {
+        "status": "blocked",
+        "reason": "material-constraint"
+      },
+      "replayed": {
+        "status": "applied",
+        "from": [
+          66.375,
+          38.625,
+          31.5
+        ]
+      },
+      "anchorDrift": null
+    }
+  ]
+}

@@ -4,8 +4,9 @@ import test from "node:test";
 import {compileDesign, recolorDesign} from "../experiments/scene/design.mjs";
 import {guardDesignEdit} from "../experiments/scene/design-edit.mjs";
 import {detourTranslation} from "../experiments/scene/design-detour.mjs";
-import {compileScene} from "../experiments/scene/format.mjs";
+import {compileScene, tangentAt, transformPoint, valueAt} from "../experiments/scene/format.mjs";
 import {sweptClearance} from "../experiments/scene/swept-clearance.mjs";
+import {sculptDesignPoint} from "../experiments/scene/design-sculpt.mjs";
 
 const read = relative => JSON.parse(readFileSync(new URL(relative,import.meta.url),"utf8").replace(/^\uFEFF/,""));
 const spatial = () => read("../experiments/scene/spatial-design.json");
@@ -323,4 +324,81 @@ test("the swept distance bound agrees with analytic contact times for translatin
     const clear = strand => strand.id === "a" ? strand : cord("b",radius,strand.points[0][0],diameter+0.001);
     assert.equal(sweptClearance(before.map(clear),after.map(clear)),null);
   }
+});
+
+test("a world-space curve edit reaches its target on a reversed shared part and retains the 3D join", () => {
+  const document = spatial(), before = compileDesign(document);
+  const saved = JSON.stringify(document);
+  const t = 0.37, offset = [0.3,-0.2,1];
+  const result = sculptDesignPoint(document,{instance:"far",path:"curve",segment:"s1",t,offset});
+  assert.equal(result.status,"applied");
+  assert.equal(JSON.stringify(document),saved);
+  const {scene} = result.document;
+  assert.deepEqual(scene.parts[0],document.scene.parts[0]);
+  assert.deepEqual(scene.cords,document.scene.cords);
+  const far = scene.instances[1], path = scene.parts.find(part=>part.id === far.part).paths[0];
+  const [left,right] = path.segments;
+  const point = transformPoint(left.to,far);
+  assert.ok(point.every((value,i)=>Math.abs(value-result.from[i]-offset[i]) < 1e-10));
+  const leftTangent = tangentAt(path.start,left,1).map(value=>value/t);
+  const rightTangent = tangentAt(left.to,right,0).map(value=>value/(1-t));
+  assert.ok(leftTangent.every((value,i)=>Math.abs(value-rightTangent[i]) < 1e-10));
+  assert.deepEqual(result.compiled.model.strands.map(({id,color})=>[id,color]),before.model.strands.map(({id,color})=>[id,color]));
+  const connector = design=>design.scene.parts.find(part=>part.id === "generated-joins").paths[0].segments[0];
+  for (const [i,control] of connector(result.compiled).controls.entries()) {
+    assert.ok(control.every((value,j)=>Math.abs(value-connector(before).controls[i][j]) < 1e-10));
+  }
+  assert.equal(compileDesign(JSON.parse(JSON.stringify(result.document))).report.geometryStatus,"pass");
+});
+
+test("crossing and fixation anchors bound a local edit and keep the other side of a split line exact", () => {
+  const document = crossing(), before = compileDesign(document);
+  const command = {instance:"flat",path:"under",segment:"span",t:0.25,offset:[0,0,2]};
+  const applied = sculptDesignPoint(document,command);
+  assert.equal(applied.status,"applied");
+  assert.deepEqual(applied.bounds,[0,0.5]);
+  const {scene} = applied.document;
+  const edited = scene.parts.find(part=>part.id === scene.instances[0].part);
+  const path = edited.paths.find(item=>item.id === "under");
+  assert.deepEqual(path.segments.map(({kind})=>kind),["cubic","cubic","line"]);
+  const original = document.scene.parts[0].paths.find(item=>item.id === "under");
+  for (const t of [0.5,0.67,0.83,1]) {
+    const p = valueAt(path.segments[1].to,path.segments[2],(t-0.5)*2);
+    const q = valueAt(original.start,original.segments[0],t);
+    assert.ok(p.every((value,i)=>Math.abs(value-q[i]) < 1e-10));
+  }
+  assert.equal(edited.crossings[0].under.segment,path.segments[1].id);
+  assert.equal(scene.attachments[0].b.segment,path.segments[1].id);
+  assert.equal(scene.attachments[0].b.t,1);
+  assert.equal(applied.compiled.model.attachments[0].id,before.model.attachments[0].id);
+  assert.ok(Math.abs(applied.compiled.model.attachments[0].gap-before.model.attachments[0].gap) < 1e-10);
+  assert.deepEqual(applied.compiled.model.crossings.map(({id})=>id),before.model.crossings.map(({id})=>id));
+  assert.deepEqual(sculptDesignPoint(document,{...command,t:0.5}),{status:"blocked",reason:"locked-point"});
+  const second = structuredClone(document.scene.attachments[0]);
+  second.id = "second";
+  second.a.t = 0.78;
+  second.b.t = 0.8;
+  second.gap = [0,100];
+  document.scene.attachments.push(second);
+  document.attachmentLanes.push({id:second.id,lanes:[2,2]});
+  const between = sculptDesignPoint(document,{...command,t:0.7,offset:[0,0,-0.5]});
+  assert.equal(between.status,"applied");
+  assert.deepEqual(between.bounds,[0.5,0.8]);
+  const priorGaps = compileDesign(document).model.attachments.map(({gap})=>gap);
+  assert.ok(between.compiled.model.attachments.every(({gap},i)=>Math.abs(gap-priorGaps[i]) < 1e-10));
+});
+
+test("a planar loop can change silhouette and an invalid end state leaves the original untouched", () => {
+  const document = read("./fixtures/guarded-aperture.json"), saved = JSON.stringify(document);
+  const command = {instance:"ring",path:"rim",segment:"s1",t:0.5,offset:[8,0,0]};
+  const stretched = sculptDesignPoint(document,command);
+  assert.equal(stretched.status,"applied");
+  assert.equal(stretched.compiled.report.passages[0].status,"pass");
+  assert.ok(stretched.compiled.model.strands.find(({id})=>id === "loop").closed);
+  const outside = sculptDesignPoint(document,{...command,offset:[25,0,0]});
+  assert.equal(outside.reason,"geometry-constraint");
+  assert.equal(outside.document,undefined);
+  assert.equal(JSON.stringify(document),saved);
+  const material = sculptDesignPoint(spatial(),{instance:"far",path:"curve",segment:"s1",t:0.5,offset:[0,0,4]});
+  assert.equal(material.reason,"material-constraint");
 });

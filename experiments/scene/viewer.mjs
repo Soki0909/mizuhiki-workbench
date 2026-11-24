@@ -1,10 +1,11 @@
-import {compileScene, recolorScene} from "./format.mjs";
+import {compileScene, recolorScene, transformPoint, valueAt} from "./format.mjs";
 import {makeAssembly, makeMorningGlory, makeOriginal} from "./examples.mjs";
-import {createRenderer} from "../awaji/renderer.mjs";
+import {createRenderer, projectPoint} from "../awaji/renderer.mjs";
 import {placeBeside} from "../catalog/models.mjs";
 import {compileDesign, designFormat, recolorDesign} from "./design.mjs";
 import {guardDesignEdit} from "./design-edit.mjs";
 import {detourTranslation} from "./design-detour.mjs";
+import {sculptDesignPoint} from "./design-sculpt.mjs";
 
 const studies = new Map([
   ["layered-ume", {name: "梅結びを重ねる配置試験", file: "layered-ume-study.json", view: [-15, 15]}],
@@ -25,6 +26,8 @@ const selection = byId("cord"), color = byId("cord-color"), swap = byId("swap"),
 const ranges = ["scene-azimuth","scene-elevation","scene-zoom"].map(byId);
 const translationInstance = byId("translation-instance");
 const translationInputs = ["translation-x","translation-y","translation-z"].map(byId);
+const sculptStudy = byId("sculpt-study"), sculptSpan = byId("sculpt-span"), sculptPosition = byId("sculpt-position");
+const sculptMarker = byId("sculpt-marker"), sculptStatus = byId("sculpt-status");
 const cordLabels = {
   continuous:"連続する紐",rim:"花の縁",collar:"花筒の根元",crown:"花の中心",
   gray:"図の灰線",white:"図の白線","left-arc":"左から入る経路","right-arc":"右から入る経路",cord:"紐",
@@ -48,11 +51,21 @@ async function start() {
   }
   example.append(...[...studies].map(([id, {name}]) => new Option(name, "work-" + id)), group);
   const renderer = createRenderer(canvas);
-  let current, model, sources, swapped = false;
+  let current, model, sources, swapped = false, editableSpans = [];
   let request = 0;
 
   function draw() {
-    renderer.draw(model,...ranges.map(control=>control.valueAsNumber));
+    const view = ranges.map(control=>control.valueAsNumber);
+    const frame = renderer.draw(model,...view);
+    const selected = editableSpans[sculptSpan.selectedIndex];
+    const point = sculptStudy.open && !sculptStudy.hidden && selected && transformPoint(
+      valueAt(selected.start,selected.span,sculptPosition.valueAsNumber/100),selected.placement);
+    const position = point && projectPoint(point,view.slice(0,2),frame);
+    sculptMarker.hidden = !position || position.some(value=>value <= 0 || value >= 1);
+    if (!sculptMarker.hidden) {
+      sculptMarker.style.left = 100*position[0]+"%";
+      sculptMarker.style.top = 100*(1-position[1])+"%";
+    }
     for (const control of ranges) {
       byId(control.id+"-value").textContent = control.value+(control.id === "scene-zoom" ? "×" : "°");
     }
@@ -87,6 +100,16 @@ async function start() {
     byId("scene-guard").hidden = !design;
     byId("translation-study").hidden = !design;
     byId("translation-status").textContent = "";
+    sculptStudy.hidden = !design;
+    sculptStatus.textContent = "";
+    const spanSelection = sculptSpan.value;
+    editableSpans = design ? data.scene.instances.flatMap(placement => {
+      const part = data.scene.parts.find(item=>item.id === placement.part);
+      return part.paths.flatMap(path=>path.segments.map((span,i)=>({placement,path,span,
+        start:i === 0 ? path.start : path.segments[i-1].to, id:[placement.id,path.id,span.id].join(" / ")})));
+    }) : [];
+    sculptSpan.replaceChildren(...editableSpans.map(({id})=>new Option(id,id)));
+    if (editableSpans.some(({id})=>id === spanSelection)) sculptSpan.value = spanSelection;
     if (design) {
       const previous = translationInstance.value;
       translationInstance.replaceChildren(...data.scene.instances.map(({id})=>new Option(id,id)));
@@ -234,6 +257,35 @@ async function start() {
     } catch (error) { byId("scene-edit-status").textContent = "変形エラー · "+error.message; }
   });
   translationInstance.addEventListener("change",updateTranslation);
+  function selectSculptPoint() {
+    sculptStatus.textContent = "";
+    byId("sculpt-position-value").textContent = sculptPosition.value+"%";
+    draw();
+  }
+  sculptSpan.addEventListener("change",selectSculptPoint);
+  sculptPosition.addEventListener("input",selectSculptPoint);
+  sculptStudy.addEventListener("toggle",()=>{ if (model) draw(); });
+  byId("sculpt-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    try {
+      request++;
+      const {placement,path,span} = editableSpans[sculptSpan.selectedIndex];
+      const offset = ["sculpt-x","sculpt-y","sculpt-z"].map(id=>byId(id).valueAsNumber);
+      const result = sculptDesignPoint(current,{instance:placement.id,path:path.id,segment:span.id,
+        t:sculptPosition.valueAsNumber/100,offset});
+      const reasons = {"locked-point":"固定された点に近すぎます", "invalid-structure":"構造条件",
+        "geometry-constraint":"幾何条件", "material-constraint":"指定した曲げ条件",
+        "crossing-witness-changed":"交差の向き・対応"};
+      if (result.status === "applied") {
+        load(result.document,"custom");
+        sculptStatus.textContent = "指定位置に到達 · 変更後の幾何を確認";
+        status.textContent += " · 曲線上の点を編集";
+      } else {
+        sculptStatus.textContent = result.status === "unchanged" ? "移動量が0です" :
+          "変更を保留 · "+reasons[result.reason];
+      }
+    } catch (error) { sculptStatus.textContent = "編集エラー · "+error.message; }
+  });
   byId("translation-form").addEventListener("submit",event=>{
     event.preventDefault();
     const resultNode = byId("translation-status");

@@ -17,7 +17,10 @@
   </header>
   <div class="layout">
     <section aria-label="3D表示">
-      <canvas id="scene-view" aria-label="水引構成の立体モデル" aria-describedby="scene-help"></canvas>
+      <div class="scene-stage">
+        <canvas id="scene-view" aria-label="水引構成の立体モデル" aria-describedby="scene-help"></canvas>
+        <span id="sculpt-marker" hidden aria-hidden="true"></span>
+      </div>
       <p id="scene-help">ドラッグで回転。視点はスライダーでも操作できます。</p>
     </section>
     <aside aria-label="構成と視点">
@@ -66,6 +69,22 @@
         <button id="add-knot" type="button">右隣に追加</button>
       </details>
       <p id="scene-status" role="status">構成を読み込み中</p>
+      <details id="sculpt-study" hidden>
+        <summary>曲線上の点を動かす</summary>
+        <form id="sculpt-form">
+          <label>配置と経路区間 <select id="sculpt-span"></select></label>
+          <label>区間内の位置 <output id="sculpt-position-value">50%</output>
+            <input id="sculpt-position" type="range" min="1" max="99" value="50">
+          </label>
+          <div class="sculpt-offset">
+            <label>ΔX <input id="sculpt-x" type="number" value="0" step="any" required></label>
+            <label>ΔY <input id="sculpt-y" type="number" value="0" step="any" required></label>
+            <label>ΔZ <input id="sculpt-z" type="number" value="1" step="any" required></label>
+          </div>
+          <button type="submit">指定した点を移動</button>
+          <p id="sculpt-status" role="status"></p>
+        </form>
+      </details>
     </aside>
   </div>
   <details>

@@ -1250,6 +1250,1128 @@
       }
     }
   ],
+  "leafRepeat": [
+    {
+      "rows": 1,
+      "samples": [
+        {
+          "steps": 8,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ]
+          ],
+          "visits": [
+            "1+",
+            "2-",
+            "3+",
+            "4+",
+            "5-",
+            "6+",
+            "7-",
+            "8+",
+            "9-",
+            "5+",
+            "10-",
+            "7+",
+            "11-",
+            "9+",
+            "4-",
+            "10+",
+            "6-",
+            "11+",
+            "8-",
+            "3-",
+            "2+",
+            "1-"
+          ],
+          "seedErrorPixels": 8.068607
+        },
+        {
+          "steps": 16,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ]
+          ],
+          "visits": [
+            "1+",
+            "2-",
+            "3+",
+            "4+",
+            "5-",
+            "6+",
+            "7-",
+            "8+",
+            "9-",
+            "5+",
+            "10-",
+            "7+",
+            "11-",
+            "9+",
+            "4-",
+            "10+",
+            "6-",
+            "11+",
+            "8-",
+            "3-",
+            "2+",
+            "1-"
+          ],
+          "seedErrorPixels": 8.066035
+        },
+        {
+          "steps": 32,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ]
+          ],
+          "visits": [
+            "1+",
+            "2-",
+            "3+",
+            "4+",
+            "5-",
+            "6+",
+            "7-",
+            "8+",
+            "9-",
+            "5+",
+            "10-",
+            "7+",
+            "11-",
+            "9+",
+            "4-",
+            "10+",
+            "6-",
+            "11+",
+            "8-",
+            "3-",
+            "2+",
+            "1-"
+          ],
+          "seedErrorPixels": 8.064957
+        }
+      ],
+      "bundles": [
+        {
+          "recipe": {
+            "format": "mizuhiki-bundle",
+            "version": 1,
+            "template": "leaf-row-study-1",
+            "count": 1,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#a12c4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ],
+            "fit": "grow"
+          },
+          "scale": 1,
+          "crossings": 11,
+          "routes": [
+            {
+              "id": "M1",
+              "spans": 1
+            }
+          ],
+          "minSelf": 0.49,
+          "minBetween": null
+        }
+      ]
+    },
+    {
+      "rows": 2,
+      "samples": [
+        {
+          "steps": 8,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ]
+          ],
+          "visits": [
+            "1-",
+            "2+",
+            "3-",
+            "4+",
+            "5-",
+            "6+",
+            "7+",
+            "8-",
+            "9+",
+            "10-",
+            "11+",
+            "12-",
+            "8+",
+            "13-",
+            "10+",
+            "14-",
+            "12+",
+            "7-",
+            "13+",
+            "9-",
+            "14+",
+            "11-",
+            "6-",
+            "5+",
+            "4-",
+            "3+",
+            "2-",
+            "1+"
+          ],
+          "seedErrorPixels": 8.068607
+        },
+        {
+          "steps": 16,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ]
+          ],
+          "visits": [
+            "1-",
+            "2+",
+            "3-",
+            "4+",
+            "5-",
+            "6+",
+            "7+",
+            "8-",
+            "9+",
+            "10-",
+            "11+",
+            "12-",
+            "8+",
+            "13-",
+            "10+",
+            "14-",
+            "12+",
+            "7-",
+            "13+",
+            "9-",
+            "14+",
+            "11-",
+            "6-",
+            "5+",
+            "4-",
+            "3+",
+            "2-",
+            "1+"
+          ],
+          "seedErrorPixels": 8.066035
+        },
+        {
+          "steps": 32,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ]
+          ],
+          "visits": [
+            "1-",
+            "2+",
+            "3-",
+            "4+",
+            "5-",
+            "6+",
+            "7+",
+            "8-",
+            "9+",
+            "10-",
+            "11+",
+            "12-",
+            "8+",
+            "13-",
+            "10+",
+            "14-",
+            "12+",
+            "7-",
+            "13+",
+            "9-",
+            "14+",
+            "11-",
+            "6-",
+            "5+",
+            "4-",
+            "3+",
+            "2-",
+            "1+"
+          ],
+          "seedErrorPixels": 8.064957
+        }
+      ],
+      "bundles": [
+        {
+          "recipe": {
+            "format": "mizuhiki-bundle",
+            "version": 1,
+            "template": "leaf-row-study-2",
+            "count": 1,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#a12c4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ],
+            "fit": "grow"
+          },
+          "scale": 1,
+          "crossings": 14,
+          "routes": [
+            {
+              "id": "M1",
+              "spans": 1
+            }
+          ],
+          "minSelf": 0.49,
+          "minBetween": null
+        }
+      ]
+    },
+    {
+      "rows": 3,
+      "samples": [
+        {
+          "steps": 8,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ]
+          ],
+          "visits": [
+            "1+",
+            "2-",
+            "3+",
+            "4-",
+            "5+",
+            "6-",
+            "7+",
+            "8-",
+            "9+",
+            "10+",
+            "11-",
+            "12+",
+            "13-",
+            "14+",
+            "15-",
+            "11+",
+            "16-",
+            "13+",
+            "17-",
+            "15+",
+            "10-",
+            "16+",
+            "12-",
+            "17+",
+            "14-",
+            "9-",
+            "8+",
+            "7-",
+            "6+",
+            "5-",
+            "4+",
+            "3-",
+            "2+",
+            "1-"
+          ],
+          "seedErrorPixels": 8.068607
+        },
+        {
+          "steps": 16,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ]
+          ],
+          "visits": [
+            "1+",
+            "2-",
+            "3+",
+            "4-",
+            "5+",
+            "6-",
+            "7+",
+            "8-",
+            "9+",
+            "10+",
+            "11-",
+            "12+",
+            "13-",
+            "14+",
+            "15-",
+            "11+",
+            "16-",
+            "13+",
+            "17-",
+            "15+",
+            "10-",
+            "16+",
+            "12-",
+            "17+",
+            "14-",
+            "9-",
+            "8+",
+            "7-",
+            "6+",
+            "5-",
+            "4+",
+            "3-",
+            "2+",
+            "1-"
+          ],
+          "seedErrorPixels": 8.066035
+        },
+        {
+          "steps": 32,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ]
+          ],
+          "visits": [
+            "1+",
+            "2-",
+            "3+",
+            "4-",
+            "5+",
+            "6-",
+            "7+",
+            "8-",
+            "9+",
+            "10+",
+            "11-",
+            "12+",
+            "13-",
+            "14+",
+            "15-",
+            "11+",
+            "16-",
+            "13+",
+            "17-",
+            "15+",
+            "10-",
+            "16+",
+            "12-",
+            "17+",
+            "14-",
+            "9-",
+            "8+",
+            "7-",
+            "6+",
+            "5-",
+            "4+",
+            "3-",
+            "2+",
+            "1-"
+          ],
+          "seedErrorPixels": 8.064957
+        }
+      ],
+      "bundles": [
+        {
+          "recipe": {
+            "format": "mizuhiki-bundle",
+            "version": 1,
+            "template": "leaf-row-study-3",
+            "count": 1,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#a12c4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ],
+            "fit": "grow"
+          },
+          "scale": 1,
+          "crossings": 17,
+          "routes": [
+            {
+              "id": "M1",
+              "spans": 1
+            }
+          ],
+          "minSelf": 0.489971,
+          "minBetween": null
+        }
+      ]
+    },
+    {
+      "rows": 4,
+      "samples": [
+        {
+          "steps": 8,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ]
+          ],
+          "visits": [
+            "1-",
+            "2+",
+            "3-",
+            "4+",
+            "5-",
+            "6+",
+            "7-",
+            "8+",
+            "9-",
+            "10+",
+            "11-",
+            "12+",
+            "13+",
+            "14-",
+            "15+",
+            "16-",
+            "17+",
+            "18-",
+            "14+",
+            "19-",
+            "16+",
+            "20-",
+            "18+",
+            "13-",
+            "19+",
+            "15-",
+            "20+",
+            "17-",
+            "12-",
+            "11+",
+            "10-",
+            "9+",
+            "8-",
+            "7+",
+            "6-",
+            "5+",
+            "4-",
+            "3+",
+            "2-",
+            "1+"
+          ],
+          "seedErrorPixels": 8.068607
+        },
+        {
+          "steps": 16,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ]
+          ],
+          "visits": [
+            "1-",
+            "2+",
+            "3-",
+            "4+",
+            "5-",
+            "6+",
+            "7-",
+            "8+",
+            "9-",
+            "10+",
+            "11-",
+            "12+",
+            "13+",
+            "14-",
+            "15+",
+            "16-",
+            "17+",
+            "18-",
+            "14+",
+            "19-",
+            "16+",
+            "20-",
+            "18+",
+            "13-",
+            "19+",
+            "15-",
+            "20+",
+            "17-",
+            "12-",
+            "11+",
+            "10-",
+            "9+",
+            "8-",
+            "7+",
+            "6-",
+            "5+",
+            "4-",
+            "3+",
+            "2-",
+            "1+"
+          ],
+          "seedErrorPixels": 8.066035
+        },
+        {
+          "steps": 32,
+          "stages": [
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "first"
+              },
+              {
+                "pass": 2,
+                "overBranch": "second"
+              },
+              {
+                "pass": 3,
+                "overBranch": "first"
+              }
+            ],
+            [
+              {
+                "pass": 1,
+                "overBranch": "second"
+              },
+              {
+                "pass": 2,
+                "overBranch": "first"
+              },
+              {
+                "pass": 3,
+                "overBranch": "second"
+              }
+            ]
+          ],
+          "visits": [
+            "1-",
+            "2+",
+            "3-",
+            "4+",
+            "5-",
+            "6+",
+            "7-",
+            "8+",
+            "9-",
+            "10+",
+            "11-",
+            "12+",
+            "13+",
+            "14-",
+            "15+",
+            "16-",
+            "17+",
+            "18-",
+            "14+",
+            "19-",
+            "16+",
+            "20-",
+            "18+",
+            "13-",
+            "19+",
+            "15-",
+            "20+",
+            "17-",
+            "12-",
+            "11+",
+            "10-",
+            "9+",
+            "8-",
+            "7+",
+            "6-",
+            "5+",
+            "4-",
+            "3+",
+            "2-",
+            "1+"
+          ],
+          "seedErrorPixels": 8.064957
+        }
+      ],
+      "bundles": [
+        {
+          "recipe": {
+            "format": "mizuhiki-bundle",
+            "version": 1,
+            "template": "leaf-row-study-4",
+            "count": 1,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#a12c4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ],
+            "fit": "grow"
+          },
+          "scale": 1,
+          "crossings": 20,
+          "routes": [
+            {
+              "id": "M1",
+              "spans": 1
+            }
+          ],
+          "minSelf": 0.489971,
+          "minBetween": null
+        },
+        {
+          "recipe": {
+            "format": "mizuhiki-bundle",
+            "version": 1,
+            "template": "leaf-row-study-4",
+            "count": 2,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#a12c4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ],
+            "fit": "grow"
+          },
+          "scale": 2.25,
+          "crossings": 80,
+          "routes": [
+            {
+              "id": "M1",
+              "spans": 1
+            },
+            {
+              "id": "M2",
+              "spans": 1
+            }
+          ],
+          "minSelf": 0.49,
+          "minBetween": 0.243609
+        },
+        {
+          "recipe": {
+            "format": "mizuhiki-bundle",
+            "version": 1,
+            "template": "leaf-row-study-4",
+            "count": 3,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#a12c4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ],
+            "fit": "grow"
+          },
+          "scale": 5.0625,
+          "crossings": 180,
+          "routes": [
+            {
+              "id": "M1",
+              "spans": 1
+            },
+            {
+              "id": "M2",
+              "spans": 1
+            },
+            {
+              "id": "M3",
+              "spans": 1
+            }
+          ],
+          "minSelf": 0.49,
+          "minBetween": 0.243565
+        }
+      ]
+    }
+  ],
   "leafLandmarks": [
     {
       "steps": 8,

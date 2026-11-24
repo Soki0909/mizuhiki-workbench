@@ -38,6 +38,7 @@ const sceneFiles = {
   "/tokyo/wave-cross.json":"application/json",
   "/tokyo/tamago-band.json":"application/json",
   "/tokyo/leaf-outer-arc.json":"application/json",
+  "/tokyo/leaf-repeat.mjs":"text/javascript",
   "/tokyo/tamago-support.json":"application/json",
   "/tokyo/layered-ume-study.json":"application/json",
   "/tokyo/rasen-study.json":"application/json",

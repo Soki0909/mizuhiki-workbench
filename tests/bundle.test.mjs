@@ -6,6 +6,7 @@ import {makeTamagoSupportStudy, measureTableContact} from "../experiments/tokyo/
 import {makeVisibleTassel} from "../experiments/tokyo/tassel.mjs";
 import {makeRasenStudy} from "../experiments/tokyo/rasen.mjs";
 import {makeLayeringStudy} from "../experiments/tokyo/layering.mjs";
+import {makeLeafRepeat} from "../experiments/tokyo/leaf-repeat.mjs";
 import {compileObservation} from "../experiments/catalog/observations.mjs";
 import {crossingSignature} from "../experiments/catalog/signature.mjs";
 import {productCandidate} from "../experiments/tokyo/candidates.mjs";
@@ -55,6 +56,30 @@ test("leaf fragment preserves both signed crossings with three independently siz
   const expanded = buildBundle(leaf, {...large, fit:"grow"});
   assert.ok(expanded.scale > 1);
   assert.equal(expanded.crossings.length, 162);
+});
+
+test("repeated leaf study preserves one whole cord and the Awaji landmarks across row counts", () => {
+  for (const rows of [1,2,3,4]) {
+    const {trace, stages} = makeLeafRepeat(awajiPhoto, {rows});
+    for (const steps of [8,32]) {
+      const resampled = makeLeafRepeat(awajiPhoto, {rows, steps});
+      assert.deepEqual(resampled.trace.visits, trace.visits);
+      assert.deepEqual(resampled.stages, stages);
+      assert.ok(Math.max(...resampled.seedLandmarkErrors) < 8.1);
+    }
+    assert.equal(stages.length, rows);
+    const bundle = buildBundle(trace, recipe(trace, {count:1, fit:"fixed"}));
+    assert.equal(bundle.crossings.length, 8 + rows * 3);
+    assert.deepEqual(bundle.scene.cords.map(({closed,route}) => [closed, route.length]), [[false,1]]);
+    assert.ok(bundle.minSelf > 0);
+  }
+  const {trace} = makeLeafRepeat(awajiPhoto);
+  assert.throws(() => buildBundle(trace, recipe(trace, {count:2, fit:"fixed"})), /指定条件で経路を生成できません/);
+  const parallel = buildBundle(trace, recipe(trace, {count:2, colors:["#2f6687","#b48142"]}));
+  assert.deepEqual(parallel.scene.cords.map(({id,color,route}) => [id,color,route.length]),
+    [["M1","#2f6687",1],["M2","#b48142",1]]);
+  assert.equal(parallel.crossings.length, 80);
+  assert.ok(parallel.minBetween > 0);
 });
 
 for (const [trace, groups] of [[awaji, 8], [awajiPhoto, 8], [eight, 4], [plum, 11], [clef, 1]]) {

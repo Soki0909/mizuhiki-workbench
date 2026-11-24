@@ -3,6 +3,7 @@ import {buildBundle, readRecipe, maxCount} from "./bundle.mjs";
 import {repeatHuggingBundle} from "./rasen.mjs";
 import {repeatSideBySide} from "./repeat.mjs";
 import {productCandidate} from "./candidates.mjs";
+import {makeLeafRepeat} from "./leaf-repeat.mjs";
 
 const byId = id => document.getElementById(id);
 const canvas = byId("bundle-view"), template = byId("template");
@@ -42,6 +43,8 @@ async function start() {
   const files = ["../trace.json", "../trace-awaji-photo.json", "../trace-eight.json", "hiraume-front.json", "ume-walker.json",
     "../catalog/traces/hugging-awaji.json", "clef-upper.json", "wave-cross.json", "tamago-band.json", "leaf-outer-arc.json"];
   const [inventory, cases, photoAudit, ...references] = await Promise.all([json("inventory.json"), json("cases.json"), json("product-photos.json"), ...files.map(json)]);
+  const awaji = references.find(trace => trace.id === "awaji-washilabo-01");
+  references.push(...[1,2,3,4].map(rows => makeLeafRepeat(awaji, {rows}).trace));
   const traces = new Map(references.map(trace => [trace.id, trace]));
 
   template.append(...references.map(trace => new Option(trace.name, trace.id)));

@@ -668,10 +668,31 @@ try {
   await capture("tokyo-leaf-three-groups");
   await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:false});
   assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
+  await call("Emulation.setDeviceMetricsOverride",{width:1200,height:930,deviceScaleFactor:1,mobile:false});
+  await evaluate(`
+    window.setLeafRows = (rows,count,fit) => {
+      const select = document.querySelector("#template");
+      select.value = "leaf-row-study-" + rows;
+      select.dispatchEvent(new Event("change"));
+      document.querySelector("#count").value = count;
+      document.querySelector("#fit").value = fit;
+      document.querySelector("#bundle-form").requestSubmit();
+    };
+    setLeafRows(1,1,"fixed");
+  `);
+  assert.match(await evaluate("document.querySelector('#bundle-stats').textContent"),/紐 1本 · 交差 11件/);
+  await evaluate('setLeafRows(4,2,"fixed")');
+  assert.match(await evaluate("document.querySelector('#bundle-status').textContent"),/基準の交差に対応しない交点/);
+  assert.match(await evaluate("document.querySelector('#bundle-stats').textContent"),/紐 1本 · 交差 11件/);
+  await evaluate('setLeafRows(4,2,"grow")');
+  assert.match(await evaluate("document.querySelector('#bundle-stats').textContent"),/紐 2本 · 交差 80件/);
+  assert.match(await evaluate("document.querySelector('#bundle-source').textContent"),/具体的な上下・折り返しは試作/);
+  await capture("tokyo-leaf-four-rows");
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
-    leafChecks:["independent counts, radii, gaps and color", "three-group recipe round trip", "390px layout"],
+    leafChecks:["independent counts, radii, gaps and color", "three-group recipe round trip", "390px layout",
+      "one-row source-backed Awaji seed extension", "four-row fixed rejection and parallel-cord expansion"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

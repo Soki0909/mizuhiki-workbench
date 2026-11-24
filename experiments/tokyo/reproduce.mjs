@@ -7,6 +7,7 @@ import {makeRasenStudy} from "./rasen.mjs";
 import {makeTamagoSupportStudy, measureTableContact} from "./table-support.mjs";
 import {makeVisibleTassel} from "./tassel.mjs";
 import {makeLayeringStudy} from "./layering.mjs";
+import {makeLeafRepeat} from "./leaf-repeat.mjs";
 import {repeatSideBySide} from "./repeat.mjs";
 import {crossingSignature} from "../catalog/signature.mjs";
 import {compileScene} from "../scene/format.mjs";
@@ -128,7 +129,23 @@ try {
   leafFixedError = error.message;
 }
 if (!leafFixedError) throw new Error("Expected the fixed leaf fragment at 9+9+9 to fail");
-const report = {products, leafLandmarks, leafBundles, leafFixedError, tamagoBundles, tamagoLandmarks, tamagoSupport, tableTrials, photoLandmarks, waveBundles, tassel, rasen, rasenVariants, rasenIndividualError, layeredUme, sharedPlum, node: process.version, scope: "sampled geometry, design units", cases, paired, pairedRepeatError,
+const awajiPhoto = await read("../awaji/trace-awaji-photo.json");
+const leafRepeat = [];
+for (const rows of [1,2,3,4]) {
+  const samples = [8,16,32].map(steps => {
+    const {trace, stages, seedLandmarkErrors} = makeLeafRepeat(awajiPhoto, {rows, steps});
+    return {steps, stages, visits: trace.visits, seedErrorPixels: round(Math.max(...seedLandmarkErrors))};
+  });
+  const {trace} = makeLeafRepeat(awajiPhoto, {rows});
+  const bundles = (rows === 4 ? [1,2,3] : [1]).map(count => {
+    const {recipe, scene, scale, crossings, minSelf, minBetween} =
+      buildBundle(trace, {...defaults, template:trace.id, count});
+    return {recipe, scale, crossings:crossings.length, routes:scene.cords.map(({id,route}) => ({id, spans:route.length})),
+      minSelf:round(minSelf), minBetween:round(minBetween)};
+  });
+  leafRepeat.push({rows, samples, bundles});
+}
+const report = {products, leafRepeat, leafLandmarks, leafBundles, leafFixedError, tamagoBundles, tamagoLandmarks, tamagoSupport, tableTrials, photoLandmarks, waveBundles, tassel, rasen, rasenVariants, rasenIndividualError, layeredUme, sharedPlum, node: process.version, scope: "sampled geometry, design units", cases, paired, pairedRepeatError,
   rejected: {recipe: constrained, reason: rejected},
   continuous: {recipe: awajiThree.recipe, instances: continuousScene.instances.length,
     strands: continuous.strands.length, crossings: continuous.crossings.length,

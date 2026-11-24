@@ -45,7 +45,7 @@ node tests/browser-smoke.mjs
 Get-ChildItem experiments/awaji/*.mjs,experiments/scene/*.mjs,experiments/catalog/*.mjs,experiments/tokyo/*.mjs,tests/*.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) { throw "構文チェック失敗" } }
 ```
 
-単体テスト57件、計測ログ、描画画像41枚とブラウザーログが得られる。ブラウザー検証は別のローカルポートと新規プロファイルを使用する。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。検証環境と結果は [実験結果](docs/03_findings.md) と [証拠一覧](evidence/README.md) を参照。実物制作、寸法、材質、保持は [実物検証票](docs/06_human_validation.md) に従って評価する。
+単体テスト59件、計測ログ、描画画像43枚とブラウザーログが得られる。ブラウザー検証は別のローカルポートと新規プロファイルを使用する。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。検証環境と結果は [実験結果](docs/03_findings.md) と [証拠一覧](evidence/README.md) を参照。実物制作、寸法、材質、保持は [実物検証票](docs/06_human_validation.md) に従って評価する。
 
 ## 最初に読むもの
 

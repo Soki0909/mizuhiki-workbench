@@ -688,11 +688,27 @@ try {
   assert.match(await evaluate("document.querySelector('#bundle-stats').textContent"),/紐 2本 · 交差 80件/);
   assert.match(await evaluate("document.querySelector('#bundle-source').textContent"),/具体的な上下・折り返しは試作/);
   await capture("tokyo-leaf-four-rows");
+  await call("Page.navigate", {url:origin+"/scene/?work=leaf-passage"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#scene-origin')?.textContent.includes('各段の通過')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-origin').textContent"),/各段の通過と紐の非接触を確認済み/);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/配置 1個 · 紐 1本/);
+  const leafPassageImage = await canvasHash();
+  await capture("tokyo-leaf-passage");
+  await evaluate(`(() => {
+    const select = document.querySelector("#example");
+    select.value = "work-leaf-passage-miss";
+    select.dispatchEvent(new Event("change"));
+  })()`);
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#scene-origin').textContent.includes('一部が未成立')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-origin').textContent"),/通過・隙間・曲げ条件の一部が未成立/);
+  assert.notEqual(await canvasHash(),leafPassageImage);
+  await capture("tokyo-leaf-passage-miss");
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
     leafChecks:["independent counts, radii, gaps and color", "three-group recipe round trip", "390px layout",
-      "one-row source-backed Awaji seed extension", "four-row fixed rejection and parallel-cord expansion"],
+      "one-row source-backed Awaji seed extension", "four-row fixed rejection and parallel-cord expansion",
+      "linked aperture and outside counterexample renders"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

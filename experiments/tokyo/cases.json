@@ -82,7 +82,9 @@
   "/pages/workshop": {
     "name": "東京水引ワークショップの作例",
     "finding": "淡路を起点にする葉っぱ結びの装身具と、淡路・平梅の箸置き。予約ページの右上の青・金ピアスで外側の輪の2交差を採点。葉の折り返しの連続性、金具内の端、箸置きの底面と固定が要確認。",
-    "template": "leaf-outer-arc"
+    "template": "leaf-outer-arc",
+    "study": "leaf-passage",
+    "studyLabel": "輪くぐりの幾何試験を表示"
   },
   "/products/3-6-hair-accessory-〇〇-〇〇-髪飾り-tokyo-mizuhiki-by-emi": {
     "finding": "商品説明で立体的なレース状の簪、公表サイズ13×10 cm。どの部位を測った値か、裏側の通し順、軸への固定、装着時の深さを要確認。"

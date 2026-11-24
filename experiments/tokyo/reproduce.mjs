@@ -8,6 +8,7 @@ import {makeTamagoSupportStudy, measureTableContact} from "./table-support.mjs";
 import {makeVisibleTassel} from "./tassel.mjs";
 import {makeLayeringStudy} from "./layering.mjs";
 import {makeLeafRepeat} from "./leaf-repeat.mjs";
+import {makeLeafPassageStudy} from "./leaf-passage.mjs";
 import {repeatSideBySide} from "./repeat.mjs";
 import {crossingSignature} from "../catalog/signature.mjs";
 import {compileScene} from "../scene/format.mjs";
@@ -145,13 +146,22 @@ for (const rows of [1,2,3,4]) {
   });
   leafRepeat.push({rows, samples, bundles});
 }
-const report = {products, leafRepeat, leafLandmarks, leafBundles, leafFixedError, tamagoBundles, tamagoLandmarks, tamagoSupport, tableTrials, photoLandmarks, waveBundles, tassel, rasen, rasenVariants, rasenIndividualError, layeredUme, sharedPlum, node: process.version, scope: "sampled geometry, design units", cases, paired, pairedRepeatError,
+const linkedLeaf = makeLeafPassageStudy();
+const missedLeaf = makeLeafPassageStudy({pitch:21});
+const leafPassage = [{}, {rows:2}, {rows:3}, {subdivisions:16}, {subdivisions:64},
+  {pitch:8}, {pitch:18}, {pitch:19.5}, {pitch:21}, {cordRadius:0.8}].map(options => {
+  const {scene, ...measures} = makeLeafPassageStudy(options);
+  return {options, spans:scene.cords[0].route.length, ...measures};
+});
+const report = {products, leafPassage, leafRepeat, leafLandmarks, leafBundles, leafFixedError, tamagoBundles, tamagoLandmarks, tamagoSupport, tableTrials, photoLandmarks, waveBundles, tassel, rasen, rasenVariants, rasenIndividualError, layeredUme, sharedPlum, node: process.version, scope: "sampled geometry, design units", cases, paired, pairedRepeatError,
   rejected: {recipe: constrained, reason: rejected},
   continuous: {recipe: awajiThree.recipe, instances: continuousScene.instances.length,
     strands: continuous.strands.length, crossings: continuous.crossings.length,
     minSelf: round(continuousClearance.minSelf), minBetween: round(continuousClearance.minBetween)}};
 const output = JSON.stringify(report, null, 2) + "\n";
 if (process.argv.includes("--write")) {
+  await writeFile(new URL("./leaf-passage.json", import.meta.url), JSON.stringify(linkedLeaf.scene) + "\n");
+  await writeFile(new URL("./leaf-passage-miss.json", import.meta.url), JSON.stringify(missedLeaf.scene) + "\n");
   await writeFile(new URL("./tamago-support.json", import.meta.url), JSON.stringify(tamagoScene) + "\n");
   await writeFile(new URL("./tassel-visible.json", import.meta.url), JSON.stringify(tasselScene) + "\n");
   await writeFile(new URL("./rasen-study.json", import.meta.url), JSON.stringify(rasenScene) + "\n");

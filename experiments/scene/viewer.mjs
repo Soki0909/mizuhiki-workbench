@@ -7,7 +7,9 @@ const studies = new Map([
   ["layered-ume", {name: "梅結びを重ねる配置試験", file: "layered-ume-study.json", view: [-15, 15]}],
   ["rasen-study", {name: "抱き淡路の立体反復試験", file: "rasen-study.json", view: [38, 12]}],
   ["tassel-visible", {name: "タッセルの可視経路", file: "tassel-visible.json", view: [0, 0]}],
-  ["tamago-support", {name: "Tamagoの断面配置と接地試験", file: "tamago-support.json", view: [25, -38]}]
+  ["tamago-support", {name: "Tamagoの断面配置と接地試験", file: "tamago-support.json", view: [25, -38]}],
+  ["leaf-passage", {name: "葉っぱ結びの輪くぐり試験", file: "leaf-passage.json", view: [36, 22]}],
+  ["leaf-passage-miss", {name: "葉っぱ結びの輪を外れる試験", file: "leaf-passage-miss.json", view: [36, 22]}]
 ]);
 const byId = id => document.getElementById(id);
 const canvas = byId("scene-view"), status = byId("scene-status"), example = byId("example");

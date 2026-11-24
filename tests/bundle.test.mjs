@@ -7,6 +7,7 @@ import {makeVisibleTassel} from "../experiments/tokyo/tassel.mjs";
 import {makeRasenStudy} from "../experiments/tokyo/rasen.mjs";
 import {makeLayeringStudy} from "../experiments/tokyo/layering.mjs";
 import {makeLeafRepeat} from "../experiments/tokyo/leaf-repeat.mjs";
+import {makeLeafPassageStudy, measureLoopPassage} from "../experiments/tokyo/leaf-passage.mjs";
 import {compileObservation} from "../experiments/catalog/observations.mjs";
 import {crossingSignature} from "../experiments/catalog/signature.mjs";
 import {productCandidate} from "../experiments/tokyo/candidates.mjs";
@@ -80,6 +81,43 @@ test("repeated leaf study preserves one whole cord and the Awaji landmarks acros
     [["M1","#2f6687",1],["M2","#b48142",1]]);
   assert.equal(parallel.crossings.length, 80);
   assert.ok(parallel.minBetween > 0);
+});
+
+test("leaf passage distinguishes interior threading, exterior overlap and boundary contact", () => {
+  const rim = [[-2,-2,0],[2,-2,0],[2,2,0],[-2,2,0]];
+  const radii = {loopRadius:0.2,travelerRadius:0.2};
+  const measure = points => measureLoopPassage(rim, points, [0,0,1], radii);
+  assert.deepEqual(measure([[0,0,-2],[0,0,0],[0,0,1]]).hits,
+    [{point:[0,0,0],direction:1,state:"through",gap:1.6}]);
+  assert.equal(measure([[3,0,1],[3,0,-1]]).hits[0].state, "outside");
+  assert.equal(measure([[1.9,0,1],[1.9,0,-1]]).hits[0].state, "blocked");
+  assert.deepEqual(measure([[0,-3,1],[0,0,0],[0,3,1]]).hits, []);
+  assert.throws(() => measureLoopPassage(rim.with(3,[-2,2,0.1]), [[0,0,-1],[0,0,1]], [0,0,1], radii),
+    /同一平面/);
+});
+
+test("the four successive bights form one cord with three clear directed passages", () => {
+  for (const subdivisions of [16,32,64]) {
+    const linked = makeLeafPassageStudy({subdivisions});
+    assert.equal(linked.accepted, true);
+    assert.equal(linked.scene.cords.length, 1);
+    assert.equal(linked.scene.cords[0].route.length, 7);
+    assert.deepEqual(linked.passages.map(({from,through,hits}) => [from,through,
+      hits.map(({state,direction}) => [state,direction])]), [1,2,3].map(i =>
+      ["stage-"+(i+1),"stage-"+i,[["through",-1],["outside",1]]]));
+    assert.ok(linked.minSelf > 0.55);
+  }
+  const missed = makeLeafPassageStudy({pitch:21});
+  assert.equal(missed.accepted, false);
+  assert.ok(missed.minSelf > 0);
+  assert.ok(missed.passages.every(({hits}) => hits.every(({state}) => state === "outside")));
+  const edge = makeLeafPassageStudy({pitch:19.5});
+  assert.equal(edge.accepted, false);
+  assert.ok(edge.passages.every(({hits}) => hits[0].state === "blocked" && hits[0].gap < 0));
+  const compressed = makeLeafPassageStudy({pitch:8});
+  assert.equal(compressed.accepted, false);
+  assert.ok(compressed.minSelf < 0);
+  assert.ok(compressed.passages.every(({hits}) => hits[0].state === "through"));
 });
 
 for (const [trace, groups] of [[awaji, 8], [awajiPhoto, 8], [eight, 4], [plum, 11], [clef, 1]]) {

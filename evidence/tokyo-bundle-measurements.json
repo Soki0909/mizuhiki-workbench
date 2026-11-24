@@ -1250,6 +1250,845 @@
       }
     }
   ],
+  "leafPassage": [
+    {
+      "options": {},
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -4.008106554745452,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -23.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.19996095674609
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -18.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -37.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.199960956746088
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -32.00810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -51.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.199960956746088
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.6966480509974786,
+      "maxBendRatio": 0.5784148731230204,
+      "accepted": true
+    },
+    {
+      "options": {
+        "rows": 2
+      },
+      "spans": 3,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -4.008106554745452,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -23.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.19996095674609
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.6966480509974786,
+      "maxBendRatio": 0.5784148731229561,
+      "accepted": true
+    },
+    {
+      "options": {
+        "rows": 3
+      },
+      "spans": 5,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -4.008106554745452,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -23.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.19996095674609
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -18.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -37.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.199960956746088
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.6966480509974786,
+      "maxBendRatio": 0.5784148731229701,
+      "accepted": true
+    },
+    {
+      "options": {
+        "subdivisions": 16
+      },
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -4.008106554745452,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -23.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.19996095674609
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -18.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -37.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.199960956746088
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -32.00810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -51.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.199960956746088
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.8018506965993404,
+      "maxBendRatio": 0.5019675674220238,
+      "accepted": true
+    },
+    {
+      "options": {
+        "subdivisions": 64
+      },
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -4.008106554745452,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -23.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.19996095674609
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -18.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -37.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.199960956746088
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -32.00810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 5.183770202901172
+            },
+            {
+              "point": [
+                0,
+                -51.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 13.199960956746088
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.596446075527685,
+      "maxBendRatio": 0.6012616674956434,
+      "accepted": true
+    },
+    {
+      "options": {
+        "pitch": 8
+      },
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                1.9918934452545478,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 7.199977689569193
+            },
+            {
+              "point": [
+                0,
+                -17.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 7.199977689569194
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -6.008106554745452,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 7.199977689569193
+            },
+            {
+              "point": [
+                0,
+                -25.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 7.1999776895691925
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -14.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 7.199977689569194
+            },
+            {
+              "point": [
+                0,
+                -33.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 7.1999776895691925
+            }
+          ]
+        }
+      ],
+      "minSelf": -0.8,
+      "maxBendRatio": 0.32754219481279734,
+      "accepted": false
+    },
+    {
+      "options": {
+        "pitch": 18
+      },
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -8.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 1.1837813581165748
+            },
+            {
+              "point": [
+                0,
+                -27.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 17.19994980153069
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -26.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 1.1837813581165757
+            },
+            {
+              "point": [
+                0,
+                -45.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 17.199949801530693
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -44.00810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 1.1837813581165757
+            },
+            {
+              "point": [
+                0,
+                -63.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 17.199949801530693
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.607814163183219,
+      "maxBendRatio": 0.7641362034409382,
+      "accepted": true
+    },
+    {
+      "options": {
+        "pitch": 19.5
+      },
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -9.508106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "blocked",
+              "gap": -0.31621445867764914
+            },
+            {
+              "point": [
+                0,
+                -29.491893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 18.69994561832491
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -29.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "blocked",
+              "gap": -0.31621445867764825
+            },
+            {
+              "point": [
+                0,
+                -48.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 18.69994561832491
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -48.50810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "blocked",
+              "gap": -0.31621445867764825
+            },
+            {
+              "point": [
+                0,
+                -68.49189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 18.69994561832491
+            }
+          ]
+        }
+      ],
+      "minSelf": -0.3162158078531038,
+      "maxBendRatio": 0.8118276212313207,
+      "accepted": false
+    },
+    {
+      "options": {
+        "pitch": 21
+      },
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -11.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "outside",
+              "gap": 0.2162102754718731
+            },
+            {
+              "point": [
+                0,
+                -30.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 20.199941435119136
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -32.00810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "outside",
+              "gap": 0.21621027547187222
+            },
+            {
+              "point": [
+                0,
+                -51.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 20.199941435119136
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -53.00810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "outside",
+              "gap": 0.21621027547187222
+            },
+            {
+              "point": [
+                0,
+                -72.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 20.199941435119136
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.21620744147654913,
+      "maxBendRatio": 0.8374224170468204,
+      "accepted": false
+    },
+    {
+      "options": {
+        "cordRadius": 0.8
+      },
+      "spans": 7,
+      "passages": [
+        {
+          "from": "stage-2",
+          "through": "stage-1",
+          "area": 302.8843438228467,
+          "hits": [
+            {
+              "point": [
+                0,
+                -4.008106554745452,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 4.383770202901173
+            },
+            {
+              "point": [
+                0,
+                -23.991893445254547,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 12.399960956746089
+            }
+          ]
+        },
+        {
+          "from": "stage-3",
+          "through": "stage-2",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -18.008106554745453,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 4.383770202901173
+            },
+            {
+              "point": [
+                0,
+                -37.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 12.399960956746087
+            }
+          ]
+        },
+        {
+          "from": "stage-4",
+          "through": "stage-3",
+          "area": 302.88434382284674,
+          "hits": [
+            {
+              "point": [
+                0,
+                -32.00810655474545,
+                0
+              ],
+              "direction": -1,
+              "state": "through",
+              "gap": 4.383770202901173
+            },
+            {
+              "point": [
+                0,
+                -51.99189344525455,
+                0
+              ],
+              "direction": 1,
+              "state": "outside",
+              "gap": 12.399960956746087
+            }
+          ]
+        }
+      ],
+      "minSelf": 0.8301957804991149,
+      "maxBendRatio": 1.1568297462460408,
+      "accepted": false
+    }
+  ],
   "leafRepeat": [
     {
       "rows": 1,

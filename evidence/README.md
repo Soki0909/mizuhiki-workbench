@@ -49,3 +49,4 @@
 - [Tamagoの帯](tokyo-tamago-band.png) と [断面配置](tokyo-tamago-support.png) はT11の描画証拠。実物の土台と試験の範囲は[記録](../docs/11_tokyo_mizuhiki.md#t11-sushiシリーズの比較と公表寸法の接地試験)。
 - [葉っぱ結びの3束](tokyo-leaf-three-groups.png) はT12で設定を保存して開き直した画面。採点誤差・3束の計測・固定寸法の負例は [計測JSON](tokyo-bundle-measurements.json) の `leafLandmarks`、`leafBundles`、`leafFixedError`。
 - [淡路を起点にした4段の試作](tokyo-leaf-four-rows.png) はT13で2本へ増やした画面。1〜4段の通過列と採点誤差は [計測JSON](tokyo-bundle-measurements.json) の `leafRepeat`。
+- T14 の [輪をくぐる配置](tokyo-leaf-passage.png) と [輪を外れる配置](tokyo-leaf-passage-miss.png)。通過点と隙間、衝突と曲げの負例は [計測JSON](tokyo-bundle-measurements.json) の `leafPassage`。

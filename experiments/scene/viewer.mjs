@@ -4,6 +4,7 @@ import {createRenderer} from "../awaji/renderer.mjs";
 import {placeBeside} from "../catalog/models.mjs";
 import {compileDesign, designFormat, recolorDesign} from "./design.mjs";
 import {guardDesignEdit} from "./design-edit.mjs";
+import {detourTranslation} from "./design-detour.mjs";
 
 const studies = new Map([
   ["layered-ume", {name: "梅結びを重ねる配置試験", file: "layered-ume-study.json", view: [-15, 15]}],
@@ -15,12 +16,15 @@ const studies = new Map([
   ["spatial-design", {name: "自由設計の試験 · 空間経路と束", file: "spatial-design.json", directory: "./", view: [25, 18]}],
   ["spatial-crossing", {name: "自由設計の試験 · 交差と固定点", file: "spatial-crossing.json", directory: "./", view: [22, 26]}],
   ["derived-design", {name: "自由設計の試験 · 交差と接続の自動計算", file: "derived-design.json", directory: "./", view: [20, 30]}],
-  ["guarded-design", {name: "自由設計の試験 · 交差を追跡する変形", file: "guarded-design.json", directory: "./", view: [15, 28]}]
+  ["guarded-design", {name: "自由設計の試験 · 交差を追跡する変形", file: "guarded-design.json", directory: "./", view: [15, 28]}],
+  ["swept-design", {name: "自由設計の試験 · 移動中の衝突と迂回", file: "swept-design.json", directory: "./", view: [19, 16]}]
 ]);
 const byId = id => document.getElementById(id);
 const canvas = byId("scene-view"), status = byId("scene-status"), example = byId("example");
 const selection = byId("cord"), color = byId("cord-color"), swap = byId("swap"), editor = byId("scene-json");
 const ranges = ["scene-azimuth","scene-elevation","scene-zoom"].map(byId);
+const translationInstance = byId("translation-instance");
+const translationInputs = ["translation-x","translation-y","translation-z"].map(byId);
 const cordLabels = {
   continuous:"連続する紐",rim:"花の縁",collar:"花筒の根元",crown:"花の中心",
   gray:"図の灰線",white:"図の白線","left-arc":"左から入る経路","right-arc":"右から入る経路",cord:"紐",
@@ -69,6 +73,11 @@ async function start() {
     byId("scene-edit-status").textContent = "";
   }
 
+  function updateTranslation() {
+    const instance = current.scene.instances.find(item=>item.id === translationInstance.value);
+    translationInputs.forEach((input,i)=>{ input.value = instance.translation[i]; });
+  }
+
   function load(data,kind) {
     const design = data?.format === designFormat ? compileDesign(data) : null;
     const scene = design?.scene ?? data;
@@ -76,6 +85,14 @@ async function start() {
     renderer.setGeometry(compiled);
     current = data;
     byId("scene-guard").hidden = !design;
+    byId("translation-study").hidden = !design;
+    byId("translation-status").textContent = "";
+    if (design) {
+      const previous = translationInstance.value;
+      translationInstance.replaceChildren(...data.scene.instances.map(({id})=>new Option(id,id)));
+      if (data.scene.instances.some(({id})=>id === previous)) translationInstance.value = previous;
+      updateTranslation();
+    }
     model = compiled;
     sources = design?.sources;
     example.value = kind;
@@ -215,6 +232,34 @@ async function start() {
       byId("scene-edit-status").textContent = message;
       status.textContent += " · " + message;
     } catch (error) { byId("scene-edit-status").textContent = "変形エラー · "+error.message; }
+  });
+  translationInstance.addEventListener("change",updateTranslation);
+  byId("translation-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    const resultNode = byId("translation-status");
+    const instance = translationInstance.value, target = translationInputs.map(input=>input.valueAsNumber);
+    let message;
+    try {
+      request++;
+      if (event.submitter?.id === "try-detour") {
+        const axis = [0,0,0];
+        axis[Number(byId("detour-axis").value)] = 1;
+        const result = detourTranslation(current,{instance,target,axis,maxOffset:byId("detour-limit").valueAsNumber});
+        if (result.document) load(result.document,"custom");
+        message = result.status === "detour" ? `迂回経路で到達 · 中間位置 ${JSON.stringify(result.path.slice(1,-1))}` :
+          result.status === "direct" ? "直線で到達" : result.status === "unsupported-motion" ?
+          "この変形は紐間の連続検査の対象外です" : "指定範囲で迂回経路を確認できません";
+      } else {
+        const proposed = structuredClone(current);
+        proposed.scene.instances.find(item=>item.id === instance).translation = target;
+        const result = guardDesignEdit(current,proposed);
+        message = result.blocked ? `直線移動は ${(result.fraction*100).toFixed(1)}% で停止 · ${result.trigger.id ?? "幾何条件"}` :
+          result.motionMode !== "sampled" ? "直線移動の紐間を連続検査で確認" : "直線移動の標本を確認";
+        if (!result.blocked) load(result.document,"custom");
+      }
+      resultNode.textContent = message;
+      status.textContent = message;
+    } catch (error) { resultNode.textContent = "移動エラー · "+error.message; }
   });
   byId("scene-load").addEventListener("change",async event=>{
     const input = event.currentTarget, file = input.files[0];

@@ -191,7 +191,9 @@ export function compileDesign(document, {subdivisions = 32} = {}) {
   const {scene,resolved} = resolveJoins(document.scene,document.joins);
   const base = compileScene(scene,{subdivisions,includeAnchorSamples:true});
   const {model,sources,crossingIssues,crossingSearches,crossingWitnesses} = bundleStrands(base,document.bundles,document);
-  return {scene,model,report:{subdivisions,joins:resolved,crossingSearches,crossingWitnesses,
+  const chordBounds = Object.fromEntries(model.strands.map(({id}) =>
+    [id,id === sources.get(id) ? base.anchorSamples.chordBounds.get(id) : null]));
+  return {scene,model,report:{subdivisions,joins:resolved,chordBounds,crossingSearches,crossingWitnesses,
     ...evaluate(model,scene,sources,crossingIssues,document)},sources};
 }
 

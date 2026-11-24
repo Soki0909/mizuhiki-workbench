@@ -31,7 +31,7 @@ try {
     try {
       port = (await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0].trim();
     } catch(error) {
-      if (error.code !== "ENOENT") throw error;
+      if (error.code !== "ENOENT" && error.code !== "EBUSY") throw error;
       if (browser.exitCode !== null) throw new Error("Chromium exited during startup");
       await delay(100);
     }
@@ -799,6 +799,19 @@ try {
   assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/変更量 40\.0%で停止 · 交差候補が複数/);
   assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/紐 3本 · 指定交差 2件/);
   await capture("design-guarded-crossing");
+  await call("Page.navigate", {url:origin+"/scene/?work=swept-design"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#translation-instance option')?.value === 'moving'")); i++) await delay(60);
+  await evaluate(`(() => {
+    document.querySelector("#translation-study").open = true;
+    document.querySelector("#translation-x").value = 16;
+    document.querySelector("#translation-form").requestSubmit();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#translation-status').textContent"),/直線移動は 1\.3% で停止 · moving\/obstacle/);
+  assert.equal(await evaluate("JSON.parse(document.querySelector('#scene-json').value).scene.instances[0].translation[0]"),0);
+  await evaluate("document.querySelector('#try-detour').click()");
+  assert.match(await evaluate("document.querySelector('#translation-status').textContent"),/迂回経路で到達/);
+  assert.equal(await evaluate("JSON.parse(document.querySelector('#scene-json').value).scene.instances[0].translation[0]"),16);
+  await capture("design-swept-detour");
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
@@ -809,7 +822,8 @@ try {
       "unknown closed orbit and vertical bundle imported from data", "multi-axis crossings and attachment lane",
       "narrow crossing window diagnostics", "data-only closed bundle crossing at seam",
       "derived crossing windows and join retained after a placement and count edit",
-      "guarded editing stops before replacing a declared crossing"],
+      "guarded editing stops before replacing a declared crossing",
+      "coordinate form detects swept collision and applies a checked detour"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

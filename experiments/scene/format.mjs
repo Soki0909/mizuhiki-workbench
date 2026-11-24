@@ -72,6 +72,21 @@ function sample(path,instance,subdivisions) {
   return points;
 }
 
+function chordBound(path,scale,subdivisions) {
+  let maximum = 0, start = path.start;
+  for (const segment of path.segments) {
+    if (segment.kind === "cubic") {
+      const [a,b] = segment.controls;
+      const first = add(sub(start,a),sub(b,a)), last = add(sub(a,b),sub(segment.to,b));
+      // The second derivative is linear; the maximum of its norm is at an endpoint.
+      const bound = 6*scale*Math.max(Math.hypot(...first),Math.hypot(...last))/(8*subdivisions**2);
+      maximum = Math.max(maximum,bound);
+    }
+    start = segment.to;
+  }
+  return maximum;
+}
+
 function anchor(paths,ref,id) {
   const span = paths.get(ref?.path)?.spans.get(ref?.segment);
   if (!span || !Number.isFinite(ref.t) || ref.t<0 || ref.t>1) fail("Invalid crossing segment/parameter: "+id);
@@ -132,12 +147,14 @@ export function compileScene(scene,{subdivisions = 16, includeAnchorSamples = fa
   };
   const owners = new Map();
   const sampleOffsets = new Map();
+  const chordBounds = new Map();
   const strands = [];
   for (const [id,cord] of index(scene.cords,"cords")) {
     if (!(cord.radius>0) || !Number.isFinite(cord.radius) || typeof cord.color !== "string" ||
         !/^#[a-f\d]{6}$/i.test(cord.color) || typeof cord.closed !== "boolean" ||
         !Array.isArray(cord.route) || cord.route.length === 0) fail("Invalid cord: "+id);
     const points = [];
+    let maximum = 0, seamError = 0;
     for (const item of cord.route) {
       const {key,record} = resolve(item);
       if (owners.has(key)) fail("Path already has a cord: "+key);
@@ -146,6 +163,8 @@ export function compileScene(scene,{subdivisions = 16, includeAnchorSamples = fa
       if (item.reverse) next.reverse();
       if (points.length && distance(points.at(-1),next[0]) > epsilon) fail("Disconnected route: "+id+" at "+key);
       if (includeAnchorSamples) {
+        maximum = Math.max(maximum,chordBound(record.path,record.instance.scale,subdivisions));
+        if (points.length) seamError = Math.max(seamError,distance(points.at(-1),next[0]));
         const spans = new Map();
         let offset = 0;
         for (const segment of record.path.segments) {
@@ -162,6 +181,10 @@ export function compileScene(scene,{subdivisions = 16, includeAnchorSamples = fa
     const close = distance(points[0],points.at(-1)) <= epsilon;
     if (cord.closed !== close) fail("Open/closed endpoints disagree: "+id);
     if (cord.closed && points.length < 4) fail("Too few closed samples: "+id);
+    if (includeAnchorSamples) {
+      if (cord.closed) seamError = Math.max(seamError,distance(points.at(-1),points[0]));
+      chordBounds.set(id,maximum+seamError);
+    }
     if (cord.closed) points[points.length-1] = points[0];
     for (let i = 1; i < points.length; i++) {
       if (!vector(points[i]) || distance(points[i-1],points[i])<=epsilon) fail("Degenerate samples: "+id);
@@ -185,7 +208,7 @@ export function compileScene(scene,{subdivisions = 16, includeAnchorSamples = fa
     };
   }
 
-  const anchorSamples = {crossings:new Map(),attachments:new Map()};
+  const anchorSamples = {crossings:new Map(),attachments:new Map(),chordBounds};
   function crossing(id,axis,over,under) {
     const above = location(over), below = location(under);
     const depth = crossingDepth(id,axis,above,below);

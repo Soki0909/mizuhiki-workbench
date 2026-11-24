@@ -3,7 +3,9 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import {compileDesign, recolorDesign} from "../experiments/scene/design.mjs";
 import {guardDesignEdit} from "../experiments/scene/design-edit.mjs";
+import {detourTranslation} from "../experiments/scene/design-detour.mjs";
 import {compileScene} from "../experiments/scene/format.mjs";
+import {sweptClearance} from "../experiments/scene/swept-clearance.mjs";
 
 const read = relative => JSON.parse(readFileSync(new URL(relative,import.meta.url),"utf8").replace(/^\uFEFF/,""));
 const spatial = () => read("../experiments/scene/spatial-design.json");
@@ -207,9 +209,11 @@ test("guarded motion preserves a directed passage and respects a separately auth
   target.scene.instances[1].translation[0] = 20;
   assert.equal(compileDesign(before).report.passages[0].status,"pass");
   assert.equal(compileDesign(target).report.passages[0].status,"issues");
+  const sampled = guardDesignEdit(before,target,{continuous:false});
   const result = guardDesignEdit(before,target);
-  assert.ok(result.fraction > 0.74 && result.fraction < 0.77);
-  assert.equal(result.blocked.reason,"passage-constraint");
+  assert.ok(result.fraction > 0.74 && result.fraction <= sampled.fraction);
+  assert.equal(sampled.blocked.reason,"passage-constraint");
+  assert.equal(result.blocked.reason,"inter-cord-clearance-unresolved");
   assert.equal(result.compiled.report.passages[0].status,"pass");
   const fixed = structuredClone(before);
   fixed.scene.attachments = [{id:"tether",kind:"contact",
@@ -221,4 +225,102 @@ test("guarded motion preserves a directed passage and respects a separately auth
   assert.equal(constrained.blocked.reason,"attachment-constraint");
   assert.equal(constrained.blocked.id,"tether");
   assert.ok(constrained.fraction > 0.09 && constrained.fraction < 0.11);
+});
+
+test("affine swept clearance catches a collision absent from all sixteen static edit samples", () => {
+  const before = read("../experiments/scene/swept-design.json");
+  const target = structuredClone(before);
+  target.scene.instances[0].translation = [16,0,0];
+  const sampled = guardDesignEdit(before,target,{continuous:false});
+  assert.equal(sampled.fraction,1);
+  const checked = guardDesignEdit(before,target);
+  assert.equal(checked.motionMode,"affine-inter-cord");
+  assert.equal(checked.trigger.reason,"inter-cord-clearance-unresolved");
+  assert.equal(checked.trigger.id,"moving/obstacle");
+  assert.ok(checked.fraction < 0.21/16 && checked.fraction > 0.20/16);
+  assert.ok(checked.trigger.interval[0] <= 0.21/16 && checked.trigger.interval[1] >= 0.21/16);
+});
+
+test("a bounded dogleg keeps the exact target and can find the other side of two obstacles", () => {
+  const before = read("../experiments/scene/swept-design.json");
+  const options = {instance:"moving",target:[16,0,0],axis:[0,0,1],maxOffset:1};
+  const straightObstruction = detourTranslation(before,options);
+  assert.equal(straightObstruction.status,"detour");
+  assert.deepEqual(straightObstruction.path,[[0,0,0],[0,0,0.25],[16,0,0.25],[16,0,0]]);
+  assert.equal(detourTranslation(before,{...options,maxOffset:0.12}).status,"unresolved");
+  before.scene.instances.push({...before.scene.instances[1],id:"upper",translation:[0.45,0,0.4]});
+  before.scene.cords.push({...before.scene.cords[1],id:"upper",route:[{instance:"upper",path:"span"}]});
+  const otherSide = detourTranslation(before,options);
+  assert.equal(otherSide.status,"detour");
+  assert.ok(otherSide.attempts[0].blocked);
+  assert.equal(otherSide.attempts[1].offset,-0.25);
+  assert.deepEqual(otherSide.document.scene.instances.map(item=>item.translation),
+    [[16,0,0],[0.45,0,0],[0.45,0,0.4]]);
+});
+
+test("moving a generated connector uses an exact affine path or a conservative handle envelope", () => {
+  const before = read("./fixtures/swept-join.json");
+  const target = structuredClone(before);
+  target.scene.instances[0].translation[0] = 9;
+  target.scene.instances[1].translation[0] = 17;
+  assert.equal(guardDesignEdit(before,target,{continuous:false}).fraction,1);
+  const bounded = guardDesignEdit(before,target);
+  assert.equal(bounded.motionMode,"bounded-join-inter-cord");
+  assert.equal(bounded.trigger.id,"curve/bar");
+  assert.equal(bounded.trigger.temporalDeviation,0.0625);
+  assert.equal(bounded.trigger.contactAt,null);
+  assert.ok(bounded.fraction > 0.014 && bounded.fraction < 0.015);
+  before.joins[0].handle = target.joins[0].handle = 2;
+  const affine = guardDesignEdit(before,target);
+  assert.equal(affine.motionMode,"affine-inter-cord");
+  assert.equal(affine.trigger.temporalDeviation,0);
+  assert.ok(affine.fraction > 0.014 && affine.fraction < 0.015);
+  const bundle = spatial(), edit = structuredClone(bundle);
+  edit.scene.instances[1].translation[0] += 0.01;
+  const nonRigid = guardDesignEdit(bundle,edit);
+  assert.equal(nonRigid.motionMode,"sampled");
+  assert.equal(nonRigid.fraction,1);
+  const unsupported = detourTranslation(bundle,{instance:edit.scene.instances[1].id,
+    target:edit.scene.instances[1].translation,axis:[0,0,1],maxOffset:1});
+  assert.equal(unsupported.status,"unsupported-motion");
+  assert.equal(unsupported.document,undefined);
+  const translated = structuredClone(bundle);
+  for (const item of translated.scene.instances) item.translation[0] += 1;
+  const rigid = guardDesignEdit(bundle,translated);
+  assert.equal(rigid.motionMode,"affine-inter-cord");
+  assert.equal(rigid.fraction,1);
+});
+
+test("a cubic chord error bound catches an analytic curve contact missed by every coarse polyline", () => {
+  const before = read("./fixtures/swept-curve.json");
+  const target = structuredClone(before);
+  target.scene.instances[1].translation[2] = 2;
+  const coarse = compileDesign(before,{subdivisions:8}).report.chordBounds.curve;
+  const fine = compileDesign(before,{subdivisions:32}).report.chordBounds.curve;
+  assert.equal(coarse/fine,16);
+  assert.equal(guardDesignEdit(before,target,{subdivisions:8,continuous:false}).fraction,1);
+  const bounded = guardDesignEdit(before,target,{subdivisions:8});
+  assert.ok(bounded.fraction > 0.35 && bounded.fraction < 0.475);
+  assert.equal(bounded.trigger.temporalDeviation,0);
+  assert.equal(bounded.trigger.deviation,coarse);
+  assert.equal(bounded.trigger.contactAt,null);
+});
+
+test("the swept distance bound agrees with analytic contact times for translating parallel cords", () => {
+  const cord = (id,radius,x,z)=>({id,radius,points:[[x,-1,z],[x,1,z]]});
+  for (let i = 1; i <= 64; i++) {
+    const radius = 0.1+i/256, diameter = 2*radius;
+    const speed = 5+i/8, initial = 0.5+i/16;
+    const lateral = diameter*((i*31)%61)/64;
+    const firstContact = (initial-Math.sqrt(diameter**2-lateral**2))/speed;
+    const before = [cord("a",radius,0,0),cord("b",radius,initial,lateral)];
+    const after = [cord("a",radius,speed/2,0),cord("b",radius,initial-speed/2,lateral)];
+    for (const [start,end] of [[before,after],[[...before].reverse(),[...after].reverse()]]) {
+      const result = sweptClearance(start,end);
+      assert.ok(result && result.interval[0] <= firstContact && firstContact-result.interval[0] < 0.00025,
+        `case ${i}, expected contact at ${firstContact}, interval ${result?.interval}`);
+    }
+    const clear = strand => strand.id === "a" ? strand : cord("b",radius,strand.points[0][0],diameter+0.001);
+    assert.equal(sweptClearance(before.map(clear),after.map(clear)),null);
+  }
 });

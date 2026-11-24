@@ -76,6 +76,22 @@
     <button id="scene-guard" type="button" hidden>構造を調べながら変形</button>
     <p id="scene-edit-status" role="status"></p>
   </details>
+  <details id="translation-study" hidden>
+    <summary>配置を移動する実験</summary>
+    <form id="translation-form">
+      <label>配置 <select id="translation-instance"></select></label>
+      <div>
+        <label>X <input id="translation-x" type="number" step="any" required></label>
+        <label>Y <input id="translation-y" type="number" step="any" required></label>
+        <label>Z <input id="translation-z" type="number" step="any" required></label>
+      </div>
+      <button type="submit">直線移動を検査</button>
+      <label>迂回軸 <select id="detour-axis"><option value="2">Z</option><option value="0">X</option><option value="1">Y</option></select></label>
+      <label>迂回の上限 <input id="detour-limit" type="number" value="1" min="0.001" step="any" required></label>
+      <button type="submit" id="try-detour">迂回を探す</button>
+      <p id="translation-status" role="status"></p>
+    </form>
+  </details>
   <footer>構造検証用 · 実物制作は未実施</footer>
 </main>
 </body>

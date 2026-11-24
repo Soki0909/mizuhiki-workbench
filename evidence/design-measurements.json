@@ -12,6 +12,11 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -81,6 +86,11 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -150,6 +160,11 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -219,6 +234,11 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -290,6 +310,13 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null,
+          "ribbon.4": null,
+          "ribbon.5": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -387,6 +414,13 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null,
+          "ribbon.4": null,
+          "ribbon.5": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -484,6 +518,13 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null,
+          "ribbon.4": null,
+          "ribbon.5": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -581,6 +622,13 @@
             "handle": 16
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null,
+          "ribbon.4": null,
+          "ribbon.5": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -680,6 +728,11 @@
             "handle": 8
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -749,6 +802,11 @@
             "handle": 8
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -818,6 +876,11 @@
             "handle": 8
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "issues",
@@ -887,6 +950,11 @@
             "handle": 8
           }
         ],
+        "chordBounds": {
+          "ribbon.1": null,
+          "ribbon.2": null,
+          "ribbon.3": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "issues",
@@ -951,6 +1019,11 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "rim-loop": 0.0973432483935712,
+          "stem-line.1": null,
+          "stem-line.2": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -1013,6 +1086,11 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "rim-loop": 0.0243358120983928,
+          "stem-line.1": null,
+          "stem-line.2": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -1075,6 +1153,11 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "rim-loop": 0.0060839530245982,
+          "stem-line.1": null,
+          "stem-line.2": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -1137,6 +1220,11 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "rim-loop": 0.00152098825614955,
+          "stem-line.1": null,
+          "stem-line.2": null
+        },
         "crossingSearches": [],
         "crossingWitnesses": [],
         "geometryStatus": "pass",
@@ -1201,6 +1289,16 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -1478,6 +1576,16 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -1755,6 +1863,16 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -2032,6 +2150,16 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -2311,6 +2439,18 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "arch.3": null,
+          "arch.4": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -2640,6 +2780,18 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "arch.3": null,
+          "arch.4": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -2969,6 +3121,18 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "arch.3": null,
+          "arch.4": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -3298,6 +3462,18 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "arch.3": null,
+          "arch.4": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -3629,6 +3805,16 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -3871,6 +4057,16 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -4113,6 +4309,16 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -4355,6 +4561,16 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -4599,6 +4815,16 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -4865,6 +5091,16 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -5131,6 +5367,16 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -5397,6 +5643,16 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -5665,6 +5921,16 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -5942,6 +6208,16 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -6219,6 +6495,16 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -6496,6 +6782,16 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -6775,6 +7071,13 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -6951,6 +7254,13 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -7127,6 +7437,13 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -7303,6 +7620,13 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -7481,6 +7805,16 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -7758,6 +8092,16 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -8035,6 +8379,16 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -8312,6 +8666,16 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "north.1": null,
+          "north.2": null,
+          "north.3": null,
+          "east.1": null,
+          "east.2": null,
+          "arch.1": null,
+          "arch.2": null,
+          "upright": 0
+        },
         "crossingSearches": [
           {
             "id": "flat/weave",
@@ -8591,6 +8955,13 @@
       {
         "subdivisions": 8,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -8767,6 +9138,13 @@
       {
         "subdivisions": 16,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -8943,6 +9321,13 @@
       {
         "subdivisions": 32,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -9119,6 +9504,13 @@
       {
         "subdivisions": 64,
         "joins": [],
+        "chordBounds": {
+          "rim.1": null,
+          "rim.2": null,
+          "rim.3": null,
+          "inset.1": null,
+          "inset.2": null
+        },
         "crossingSearches": [
           {
             "id": "frame/near-seam",
@@ -9304,6 +9696,15 @@
             "handle": 8.774964387392123
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",
@@ -9599,6 +10000,15 @@
             "handle": 8.774964387392123
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",
@@ -9894,6 +10304,15 @@
             "handle": 8.774964387392123
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",
@@ -10189,6 +10608,15 @@
             "handle": 8.774964387392123
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",
@@ -10486,6 +10914,16 @@
             "handle": 11.897712198383166
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "body.4": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",
@@ -10843,6 +11281,16 @@
             "handle": 11.897712198383166
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "body.4": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",
@@ -11200,6 +11648,16 @@
             "handle": 11.897712198383166
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "body.4": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",
@@ -11557,6 +12015,16 @@
             "handle": 11.897712198383166
           }
         ],
+        "chordBounds": {
+          "body.1": null,
+          "body.2": null,
+          "body.3": null,
+          "body.4": null,
+          "rail-1.1": null,
+          "rail-1.2": null,
+          "rail-2.1": null,
+          "rail-2.2": null
+        },
         "crossingSearches": [
           {
             "id": "grid/pass-1",

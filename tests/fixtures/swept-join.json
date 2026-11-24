@@ -1,0 +1,174 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene",
+    "version": 1,
+    "units": "mm",
+    "parts": [
+      {
+        "id": "base",
+        "paths": [
+          {
+            "id": "span",
+            "start": [
+              0,
+              -8,
+              0
+            ],
+            "segments": [
+              {
+                "id": "line",
+                "kind": "line",
+                "to": [
+                  0,
+                  -3,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": []
+      },
+      {
+        "id": "tip",
+        "paths": [
+          {
+            "id": "span",
+            "start": [
+              0,
+              3,
+              0
+            ],
+            "segments": [
+              {
+                "id": "line",
+                "kind": "line",
+                "to": [
+                  0,
+                  8,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": []
+      },
+      {
+        "id": "bar",
+        "paths": [
+          {
+            "id": "span",
+            "start": [
+              0,
+              -0.7,
+              0
+            ],
+            "segments": [
+              {
+                "id": "line",
+                "kind": "line",
+                "to": [
+                  0,
+                  0.7,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": []
+      }
+    ],
+    "instances": [
+      {
+        "id": "base",
+        "part": "base",
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      },
+      {
+        "id": "tip",
+        "part": "tip",
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      },
+      {
+        "id": "bar",
+        "part": "bar",
+        "translation": [
+          0.45,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      }
+    ],
+    "cords": [
+      {
+        "id": "curve",
+        "radius": 0.12,
+        "color": "#ad5e78",
+        "closed": false,
+        "route": [
+          {
+            "instance": "base",
+            "path": "span"
+          },
+          {
+            "instance": "tip",
+            "path": "span"
+          }
+        ]
+      },
+      {
+        "id": "bar",
+        "radius": 0.12,
+        "color": "#388284",
+        "closed": false,
+        "route": [
+          {
+            "instance": "bar",
+            "path": "span"
+          }
+        ]
+      }
+    ],
+    "crossings": []
+  },
+  "joins": [
+    {
+      "id": "bridge",
+      "cord": "curve",
+      "after": 0
+    }
+  ]
+}

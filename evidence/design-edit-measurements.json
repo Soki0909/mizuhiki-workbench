@@ -70,7 +70,13 @@
           "reason": "crossing-ambiguous",
           "id": "work/keep"
         },
+        "trigger": {
+          "fraction": 0.5,
+          "reason": "crossing-ambiguous",
+          "id": "work/keep"
+        },
         "trials": 12,
+        "motionMode": "sampled",
         "crossings": [
           {
             "id": "work/keep:over.1/under",
@@ -100,6 +106,11 @@
         "passages": [],
         "attachmentGaps": [],
         "minBetween": 1.3,
+        "chordBounds": {
+          "over.1": null,
+          "over.2": null,
+          "under": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       },
       {
@@ -110,7 +121,13 @@
           "reason": "crossing-ambiguous",
           "id": "work/keep"
         },
+        "trigger": {
+          "fraction": 0.4375,
+          "reason": "crossing-ambiguous",
+          "id": "work/keep"
+        },
         "trials": 15,
+        "motionMode": "sampled",
         "crossings": [
           {
             "id": "work/keep:over.1/under",
@@ -140,6 +157,11 @@
         "passages": [],
         "attachmentGaps": [],
         "minBetween": 1.3,
+        "chordBounds": {
+          "over.1": null,
+          "over.2": null,
+          "under": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       },
       {
@@ -150,7 +172,13 @@
           "reason": "crossing-ambiguous",
           "id": "work/keep"
         },
+        "trigger": {
+          "fraction": 0.40625,
+          "reason": "crossing-ambiguous",
+          "id": "work/keep"
+        },
         "trials": 21,
+        "motionMode": "sampled",
         "crossings": [
           {
             "id": "work/keep:over.1/under",
@@ -180,6 +208,11 @@
         "passages": [],
         "attachmentGaps": [],
         "minBetween": 1.3,
+        "chordBounds": {
+          "over.1": null,
+          "over.2": null,
+          "under": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       }
     ],
@@ -192,7 +225,13 @@
           "reason": "passage-constraint",
           "id": "inserted"
         },
+        "trigger": {
+          "fraction": 0.875,
+          "reason": "passage-constraint",
+          "id": "inserted"
+        },
         "trials": 15,
+        "motionMode": "sampled",
         "crossings": [],
         "passages": [
           {
@@ -217,6 +256,10 @@
         ],
         "attachmentGaps": [],
         "minBetween": 0.00445006740509668,
+        "chordBounds": {
+          "loop": 0.0053321117353128805,
+          "tail": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       },
       {
@@ -227,7 +270,13 @@
           "reason": "passage-constraint",
           "id": "inserted"
         },
+        "trigger": {
+          "fraction": 0.8125,
+          "reason": "passage-constraint",
+          "id": "inserted"
+        },
         "trials": 21,
+        "motionMode": "sampled",
         "crossings": [],
         "passages": [
           {
@@ -252,6 +301,10 @@
         ],
         "attachmentGaps": [],
         "minBetween": 0.00445006740509668,
+        "chordBounds": {
+          "loop": 0.0053321117353128805,
+          "tail": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       },
       {
@@ -262,7 +315,13 @@
           "reason": "passage-constraint",
           "id": "inserted"
         },
+        "trigger": {
+          "fraction": 0.78125,
+          "reason": "passage-constraint",
+          "id": "inserted"
+        },
         "trials": 33,
+        "motionMode": "sampled",
         "crossings": [],
         "passages": [
           {
@@ -287,6 +346,10 @@
         ],
         "attachmentGaps": [],
         "minBetween": 0.002009381520979292,
+        "chordBounds": {
+          "loop": 0.0053321117353128805,
+          "tail": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       }
     ],
@@ -299,7 +362,13 @@
           "reason": "attachment-constraint",
           "id": "tether"
         },
+        "trigger": {
+          "fraction": 0.125,
+          "reason": "attachment-constraint",
+          "id": "tether"
+        },
         "trials": 9,
+        "motionMode": "sampled",
         "crossings": [],
         "passages": [
           {
@@ -330,6 +399,10 @@
           }
         ],
         "minBetween": 13.203679328712022,
+        "chordBounds": {
+          "loop": 0.0053321117353128805,
+          "tail": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       },
       {
@@ -340,7 +413,13 @@
           "reason": "attachment-constraint",
           "id": "tether"
         },
+        "trigger": {
+          "fraction": 0.125,
+          "reason": "attachment-constraint",
+          "id": "tether"
+        },
         "trials": 10,
+        "motionMode": "sampled",
         "crossings": [],
         "passages": [
           {
@@ -371,6 +450,10 @@
           }
         ],
         "minBetween": 13.198797956943787,
+        "chordBounds": {
+          "loop": 0.0053321117353128805,
+          "tail": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       },
       {
@@ -381,7 +464,13 @@
           "reason": "attachment-constraint",
           "id": "tether"
         },
+        "trigger": {
+          "fraction": 0.125,
+          "reason": "attachment-constraint",
+          "id": "tether"
+        },
         "trials": 12,
+        "motionMode": "sampled",
         "crossings": [],
         "passages": [
           {
@@ -412,8 +501,581 @@
           }
         ],
         "minBetween": 13.196357271059671,
+        "chordBounds": {
+          "loop": 0.0053321117353128805,
+          "tail": 0
+        },
         "physicalStatus": "NEEDS_HUMAN_VALIDATION"
       }
     ]
-  }
+  },
+  "sweptCases": {
+    "sampled": {
+      "fraction": 1,
+      "blocked": null,
+      "trials": 16,
+      "motionMode": "sampled",
+      "crossings": [],
+      "passages": [],
+      "attachmentGaps": [],
+      "minBetween": 15.31,
+      "chordBounds": {
+        "moving": 0,
+        "obstacle": 0
+      },
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    },
+    "continuous": {
+      "fraction": 0.012939453125,
+      "blocked": {
+        "fraction": 0.01318359375,
+        "reason": "geometry-constraint"
+      },
+      "trigger": {
+        "fraction": 0.0625,
+        "reason": "inter-cord-clearance-unresolved",
+        "id": "moving/obstacle",
+        "interval": [
+          0.01312255859375,
+          0.013126373291015625
+        ],
+        "deviation": 0,
+        "temporalDeviation": 0,
+        "contactAt": null
+      },
+      "trials": 9,
+      "motionMode": "affine-inter-cord",
+      "crossings": [],
+      "passages": [],
+      "attachmentGaps": [],
+      "minBetween": 0.00296875000000002,
+      "chordBounds": {
+        "moving": 0,
+        "obstacle": 0
+      },
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    },
+    "detour": {
+      "status": "detour",
+      "path": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0.25
+        ],
+        [
+          16,
+          0,
+          0.25
+        ],
+        [
+          16,
+          0,
+          0
+        ]
+      ],
+      "direct": {
+        "fraction": 0.012939453125,
+        "blocked": {
+          "fraction": 0.01318359375,
+          "reason": "geometry-constraint"
+        },
+        "trigger": {
+          "fraction": 0.0625,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "moving/obstacle",
+          "interval": [
+            0.01312255859375,
+            0.013126373291015625
+          ],
+          "deviation": 0,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trials": 9,
+        "motionMode": "affine-inter-cord",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.00296875000000002,
+        "chordBounds": {
+          "moving": 0,
+          "obstacle": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "attempts": [
+        {
+          "offset": 0.25,
+          "blocked": null
+        }
+      ]
+    },
+    "bounded": {
+      "status": "unresolved",
+      "direct": {
+        "fraction": 0.012939453125,
+        "blocked": {
+          "fraction": 0.01318359375,
+          "reason": "geometry-constraint"
+        },
+        "trigger": {
+          "fraction": 0.0625,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "moving/obstacle",
+          "interval": [
+            0.01312255859375,
+            0.013126373291015625
+          ],
+          "deviation": 0,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trials": 9,
+        "motionMode": "affine-inter-cord",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.00296875000000002,
+        "chordBounds": {
+          "moving": 0,
+          "obstacle": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "attempts": [
+        {
+          "offset": 0.03,
+          "blocked": {
+            "leg": 2,
+            "fraction": 0.013427734375,
+            "reason": "geometry-constraint"
+          }
+        },
+        {
+          "offset": -0.03,
+          "blocked": {
+            "leg": 2,
+            "fraction": 0.013427734375,
+            "reason": "geometry-constraint"
+          }
+        },
+        {
+          "offset": 0.06,
+          "blocked": {
+            "leg": 2,
+            "fraction": 0.013671875,
+            "reason": "geometry-constraint"
+          }
+        },
+        {
+          "offset": -0.06,
+          "blocked": {
+            "leg": 2,
+            "fraction": 0.013671875,
+            "reason": "geometry-constraint"
+          }
+        },
+        {
+          "offset": 0.12,
+          "blocked": {
+            "leg": 2,
+            "fraction": 0.01513671875,
+            "reason": "geometry-constraint"
+          }
+        },
+        {
+          "offset": -0.12,
+          "blocked": {
+            "leg": 2,
+            "fraction": 0.01513671875,
+            "reason": "geometry-constraint"
+          }
+        }
+      ]
+    },
+    "twoObstacles": {
+      "status": "detour",
+      "path": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -0.25
+        ],
+        [
+          16,
+          0,
+          -0.25
+        ],
+        [
+          16,
+          0,
+          0
+        ]
+      ],
+      "direct": {
+        "fraction": 0.012939453125,
+        "blocked": {
+          "fraction": 0.01318359375,
+          "reason": "geometry-constraint"
+        },
+        "trigger": {
+          "fraction": 0.0625,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "moving/obstacle",
+          "interval": [
+            0.01312255859375,
+            0.013126373291015625
+          ],
+          "deviation": 0,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trials": 9,
+        "motionMode": "affine-inter-cord",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.00296875000000002,
+        "chordBounds": {
+          "moving": 0,
+          "obstacle": 0,
+          "upper": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "attempts": [
+        {
+          "offset": 0.25,
+          "blocked": {
+            "leg": 2,
+            "fraction": 0.0166015625,
+            "reason": "geometry-constraint"
+          }
+        },
+        {
+          "offset": -0.25,
+          "blocked": null
+        }
+      ]
+    }
+  },
+  "connectorCases": {
+    "sampled": {
+      "fraction": 1,
+      "blocked": null,
+      "trials": 16,
+      "motionMode": "sampled",
+      "crossings": [],
+      "passages": [],
+      "attachmentGaps": [],
+      "minBetween": 8.562917572952287,
+      "chordBounds": {
+        "curve": 0.0065509804028314154,
+        "bar": 0
+      },
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    },
+    "derived": {
+      "fraction": 0.014404296875,
+      "blocked": {
+        "fraction": 0.0146484375,
+        "reason": "geometry-constraint"
+      },
+      "trigger": {
+        "fraction": 0.0625,
+        "reason": "inter-cord-clearance-unresolved",
+        "id": "curve/bar",
+        "interval": [
+          0.010231600065654638,
+          0.010232236398764014
+        ],
+        "deviation": 0.06286652759301373,
+        "temporalDeviation": 0.0625,
+        "contactAt": null
+      },
+      "trials": 9,
+      "motionMode": "bounded-join-inter-cord",
+      "crossings": [],
+      "passages": [],
+      "attachmentGaps": [],
+      "minBetween": 0.0028658919264222538,
+      "chordBounds": {
+        "curve": 0.00008440406767624391,
+        "bar": 0
+      },
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    },
+    "authored": {
+      "fraction": 0.014404296875,
+      "blocked": {
+        "fraction": 0.0146484375,
+        "reason": "geometry-constraint"
+      },
+      "trigger": {
+        "fraction": 0.0625,
+        "reason": "inter-cord-clearance-unresolved",
+        "id": "curve/bar",
+        "interval": [
+          0.014577493255261054,
+          0.014578399928557188
+        ],
+        "deviation": 0.0003662109375,
+        "temporalDeviation": 0,
+        "contactAt": null
+      },
+      "trials": 9,
+      "motionMode": "affine-inter-cord",
+      "crossings": [],
+      "passages": [],
+      "attachmentGaps": [],
+      "minBetween": 0.002867575435643255,
+      "chordBounds": {
+        "curve": 0.00008440017700195312,
+        "bar": 0
+      },
+      "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+    }
+  },
+  "spatialCases": [
+    {
+      "subdivisions": 8,
+      "sampled": {
+        "fraction": 1,
+        "blocked": null,
+        "trials": 16,
+        "motionMode": "sampled",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 1.834327652688156,
+        "chordBounds": {
+          "curve": 0.33145630368119416,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "bounded": {
+        "fraction": 0.39013671875,
+        "blocked": {
+          "fraction": 0.390380859375,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "curve/probe",
+          "interval": [
+            0.39035144448280334,
+            0.39035145938396454
+          ],
+          "deviation": 0.33145630368119416,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trigger": {
+          "fraction": 0.4375,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "curve/probe",
+          "interval": [
+            0.390350341796875,
+            0.3903541564941406
+          ],
+          "deviation": 0.33145630368119416,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trials": 15,
+        "motionMode": "affine-inter-cord",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.3321635426851956,
+        "chordBounds": {
+          "curve": 0.33145630368119416,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    },
+    {
+      "subdivisions": 16,
+      "sampled": {
+        "fraction": 0.454833984375,
+        "blocked": {
+          "fraction": 0.455078125,
+          "reason": "geometry-constraint"
+        },
+        "trigger": {
+          "fraction": 0.5,
+          "reason": "geometry-constraint"
+        },
+        "trials": 16,
+        "motionMode": "sampled",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.0006640624999999928,
+        "chordBounds": {
+          "curve": 0.08286407592029854,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "bounded": {
+        "fraction": 0.43408203125,
+        "blocked": {
+          "fraction": 0.434326171875,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "curve/probe",
+          "interval": [
+            0.43428394198417664,
+            0.43428395688533783
+          ],
+          "deviation": 0.08286407592029854,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trigger": {
+          "fraction": 0.4375,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "curve/probe",
+          "interval": [
+            0.4342803955078125,
+            0.4342842102050781
+          ],
+          "deviation": 0.08286407592029854,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trials": 15,
+        "motionMode": "affine-inter-cord",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.08367187499999999,
+        "chordBounds": {
+          "curve": 0.08286407592029854,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    },
+    {
+      "subdivisions": 32,
+      "sampled": {
+        "fraction": 0.454833984375,
+        "blocked": {
+          "fraction": 0.455078125,
+          "reason": "geometry-constraint"
+        },
+        "trigger": {
+          "fraction": 0.5,
+          "reason": "geometry-constraint"
+        },
+        "trials": 16,
+        "motionMode": "sampled",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.0006640624999999928,
+        "chordBounds": {
+          "curve": 0.020716018980074635,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "bounded": {
+        "fraction": 0.44970703125,
+        "blocked": {
+          "fraction": 0.449951171875,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "curve/probe",
+          "interval": [
+            0.44982096552848816,
+            0.44982098042964935
+          ],
+          "deviation": 0.020716018980074635,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trigger": {
+          "fraction": 0.5,
+          "reason": "geometry-constraint"
+        },
+        "trials": 16,
+        "motionMode": "affine-inter-cord",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.021171874999999993,
+        "chordBounds": {
+          "curve": 0.020716018980074635,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    },
+    {
+      "subdivisions": 64,
+      "sampled": {
+        "fraction": 0.454833984375,
+        "blocked": {
+          "fraction": 0.455078125,
+          "reason": "geometry-constraint"
+        },
+        "trigger": {
+          "fraction": 0.5,
+          "reason": "geometry-constraint"
+        },
+        "trials": 16,
+        "motionMode": "sampled",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.0006640624999999928,
+        "chordBounds": {
+          "curve": 0.005179004745018659,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      },
+      "bounded": {
+        "fraction": 0.45361328125,
+        "blocked": {
+          "fraction": 0.453857421875,
+          "reason": "inter-cord-clearance-unresolved",
+          "id": "curve/probe",
+          "interval": [
+            0.45370522141456604,
+            0.45370523631572723
+          ],
+          "deviation": 0.005179004745018659,
+          "temporalDeviation": 0,
+          "contactAt": null
+        },
+        "trigger": {
+          "fraction": 0.5,
+          "reason": "geometry-constraint"
+        },
+        "trials": 16,
+        "motionMode": "affine-inter-cord",
+        "crossings": [],
+        "passages": [],
+        "attachmentGaps": [],
+        "minBetween": 0.005546874999999993,
+        "chordBounds": {
+          "curve": 0.005179004745018659,
+          "probe": 0
+        },
+        "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+      }
+    }
+  ]
 }

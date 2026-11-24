@@ -51,4 +51,4 @@ T12 の写真採点は `experiments/tokyo/leaf-outer-arc.json`。外側の弧が
 
 D5の試験入力は `experiments/scene/derived-design.json`。局所窓が複数候補を持つ負例は `tests/design.test.mjs`。次は、元の交差が消えた場合に近傍の別の唯一の候補を採用するかを検査し、途中の変形の追跡と比較する。
 
-D6の交差の反例は `experiments/scene/guarded-design.json`、輪と固定の追試は `tests/fixtures/guarded-aperture.json`。 `node experiments/scene/evaluate-edit.mjs --write` で再現する。D7では標本の間を検査する方式と局所的な形の修正を比較する。
+D6の交差の反例は `experiments/scene/guarded-design.json`、輪と固定の追試は `tests/fixtures/guarded-aperture.json`。D7〜D10の時間・空間近似の反例は `experiments/scene/swept-design.json` と `tests/fixtures/swept-*.json`。`node experiments/scene/evaluate-edit.mjs --write` で再現する。D11では曲率に応じた細分化と近傍検索を比較する。[計測と再現手順](12_design_engine.md#d7d10-移動中の紐間干渉と迂回)

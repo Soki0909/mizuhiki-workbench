@@ -1,0 +1,97 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene",
+    "version": 1,
+    "units": "mm",
+    "parts": [
+      {
+        "id": "rail",
+        "paths": [
+          {
+            "id": "span",
+            "start": [
+              0,
+              -5,
+              0
+            ],
+            "segments": [
+              {
+                "id": "straight",
+                "kind": "line",
+                "to": [
+                  0,
+                  5,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": []
+      }
+    ],
+    "instances": [
+      {
+        "id": "moving",
+        "part": "rail",
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      },
+      {
+        "id": "obstacle",
+        "part": "rail",
+        "translation": [
+          0.45,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      }
+    ],
+    "cords": [
+      {
+        "id": "moving",
+        "radius": 0.12,
+        "color": "#ad5e78",
+        "closed": false,
+        "route": [
+          {
+            "instance": "moving",
+            "path": "span"
+          }
+        ]
+      },
+      {
+        "id": "obstacle",
+        "radius": 0.12,
+        "color": "#388284",
+        "closed": false,
+        "route": [
+          {
+            "instance": "obstacle",
+            "path": "span"
+          }
+        ]
+      }
+    ],
+    "crossings": []
+  }
+}

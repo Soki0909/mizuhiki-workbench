@@ -1,6 +1,6 @@
 {
   "browser": "Chrome/157.0.8103.79",
-  "node": "v22.15.0",
+  "node": "v24.22.3",
   "crossingPixels": [
     {
       "group": 1,
@@ -301,6 +301,15 @@
     "one-row source-backed Awaji seed extension",
     "four-row fixed rejection and parallel-cord expansion",
     "linked aperture and outside counterexample renders"
+  ],
+  "designChecks": [
+    "portable JSON saved with lane color and join",
+    "five lanes after changing placement",
+    "unknown closed orbit and vertical bundle imported from data",
+    "multi-axis crossings and attachment lane",
+    "narrow crossing window diagnostics",
+    "data-only closed bundle crossing at seam",
+    "derived crossing windows and join retained after a placement and count edit"
   ],
   "catalogChecks": [
     "48 records",

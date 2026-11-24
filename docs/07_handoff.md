@@ -4,7 +4,7 @@
 - 実装は [実験ディレクトリ](../experiments/awaji/)。正常系は `node experiments/awaji/serve.mjs` から起動し、`node --test tests/awaji.test.mjs`（9件）と `node tests/browser-smoke.mjs`（新規Chromeプロファイル）で追試できる。 `node experiments/awaji/measure.mjs --write` で数値を更新する。
 - 1本の元データは津田水引折型の図から採点した。2本は1本から計算したモデル。材質、寸法、工程、締め込み、形状の保持時間の実測は未取得。企画のDrive正本は認証が必要なため未照合。
 - 次の操作は [実物検証票](06_human_validation.md) に沿って1本を制作し、全交差の上下と撮影3方向を記録すること。差が構造由来なら中心線と交差表を修正し、寸法の差なら尺度や太さを再推定する。物理由来なら材料・固定・接触条件を測ってから弾性ロッド方式を比較する。
-- この作業フォルダにGitメタデータはない。再開時は `PLANS.md`、実装、テスト、証拠を照合する。
+- Gitで差分を確認できる。再開時は `PLANS.md`、実装、テスト、証拠を照合する。
 
 ## 継続研究後の状態
 
@@ -44,3 +44,9 @@ T10 の入力は `experiments/tokyo/clef-upper.json`、`experiments/tokyo/wave-c
 T11 の写真採点は `experiments/tokyo/tamago-band.json`、寸法を使った試作は `tamago-support.json`。Sushi 4品の白い土台が同じ構造かと、帯の裏は未照合。
 
 T12 の写真採点は `experiments/tokyo/leaf-outer-arc.json`。外側の弧が別々の区間と交差する。次の段への渡りと金具につながる紐端の同一性を、工程・別角度で確認する。
+
+## 汎用設計規格
+
+研究の優先対象を共通規格と処理へ移した。[規格・再現方法](12_design_engine.md)を起点に、`node experiments/scene/evaluate-design.mjs --write` で互換性と新しいデータの計測を追試する。D3で交差・固定参照と閉路の束を検証した。次は交点候補が複数になる形状と、適応分割による距離・曲率の検査を比較する。
+
+D5の試験入力は `experiments/scene/derived-design.json`。局所窓が複数候補を持つ負例は `tests/design.test.mjs`。次は、元の交差が消えた場合に近傍の別の唯一の候補を採用するかを検査し、途中の変形の追跡と比較する。

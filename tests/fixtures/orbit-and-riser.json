@@ -1,0 +1,30 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene",
+    "version": 1,
+    "units": "design",
+    "parts": [
+      {"id": "orbit", "paths": [{"id": "ring", "start": [16, 0, 0], "segments": [
+        {"id": "a", "kind": "cubic", "controls": [[16, 9, 2], [9, 16, 4]], "to": [0, 16, 5]},
+        {"id": "b", "kind": "cubic", "controls": [[-9, 16, 6], [-16, 9, 7]], "to": [-16, 0, 6]},
+        {"id": "c", "kind": "cubic", "controls": [[-16, -9, 5], [-9, -16, 2]], "to": [0, -16, 1]},
+        {"id": "d", "kind": "cubic", "controls": [[9, -16, 0], [16, -9, -2]], "to": [16, 0, 0]}
+      ]}], "crossings": []},
+      {"id": "riser", "paths": [{"id": "upright", "start": [0, 0, -15], "segments": [
+        {"id": "rise", "kind": "cubic", "controls": [[0, 0, -4], [3, -4, 10]], "to": [6, -6, 20]}
+      ]}], "crossings": []}
+    ],
+    "instances": [
+      {"id": "rim", "part": "orbit", "translation": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": 1},
+      {"id": "stem", "part": "riser", "translation": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": 1}
+    ],
+    "cords": [
+      {"id": "rim-loop", "color": "#85435b", "closed": true, "radius": 0.6, "route": [{"instance": "rim", "path": "ring"}]},
+      {"id": "stem-line", "color": "#4b725b", "closed": false, "radius": 0.5, "route": [{"instance": "stem", "path": "upright"}]}
+    ],
+    "crossings": []
+  },
+  "bundles": [{"cord": "stem-line", "count": 2, "pitch": 2.1, "lateral": [1, 0, 0]}]
+}

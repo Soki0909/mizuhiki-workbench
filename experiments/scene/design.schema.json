@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mizuhiki Design 1",
+  "type": "object",
+  "required": ["format", "version", "scene"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "mizuhiki-design"},
+    "version": {"const": 1},
+    "scene": {"$ref": "scene.schema.json"},
+    "joins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "cord", "after"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "cord": {"$ref": "#/$defs/id"},
+          "after": {
+            "oneOf": [
+              {"type": "integer", "minimum": 0},
+              {"type": "object", "required": ["instance", "path"], "additionalProperties": false,
+                "properties": {"instance": {"$ref": "#/$defs/id"}, "path": {"$ref": "#/$defs/id"}}}
+            ]
+          },
+          "handle": {"$ref": "#/$defs/positive"}
+        }
+      }
+    },
+    "bundles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cord", "count", "pitch", "lateral"],
+        "additionalProperties": false,
+        "properties": {
+          "cord": {"$ref": "#/$defs/id"}, "count": {"type": "integer", "minimum": 1, "maximum": 9},
+          "pitch": {"$ref": "#/$defs/positive"},
+          "lateral": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+          "colors": {"type": "array", "maxItems": 9, "items": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"}}
+        }
+      }
+    },
+    "crossingWindows": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "radius"], "additionalProperties": false,
+        "properties": {"id": {"type": "string", "minLength": 1}, "radius": {"$ref": "#/$defs/positive"}}
+      }
+    },
+    "attachmentLanes": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id", "lanes"], "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "lanes": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1, "maximum": 9}}
+        }
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "minBendRadius", "basis"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/id"}, "minBendRadius": {"$ref": "#/$defs/positive"},
+          "basis": {"enum": ["assumed", "measured"]}, "source": {"type": "string", "minLength": 1}
+        },
+        "if": {"properties": {"basis": {"const": "measured"}}},
+        "then": {"required": ["source"]}
+      }
+    },
+    "materialByCord": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cord", "material"],
+        "additionalProperties": false,
+        "properties": {"cord": {"$ref": "#/$defs/id"}, "material": {"$ref": "#/$defs/id"}}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"},
+    "positive": {"type": "number", "exclusiveMinimum": 0}
+  }
+}

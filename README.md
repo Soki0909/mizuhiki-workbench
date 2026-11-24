@@ -22,6 +22,8 @@ node experiments/awaji/serve.mjs
 
 ### 3D構成データを編集する
 
+[自由設計の試験](http://127.0.0.1:4173/scene/?work=spatial-design)では、任意の3D部品の接続、連続した束の本数と配色、材料の曲げ条件をJSONで編集できる。[交差と固定点の試験](http://127.0.0.1:4173/scene/?work=spatial-crossing)では、束ごとの交差と固定先を検証できる。[規格説明と再現手順](docs/12_design_engine.md)
+
 同じサーバーの [3D構成実験](http://127.0.0.1:4173/scene/) で、朝顔モチーフ、オリジナル結び、あわじとオリジナルの連結を試せる。左右の入れ替え、1本ごとの配色、JSONの編集・読込に対応する。任意の経路を作る方法と保存形式は [構成データ形式 v1](docs/09_scene_format.md) を参照。
 
 ### 結びの資料集を検索する
@@ -45,7 +47,7 @@ node tests/browser-smoke.mjs
 Get-ChildItem experiments/awaji/*.mjs,experiments/scene/*.mjs,experiments/catalog/*.mjs,experiments/tokyo/*.mjs,tests/*.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) { throw "構文チェック失敗" } }
 ```
 
-単体テスト59件、計測ログ、描画画像43枚とブラウザーログが得られる。ブラウザー検証は別のローカルポートと新規プロファイルを使用する。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。検証環境と結果は [実験結果](docs/03_findings.md) と [証拠一覧](evidence/README.md) を参照。実物制作、寸法、材質、保持は [実物検証票](docs/06_human_validation.md) に従って評価する。
+単体テスト68件、計測ログ、描画画像48枚とブラウザーログが得られる。ブラウザー検証は別のローカルポートと新規プロファイルを使用する。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。共通規格の比較計測は `node experiments/scene/evaluate-design.mjs --write` で再生成する。実物制作、寸法、材質、保持は [実物検証票](docs/06_human_validation.md) に従って評価する。[実験結果](docs/03_findings.md) · [証拠一覧](evidence/README.md)
 
 ## 最初に読むもの
 

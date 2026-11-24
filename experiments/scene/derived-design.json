@@ -1,0 +1,272 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene",
+    "version": 1,
+    "units": "mm",
+    "parts": [
+      {
+        "id": "grid",
+        "paths": [
+          {
+            "id": "sweep",
+            "start": [
+              -20,
+              0,
+              3
+            ],
+            "segments": [
+              {
+                "id": "span",
+                "kind": "line",
+                "to": [
+                  20,
+                  0,
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rail-1",
+            "start": [
+              -4,
+              -14,
+              0
+            ],
+            "segments": [
+              {
+                "id": "span",
+                "kind": "line",
+                "to": [
+                  -4,
+                  14,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rail-2",
+            "start": [
+              5,
+              -14,
+              0
+            ],
+            "segments": [
+              {
+                "id": "span",
+                "kind": "line",
+                "to": [
+                  5,
+                  14,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": [
+          {
+            "id": "pass-1",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "over": {
+              "path": "sweep",
+              "segment": "span",
+              "t": 0.4
+            },
+            "under": {
+              "path": "rail-1",
+              "segment": "span",
+              "t": 0.5
+            }
+          },
+          {
+            "id": "pass-2",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "over": {
+              "path": "sweep",
+              "segment": "span",
+              "t": 0.625
+            },
+            "under": {
+              "path": "rail-2",
+              "segment": "span",
+              "t": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "id": "rise",
+        "paths": [
+          {
+            "id": "curve",
+            "start": [
+              0,
+              0,
+              0
+            ],
+            "segments": [
+              {
+                "id": "span",
+                "kind": "cubic",
+                "controls": [
+                  [
+                    8,
+                    0,
+                    0
+                  ],
+                  [
+                    16,
+                    1,
+                    5
+                  ]
+                ],
+                "to": [
+                  24,
+                  8,
+                  11
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": []
+      }
+    ],
+    "instances": [
+      {
+        "id": "grid",
+        "part": "grid",
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      },
+      {
+        "id": "rise",
+        "part": "rise",
+        "translation": [
+          43,
+          8,
+          13
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      }
+    ],
+    "cords": [
+      {
+        "id": "body",
+        "color": "#ac4e6a",
+        "route": [
+          {
+            "instance": "grid",
+            "path": "sweep"
+          },
+          {
+            "instance": "rise",
+            "path": "curve"
+          }
+        ],
+        "radius": 0.4,
+        "closed": false
+      },
+      {
+        "id": "rail-1",
+        "color": "#456e82",
+        "route": [
+          {
+            "instance": "grid",
+            "path": "rail-1"
+          }
+        ],
+        "radius": 0.4,
+        "closed": false
+      },
+      {
+        "id": "rail-2",
+        "color": "#627b47",
+        "route": [
+          {
+            "instance": "grid",
+            "path": "rail-2"
+          }
+        ],
+        "radius": 0.4,
+        "closed": false
+      }
+    ],
+    "crossings": []
+  },
+  "joins": [
+    {
+      "id": "sweep-to-rise",
+      "cord": "body",
+      "after": {
+        "instance": "grid",
+        "path": "sweep"
+      }
+    }
+  ],
+  "bundles": [
+    {
+      "cord": "body",
+      "count": 3,
+      "pitch": 1.5,
+      "lateral": [
+        0,
+        1,
+        0
+      ],
+      "colors": [
+        "#91526e",
+        "#bd894c",
+        "#b95166"
+      ]
+    },
+    {
+      "cord": "rail-1",
+      "count": 2,
+      "pitch": 1.5,
+      "lateral": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "cord": "rail-2",
+      "count": 2,
+      "pitch": 1.5,
+      "lateral": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

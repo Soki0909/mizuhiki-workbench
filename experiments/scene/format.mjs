@@ -93,7 +93,7 @@ function crossingDepth(id,axis,above,below) {
   return depth;
 }
 
-export function compileScene(scene,{subdivisions = 16} = {}) {
+export function compileScene(scene,{subdivisions = 16, includeAnchorSamples = false} = {}) {
   if (scene?.format !== format || scene.version !== 1 || !["design","mm"].includes(scene.units) ||
       !Number.isInteger(subdivisions) || subdivisions < 4 || subdivisions > 128) fail("Unsupported scene format or sampling");
   const definitions = index(scene.parts,"parts");
@@ -131,6 +131,7 @@ export function compileScene(scene,{subdivisions = 16} = {}) {
     return {key,record};
   };
   const owners = new Map();
+  const sampleOffsets = new Map();
   const strands = [];
   for (const [id,cord] of index(scene.cords,"cords")) {
     if (!(cord.radius>0) || !Number.isFinite(cord.radius) || typeof cord.color !== "string" ||
@@ -144,6 +145,16 @@ export function compileScene(scene,{subdivisions = 16} = {}) {
       const next = sample(record.path,record.instance,subdivisions);
       if (item.reverse) next.reverse();
       if (points.length && distance(points.at(-1),next[0]) > epsilon) fail("Disconnected route: "+id+" at "+key);
+      if (includeAnchorSamples) {
+        const spans = new Map();
+        let offset = 0;
+        for (const segment of record.path.segments) {
+          const count = segment.kind === "line" ? 1 : subdivisions;
+          spans.set(segment.id,{offset,count});
+          offset += count;
+        }
+        sampleOffsets.set(key,{start:Math.max(0,points.length-1),last:offset,reverse:item.reverse,spans});
+      }
       for (let i = points.length ? 1 : 0; i < next.length; i++) points.push(next[i]);
       owners.set(key,id);
     }
@@ -163,17 +174,23 @@ export function compileScene(scene,{subdivisions = 16} = {}) {
   function location(ref) {
     const {key,record} = resolve(ref);
     const local = anchor(parts.get(record.instance.part).paths,ref,key);
+    const samples = sampleOffsets.get(key);
+    const span = samples?.spans.get(ref.segment);
+    const position = span && span.offset + span.count*ref.t;
     return {
       cord:owners.get(key),
       point:transformPoint(local.point,record.instance),
-      tangent:rotate(local.tangent,record.instance.rotation)
+      tangent:rotate(local.tangent,record.instance.rotation),
+      index:samples && samples.start + (samples.reverse ? samples.last-position : position)
     };
   }
 
+  const anchorSamples = {crossings:new Map(),attachments:new Map()};
   function crossing(id,axis,over,under) {
     const above = location(over), below = location(under);
     const depth = crossingDepth(id,axis,above,below);
     const gap = depth-strandById.get(above.cord).radius-strandById.get(below.cord).radius;
+    if (includeAnchorSamples) anchorSamples.crossings.set(id,[above.index,below.index]);
     return {id,axis,over:{cord:above.cord,point:above.point},under:{cord:below.cord,point:below.point},depth,gap};
   }
 
@@ -198,11 +215,12 @@ export function compileScene(scene,{subdivisions = 16} = {}) {
       const a = location(item.a), b = location(item.b);
       const gap = distance(a.point,b.point)-strandById.get(a.cord).radius-strandById.get(b.cord).radius;
       if (!Number.isFinite(gap)) fail("Invalid attachment geometry: "+item.id);
+      if (includeAnchorSamples) anchorSamples.attachments.set(item.id,{indices:[a.index,b.index],gap:item.gap});
       return {id:item.id,kind:item.kind,cords:[a.cord,b.cord],points:[a.point,b.point],gap,
         status:gap<item.gap[0]-epsilon ? "too-close" : gap>item.gap[1]+epsilon ? "too-far" : "within-range"};
     });
   }
-  return result;
+  return includeAnchorSamples ? {...result,anchorSamples} : result;
 }
 
 export function recolorScene(scene,id,color) {

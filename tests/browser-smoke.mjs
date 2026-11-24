@@ -703,12 +703,99 @@ try {
   assert.match(await evaluate("document.querySelector('#scene-origin').textContent"),/通過・隙間・曲げ条件の一部が未成立/);
   assert.notEqual(await canvasHash(),leafPassageImage);
   await capture("tokyo-leaf-passage-miss");
+  await call("Page.navigate", {url:origin+"/scene/?work=spatial-design"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#scene-stats')?.textContent.includes('紐 3本')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/標本の幾何条件を通過/);
+  const designText = await evaluate(`(async () => {
+    const selection = document.querySelector("#cord");
+    selection.value = "ribbon.2";
+    selection.dispatchEvent(new Event("change"));
+    const color = document.querySelector("#cord-color");
+    color.value = "#18684f";
+    color.dispatchEvent(new Event("input"));
+    const create = URL.createObjectURL, click = HTMLAnchorElement.prototype.click;
+    let blob, filename;
+    try {
+      URL.createObjectURL = value => { blob = value; return create(value); };
+      HTMLAnchorElement.prototype.click = function() { filename = this.download; };
+      document.querySelector("#scene-save").click();
+      return {filename, text:await blob.text()};
+    } finally {
+      URL.createObjectURL = create;
+      HTMLAnchorElement.prototype.click = click;
+    }
+  })()`);
+  const design = JSON.parse(designText.text);
+  assert.equal(designText.filename,"mizuhiki-design.json");
+  assert.equal(design.bundles[0].colors[1],"#18684f");
+  assert.equal(design.joins.length,1);
+  design.scene.instances[1].translation = [88,50,10];
+  design.bundles[0].count = 5;
+  await evaluate(`(() => {
+    document.querySelector("#scene-json").value = ${JSON.stringify(JSON.stringify(design))};
+    document.querySelector("#scene-apply").click();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/配置 3個 · 紐 5本/);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/標本の幾何条件を通過/);
+  await capture("design-spatial-five");
+  const holdout = await readFile(new URL("./fixtures/orbit-and-riser.json",import.meta.url),"utf8");
+  await evaluate(`(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([${JSON.stringify(holdout)}], "holdout.json", {type:"application/json"}));
+    const input = document.querySelector("#scene-load");
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change"));
+  })()`);
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#cord option')?.value === 'rim-loop'")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/配置 2個 · 紐 3本/);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/標本の幾何条件を通過/);
+  await capture("design-holdout");
+  await call("Page.navigate", {url:origin+"/scene/?work=spatial-crossing"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#scene-stats')?.textContent.includes('指定交差 8件')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/固定候補 1\/1件/);
+  await capture("design-crossing-lanes");
+  await evaluate(`(() => {
+    const editor = document.querySelector("#scene-json"), design = JSON.parse(editor.value);
+    design.crossingWindows[0].radius = 0.25;
+    editor.value = JSON.stringify(design);
+    document.querySelector("#scene-apply").click();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/交差の未成立 6件/);
+  const seamAsset = await readFile(new URL("./fixtures/seam-and-crossing.json",import.meta.url),"utf8");
+  await evaluate(`(() => {
+    document.querySelector("#scene-json").value = ${JSON.stringify(seamAsset)};
+    document.querySelector("#scene-apply").click();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/紐 5本 · 指定交差 6件/);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/標本の幾何条件を通過/);
+  await capture("design-closed-bundle");
+  await call("Page.navigate", {url:origin+"/scene/?work=derived-design"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#scene-stats')?.textContent.includes('指定交差 12件')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/交差の探索範囲を導出 2件 · 接続長を導出 1件/);
+  await evaluate(`(() => {
+    const editor = document.querySelector("#scene-json"), design = JSON.parse(editor.value);
+    design.scene.instances[1].translation = [49,12,20];
+    design.bundles[0].count = 4;
+    editor.value = JSON.stringify(design);
+    document.querySelector("#scene-apply").click();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/紐 8本 · 指定交差 16件/);
+  assert.match(await evaluate("document.querySelector('#scene-status').textContent"),/標本の幾何条件を通過/);
+  assert.equal(await evaluate(`(() => {
+    const design = JSON.parse(document.querySelector("#scene-json").value);
+    return !("crossingWindows" in design) && !("handle" in design.joins[0]);
+  })()`),true);
+  await capture("design-derived-edited");
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
     leafChecks:["independent counts, radii, gaps and color", "three-group recipe round trip", "390px layout",
       "one-row source-backed Awaji seed extension", "four-row fixed rejection and parallel-cord expansion",
       "linked aperture and outside counterexample renders"],
+    designChecks:["portable JSON saved with lane color and join", "five lanes after changing placement",
+      "unknown closed orbit and vertical bundle imported from data", "multi-axis crossings and attachment lane",
+      "narrow crossing window diagnostics", "data-only closed bundle crossing at seam",
+      "derived crossing windows and join retained after a placement and count edit"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

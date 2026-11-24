@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import test from "node:test";
+import {compileDesign, recolorDesign} from "../experiments/scene/design.mjs";
+import {compileScene} from "../experiments/scene/format.mjs";
+
+const read = relative => JSON.parse(readFileSync(new URL(relative,import.meta.url),"utf8").replace(/^\uFEFF/,""));
+const spatial = () => read("../experiments/scene/spatial-design.json");
+const crossing = () => read("../experiments/scene/spatial-crossing.json");
+
+test("a portable design joins reversed 3D parts and regenerates every continuous bundle lane", () => {
+  const design = spatial();
+  const original = JSON.stringify(design);
+  assert.throws(() => compileScene(design.scene), /Disconnected route/);
+  const compiled = compileDesign(design);
+  assert.equal(JSON.stringify(design),original);
+  assert.deepEqual(compiled.scene.cords[0].route.map(ref=>ref.instance),["near","generated-joins","far"]);
+  assert.equal(compiled.report.geometryStatus,"pass");
+  assert.equal(compiled.report.physicalStatus,"NEEDS_HUMAN_VALIDATION");
+  assert.equal(compiled.model.strands.length,3);
+  assert.ok(compiled.model.strands.every(strand=>strand.points.length === 97));
+  const moved = spatial();
+  moved.scene.instances[1].translation = [88,50,10];
+  moved.bundles[0].count = 5;
+  const expanded = compileDesign(moved,{subdivisions:32});
+  assert.equal(expanded.report.geometryStatus,"pass");
+  assert.equal(expanded.model.strands.length,5);
+  assert.notDeepEqual(expanded.model.strands[1].points.at(-1),compiled.model.strands[1].points.at(-1));
+  const recolored = recolorDesign(moved,"ribbon.4","ribbon","#1166af");
+  const reloaded = compileDesign(JSON.parse(JSON.stringify(recolored)),{subdivisions:32});
+  assert.deepEqual(reloaded.model.strands.map(({id,color})=>[id,color]), [
+    ["ribbon.1","#235568"],["ribbon.2","#b58051"],["ribbon.3","#864260"],["ribbon.4","#1166af"],["ribbon.5","#235568"]
+  ]);
+  assert.deepEqual(reloaded.model.strands.map(strand=>strand.points),expanded.model.strands.map(strand=>strand.points));
+});
+
+test("short joins and narrow pitches expose independent geometry and material failures", () => {
+  const shortJoin = spatial();
+  shortJoin.joins[0].handle = 8;
+  assert.equal(compileDesign(shortJoin,{subdivisions:8}).report.geometryStatus,"pass");
+  assert.equal(compileDesign(shortJoin,{subdivisions:32}).report.geometryStatus,"issues");
+  const crowded = spatial();
+  crowded.bundles[0].pitch = 0.5;
+  assert.ok(compileDesign(crowded).report.minBetween < 0);
+  const tightMaterial = spatial();
+  tightMaterial.materials[0].minBendRadius = 200;
+  const result = compileDesign(tightMaterial);
+  assert.equal(result.report.geometryStatus,"pass");
+  assert.ok(result.report.bends.every(bend=>bend.materialStatus === "below-limit"));
+  assert.equal(result.report.physicalStatus,"NEEDS_HUMAN_VALIDATION");
+});
+
+test("a design preserves existing local crossing anchors and diagnoses overlaps in authored windows", () => {
+  const scene = read("../evidence/scenes/awaji-and-original.json");
+  const design = {format:"mizuhiki-design",version:1,scene};
+  assert.deepEqual(compileDesign(design).model,compileScene(scene,{subdivisions:32}));
+  design.bundles = [{cord:scene.cords[0].id,count:2,pitch:2,lateral:[0,0,1]}];
+  design.crossingWindows = compileScene(scene).crossings.map(crossing => ({id:crossing.id,radius:1000}));
+  const wide = compileDesign(design);
+  assert.equal(wide.report.geometryStatus,"issues");
+  assert.ok(wide.report.crossingIssues.length > 0);
+  assert.ok(wide.report.crossingIssues.every(issue=>issue.reason === "overlapping-windows"));
+});
+
+test("a new file can combine a warped closed loop and an independently bundled vertical path", () => {
+  const newShape = read("./fixtures/orbit-and-riser.json");
+  for (const subdivisions of [16,32,64]) {
+    const {model,report} = compileDesign(newShape,{subdivisions});
+    assert.equal(report.geometryStatus,"pass");
+    assert.deepEqual(model.strands.map(({id,closed})=>[id,closed]),
+      [["rim-loop",true],["stem-line.1",false],["stem-line.2",false]]);
+    assert.ok(report.minBetween > 1);
+    assert.ok(report.bends.every(bend=>bend.materialStatus === "unknown"));
+  }
+});
+
+test("world-space crossings and a selected attachment follow the expanded lanes", () => {
+  for (const subdivisions of [8,16,32,64]) {
+    const {model,report} = compileDesign(crossing(),{subdivisions});
+    assert.equal(report.geometryStatus,"pass");
+    assert.equal(model.crossings.filter(cross=>cross.id.startsWith("flat/")).length,6);
+    assert.equal(model.crossings.filter(({axis})=>Math.abs(axis[1]+1)<1e-8).length,2);
+    assert.ok(model.crossings.every(cross=>cross.gap > 0));
+    assert.deepEqual(model.attachments[0].cords,["north.2","east.2"]);
+    assert.equal(model.attachments[0].status,"within-range");
+  }
+  const edited = crossing();
+  edited.scene.instances[1].translation = [33,12,13];
+  edited.scene.instances[1].scale = 0.9;
+  edited.bundles[2].count = 4;
+  assert.equal(compileDesign(edited).model.crossings.length,10);
+  delete edited.attachmentLanes;
+  assert.throws(() => compileDesign(edited),/requires explicit lanes/);
+});
+
+test("crossing windows and lane bindings expose missing intersections, inverted depth and rejected gaps", () => {
+  const narrow = crossing(), inverted = crossing(), far = crossing();
+  narrow.crossingWindows[0].radius = 0.25;
+  inverted.bundles[0].lateral = [0,0,1];
+  inverted.bundles[0].pitch = 4;
+  far.attachmentLanes[0].lanes = [3,2];
+  const missing = compileDesign(narrow), reversed = compileDesign(inverted), detached = compileDesign(far);
+  assert.equal(missing.report.crossingIssues.length,6);
+  assert.ok(missing.report.crossingIssues.every(issue=>issue.reason === "missing"));
+  assert.equal(reversed.report.crossingIssues.length,2);
+  assert.ok(reversed.report.crossingIssues.every(issue=>issue.reason === "order"));
+  assert.equal(detached.model.attachments[0].status,"too-far");
+  assert.equal(detached.model.crossings.length,8);
+  for (const result of [missing,reversed,detached]) assert.equal(result.report.geometryStatus,"issues");
+  const doubled = crossing();
+  const local = doubled.scene.parts[0].crossings[0];
+  doubled.scene.parts[0].crossings.push({...local,id:"again"});
+  doubled.crossingWindows.push({id:"flat/again",radius:8},{id:"raised/again",radius:8});
+  const duplicate = compileDesign(doubled);
+  assert.equal(duplicate.model.crossings.length,8);
+  assert.equal(duplicate.report.crossingIssues.length,8);
+  assert.ok(duplicate.report.crossingIssues.every(issue=>issue.reason === "duplicate"));
+});
+
+test("a new data-only closed bundle preserves lane identity across a seam-straddling crossing window", () => {
+  const document = read("./fixtures/seam-and-crossing.json");
+  delete document.crossingWindows;
+  for (const subdivisions of [8,16,32,64]) {
+    const {model,report} = compileDesign(document,{subdivisions});
+    assert.equal(report.geometryStatus,"pass");
+    assert.equal(model.crossings.length,6);
+    assert.equal(report.crossingSearches[0].mode,"derived");
+    const loops = model.strands.filter(strand=>strand.closed);
+    assert.deepEqual(loops.map(strand=>strand.id),["rim.1","rim.2","rim.3"]);
+    for (const {points} of loops) assert.deepEqual(points.at(-1),points[0]);
+    assert.ok(report.minBetween > 0.5);
+  }
+});
+
+test("new data reuses derived joins and separated crossing searches after editing", () => {
+  const document = read("../experiments/scene/derived-design.json");
+  const original = compileDesign(document);
+  assert.deepEqual(original.report.crossingSearches.map(search=>search.over[search.id.endsWith("1") ? 1 : 0]),[4.05,4.05]);
+  assert.equal(original.model.crossings.length,12);
+  assert.equal(original.report.geometryStatus,"pass");
+  assert.equal(original.report.joins[0].handle,original.report.joins[0].chord/3);
+  document.scene.instances[1].translation = [49,12,20];
+  document.bundles[0].count = 4;
+  const placed = compileDesign(document);
+  assert.equal(placed.model.crossings.length,16);
+  assert.ok(placed.report.joins[0].handle > original.report.joins[0].handle);
+  assert.equal(placed.report.geometryStatus,"pass");
+  document.scene.parts[0].paths.push({id:"lead",start:[-28,0,3],segments:[{id:"span",kind:"line",to:[-20,0,3]}]});
+  document.scene.cords[0].route.unshift({instance:"grid",path:"lead"});
+  const extended = compileDesign(document);
+  assert.deepEqual(extended.scene.cords[0].route.map(ref=>ref.path),["lead","sweep","sweep-to-rise","curve"]);
+  assert.equal(extended.report.geometryStatus,"pass");
+});
+
+test("derived crossing searches leave multiple candidates and coincident intent unresolved", () => {
+  const document = crossing();
+  delete document.crossingWindows;
+  const asset = document.scene.parts[0];
+  asset.crossings[0].over.t = 0.45;
+  asset.crossings[0].under.segment = "middle";
+  asset.paths[0].segments[0] = {id:"span",kind:"line",to:[20,0,3]};
+  asset.paths[1] = {id:"under",start:[-6,-3,0],segments:[
+    {id:"first",kind:"line",to:[-4,3,0]},
+    {id:"middle",kind:"line",to:[0,-3,0]},
+    {id:"third",kind:"line",to:[4,3,0]},
+    {id:"tail",kind:"line",to:[12,3,0]}
+  ]};
+  document.scene.instances = document.scene.instances.slice(0,1);
+  document.scene.cords = document.scene.cords.slice(0,2);
+  document.bundles = document.bundles.slice(0,1);
+  delete document.scene.attachments;
+  delete document.attachmentLanes;
+  const ambiguous = compileDesign(document);
+  assert.equal(ambiguous.report.geometryStatus,"issues");
+  assert.ok(ambiguous.report.crossingIssues.some(issue=>issue.reason === "ambiguous"));
+  asset.crossings.push({...asset.crossings[0],id:"coincident"});
+  const coincident = compileDesign(document);
+  assert.deepEqual(coincident.report.crossingIssues.map(issue=>issue.reason),["unisolated-reference","unisolated-reference"]);
+});

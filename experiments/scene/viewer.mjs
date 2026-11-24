@@ -2,6 +2,7 @@ import {compileScene, recolorScene} from "./format.mjs";
 import {makeAssembly, makeMorningGlory, makeOriginal} from "./examples.mjs";
 import {createRenderer} from "../awaji/renderer.mjs";
 import {placeBeside} from "../catalog/models.mjs";
+import {compileDesign, designFormat, recolorDesign} from "./design.mjs";
 
 const studies = new Map([
   ["layered-ume", {name: "梅結びを重ねる配置試験", file: "layered-ume-study.json", view: [-15, 15]}],
@@ -9,7 +10,10 @@ const studies = new Map([
   ["tassel-visible", {name: "タッセルの可視経路", file: "tassel-visible.json", view: [0, 0]}],
   ["tamago-support", {name: "Tamagoの断面配置と接地試験", file: "tamago-support.json", view: [25, -38]}],
   ["leaf-passage", {name: "葉っぱ結びの輪くぐり試験", file: "leaf-passage.json", view: [36, 22]}],
-  ["leaf-passage-miss", {name: "葉っぱ結びの輪を外れる試験", file: "leaf-passage-miss.json", view: [36, 22]}]
+  ["leaf-passage-miss", {name: "葉っぱ結びの輪を外れる試験", file: "leaf-passage-miss.json", view: [36, 22]}],
+  ["spatial-design", {name: "自由設計の試験 · 空間経路と束", file: "spatial-design.json", directory: "./", view: [25, 18]}],
+  ["spatial-crossing", {name: "自由設計の試験 · 交差と固定点", file: "spatial-crossing.json", directory: "./", view: [22, 26]}],
+  ["derived-design", {name: "自由設計の試験 · 交差と接続の自動計算", file: "derived-design.json", directory: "./", view: [20, 30]}]
 ]);
 const byId = id => document.getElementById(id);
 const canvas = byId("scene-view"), status = byId("scene-status"), example = byId("example");
@@ -38,7 +42,7 @@ async function start() {
   }
   example.append(...[...studies].map(([id, {name}]) => new Option(name, "work-" + id)), group);
   const renderer = createRenderer(canvas);
-  let current, model, swapped = false;
+  let current, model, sources, swapped = false;
   let request = 0;
 
   function draw() {
@@ -55,7 +59,7 @@ async function start() {
   }
 
   function setColorControl() {
-    color.value = current.cords.find(cord=>cord.id === selection.value).color;
+    color.value = model.strands.find(cord=>cord.id === selection.value).color;
   }
 
   function updateEditor() {
@@ -64,21 +68,24 @@ async function start() {
   }
 
   function load(data,kind) {
-    const compiled = compileScene(data);
+    const design = data?.format === designFormat ? compileDesign(data) : null;
+    const scene = design?.scene ?? data;
+    const compiled = design?.model ?? compileScene(scene);
     renderer.setGeometry(compiled);
     current = data;
     model = compiled;
+    sources = design?.sources;
     example.value = kind;
     swap.hidden = kind !== "assembly";
-    selection.replaceChildren(...current.cords.map(({id})=>{
+    selection.replaceChildren(...model.strands.map(({id})=>{
       const label = Object.hasOwn(cordLabels,id) ? cordLabels[id] : id.startsWith("petal-") ? "花弁 "+id.slice(6) : id;
       return new Option(label,id);
     }));
     setColorControl();
     byId("scene-stats").textContent =
-      `配置 ${current.instances.length}個 · 紐 ${model.strands.length}本 · 指定交差 ${model.crossings.length}件`;
+      `配置 ${scene.instances.length}個 · 紐 ${model.strands.length}本 · 指定交差 ${model.crossings.length}件`;
     const origin = byId("scene-origin"), entry = kind.startsWith("knot-") && catalogModels.get(kind.slice(5));
-    const customNote = (studies.has(kind.slice(5)) || (kind === "custom" && current.parts.length === 1)) && current.parts[0].provenance?.note;
+    const customNote = (studies.has(kind.slice(5)) || (kind === "custom" && scene.parts.length === 1)) && scene.parts[0].provenance?.note;
     origin.hidden = !entry && !customNote;
     origin.replaceChildren();
     if (entry) {
@@ -91,6 +98,16 @@ async function start() {
       origin.textContent = customNote;
     }
     status.textContent = "構造チェック通過";
+    if (design) {
+      const bendIssues = design.report.bends.filter(item=>item.materialStatus === "below-limit").length;
+      status.textContent += design.report.geometryStatus === "pass" ? " · 標本の幾何条件を通過" : " · 幾何条件に未成立箇所";
+      if (design.report.crossingIssues.length) status.textContent += ` · 交差の未成立 ${design.report.crossingIssues.length}件`;
+      const derived = design.report.crossingSearches.filter(search=>search.mode === "derived").length;
+      const joins = design.report.joins.filter(join=>join.mode === "derived" && join.handle !== null).length;
+      if (derived) status.textContent += ` · 交差の探索範囲を導出 ${derived}件`;
+      if (joins) status.textContent += ` · 接続長を導出 ${joins}件`;
+      if (bendIssues) status.textContent += ` · 材料の曲げ条件に未成立 ${bendIssues}本`;
+    }
     if (model.attachments?.length) {
       const valid = model.attachments.filter(item=>item.status==="within-range").length;
       status.textContent += ` · 固定候補 ${valid}/${model.attachments.length}件で指定間隔内`;
@@ -123,7 +140,7 @@ async function start() {
     }
     try {
       if (!study && !catalogModels.has(id)) throw new Error("資料集のモデルがありません");
-      const data = await fetchData(study ? "../tokyo/" + study.file : "../catalog/models/"+id+".json");
+      const data = await fetchData(study ? (study.directory ?? "../tokyo/") + study.file : "../catalog/models/"+id+".json");
       if (selected!==request) return;
       load(data,kind);
       ranges[2].value = 1;
@@ -139,7 +156,8 @@ async function start() {
     try {
       const data = await fetchData("../catalog/models/"+addChoice.value+".json");
       if (selected!==request) return;
-      load(placeBeside(current,data,model),"custom");
+      const scene = placeBeside(sources ? current.scene : current,data,model);
+      load(sources ? {...current,scene} : scene,"custom");
     } catch (error) {
       if (selected===request) status.textContent = "追加エラー · "+error.message;
     }
@@ -152,7 +170,7 @@ async function start() {
   selection.addEventListener("change",setColorControl);
   color.addEventListener("input",()=>{
     const id = selection.value;
-    current = recolorScene(current,id,color.value);
+    current = sources ? recolorDesign(current,id,sources.get(id),color.value) : recolorScene(current,id,color.value);
     model = {...model,strands:model.strands.map(strand=>strand.id === id ? {...strand,color:color.value} : strand)};
     updateEditor();
     draw();
@@ -188,7 +206,7 @@ async function start() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:"application/json"}));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "mizuhiki-scene.json";
+    link.download = sources ? "mizuhiki-design.json" : "mizuhiki-scene.json";
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });

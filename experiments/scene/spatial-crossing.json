@@ -1,0 +1,253 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene",
+    "version": 1,
+    "units": "mm",
+    "parts": [
+      {
+        "id": "intersection",
+        "paths": [
+          {
+            "id": "over",
+            "start": [
+              -20,
+              0,
+              3
+            ],
+            "segments": [
+              {
+                "id": "span",
+                "kind": "cubic",
+                "controls": [
+                  [
+                    -7,
+                    -2,
+                    1
+                  ],
+                  [
+                    7,
+                    2,
+                    5
+                  ]
+                ],
+                "to": [
+                  20,
+                  0,
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "id": "under",
+            "start": [
+              0,
+              -20,
+              0
+            ],
+            "segments": [
+              {
+                "id": "span",
+                "kind": "line",
+                "to": [
+                  0,
+                  20,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "crossings": [
+          {
+            "id": "weave",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "over": {
+              "path": "over",
+              "segment": "span",
+              "t": 0.5
+            },
+            "under": {
+              "path": "under",
+              "segment": "span",
+              "t": 0.5
+            }
+          }
+        ]
+      }
+    ],
+    "instances": [
+      {
+        "id": "flat",
+        "part": "intersection",
+        "translation": [
+          -22,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      },
+      {
+        "id": "raised",
+        "part": "intersection",
+        "translation": [
+          28,
+          8,
+          10
+        ],
+        "rotation": [
+          0.7071067811865476,
+          0,
+          0,
+          0.7071067811865476
+        ],
+        "scale": 1
+      }
+    ],
+    "cords": [
+      {
+        "id": "north",
+        "radius": 0.45,
+        "color": "#9b4660",
+        "closed": false,
+        "route": [
+          {
+            "instance": "flat",
+            "path": "over",
+            "reverse": false
+          }
+        ]
+      },
+      {
+        "id": "east",
+        "radius": 0.45,
+        "color": "#426f7f",
+        "closed": false,
+        "route": [
+          {
+            "instance": "flat",
+            "path": "under",
+            "reverse": false
+          }
+        ]
+      },
+      {
+        "id": "arch",
+        "radius": 0.45,
+        "color": "#ae7942",
+        "closed": false,
+        "route": [
+          {
+            "instance": "raised",
+            "path": "over",
+            "reverse": true
+          }
+        ]
+      },
+      {
+        "id": "upright",
+        "radius": 0.45,
+        "color": "#497555",
+        "closed": false,
+        "route": [
+          {
+            "instance": "raised",
+            "path": "under",
+            "reverse": false
+          }
+        ]
+      }
+    ],
+    "crossings": [],
+    "attachments": [
+      {
+        "id": "pin",
+        "kind": "tie",
+        "a": {
+          "instance": "flat",
+          "path": "over",
+          "segment": "span",
+          "t": 0.5
+        },
+        "b": {
+          "instance": "flat",
+          "path": "under",
+          "segment": "span",
+          "t": 0.5
+        },
+        "gap": [
+          2,
+          2.34
+        ]
+      }
+    ]
+  },
+  "bundles": [
+    {
+      "cord": "north",
+      "count": 3,
+      "pitch": 1.7,
+      "lateral": [
+        0,
+        1,
+        0
+      ],
+      "colors": [
+        "#a23e60",
+        "#c08955",
+        "#a23e60"
+      ]
+    },
+    {
+      "cord": "east",
+      "count": 2,
+      "pitch": 2,
+      "lateral": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "cord": "arch",
+      "count": 2,
+      "pitch": 1.55,
+      "lateral": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "crossingWindows": [
+    {
+      "id": "flat/weave",
+      "radius": 8
+    },
+    {
+      "id": "raised/weave",
+      "radius": 8
+    }
+  ],
+  "attachmentLanes": [
+    {
+      "id": "pin",
+      "lanes": [
+        2,
+        2
+      ]
+    }
+  ]
+}

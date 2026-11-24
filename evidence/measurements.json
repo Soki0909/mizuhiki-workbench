@@ -1,0 +1,103 @@
+{
+  "node": "v22.15.0",
+  "trace": "awaji-tsuda-01",
+  "fixedOrder": {
+    "mutualCrossings": 16,
+    "incorrect": {
+      "M1 on top": 8,
+      "M2 on top": 8
+    }
+  },
+  "rows": [
+    {
+      "name": "reference",
+      "options": {
+        "count": 1,
+        "steps": 8
+      },
+      "minSelf": 2.687112368579391,
+      "minBetween": null,
+      "crossings": 8,
+      "minDepthGap": 6.2
+    },
+    {
+      "name": "reference",
+      "options": {
+        "count": 2,
+        "steps": 8
+      },
+      "minSelf": 2.6514126984787687,
+      "minBetween": 0.6934593758115577,
+      "crossings": 32,
+      "minDepthGap": 5.898582742228012
+    },
+    {
+      "name": "reference",
+      "options": {
+        "count": 1,
+        "steps": 16
+      },
+      "minSelf": 2.5373810597163793,
+      "minBetween": null,
+      "crossings": 8,
+      "minDepthGap": 6.2
+    },
+    {
+      "name": "reference",
+      "options": {
+        "count": 2,
+        "steps": 16
+      },
+      "minSelf": 2.286686735829437,
+      "minBetween": 0.6983156127594214,
+      "crossings": 32,
+      "minDepthGap": 6.145190387525768
+    },
+    {
+      "name": "reference",
+      "options": {
+        "count": 1,
+        "steps": 24
+      },
+      "minSelf": 2.3670905935796798,
+      "minBetween": null,
+      "crossings": 8,
+      "minDepthGap": 6.2
+    },
+    {
+      "name": "reference",
+      "options": {
+        "count": 2,
+        "steps": 24
+      },
+      "minSelf": 2.4421675451895384,
+      "minBetween": 0.6992448465897172,
+      "crossings": 32,
+      "minDepthGap": 6.181508276936571
+    },
+    {
+      "name": "thick",
+      "options": {
+        "radius": 1.8
+      },
+      "minSelf": 2.5526466007914936,
+      "minBetween": -0.20168438724057847,
+      "crossings": 32,
+      "minDepthGap": 6.145190387525768
+    },
+    {
+      "name": "shallow",
+      "options": {
+        "height": 0.5
+      },
+      "error": "Crossing depth contradicts order or diameter"
+    },
+    {
+      "name": "wide",
+      "options": {
+        "spacing": 8
+      },
+      "error": "Lane offset introduced an unexpected crossing"
+    }
+  ]
+}

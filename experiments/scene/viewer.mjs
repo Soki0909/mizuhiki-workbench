@@ -1,0 +1,209 @@
+import {compileScene, recolorScene} from "./format.mjs";
+import {makeAssembly, makeMorningGlory, makeOriginal} from "./examples.mjs";
+import {createRenderer} from "../awaji/renderer.mjs";
+import {placeBeside} from "../catalog/models.mjs";
+
+const studies = new Map([
+  ["layered-ume", {name: "梅結びを重ねる配置試験", file: "layered-ume-study.json", view: [-15, 15]}],
+  ["rasen-study", {name: "抱き淡路の立体反復試験", file: "rasen-study.json", view: [38, 12]}],
+  ["tassel-visible", {name: "タッセルの可視経路", file: "tassel-visible.json", view: [0, 0]}],
+  ["tamago-support", {name: "Tamagoの断面配置と接地試験", file: "tamago-support.json", view: [25, -38]}]
+]);
+const byId = id => document.getElementById(id);
+const canvas = byId("scene-view"), status = byId("scene-status"), example = byId("example");
+const selection = byId("cord"), color = byId("cord-color"), swap = byId("swap"), editor = byId("scene-json");
+const ranges = ["scene-azimuth","scene-elevation","scene-zoom"].map(byId);
+const cordLabels = {
+  continuous:"連続する紐",rim:"花の縁",collar:"花筒の根元",crown:"花の中心",
+  gray:"図の灰線",white:"図の白線","left-arc":"左から入る経路","right-arc":"右から入る経路",cord:"紐",
+  stem:"茎","leaf-left":"左の葉","leaf-right":"右の葉","vein-left":"左の葉脈","vein-right":"右の葉脈"
+};
+
+async function start() {
+  async function fetchData(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("データを読み込めません");
+    return response.json();
+  }
+  const [trace,catalog] = await Promise.all([fetchData("../trace.json"),fetchData("../catalog/catalog.json")]);
+  const catalogModels = new Map(catalog.entries.filter(entry=>entry.crossings!==undefined).map(entry=>[entry.id,entry]));
+  const group = document.createElement("optgroup");
+  group.label = "結びの資料集";
+  const addChoice = byId("add-knot-choice");
+  for (const {id,name} of catalogModels.values()) {
+    group.append(new Option(name,"knot-"+id));
+    addChoice.append(new Option(name,id));
+  }
+  example.append(...[...studies].map(([id, {name}]) => new Option(name, "work-" + id)), group);
+  const renderer = createRenderer(canvas);
+  let current, model, swapped = false;
+  let request = 0;
+
+  function draw() {
+    renderer.draw(model,...ranges.map(control=>control.valueAsNumber));
+    for (const control of ranges) {
+      byId(control.id+"-value").textContent = control.value+(control.id === "scene-zoom" ? "×" : "°");
+    }
+  }
+
+  function setView(azimuth,elevation) {
+    ranges[0].value = ((((azimuth+180)%360)+360)%360)-180;
+    ranges[1].value = elevation;
+    draw();
+  }
+
+  function setColorControl() {
+    color.value = current.cords.find(cord=>cord.id === selection.value).color;
+  }
+
+  function updateEditor() {
+    editor.value = JSON.stringify(current,null,2);
+    byId("scene-edit-status").textContent = "";
+  }
+
+  function load(data,kind) {
+    const compiled = compileScene(data);
+    renderer.setGeometry(compiled);
+    current = data;
+    model = compiled;
+    example.value = kind;
+    swap.hidden = kind !== "assembly";
+    selection.replaceChildren(...current.cords.map(({id})=>{
+      const label = Object.hasOwn(cordLabels,id) ? cordLabels[id] : id.startsWith("petal-") ? "花弁 "+id.slice(6) : id;
+      return new Option(label,id);
+    }));
+    setColorControl();
+    byId("scene-stats").textContent =
+      `配置 ${current.instances.length}個 · 紐 ${model.strands.length}本 · 指定交差 ${model.crossings.length}件`;
+    const origin = byId("scene-origin"), entry = kind.startsWith("knot-") && catalogModels.get(kind.slice(5));
+    const customNote = (studies.has(kind.slice(5)) || (kind === "custom" && current.parts.length === 1)) && current.parts[0].provenance?.note;
+    origin.hidden = !entry && !customNote;
+    origin.replaceChildren();
+    if (entry) {
+      const source = catalog.sources[entry.sources[0]];
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.textContent = source.author;
+      origin.append(entry.note," 出典 ",link);
+    } else if (customNote) {
+      origin.textContent = customNote;
+    }
+    status.textContent = "構造チェック通過";
+    if (model.attachments?.length) {
+      const valid = model.attachments.filter(item=>item.status==="within-range").length;
+      status.textContent += ` · 固定候補 ${valid}/${model.attachments.length}件で指定間隔内`;
+    }
+    updateEditor();
+    draw();
+  }
+
+  function loadSample(kind) {
+    const data = kind === "flower" ? makeMorningGlory() :
+      kind === "original" ? makeOriginal() : makeAssembly(trace);
+    load(data,kind);
+    swapped = false;
+    ranges[2].value = 1;
+    setView(kind === "flower" ? 20 : 0,kind === "flower" ? 10 : 0);
+  }
+
+  function read(text) {
+    request++;
+    load(JSON.parse(text.replace(/^\uFEFF/,"")),"custom");
+  }
+
+  async function selectSample(kind) {
+    const selected = ++request;
+    const id = kind.startsWith("knot-") && kind.slice(5);
+    const study = kind.startsWith("work-") && studies.get(kind.slice(5));
+    if (!id && !study) {
+      loadSample(kind);
+      return;
+    }
+    try {
+      if (!study && !catalogModels.has(id)) throw new Error("資料集のモデルがありません");
+      const data = await fetchData(study ? "../tokyo/" + study.file : "../catalog/models/"+id+".json");
+      if (selected!==request) return;
+      load(data,kind);
+      ranges[2].value = 1;
+      setView(...(study?.view ?? [0, 0]));
+    } catch (error) {
+      if (selected===request) status.textContent = "読込エラー · "+error.message;
+    }
+  }
+
+  example.addEventListener("change",()=>selectSample(example.value));
+  byId("add-knot").addEventListener("click",async()=>{
+    const selected = ++request;
+    try {
+      const data = await fetchData("../catalog/models/"+addChoice.value+".json");
+      if (selected!==request) return;
+      load(placeBeside(current,data,model),"custom");
+    } catch (error) {
+      if (selected===request) status.textContent = "追加エラー · "+error.message;
+    }
+  });
+  swap.addEventListener("click",()=>{
+    const next = !swapped;
+    load(makeAssembly(trace,{swapped:next,color:current.cords[0].color}),"assembly");
+    swapped = next;
+  });
+  selection.addEventListener("change",setColorControl);
+  color.addEventListener("input",()=>{
+    const id = selection.value;
+    current = recolorScene(current,id,color.value);
+    model = {...model,strands:model.strands.map(strand=>strand.id === id ? {...strand,color:color.value} : strand)};
+    updateEditor();
+    draw();
+  });
+  for (const control of ranges) control.addEventListener("input",draw);
+  for (const [id,angle] of [["scene-front",0],["scene-side",90],["scene-back",180]]) {
+    byId(id).addEventListener("click",()=>setView(angle,0));
+  }
+  let drag;
+  canvas.addEventListener("pointerdown",event=>{
+    if (!event.isPrimary || event.button !== 0) return;
+    canvas.setPointerCapture(event.pointerId);
+    drag = {id:event.pointerId,x:event.clientX,y:event.clientY,a:ranges[0].valueAsNumber,e:ranges[1].valueAsNumber};
+  });
+  canvas.addEventListener("pointermove",event=>{
+    if (drag?.id === event.pointerId) setView(drag.a+(drag.x-event.clientX)*0.7,drag.e+(event.clientY-drag.y)*0.7);
+  });
+  for (const type of ["pointerup","pointercancel"]) {
+    canvas.addEventListener(type,event=>{if (event.pointerId === drag?.id) drag = undefined;});
+  }
+  byId("scene-apply").addEventListener("click",()=>{
+    try { read(editor.value); }
+    catch (error) { byId("scene-edit-status").textContent = "適用エラー · "+error.message; }
+  });
+  byId("scene-load").addEventListener("change",async event=>{
+    const input = event.currentTarget, file = input.files[0];
+    if (!file) return;
+    try { read(await file.text()); }
+    catch (error) { status.textContent = "読込エラー · "+error.message; }
+    finally { input.value = ""; }
+  });
+  byId("scene-save").addEventListener("click",()=>{
+    const url = URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:"application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mizuhiki-scene.json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+
+  loadSample("flower");
+  const params = new URLSearchParams(location.search);
+  const linked = params.get("knot");
+  if (linked) await selectSample("knot-"+linked);
+  else if (studies.has(params.get("work"))) await selectSample("work-" + params.get("work"));
+  new ResizeObserver(draw).observe(canvas);
+}
+
+start().catch(error=>{ status.textContent = "起動エラー · "+error.message; });
+
+
+
+
+
+
+

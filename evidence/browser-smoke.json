@@ -1,0 +1,329 @@
+{
+  "browser": "Chrome/157.0.8103.79",
+  "node": "v22.15.0",
+  "crossingPixels": [
+    {
+      "group": 1,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        140,
+        41,
+        69,
+        255
+      ],
+      "back": [
+        143,
+        112,
+        56,
+        255
+      ]
+    },
+    {
+      "group": 2,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        139,
+        108,
+        53,
+        255
+      ],
+      "back": [
+        155,
+        52,
+        81,
+        255
+      ]
+    },
+    {
+      "group": 3,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        149,
+        47,
+        76,
+        255
+      ],
+      "back": [
+        145,
+        113,
+        57,
+        255
+      ]
+    },
+    {
+      "group": 4,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        151,
+        119,
+        61,
+        255
+      ],
+      "back": [
+        145,
+        44,
+        73,
+        255
+      ]
+    },
+    {
+      "group": 5,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        140,
+        41,
+        69,
+        255
+      ],
+      "back": [
+        144,
+        113,
+        57,
+        255
+      ]
+    },
+    {
+      "group": 6,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        140,
+        109,
+        54,
+        255
+      ],
+      "back": [
+        135,
+        38,
+        65,
+        255
+      ]
+    },
+    {
+      "group": 2,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        135,
+        38,
+        65,
+        255
+      ],
+      "back": [
+        136,
+        105,
+        52,
+        255
+      ]
+    },
+    {
+      "group": 7,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        138,
+        107,
+        53,
+        255
+      ],
+      "back": [
+        142,
+        42,
+        71,
+        255
+      ]
+    },
+    {
+      "group": 4,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        140,
+        41,
+        69,
+        255
+      ],
+      "back": [
+        159,
+        126,
+        68,
+        255
+      ]
+    },
+    {
+      "group": 8,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        149,
+        117,
+        60,
+        255
+      ],
+      "back": [
+        136,
+        39,
+        66,
+        255
+      ]
+    },
+    {
+      "group": 6,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        144,
+        44,
+        72,
+        255
+      ],
+      "back": [
+        144,
+        113,
+        57,
+        255
+      ]
+    },
+    {
+      "group": 1,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        146,
+        114,
+        58,
+        255
+      ],
+      "back": [
+        140,
+        41,
+        69,
+        255
+      ]
+    },
+    {
+      "group": 7,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        148,
+        46,
+        75,
+        255
+      ],
+      "back": [
+        164,
+        131,
+        72,
+        255
+      ]
+    },
+    {
+      "group": 3,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        130,
+        101,
+        49,
+        255
+      ],
+      "back": [
+        141,
+        41,
+        69,
+        255
+      ]
+    },
+    {
+      "group": 8,
+      "over": "M1",
+      "under": "M2",
+      "front": [
+        136,
+        39,
+        66,
+        255
+      ],
+      "back": [
+        138,
+        107,
+        53,
+        255
+      ]
+    },
+    {
+      "group": 5,
+      "over": "M2",
+      "under": "M1",
+      "front": [
+        143,
+        112,
+        56,
+        255
+      ],
+      "back": [
+        137,
+        39,
+        67,
+        255
+      ]
+    }
+  ],
+  "bundleChecks": [
+    "3 to 5 cords",
+    "fixed-size rollback",
+    "automatic expansion",
+    "color and recipe round trip",
+    "rotation",
+    "175 URL inventory and search",
+    "390px layout",
+    "scoped plum bundle",
+    "Rasen source links to the verified knot component",
+    "independent 3+2 bundle controls and recipe roundtrip",
+    "plum with both ends",
+    "linked three-layer study front and side",
+    "parameterized hugging-Awaji repeat export",
+    "Rasen linked study front and side",
+    "94 product photo records and visible tassel",
+    "source-linked treble loop and wave crossing with adjustable cords",
+    "Tamago photo crossing and dimensioned support study"
+  ],
+  "catalogChecks": [
+    "48 records",
+    "filter 10 models",
+    "alias search preserves two Koma uses",
+    "source-backed deep link",
+    "source and computed specimens",
+    "place a catalog asset beside an existing knot"
+  ],
+  "sceneChecks": [
+    "morning glory front and side",
+    "original local crossings",
+    "single cord across reordered modules",
+    "recolor retained after reorder",
+    "schema-compatible JSON export and re-open",
+    "valid placement edit",
+    "disconnected edit rollback",
+    "390px layout"
+  ],
+  "checks": [
+    "rendered front/back/side",
+    "360 degree equality",
+    "front/back crossing occlusion",
+    "strand recolor",
+    "single/two strand switch",
+    "JSON export and import",
+    "invalid JSON keeps current view",
+    "pointer drag",
+    "390px layout",
+    "source and knot switch",
+    "numbered landmarks",
+    "figure-eight export and import"
+  ]
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>水引の本数を変える構造実験</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="tokyo.css">
+</head>
+<body>
+<main>
+  <header>
+    <nav><a href="../scene/">3D構成実験</a> · <a href="../catalog/">結びの資料集</a></nav>
+    <h1>水引の本数を変える構造実験</h1>
+    <p>同じ結びから本数・太さ・配色を変え、交差と仕上がりの寸法を比べます。</p>
+  </header>
+  <div class="layout">
+    <section aria-label="プレビュー">
+      <canvas id="bundle-view" aria-label="水引の3Dプレビュー"></canvas>
+      <div class="view-controls">
+        <label>左右 <input id="azimuth" type="range" min="-180" max="180" value="0"></label>
+        <label>上下 <input id="elevation" type="range" min="-90" max="90" value="0"></label>
+        <label>ズーム <input id="zoom" type="range" min=".6" max="2" value="1" step=".05"></label>
+      </div>
+      <p id="bundle-stats"></p>
+      <p id="bundle-source" hidden></p>
+      <p id="bundle-status" role="status">データを読み込み中</p>
+    </section>
+    <section aria-label="束の設定">
+      <form id="bundle-form">
+        <fieldset>
+          <legend>結びと寸法</legend>
+          <label>基準資料 <select id="template"></select></label>
+          <p id="first-group" class="group-name" hidden></p>
+          <div class="size-controls">
+            <label>本数 <input id="count" type="number" min="1" max="9" value="3" required></label>
+            <label>直径 <input id="diameter" type="number" min=".2" max="6" value=".8" step="any" required></label>
+            <label>紐の間隔 <input id="gap" type="number" min=".1" max="4" value=".25" step="any" required></label>
+          </div>
+          <fieldset id="second-group" hidden disabled>
+            <legend id="second-group-name"></legend>
+            <div class="size-controls">
+              <label>本数 <input id="second-count" type="number" min="1" max="9" value="2" required></label>
+              <label>直径 <input id="second-diameter" type="number" min=".2" max="6" value=".8" step="any" required></label>
+              <label>紐の間隔 <input id="second-gap" type="number" min=".1" max="4" value=".25" step="any" required></label>
+            </div>
+          </fieldset>
+          <label>中心線の大きさ
+            <select id="fit"><option value="grow">必要に応じて広げる</option><option value="fixed">基準の大きさを維持</option></select>
+          </label>
+          <button type="submit">3Dに反映</button>
+        </fieldset>
+      </form>
+      <fieldset>
+        <legend>配色</legend>
+        <label>紐 <select id="lane"></select></label>
+        <label>色 <input id="lane-color" type="color" value="#a12c4d"></label>
+      </fieldset>
+      <fieldset>
+        <legend>保存と読み込み</legend>
+        <div class="buttons">
+          <button id="save-recipe" type="button">設定を保存</button>
+          <button id="save-scene" type="button">3Dシーンを保存</button>
+          <button id="save-repeat" type="button">連続配置を保存</button>
+        </div>
+        <label class="load">設定ファイル <input id="load-recipe" type="file" accept="application/json,.json"></label>
+      </fieldset>
+    </section>
+  </div>
+  <section class="inventory" aria-labelledby="inventory-title">
+    <h2 id="inventory-title">東京水引の公開ページ調査</h2>
+    <p>制作工程や複数方向の資料がそろった作品から、経路を検証します。公開ページには道具・素材なども含まれます。</p>
+    <div class="inventory-controls">
+      <label>名称・用途・URL <input id="query" type="search"></label>
+      <label>表示
+        <select id="filter">
+          <option value="reviewed">資料を確認したページ</option>
+          <option value="photo">写真を確認した商品</option>
+          <option value="product">商品</option><option value="work">制作実績</option>
+          <option value="guide">ガイド</option><option value="news">ニュース</option>
+          <option value="all">サイトマップ全件</option>
+        </select>
+      </label>
+    </div>
+    <p id="inventory-count" role="status"></p>
+    <ul id="results"></ul>
+  </section>
+</main>
+<script type="module" src="ui.mjs"></script>
+</body>
+</html>
+
+
+

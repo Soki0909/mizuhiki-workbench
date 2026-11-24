@@ -1,0 +1,118 @@
+{
+  "format": "mizuhiki-scene",
+  "version": 1,
+  "units": "design",
+  "parts": [
+    {
+      "id": "straight",
+      "paths": [
+        {
+          "id": "line",
+          "start": [
+            0,
+            -10,
+            0
+          ],
+          "segments": [
+            {
+              "id": "s0",
+              "kind": "line",
+              "to": [
+                0,
+                10,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "crossings": [],
+      "provenance": {
+        "kind": "generated"
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "first",
+      "part": "straight",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    },
+    {
+      "id": "second",
+      "part": "straight",
+      "translation": [
+        2,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1
+    }
+  ],
+  "cords": [
+    {
+      "id": "first",
+      "radius": 1,
+      "color": "#863b64",
+      "closed": false,
+      "route": [
+        {
+          "instance": "first",
+          "path": "line"
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "radius": 1,
+      "color": "#b88946",
+      "closed": false,
+      "route": [
+        {
+          "instance": "second",
+          "path": "line"
+        }
+      ]
+    }
+  ],
+  "crossings": [],
+  "attachments": [
+    {
+      "id": "fix",
+      "kind": "tie",
+      "a": {
+        "instance": "first",
+        "path": "line",
+        "segment": "s0",
+        "t": 0.5
+      },
+      "b": {
+        "instance": "second",
+        "path": "line",
+        "segment": "s0",
+        "t": 0.5
+      },
+      "gap": [
+        0,
+        0.25
+      ]
+    }
+  ]
+}

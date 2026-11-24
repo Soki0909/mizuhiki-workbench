@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水引の3D構成実験</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./scene.css">
+<script type="module" src="./viewer.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <nav><a href="../catalog/">結びの資料集</a> · <a href="../">あわじ・8の字の構造検証</a> · <a href="../tokyo/">本数の展開実験</a></nav>
+    <h1>水引の3D構成実験</h1>
+    <p>結びを組み替えたり、花筒の奥行きや紐1本ごとの色を確認できます。</p>
+  </header>
+  <div class="layout">
+    <section aria-label="3D表示">
+      <canvas id="scene-view" aria-label="水引構成の立体モデル" aria-describedby="scene-help"></canvas>
+      <p id="scene-help">ドラッグで回転。視点はスライダーでも操作できます。</p>
+    </section>
+    <aside aria-label="構成と視点">
+      <fieldset>
+        <legend>構成</legend>
+        <label for="example">データ例</label>
+        <select id="example">
+          <option value="flower">朝顔モチーフ</option>
+          <option value="assembly">あわじ ＋ オリジナル結び</option>
+          <option value="original">オリジナル結び</option>
+          <option value="custom" hidden>読み込んだ構成</option>
+        </select>
+        <button id="swap" type="button" hidden>結びの左右を入れ替える</button>
+        <p id="scene-stats"></p>
+        <p id="scene-origin" hidden></p>
+        <label for="cord">配色する紐</label>
+        <div class="color-row">
+          <select id="cord"></select>
+          <input type="color" id="cord-color" aria-label="選択した紐の色">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>視点</legend>
+        <div class="buttons">
+          <button id="scene-front" type="button">表</button>
+          <button id="scene-side" type="button">側面</button>
+          <button id="scene-back" type="button">裏</button>
+        </div>
+        <label for="scene-azimuth">水平回転 <output id="scene-azimuth-value"></output></label>
+        <input type="range" id="scene-azimuth" min="-180" max="180" value="20">
+        <label for="scene-elevation">仰角 <output id="scene-elevation-value"></output></label>
+        <input type="range" id="scene-elevation" min="-90" max="90" value="10">
+        <label for="scene-zoom">拡大 <output id="scene-zoom-value"></output></label>
+        <input type="range" id="scene-zoom" min="1" max="3" step="0.1" value="1">
+      </fieldset>
+      <fieldset>
+        <legend>構造データ</legend>
+        <button id="scene-save" type="button">JSONを保存</button>
+        <label class="load" for="scene-load">JSONを読み込む</label>
+        <input id="scene-load" type="file" accept=".json,application/json">
+      </fieldset>
+      <details class="add-knot">
+        <summary>資料集から結びを並べる</summary>
+        <label for="add-knot-choice">追加する結び</label>
+        <select id="add-knot-choice"></select>
+        <button id="add-knot" type="button">右隣に追加</button>
+      </details>
+      <p id="scene-status" role="status">構成を読み込み中</p>
+    </aside>
+  </div>
+  <details>
+    <summary>JSONで経路や配置を編集</summary>
+    <label for="scene-json">構成データ</label>
+    <textarea id="scene-json" rows="12" spellcheck="false"></textarea>
+    <button id="scene-apply" type="button">構成を適用</button>
+    <p id="scene-edit-status" role="status"></p>
+  </details>
+  <footer>構造検証用 · 実物制作は未実施</footer>
+</main>
+</body>
+</html>
+

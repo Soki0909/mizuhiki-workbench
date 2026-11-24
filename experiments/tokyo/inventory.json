@@ -1,0 +1,1424 @@
+{
+  "root": "https://tokyomizuhiki.com/sitemap.xml",
+  "accessed": "2026-11-24",
+  "sources": [
+    {
+      "url": "https://tokyomizuhiki.com/sitemap_agentic_discovery.xml",
+      "entries": 1
+    },
+    {
+      "url": "https://tokyomizuhiki.com/sitemap_products_1.xml?from=6597049057434&to=15471517368474",
+      "entries": 95
+    },
+    {
+      "url": "https://tokyomizuhiki.com/sitemap_pages_1.xml?from=79956672666&to=129360167066",
+      "entries": 10
+    },
+    {
+      "url": "https://tokyomizuhiki.com/sitemap_collections_1.xml?from=262721306778&to=327602733210",
+      "entries": 17
+    },
+    {
+      "url": "https://tokyomizuhiki.com/sitemap_blogs_1.xml",
+      "entries": 3
+    },
+    {
+      "url": "https://tokyomizuhiki.com/sitemap_articles_1.xml",
+      "entries": 49
+    }
+  ],
+  "summary": {
+    "home": 1,
+    "other": 1,
+    "index": 3,
+    "guide": 20,
+    "news": 16,
+    "work": 13,
+    "collection": 17,
+    "page": 10,
+    "product": 94
+  },
+  "entries": [
+    {
+      "path": "/",
+      "url": "https://tokyomizuhiki.com/",
+      "category": "home",
+      "imagesListed": 0
+    },
+    {
+      "path": "/agents.md",
+      "url": "https://tokyomizuhiki.com/agents.md",
+      "category": "other",
+      "imagesListed": 0
+    },
+    {
+      "path": "/blogs/blog",
+      "url": "https://tokyomizuhiki.com/blogs/blog",
+      "category": "index",
+      "imagesListed": 0,
+      "lastModified": "2026-11-23T15:10:01+09:00"
+    },
+    {
+      "path": "/blogs/blog/art",
+      "url": "https://tokyomizuhiki.com/blogs/blog/art",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引アートとは？ご祝儀袋リメイクや水引飾りの種類を水引専門店が解説！",
+      "lastModified": "2026-11-13T12:33:03+09:00"
+    },
+    {
+      "path": "/blogs/blog/book",
+      "url": "https://tokyomizuhiki.com/blogs/blog/book",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引初心者におすすめの本4選 | 人気の書籍を水引専門店が紹介！",
+      "lastModified": "2026-08-13T11:58:02+09:00"
+    },
+    {
+      "path": "/blogs/blog/buy",
+      "url": "https://tokyomizuhiki.com/blogs/blog/buy",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引はどこで買える？水引素材の販売店やおすすめの専門店を紹介！",
+      "lastModified": "2026-11-13T12:32:58+09:00"
+    },
+    {
+      "path": "/blogs/blog/earrings",
+      "url": "https://tokyomizuhiki.com/blogs/blog/earrings",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "ピアス素材の種類やおすすめは？金属アレルギーでも安心なピアスを紹介！",
+      "lastModified": "2026-11-13T12:33:33+09:00"
+    },
+    {
+      "path": "/blogs/blog/foreigner",
+      "url": "https://tokyomizuhiki.com/blogs/blog/foreigner",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "外国人が喜ぶ日本のお土産ランキングトップ5 | 選び方やおすすめを紹介！",
+      "lastModified": "2026-11-13T12:33:13+09:00"
+    },
+    {
+      "path": "/blogs/blog/hairaccessory",
+      "url": "https://tokyomizuhiki.com/blogs/blog/hairaccessory",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引髪飾りにはどんな種類がある？おすすめや売ってる場所を専門店が解説！",
+      "lastModified": "2026-11-13T12:33:18+09:00"
+    },
+    {
+      "path": "/blogs/blog/made",
+      "url": "https://tokyomizuhiki.com/blogs/blog/made",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引の作り方 | 初心者でも簡単にできる結び方や水引アートの作り方を解説！",
+      "lastModified": "2026-11-13T12:32:53+09:00"
+    },
+    {
+      "path": "/blogs/blog/meguro-fudoson-guide",
+      "url": "https://tokyomizuhiki.com/blogs/blog/meguro-fudoson-guide",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "目黒不動尊のご利益やアクセスは？おすすめの過ごし方を地元民が紹介！",
+      "lastModified": "2026-11-13T12:33:08+09:00"
+    },
+    {
+      "path": "/blogs/blog/meguro-souvenirs-guide",
+      "url": "https://tokyomizuhiki.com/blogs/blog/meguro-souvenirs-guide",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "目黒のお土産おすすめ5選 | 目黒でしか買えないお菓子や人気の手土産を紹介！",
+      "lastModified": "2026-11-13T12:32:42+09:00"
+    },
+    {
+      "path": "/blogs/blog/mizuhiki-accessories-guide",
+      "url": "https://tokyomizuhiki.com/blogs/blog/mizuhiki-accessories-guide",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引アクセサリーの人気ランキングやおすすめの水引通販を専門店が紹介！",
+      "lastModified": "2026-11-13T12:32:32+09:00"
+    },
+    {
+      "path": "/blogs/blog/mizuhiki-care-storage",
+      "url": "https://tokyomizuhiki.com/blogs/blog/mizuhiki-care-storage",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引の保存とお手入れ｜作品・アクセサリーを長く美しく楽しむために",
+      "lastModified": "2026-08-13T12:38:46+09:00"
+    },
+    {
+      "path": "/blogs/blog/mizuhiki-interior",
+      "url": "https://tokyomizuhiki.com/blogs/blog/mizuhiki-interior",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引インテリアの取り入れ方｜アート・壁飾り・花器で空間を整える",
+      "lastModified": "2026-11-12T22:32:49+09:00"
+    },
+    {
+      "path": "/blogs/blog/mizuhiki-knot-types",
+      "url": "https://tokyomizuhiki.com/blogs/blog/mizuhiki-knot-types",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引の結び方一覧 | 基本の蝶結びとあわじ結びからおしゃれなアレンジまで水引専門店が紹介！",
+      "lastModified": "2026-11-13T12:32:21+09:00"
+    },
+    {
+      "path": "/blogs/blog/mizuhiki-meaning-history",
+      "url": "https://tokyomizuhiki.com/blogs/blog/mizuhiki-meaning-history",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引とは？意味や歴史、知っておきたい色や本数のルールを水引専門店が解説！",
+      "lastModified": "2026-11-13T12:32:16+09:00"
+    },
+    {
+      "path": "/blogs/blog/noshi",
+      "url": "https://tokyomizuhiki.com/blogs/blog/noshi",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "のし（熨斗）とは？水引との違いや使い分けのマナーについて解説！",
+      "lastModified": "2026-11-13T12:33:23+09:00"
+    },
+    {
+      "path": "/blogs/blog/seijin",
+      "url": "https://tokyomizuhiki.com/blogs/blog/seijin",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "成人式におすすめな水引髪飾り5選 | おしゃれなヘアアレンジの作り方を紹介！",
+      "lastModified": "2026-11-13T12:32:27+09:00"
+    },
+    {
+      "path": "/blogs/blog/simenawa",
+      "url": "https://tokyomizuhiki.com/blogs/blog/simenawa",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "おしゃれなお正月飾り5選 | 買える場所や玄関に飾るおすすめの水引も紹介！",
+      "lastModified": "2026-08-13T11:57:14+09:00"
+    },
+    {
+      "path": "/blogs/blog/sougin",
+      "url": "https://tokyomizuhiki.com/blogs/blog/sougin",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "香典の水引の選び方 | 双銀の水引の意味や結び方を水引専門店が解説！",
+      "lastModified": "2026-11-13T12:32:36+09:00"
+    },
+    {
+      "path": "/blogs/blog/ume",
+      "url": "https://tokyomizuhiki.com/blogs/blog/ume",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "水引の梅結びとは？意味や簡単に作れる結び方を水引専門店が解説！",
+      "lastModified": "2026-11-13T12:33:28+09:00"
+    },
+    {
+      "path": "/blogs/blog/wedding",
+      "url": "https://tokyomizuhiki.com/blogs/blog/wedding",
+      "category": "guide",
+      "imagesListed": 1,
+      "label": "結婚式の水引の選び方 | ご祝儀袋のマナーや水引の結び方をプロが解説！",
+      "lastModified": "2026-11-13T12:32:48+09:00"
+    },
+    {
+      "path": "/blogs/news",
+      "url": "https://tokyomizuhiki.com/blogs/news",
+      "category": "index",
+      "imagesListed": 0,
+      "lastModified": "2026-11-23T14:43:57+09:00"
+    },
+    {
+      "path": "/blogs/news/72nd-japan-traditional-crafts-exhibition-mizuhiki-retail",
+      "url": "https://tokyomizuhiki.com/blogs/news/72nd-japan-traditional-crafts-exhibition-mizuhiki-retail",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "第72回 日本伝統工芸展・日本橋三越本店の関連売場で東京水引の商品を展開しました",
+      "lastModified": "2026-11-21T14:49:18+09:00"
+    },
+    {
+      "path": "/blogs/news/adomachi-tokyo-mizuhiki-2024",
+      "url": "https://tokyomizuhiki.com/blogs/news/adomachi-tokyo-mizuhiki-2024",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "PR｜テレビ東京「出没！アド街ック天国」（2024年3月9日放送回）で「TOKYO MIZUHIKI｜東京水引」が紹介されました。",
+      "lastModified": "2026-11-13T12:31:01+09:00"
+    },
+    {
+      "path": "/blogs/news/collaboration-tekutekukimonomichi-tokyomizuhiki",
+      "url": "https://tokyomizuhiki.com/blogs/news/collaboration-tekutekukimonomichi-tokyomizuhiki",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "Collaboration｜着物着付け教室「tekutekukimonomichi」×「TOKYO MIZUHIKI｜東京水引」／水引箸置きをお土産にした着付け体験サービス",
+      "lastModified": "2024-02-01T22:29:16+09:00"
+    },
+    {
+      "path": "/blogs/news/go-tokyo-tokyo-mizuhiki-feature",
+      "url": "https://tokyomizuhiki.com/blogs/news/go-tokyo-tokyo-mizuhiki-feature",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "PR｜WEB記事掲載／東京の観光公式サイト「GO TOKYO」にて、「TOKYO MIZUHIKI｜東京水引」が特集されました",
+      "lastModified": "2026-11-13T12:30:52+09:00"
+    },
+    {
+      "path": "/blogs/news/goguynet-meguro-tokyo-mizuhiki-2025",
+      "url": "https://tokyomizuhiki.com/blogs/news/goguynet-meguro-tokyo-mizuhiki-2025",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "号外NET目黒区に東京水引をご紹介いただきました",
+      "lastModified": "2026-11-17T18:50:59+09:00"
+    },
+    {
+      "path": "/blogs/news/hotel-gajoen-new-year-mizuhiki-workshop-2024",
+      "url": "https://tokyomizuhiki.com/blogs/news/hotel-gajoen-new-year-mizuhiki-workshop-2024",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "WS｜2024年1月1日2日／「ホテル雅叙園東京のお正月2024」で、「TOKYO MIZUHIKI｜東京水引」が、水引ワークショップを開催しました",
+      "lastModified": "2026-11-13T12:30:47+09:00"
+    },
+    {
+      "path": "/blogs/news/j-wave-good-neighbors-tokyo-mizuhiki-2024",
+      "url": "https://tokyomizuhiki.com/blogs/news/j-wave-good-neighbors-tokyo-mizuhiki-2024",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "PR｜FMラジオ放送／2024年1月2日／J-WAVE「GOOD NEIGHBORS」にて「TOKYO MIZUHIKI｜東京水引」 が特集されました",
+      "lastModified": "2026-11-13T12:30:42+09:00"
+    },
+    {
+      "path": "/blogs/news/jonan-magazine-mizuhiki-workshop",
+      "url": "https://tokyomizuhiki.com/blogs/news/jonan-magazine-mizuhiki-workshop",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "PR｜WEBメディア「城南マガジン｜JONAN MAGAZINE」で　「TOKYO MIZUHIKI｜東京水引」の水引ワークショップが特集されました",
+      "lastModified": "2026-11-13T12:31:15+09:00"
+    },
+    {
+      "path": "/blogs/news/kizuki-japan-tokyo-mizuhiki-feature",
+      "url": "https://tokyomizuhiki.com/blogs/news/kizuki-japan-tokyo-mizuhiki-feature",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "PR｜Webメディア「Kizuki.Japan」に「TOKYO MIZUHIKI｜東京水引」の特集ページが掲載されました",
+      "lastModified": "2026-11-13T12:30:19+09:00"
+    },
+    {
+      "path": "/blogs/news/komura-settai-abeno-harukas-museum-shop-mizuhiki",
+      "url": "https://tokyomizuhiki.com/blogs/news/komura-settai-abeno-harukas-museum-shop-mizuhiki",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "小村雪岱展のミュージアムショップに、東京水引の商品を。",
+      "lastModified": "2026-11-19T12:51:37+09:00"
+    },
+    {
+      "path": "/blogs/news/meguro-miyage-awaji-strap",
+      "url": "https://tokyomizuhiki.com/blogs/news/meguro-miyage-awaji-strap",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "淡路結びのストラップが「めぐろ土産」に選ばれました",
+      "lastModified": "2026-11-13T19:45:01+09:00"
+    },
+    {
+      "path": "/blogs/news/mitsui-golden-takumi-award-encouragement",
+      "url": "https://tokyomizuhiki.com/blogs/news/mitsui-golden-takumi-award-encouragement",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "三井広報委員会主催第五回三井ゴールデン匠賞において、「TOKYO MIZUHIKI｜東京水引」が、奨励賞を受賞しました",
+      "lastModified": "2026-11-13T12:31:06+09:00"
+    },
+    {
+      "path": "/blogs/news/pr-rurubu-more-tokyomizuhiki-workshop",
+      "url": "https://tokyomizuhiki.com/blogs/news/pr-rurubu-more-tokyomizuhiki-workshop",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "PR｜「るるぶ&more.」で「TOKYO MIZUHIKI｜東京水引」の水引ワークショップが特集されました",
+      "lastModified": "2024-02-15T10:25:19+09:00"
+    },
+    {
+      "path": "/blogs/news/tokyo-shukakusai-2025-select-shop-mizuhiki",
+      "url": "https://tokyomizuhiki.com/blogs/news/tokyo-shukakusai-2025-select-shop-mizuhiki",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "TOKYO周穫祭2025｜Select Shopで水引イヤーカフを紹介",
+      "lastModified": "2026-11-14T13:44:43+09:00"
+    },
+    {
+      "path": "/blogs/news/tsumugi-upcycled-mizuhiki-launch",
+      "url": "https://tokyomizuhiki.com/blogs/news/tsumugi-upcycled-mizuhiki-launch",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "PR｜「TOKYO MIZUHIKI｜東京水引」と紙資源・間伐材から生まれた「TSUMUGI」がコラボレーションして生まれた「アップサイクル水引」を発表しました",
+      "lastModified": "2026-11-13T12:30:56+09:00"
+    },
+    {
+      "path": "/blogs/news/uro-tsumugi-upcycle-mizuhiki-art",
+      "url": "https://tokyomizuhiki.com/blogs/news/uro-tsumugi-upcycle-mizuhiki-art",
+      "category": "news",
+      "imagesListed": 1,
+      "label": "循環する素材を、アートへ。— URO at TSUMUGI",
+      "lastModified": "2026-08-15T15:20:43+09:00"
+    },
+    {
+      "path": "/blogs/works",
+      "url": "https://tokyomizuhiki.com/blogs/works",
+      "category": "index",
+      "imagesListed": 0,
+      "lastModified": "2026-11-23T14:22:10+09:00"
+    },
+    {
+      "path": "/blogs/works/aibou-season24-16-mizuhiki-art-direction",
+      "url": "https://tokyomizuhiki.com/blogs/works/aibou-season24-16-mizuhiki-art-direction",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "物語の中の水引を、つくる。",
+      "lastModified": "2026-11-14T23:23:13+09:00"
+    },
+    {
+      "path": "/blogs/works/ehime-upcycle-mizuhiki-hikari-atelier",
+      "url": "https://tokyomizuhiki.com/blogs/works/ehime-upcycle-mizuhiki-hikari-atelier",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "素材の循環を、次の表現へ。",
+      "lastModified": "2026-08-18T22:42:29+09:00"
+    },
+    {
+      "path": "/blogs/works/expo-2025-switzerland-pavilion-mizuhiki",
+      "url": "https://tokyomizuhiki.com/blogs/works/expo-2025-switzerland-pavilion-mizuhiki",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "水引を、身につける文化へ。",
+      "lastModified": "2026-08-18T22:39:28+09:00"
+    },
+    {
+      "path": "/blogs/works/fufu-tokyo-ginza-mizuhiki-souvenir-experience",
+      "url": "https://tokyomizuhiki.com/blogs/works/fufu-tokyo-ginza-mizuhiki-souvenir-experience",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "旅の記憶を、水引で結ぶ。",
+      "lastModified": "2026-11-18T13:48:54+09:00"
+    },
+    {
+      "path": "/blogs/works/g7-hiroshima-summit-mizuhiki-table-runner",
+      "url": "https://tokyomizuhiki.com/blogs/works/g7-hiroshima-summit-mizuhiki-table-runner",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "G7 Hiroshima Summit 2023 — Mizuhiki Table Installation",
+      "lastModified": "2026-08-19T16:12:39+09:00"
+    },
+    {
+      "path": "/blogs/works/hotel-gajoen-tokyo-hyakudan-kaidan-2025",
+      "url": "https://tokyomizuhiki.com/blogs/works/hotel-gajoen-tokyo-hyakudan-kaidan-2025",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "文化財の季節を、水引で持ち帰る。",
+      "lastModified": "2026-08-20T08:00:58+09:00"
+    },
+    {
+      "path": "/blogs/works/ichikura-kimono-mizuhiki-project",
+      "url": "https://tokyomizuhiki.com/blogs/works/ichikura-kimono-mizuhiki-project",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "着物と水引の、新しい関係。",
+      "lastModified": "2026-08-18T22:35:47+09:00"
+    },
+    {
+      "path": "/blogs/works/nescafe-harajuku-sakura-mizuhiki-art",
+      "url": "https://tokyomizuhiki.com/blogs/works/nescafe-harajuku-sakura-mizuhiki-art",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "桜を、水引でひらく。",
+      "lastModified": "2026-11-23T13:56:13+09:00"
+    },
+    {
+      "path": "/blogs/works/shibuya-hachiko-mizuhiki-costume",
+      "url": "https://tokyomizuhiki.com/blogs/works/shibuya-hachiko-mizuhiki-costume",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "HACHI | 8 — 渋谷ハチ公像 水引インスタレーション",
+      "lastModified": "2026-08-19T16:18:27+09:00"
+    },
+    {
+      "path": "/blogs/works/sseayp49-mizuhiki-cultural-support",
+      "url": "https://tokyomizuhiki.com/blogs/works/sseayp49-mizuhiki-cultural-support",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "海を越える場に、水引文化を。",
+      "lastModified": "2026-08-18T22:37:23+09:00"
+    },
+    {
+      "path": "/blogs/works/tikotin-museum-handmade-japan",
+      "url": "https://tokyomizuhiki.com/blogs/works/tikotin-museum-handmade-japan",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "水引が、海を越えて美術館へ。",
+      "lastModified": "2026-11-12T22:04:39+09:00"
+    },
+    {
+      "path": "/blogs/works/tokyo-gifts-62-mizuhiki-retail",
+      "url": "https://tokyomizuhiki.com/blogs/works/tokyo-gifts-62-mizuhiki-retail",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "旅の入口で、水引に出会う。",
+      "lastModified": "2026-08-20T08:08:10+09:00"
+    },
+    {
+      "path": "/blogs/works/women-leaders-vision-network-custom-mizuhiki",
+      "url": "https://tokyomizuhiki.com/blogs/works/women-leaders-vision-network-custom-mizuhiki",
+      "category": "work",
+      "imagesListed": 1,
+      "label": "一人ひとりの個性を、結ぶ。",
+      "lastModified": "2026-08-20T07:52:41+09:00"
+    },
+    {
+      "path": "/collections/2022-autumn-collection",
+      "url": "https://tokyomizuhiki.com/collections/2022-autumn-collection",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "2022 Autumn Collection",
+      "lastModified": "2026-10-31T20:08:45+09:00"
+    },
+    {
+      "path": "/collections/2022-summer-recommend-東京水引-tokyo-mizuhiki",
+      "url": "https://tokyomizuhiki.com/collections/2022-summer-recommend-%E6%9D%B1%E4%BA%AC%E6%B0%B4%E5%BC%95-tokyo-mizuhiki",
+      "category": "collection",
+      "imagesListed": 0,
+      "lastModified": "2026-09-17T16:01:03+09:00"
+    },
+    {
+      "path": "/collections/2024-shougatsukazari",
+      "url": "https://tokyomizuhiki.com/collections/2024-shougatsukazari",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "2024 Shougatsukazari 正月飾り",
+      "lastModified": "2026-07-10T22:13:00+09:00"
+    },
+    {
+      "path": "/collections/all",
+      "url": "https://tokyomizuhiki.com/collections/all",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "すべての商品",
+      "lastModified": "2026-11-23T21:07:46+09:00"
+    },
+    {
+      "path": "/collections/bracelet",
+      "url": "https://tokyomizuhiki.com/collections/bracelet",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引ブレスレット",
+      "lastModified": "2026-11-11T21:11:25+09:00"
+    },
+    {
+      "path": "/collections/brooch",
+      "url": "https://tokyomizuhiki.com/collections/brooch",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引ブローチ",
+      "lastModified": "2026-11-22T21:09:32+09:00"
+    },
+    {
+      "path": "/collections/chopstick_rest",
+      "url": "https://tokyomizuhiki.com/collections/chopstick_rest",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引の箸置き",
+      "lastModified": "2026-11-21T21:09:49+09:00"
+    },
+    {
+      "path": "/collections/ear_cuff",
+      "url": "https://tokyomizuhiki.com/collections/ear_cuff",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引イヤーカフ",
+      "lastModified": "2026-11-08T21:10:12+09:00"
+    },
+    {
+      "path": "/collections/earrings",
+      "url": "https://tokyomizuhiki.com/collections/earrings",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引ピアス/イヤリング",
+      "lastModified": "2026-11-23T21:07:46+09:00"
+    },
+    {
+      "path": "/collections/hair_accessories",
+      "url": "https://tokyomizuhiki.com/collections/hair_accessories",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引の髪飾り",
+      "lastModified": "2026-11-21T21:09:49+09:00"
+    },
+    {
+      "path": "/collections/necklace",
+      "url": "https://tokyomizuhiki.com/collections/necklace",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引ネックレス",
+      "lastModified": "2026-11-22T21:09:32+09:00"
+    },
+    {
+      "path": "/collections/newyear_decorations",
+      "url": "https://tokyomizuhiki.com/collections/newyear_decorations",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引のお正月飾り",
+      "lastModified": "2026-09-21T22:00:36+09:00"
+    },
+    {
+      "path": "/collections/other",
+      "url": "https://tokyomizuhiki.com/collections/other",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "その他",
+      "lastModified": "2026-11-19T21:10:17+09:00"
+    },
+    {
+      "path": "/collections/ring",
+      "url": "https://tokyomizuhiki.com/collections/ring",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "水引リング",
+      "lastModified": "2026-11-23T21:07:46+09:00"
+    },
+    {
+      "path": "/collections/tokyo-mizuhiki",
+      "url": "https://tokyomizuhiki.com/collections/tokyo-mizuhiki",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "TOKYO MIZUHIKI Original",
+      "lastModified": "2026-11-23T21:07:46+09:00"
+    },
+    {
+      "path": "/collections/tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/collections/tokyo-mizuhiki-by-emi",
+      "category": "collection",
+      "imagesListed": 1,
+      "label": "TOKYO MIZUHIKI by Emi",
+      "lastModified": "2026-11-21T21:09:49+09:00"
+    },
+    {
+      "path": "/collections/水引ワークショップ",
+      "url": "https://tokyomizuhiki.com/collections/%E6%B0%B4%E5%BC%95%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%83%E3%83%97",
+      "category": "collection",
+      "imagesListed": 0,
+      "lastModified": "2026-07-10T22:13:00+09:00"
+    },
+    {
+      "path": "/pages/artist",
+      "url": "https://tokyomizuhiki.com/pages/artist",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-08-12T18:40:34+09:00"
+    },
+    {
+      "path": "/pages/business-programs",
+      "url": "https://tokyomizuhiki.com/pages/business-programs",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-09-09T12:00:04+09:00"
+    },
+    {
+      "path": "/pages/contact",
+      "url": "https://tokyomizuhiki.com/pages/contact",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2021-03-24T17:58:29+09:00"
+    },
+    {
+      "path": "/pages/fudomae-culture-pass",
+      "url": "https://tokyomizuhiki.com/pages/fudomae-culture-pass",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-08-19T19:46:31+09:00"
+    },
+    {
+      "path": "/pages/journal",
+      "url": "https://tokyomizuhiki.com/pages/journal",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-08-12T21:07:22+09:00"
+    },
+    {
+      "path": "/pages/projects",
+      "url": "https://tokyomizuhiki.com/pages/projects",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-08-12T18:40:42+09:00"
+    },
+    {
+      "path": "/pages/q-a-よくあるご質問",
+      "url": "https://tokyomizuhiki.com/pages/q-a-%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E3%81%94%E8%B3%AA%E5%95%8F",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2022-05-09T16:58:28+09:00"
+    },
+    {
+      "path": "/pages/wedding",
+      "url": "https://tokyomizuhiki.com/pages/wedding",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-09-16T13:06:06+09:00"
+    },
+    {
+      "path": "/pages/works",
+      "url": "https://tokyomizuhiki.com/pages/works",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-08-12T18:40:27+09:00"
+    },
+    {
+      "path": "/pages/workshop",
+      "url": "https://tokyomizuhiki.com/pages/workshop",
+      "category": "page",
+      "imagesListed": 0,
+      "lastModified": "2026-10-09T12:00:52+09:00"
+    },
+    {
+      "path": "/products/1-15-2022aw-byemi_008-gray-gold-uピンのコピーのコピー",
+      "url": "https://tokyomizuhiki.com/products/1-15-2022aw-byemi_008-gray-gold-u%E3%83%94%E3%83%B3%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Kingyo｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/2022aw-byemi_008-gray-gold-uピンのコピー",
+      "url": "https://tokyomizuhiki.com/products/2022aw-byemi_008-gray-gold-u%E3%83%94%E3%83%B3%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Ameba｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/2022winter_byemi_008",
+      "url": "https://tokyomizuhiki.com/products/2022winter_byemi_008",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Gray & Gold｜水引Uピン",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/2023aw-mizuhiki-random-knitting-headband",
+      "url": "https://tokyomizuhiki.com/products/2023aw-mizuhiki-random-knitting-headband",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Random Clouds｜水引カチューシャ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/2024-shougatsukazari-正月飾り-edition-no-02",
+      "url": "https://tokyomizuhiki.com/products/2024-shougatsukazari-%E6%AD%A3%E6%9C%88%E9%A3%BE%E3%82%8A-edition-no-02",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Shōgatsu 2024 No.02｜水引ウォールアート",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/2024-shougatsukazari-正月飾り-edition-no-08",
+      "url": "https://tokyomizuhiki.com/products/2024-shougatsukazari-%E6%AD%A3%E6%9C%88%E9%A3%BE%E3%82%8A-edition-no-08",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Shōgatsu 2024 No.08｜水引ウォールアート",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/2024ss-blue-ring-and-blue-paulownia-box-青い指輪と青い桐箱",
+      "url": "https://tokyomizuhiki.com/products/2024ss-blue-ring-and-blue-paulownia-box-%E9%9D%92%E3%81%84%E6%8C%87%E8%BC%AA%E3%81%A8%E9%9D%92%E3%81%84%E6%A1%90%E7%AE%B1",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Blue｜水引リング・桐箱",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/2024wc-earrings-clouds_101-102-捻りイヤリング-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/2024wc-earrings-clouds_101-102-%E6%8D%BB%E3%82%8A%E3%82%A4%E3%83%A4%E3%83%AA%E3%83%B3%E3%82%B0-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Clouds｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/3-6-hair-accessory-〇〇-〇〇-髪飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/3-6-hair-accessory-%E3%80%87%E3%80%87-%E3%80%87%E3%80%87-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Mizuhiki Lace｜水引かんざし",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/3-6-hair-accessory-〇〇-〇〇-髪飾り-tokyo-mizuhiki-by-emi-1",
+      "url": "https://tokyomizuhiki.com/products/3-6-hair-accessory-%E3%80%87%E3%80%87-%E3%80%87%E3%80%87-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi-1",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Soap Bubble｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/3-6-hair-accessory-〇〇-〇〇-髪飾り-tokyo-mizuhiki-by-emiのコピー",
+      "url": "https://tokyomizuhiki.com/products/3-6-hair-accessory-%E3%80%87%E3%80%87-%E3%80%87%E3%80%87-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Tetra｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/3-6-hair-accessory-髪飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/3-6-hair-accessory-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "24030302｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/ac-earrings-platinum-mizuhiki-autumn-_101-105-プラチナ水引ピアスイヤリング-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/ac-earrings-platinum-mizuhiki-autumn-_101-105-%E3%83%97%E3%83%A9%E3%83%81%E3%83%8A%E6%B0%B4%E5%BC%95%E3%83%94%E3%82%A2%E3%82%B9%E3%82%A4%E3%83%A4%E3%83%AA%E3%83%B3%E3%82%B0-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Platinum Mizuhiki｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/angel-wings-hair-accessory-天使の羽根髪飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/angel-wings-hair-accessory-%E5%A4%A9%E4%BD%BF%E3%81%AE%E7%BE%BD%E6%A0%B9%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "天使の羽根｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/brooch-fluttering-ribbon-_101-ひらひらリボンブローチ-tokyo-mizuhiki-originalのコピー",
+      "url": "https://tokyomizuhiki.com/products/brooch-fluttering-ribbon-_101-%E3%81%B2%E3%82%89%E3%81%B2%E3%82%89%E3%83%AA%E3%83%9C%E3%83%B3%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-original%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Clouds｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/brooch-hanagasane-ブローチ-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/brooch-hanagasane-%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hanagasane｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/brooch-large-double-flowers_101-二連花ブローチ-tokyo-mizuhiki-by-emiのコピー",
+      "url": "https://tokyomizuhiki.com/products/brooch-large-double-flowers_101-%E4%BA%8C%E9%80%A3%E8%8A%B1%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-by-emi%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hanabi｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/brooch-oriental-オリエンタル水引ブローチ-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/brooch-oriental-%E3%82%AA%E3%83%AA%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%AB%E6%B0%B4%E5%BC%95%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Oriental｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/brooch-pro-series-violinschlussel_101-ト音記号ブローチ-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/brooch-pro-series-violinschlussel_101-%E3%83%88%E9%9F%B3%E8%A8%98%E5%8F%B7%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Violinschlüssel ｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/brooch-pro-series-violinschlussel_102-harp",
+      "url": "https://tokyomizuhiki.com/products/brooch-pro-series-violinschlussel_102-harp",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Violinschlüssel 102 + Harp｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/brooch-spring-firework-春の花火ブローチ-tokyo-mizuhiki-by-emiのコピー",
+      "url": "https://tokyomizuhiki.com/products/brooch-spring-firework-%E6%98%A5%E3%81%AE%E8%8A%B1%E7%81%AB%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-by-emi%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hanagasane Swing｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/bud-vase-sakasa-glass-一輪挿し-tokyo-mizuhiki-by-emi-コピー",
+      "url": "https://tokyomizuhiki.com/products/bud-vase-sakasa-glass-%E4%B8%80%E8%BC%AA%E6%8C%BF%E3%81%97-tokyo-mizuhiki-by-emi-%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Flower｜水引壁掛け飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/cocoon-pierce-pair-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/cocoon-pierce-pair-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Cocoon｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/contact_250113",
+      "url": "https://tokyomizuhiki.com/products/contact_250113",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Shinjyu｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/curve-bracelet",
+      "url": "https://tokyomizuhiki.com/products/curve-bracelet",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Curve｜水引ブレスレット",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/ear-cuff-hane-2024springsharp-羽根イヤーカフ-sp01-04-tokyo-mizuhiki-originalのコピー",
+      "url": "https://tokyomizuhiki.com/products/ear-cuff-hane-2024springsharp-%E7%BE%BD%E6%A0%B9%E3%82%A4%E3%83%A4%E3%83%BC%E3%82%AB%E3%83%95-sp01-04-tokyo-mizuhiki-original%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hane / Maru｜水引イヤーカフ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/earcuff-hane-hane-耳飾り-tokyo-mizuhiki-by-emi-コピー",
+      "url": "https://tokyomizuhiki.com/products/earcuff-hane-hane-%E8%80%B3%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi-%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Sakasa Glass｜水引一輪挿し",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/earrings-flower-tail-花尾ピアスイヤリング-tokyo-mizuhiki-by-emiのコピー",
+      "url": "https://tokyomizuhiki.com/products/earrings-flower-tail-%E8%8A%B1%E5%B0%BE%E3%83%94%E3%82%A2%E3%82%B9%E3%82%A4%E3%83%A4%E3%83%AA%E3%83%B3%E3%82%B0-tokyo-mizuhiki-by-emi%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Flower Tail｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/earrings-metal-like-flowers-金属みたいなお花耳飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/earrings-metal-like-flowers-%E9%87%91%E5%B1%9E%E3%81%BF%E3%81%9F%E3%81%84%E3%81%AA%E3%81%8A%E8%8A%B1%E8%80%B3%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Metal-like Flowers｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/earrings-tight-chain_101",
+      "url": "https://tokyomizuhiki.com/products/earrings-tight-chain_101",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Tight Chain｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/earrings-yururi",
+      "url": "https://tokyomizuhiki.com/products/earrings-yururi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Yururi｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/ebi-osushi-hashioki-お寿司箸置き-海老",
+      "url": "https://tokyomizuhiki.com/products/ebi-osushi-hashioki-%E3%81%8A%E5%AF%BF%E5%8F%B8%E7%AE%B8%E7%BD%AE%E3%81%8D-%E6%B5%B7%E8%80%81",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Sushi / Ebi｜水引箸置き",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/flowering-hair-accessory-花盛り髪飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/flowering-hair-accessory-%E8%8A%B1%E7%9B%9B%E3%82%8A%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "花盛り｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-2506-髪飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-2506-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "2506｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-awa-アメーバ-髪飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-awa-%E3%82%A2%E3%83%A1%E3%83%BC%E3%83%90-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Awa｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-kakukaku-ohana-カクカクお花-髪飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-kakukaku-ohana-%E3%82%AB%E3%82%AF%E3%82%AB%E3%82%AF%E3%81%8A%E8%8A%B1-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Kakukaku Ohana｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-one-side-flower-髪飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-one-side-flower-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "One Side Flower｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-tetra-髪飾り-tokyo-mizuhiki-by-emi-コピー",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-tetra-%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi-%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Accent U-pin｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-リボンお花髪飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-%E3%83%AA%E3%83%9C%E3%83%B3%E3%81%8A%E8%8A%B1%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "リボンお花｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-寄り添いお花髪飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-%E5%AF%84%E3%82%8A%E6%B7%BB%E3%81%84%E3%81%8A%E8%8A%B1%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "寄り添いお花｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-羽根髪飾り-tokyo-mizuhiki-original-1",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-%E7%BE%BD%E6%A0%B9%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original-1",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "羽根｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-accessory-雲の髪飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/hair-accessory-%E9%9B%B2%E3%81%AE%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "雲｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hair-comb-aboriginal-pattern_101-103",
+      "url": "https://tokyomizuhiki.com/products/hair-comb-aboriginal-pattern_101-103",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Aboriginal Pattern｜水引ヘアコーム",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/hanabi-u-pin",
+      "url": "https://tokyomizuhiki.com/products/hanabi-u-pin",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hanabi｜水引Uピン",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/infinity-ring-指飾り-tokyo-mizuhiki",
+      "url": "https://tokyomizuhiki.com/products/infinity-ring-%E6%8C%87%E9%A3%BE%E3%82%8A-tokyo-mizuhiki",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Infinity｜水引リング",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/large-double-flowers-二連花ヘッドアクセサリー-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/large-double-flowers-%E4%BA%8C%E9%80%A3%E8%8A%B1%E3%83%98%E3%83%83%E3%83%89%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B5%E3%83%AA%E3%83%BC-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Double Flowers / Gray｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/large-double-flowers_102-二連花ヘッドアクセサリー-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/large-double-flowers_102-%E4%BA%8C%E9%80%A3%E8%8A%B1%E3%83%98%E3%83%83%E3%83%89%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B5%E3%83%AA%E3%83%BC-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Double Flowers / White｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/large-double-flowers_103-二連花ヘッドアクセサリー-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/large-double-flowers_103-%E4%BA%8C%E9%80%A3%E8%8A%B1%E3%83%98%E3%83%83%E3%83%89%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B5%E3%83%AA%E3%83%BC-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Double Flowers / Black｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/maguro-osushi-hashioki-お寿司箸置き-まぐろ-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/maguro-osushi-hashioki-%E3%81%8A%E5%AF%BF%E5%8F%B8%E7%AE%B8%E7%BD%AE%E3%81%8D-%E3%81%BE%E3%81%90%E3%82%8D-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Sushi / Toro｜水引箸置き",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/mizuhiki-embroidery-brooch",
+      "url": "https://tokyomizuhiki.com/products/mizuhiki-embroidery-brooch",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Mizuhiki Embroidery｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/mizuhiki-meets-antique-button-指飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/mizuhiki-meets-antique-button-%E6%8C%87%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Antique Button｜水引リング",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/mobile-kurage-吊るし飾り-tokyo-mizuhiki-by-emi-コピー-1",
+      "url": "https://tokyomizuhiki.com/products/mobile-kurage-%E5%90%8A%E3%82%8B%E3%81%97%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi-%E3%82%B3%E3%83%94%E3%83%BC-1",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "青海波｜水引ネックレス",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/neckless-surfing-首飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/neckless-surfing-%E9%A6%96%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Surfing｜水引ネックレス",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/panda-brooch_102-パンダブローチ-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/panda-brooch_102-%E3%83%91%E3%83%B3%E3%83%80%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Panda｜水引ブローチ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/peacock-hair-accessory-雲の髪飾り-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/peacock-hair-accessory-%E9%9B%B2%E3%81%AE%E9%AB%AA%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "孔雀｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/plum-tie-clip-梅タイピン-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/plum-tie-clip-%E6%A2%85%E3%82%BF%E3%82%A4%E3%83%94%E3%83%B3-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Ume｜水引タイピン",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/pos-brooch-ドットブローチ-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/pos-brooch-%E3%83%89%E3%83%83%E3%83%88%E3%83%96%E3%83%AD%E3%83%BC%E3%83%81-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "POS｜ brooch｜ドットブローチ｜TOKYO MIZUHIKI Original",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/rasen-01-silver-wall-art",
+      "url": "https://tokyomizuhiki.com/products/rasen-01-silver-wall-art",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Rasen 01 / Silver｜水引ウォールアート",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/rasen-02-gold-wall-art",
+      "url": "https://tokyomizuhiki.com/products/rasen-02-gold-wall-art",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Rasen 02 / Gold｜水引ウォールアート",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/ring-001-指飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/ring-001-%E6%8C%87%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Ring 001｜水引リング",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/ring-002-指飾り-tokyo-mizuhiki-by-emi-コピー",
+      "url": "https://tokyomizuhiki.com/products/ring-002-%E6%8C%87%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi-%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Ring 002｜水引リング",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/sheet-music-壁掛け飾り-tokyo-mizuhiki-by-emi-コピー",
+      "url": "https://tokyomizuhiki.com/products/sheet-music-%E5%A3%81%E6%8E%9B%E3%81%91%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi-%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Sheet Music｜水引ウォールアート",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/swallowtail-by-my-side_101-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/swallowtail-by-my-side_101-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Swallowtail / Red｜水引バレッタ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/swallowtail-by-my-side_103-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/swallowtail-by-my-side_103-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Swallowtail / White｜水引バレッタ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/tako-osushi-hashioki-お寿司箸置き-たこ-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/tako-osushi-hashioki-%E3%81%8A%E5%AF%BF%E5%8F%B8%E7%AE%B8%E7%BD%AE%E3%81%8D-%E3%81%9F%E3%81%93-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Sushi / Tako｜水引箸置き",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/tamago-osushi-hashioki-お寿司箸置き-玉子-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/tamago-osushi-hashioki-%E3%81%8A%E5%AF%BF%E5%8F%B8%E7%AE%B8%E7%BD%AE%E3%81%8D-%E7%8E%89%E5%AD%90-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Sushi / Tamago｜水引箸置き",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/the-bell-2024",
+      "url": "https://tokyomizuhiki.com/products/the-bell-2024",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "The Bell 2024｜水引壁掛け飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/tokyo-mizuhiki-earring-unique-piece-耳飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/tokyo-mizuhiki-earring-unique-piece-%E8%80%B3%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Unique Pierce｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/unique-piece-水引耳飾り",
+      "url": "https://tokyomizuhiki.com/products/unique-piece-%E6%B0%B4%E5%BC%95%E8%80%B3%E9%A3%BE%E3%82%8A",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Unique Pierce｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled",
+      "url": "https://tokyomizuhiki.com/products/untitled",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled 240125｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Butterfly｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-mizuhiki-by-emi-1",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-mizuhiki-by-emi-1",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.18 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled (2025)｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-10",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-10",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.12 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-11",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-11",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.13 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-12",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-12",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.14 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-13",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-13",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.15 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-14",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-14",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.16 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-2",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-2",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Double Flower｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-4",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-4",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hanamushiro｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-5",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-5",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Black｜水引髪飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-8",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-8",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.10 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled-20250618-tokyo-mizuhiki-by-emi-9",
+      "url": "https://tokyomizuhiki.com/products/untitled-20250618-tokyo-mizuhiki-by-emi-9",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled No.11 (2025)｜水引作品",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/untitled240609-one-of-a-kind-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/untitled240609-one-of-a-kind-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Untitled 240609｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/wall-decollation-壁掛け飾り-tokyo-mizuhiki-by-emi",
+      "url": "https://tokyomizuhiki.com/products/wall-decollation-%E5%A3%81%E6%8E%9B%E3%81%91%E9%A3%BE%E3%82%8A-tokyo-mizuhiki-by-emi",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Kurage｜水引吊るし飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/ゆれるお花のピアス",
+      "url": "https://tokyomizuhiki.com/products/%E3%82%86%E3%82%8C%E3%82%8B%E3%81%8A%E8%8A%B1%E3%81%AE%E3%83%94%E3%82%A2%E3%82%B9",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hanging Flower｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/コピー-2023ss-earrings-clouds_101-103-雲ピアスイヤリング-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/%E3%82%B3%E3%83%94%E3%83%BC-2023ss-earrings-clouds_101-103-%E9%9B%B2%E3%83%94%E3%82%A2%E3%82%B9%E3%82%A4%E3%83%A4%E3%83%AA%E3%83%B3%E3%82%B0-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Wakka｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/コピー-ear-cuff-hane-2024autumnmaru-羽根イヤーカフ-sp01-02-tokyo-mizuhiki-original",
+      "url": "https://tokyomizuhiki.com/products/%E3%82%B3%E3%83%94%E3%83%BC-ear-cuff-hane-2024autumnmaru-%E7%BE%BD%E6%A0%B9%E3%82%A4%E3%83%A4%E3%83%BC%E3%82%AB%E3%83%95-sp01-02-tokyo-mizuhiki-original",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hane / Tongari｜水引イヤーカフ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/テキストテキストテキスト-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi-3",
+      "url": "https://tokyomizuhiki.com/products/%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi-3",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Torinosu｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/テキストテキストテキスト-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi-5",
+      "url": "https://tokyomizuhiki.com/products/%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi-5",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Curl Rope｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/テキストテキストテキスト-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi-6",
+      "url": "https://tokyomizuhiki.com/products/%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi-6",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Biorhythm｜水引バングル",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/仮-600円のコピーのコピー-2",
+      "url": "https://tokyomizuhiki.com/products/%E4%BB%AE-600%E5%86%86%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC-2",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "水たまり｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/仮-600円のコピーのコピーのコピー",
+      "url": "https://tokyomizuhiki.com/products/%E4%BB%AE-600%E5%86%86%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC%E3%81%AE%E3%82%B3%E3%83%94%E3%83%BC",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "水引のかけらタッセル｜水引耳飾り",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    },
+    {
+      "path": "/products/無題-9月7日_21-13",
+      "url": "https://tokyomizuhiki.com/products/%E7%84%A1%E9%A1%8C-9%E6%9C%887%E6%97%A5_21-13",
+      "category": "product",
+      "imagesListed": 1,
+      "label": "Hane Hane｜水引イヤーカフ",
+      "lastModified": "2026-11-24T09:16:08+09:00"
+    }
+  ]
+}

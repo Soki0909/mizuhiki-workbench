@@ -1,0 +1,47 @@
+:root {
+  font: 16px/1.55 system-ui, "Yu Gothic UI", sans-serif;
+  color: #2f2a24;
+  background: #fffefa;
+  accent-color: #922f4a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1220px; margin: auto; padding: 28px clamp(14px,4vw,48px); }
+h1 { margin: 0; font-size: clamp(1.4rem,4vw,2.1rem); }
+p { margin: .45rem 0; }
+header, footer { color: #5e5147; }
+h1, a { color: #512239; }
+.layout { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 20px; margin: 20px 0 12px; }
+canvas { display: block; width: 100%; height: clamp(230px,50vw,480px); border: 1px solid #ded4c6; border-radius: 10px; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+#view-help, #stats, #status, footer { font-size: .88rem; }
+#stats, #status { overflow-wrap: anywhere; }
+fieldset { min-width: 0; margin: 0 0 8px; padding: 7px 12px 10px; border: 1px solid #ded4c6; border-radius: 8px; }
+legend { font-weight: 700; padding: 0 .35rem; }
+label { display: block; }
+button { color: inherit; background: #f8f1e8; border: 1px solid #bcaa9b; border-radius: 5px; padding: .3rem .65rem; font: inherit; cursor: pointer; }
+button:hover { background: #f2e4d7; }
+output { color: #69415a; }
+input[type="range"] { display: block; width: 100%; margin: 0 0 4px; }
+input[type="color"] { vertical-align: middle; margin-left: 8px; }
+input[type="file"] { max-width: 100%; }
+.buttons, #palette { display: flex; gap: 8px; flex-wrap: wrap; }
+#palette, .load { margin-top: 6px; }
+@media (max-width: 730px) {
+  .layout { grid-template-columns: 1fr; }
+  main { padding-top: 16px; }
+}
+.viewport { position: relative; }
+#landmarks { position: absolute; inset: 1px; pointer-events: none; overflow: hidden; }
+.crossing-number {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  min-width: 1.2rem;
+  text-align: center;
+  border: 1px solid #5e5147;
+  border-radius: 1rem;
+  background: #fffefa;
+  color: #2f2a24;
+  font: 600 .72rem/1.18 system-ui, sans-serif;
+}
+select { width: 100%; margin: 0 0 6px; font: inherit; }

@@ -1,0 +1,25 @@
+nav { margin-bottom: 8px; }
+.view-controls, .size-controls, .inventory-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+input[type="number"], input[type="search"] {
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+}
+#bundle-status, #bundle-stats, #bundle-source, #inventory-count { font-size: .9rem; }
+#bundle-status[data-error="true"] { color: #96233a; }
+.inventory { border-top: 1px solid #ded4c6; margin-top: 24px; }
+.inventory-controls { grid-template-columns: 2fr 1fr; max-width: 42rem; }
+#results { margin: 0; padding: 0; list-style: none; }
+#results li { padding: 8px 0; border-bottom: 1px solid #ded4c6; overflow-wrap: anywhere; }
+#results p { font-size: .88rem; margin: 2px 0; }
+#results button { margin-top: 4px; font-size: .85rem; }
+
+
+.group-name { font-weight: 600; margin: .6rem 0 0; }
+#second-group { padding-inline: 7px; }
+#second-group .size-controls { margin: 2px 0; }

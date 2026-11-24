@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mizuhiki parallel bundle recipe",
+  "type": "object",
+  "required": ["format", "version", "template", "fit"],
+  "properties": {
+    "format": {"const": "mizuhiki-bundle"},
+    "template": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "fit": {"enum": ["fixed", "grow"]}
+  },
+  "oneOf": [
+    {
+      "properties": {"version": {"const": 1}},
+      "$ref": "#/$defs/group"
+    },
+    {
+      "required": ["groups"],
+      "properties": {
+        "version": {"const": 2},
+        "groups": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/group",
+            "required": ["id"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "group": {
+      "type": "object",
+      "required": ["count", "diameter", "gap", "colors"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 1, "maximum": 9},
+        "diameter": {"type": "number", "minimum": 0.2, "maximum": 6},
+        "gap": {"type": "number", "minimum": 0.1, "maximum": 4},
+        "colors": {"type": "array", "maxItems": 9, "items": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}}
+      }
+    }
+  }
+}

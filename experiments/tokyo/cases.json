@@ -1,0 +1,166 @@
+{
+  "/blogs/blog/made": {
+    "name": "水引の作り方",
+    "finding": "淡路結びの展開実験あり。平梅・箸置きは工程と立体経路を追加確認。",
+    "template": "awaji-tsuda-01"
+  },
+  "/blogs/blog/mizuhiki-knot-types": {
+    "name": "東京水引の結び方一覧",
+    "finding": "梅結びと平梅結び（椿結び）を別の写真で掲載。亀結び、相生、玉、叶も確認。梅と平梅を同一の経路と判定するには工程照合が必要。"
+  },
+  "/blogs/blog/ume": {
+    "name": "梅結び",
+    "finding": "別工程図から裏へ抜ける両端と17交差をモデル化。東京水引の写真との完成形・裏留めの照合は未完。",
+    "template": "ume-walker-01"
+  },
+  "/blogs/news/collaboration-tekutekukimonomichi-tokyomizuhiki": {
+    "finding": "着付け体験用の椿箸置き。広報図から上面と箸を置いた状態を確認。平梅の系統との完全一致、背面と接地寸法は未確認。"
+  },
+  "/blogs/news/komura-settai-abeno-harukas-museum-shop-mizuhiki": {
+    "name": "小村雪岱展のミュージアムショップ掲載品",
+    "finding": "叶結びのリボンストラップ、お花のブローチを写真の記載で同定。叶の輪数・表裏の通し順・金具、お花の部品経路、納品一覧との対応を要確認。"
+  },
+  "/blogs/news/meguro-miyage-awaji-strap": {
+    "name": "淡路結びストラップ",
+    "finding": "淡路結びの展開実験あり。商品固有の本数・寸法・金具固定は要確認。",
+    "template": "awaji-tsuda-01"
+  },
+  "/blogs/works/aibou-season24-16-mizuhiki-art-direction": {
+    "name": "相棒 season24 第16話の小道具",
+    "finding": "鶴、金魚と、鶴の体・尾を別にした撮影用の途中形状。鶴の胴・尾の経路と接合、および金魚の各部位の経路を要確認。"
+  },
+  "/blogs/works/ehime-upcycle-mizuhiki-hikari-atelier": {
+    "name": "愛媛・ヒカリのアトリエ",
+    "finding": "参加者がアップサイクル素材の曲げ・結び・編みを試した実証。個別試作の同定、材料仕様と曲げ・保持の測定が必要。"
+  },
+  "/blogs/works/expo-2025-switzerland-pavilion-mizuhiki": {
+    "name": "大阪・関西万博 スイスパビリオン向け装身具",
+    "finding": "スイス国旗のモチーフとト音記号のブローチを確認。各紐の区切り、色の切替箇所、裏面、留め具を要確認。"
+  },
+  "/blogs/works/fufu-tokyo-ginza-mizuhiki-souvenir-experience": {
+    "name": "ふふ東京銀座 スーベニアと文化体験",
+    "finding": "装身具と体験キット。作品一覧とキットの個別工程を確認し、製品・体験で同じ構造を使うか照合する。"
+  },
+  "/blogs/works/g7-hiroshima-summit-mizuhiki-table-runner": {
+    "name": "G7広島サミット テーブルランナー",
+    "finding": "連続する淡路結びを資料で確認。デモでは2部品を同じ紐で接続。実作品の配列・寸法・裏面は要確認。",
+    "template": "awaji-tsuda-01"
+  },
+  "/blogs/works/hotel-gajoen-tokyo-hyakudan-kaidan-2025": {
+    "name": "ホテル雅叙園東京 百段階段のショップ向け制作",
+    "finding": "展示に合わせて色・形を調整したショップ向け品群。展示回と作品の対応、造形バリエーションと裏面が要確認。"
+  },
+  "/blogs/works/ichikura-kimono-mizuhiki-project": {
+    "name": "一蔵と東京水引の継続プロジェクト",
+    "finding": "装身具・催事・ワークショップ・動画の記録。掲載品と工程動画の対応を調べ、各品の経路と取り付け部を確認する。"
+  },
+  "/blogs/works/nescafe-harajuku-sakura-mizuhiki-art": {
+    "name": "ネスカフェ原宿 桜の水引作品",
+    "finding": "枝、花、支持部を別部品として表現する候補。花の経路と枝への固定は要確認。"
+  },
+  "/blogs/works/shibuya-hachiko-mizuhiki-costume": {
+    "name": "ハチ公像の水引衣装",
+    "finding": "淡路結びの反復と意図的なばらつき。全体配置・固定・形状の記録が必要。",
+    "template": "awaji-tsuda-01"
+  },
+  "/blogs/works/sseayp49-mizuhiki-cultural-support": {
+    "name": "第49回 東南アジア青年の船",
+    "finding": "衣服に合わせる装身アイテムと体験材料を提供。配布品の種類と結び・金具、キットの工程を要確認。"
+  },
+  "/blogs/works/tikotin-museum-handmade-japan": {
+    "name": "ティコティン日本美術館 Handmade Japan",
+    "finding": "装身具・オブジェ・花器・壁面作品・ランナーが選定候補。出品目録との照合と作品ごとの寸法・経路・保持の確認が必要。"
+  },
+  "/blogs/works/tokyo-gifts-62-mizuhiki-retail": {
+    "name": "TOKYO GIFTS 62 継続販売",
+    "finding": "店頭で扱った品の記録。ショップ同等品との対応と当時の色や構造の差が要確認。"
+  },
+  "/blogs/works/women-leaders-vision-network-custom-mizuhiki": {
+    "name": "女性首長によるびじょんネットワーク 装身具",
+    "finding": "個別調整した装身具。作品ごとの寸法・配色・金具と水引の接続を要確認。"
+  },
+  "/pages/workshop": {
+    "name": "東京水引ワークショップの作例",
+    "finding": "淡路から葉っぱ結びへ展開した装身具と、淡路・平梅の箸置き。葉の折り返し経路、箸置きの底面と固定が要確認。"
+  },
+  "/products/3-6-hair-accessory-〇〇-〇〇-髪飾り-tokyo-mizuhiki-by-emi": {
+    "finding": "商品説明で立体的なレース状の簪、公表サイズ13×10 cm。どの部位を測った値か、裏側の通し順、軸への固定、装着時の深さを要確認。"
+  },
+  "/products/brooch-hanagasane-ブローチ-tokyo-mizuhiki-by-emi": {
+    "finding": "公式説明で梅結びの重ね、2色展開、約6×6 cmを確認。正面写真で同心状の大小の弧と中心の飾りを確認。各層の経路、層間の固定、ブローチと髪飾り用の金具接続を要確認。",
+    "template": "hiraume-tsuda-front-01",
+    "study": "layered-ume"
+  },
+  "/products/brooch-pro-series-violinschlussel_101-ト音記号ブローチ-tokyo-mizuhiki-original": {
+    "finding": "代表写真の金色のブローチ上部で輪と1交差を採点。中央の環と下の玉は接続先・裏面が未確認。",
+    "template": "clef-upper-01"
+  },
+  "/products/brooch-pro-series-violinschlussel_102-harp": {
+    "finding": "アーカイブの商品説明でト音記号とハープのモチーフを確認。ハープの弦・枠の分割、ト音記号101との構造差、裏金具は未照合。"
+  },
+  "/products/brooch-spring-firework-春の花火ブローチ-tokyo-mizuhiki-by-emiのコピー": {
+    "finding": "立体的な花と揺れる玉結び、約5×10 cm。花の層、玉の球内部の通し順、吊り点、裏のブローチ固定を要確認。"
+  },
+  "/products/cocoon-pierce-pair-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi": {
+    "finding": "写真で繭形の立体、商品説明で不規則な編み込みを確認。左右それぞれの各紐の経路、固定部と金具を要確認。"
+  },
+  "/products/curve-bracelet": {
+    "finding": "写真で曲面を確認。交差の上下、腕側の経路と固定は要確認。"
+  },
+  "/products/earrings-tight-chain_101": {
+    "finding": "写真で曲面の複数ループを確認。全経路・裏面・取付部は要確認。"
+  },
+  "/products/ebi-osushi-hashioki-お寿司箸置き-海老": {
+    "finding": "橙・白の上部編みと白い透かし土台。尾に延びる余端と先端のまとめが見える。台との接合、裏と各端の所属は要確認。"
+  },
+  "/products/flowering-hair-accessory-花盛り髪飾り-tokyo-mizuhiki-original": {
+    "finding": "商品説明で複数の結びを重ねる髪飾り。金具を除き金約5×10 cm、銀約6×11 cm。結びごとの経路、色違いでの配置差、裏側の金具へ留める点が要確認。"
+  },
+  "/products/hanabi-u-pin": {
+    "finding": "写真で輪の反復とUピンを確認。折り返し、裏面と金具の接続は要確認。"
+  },
+  "/products/infinity-ring-指飾り-tokyo-mizuhiki": {
+    "finding": "写真で指輪の金具と結びを確認。結びの経路と固定は要確認。"
+  },
+  "/products/maguro-osushi-hashioki-お寿司箸置き-まぐろ-tokyo-mizuhiki-original": {
+    "finding": "赤白の上面全体を格子様に編み、白い土台の手前に小さな端の結びが見える。上面と端の関係、台の反対側、底の輪を要確認。"
+  },
+  "/products/mobile-kurage-吊るし飾り-tokyo-mizuhiki-by-emi-コピー-1": {
+    "finding": "代表写真の首元に並ぶ波のうち、前側の1交差を採点。奥側の反復、紐の連続性、鎖との固定は未確認。",
+    "template": "wave-visible-cross"
+  },
+  "/products/plum-tie-clip-梅タイピン-tokyo-mizuhiki-original": {
+    "finding": "公式説明で梅結びとタイピンを確認。紐の本数、完成寸法、裏面とタイピン台への固定を要確認。",
+    "template": "hiraume-tsuda-front-01"
+  },
+  "/products/rasen-01-silver-wall-art": {
+    "finding": "商品説明で抱き淡路、幅10 cm・高さ30 cm、ソラフラワー付属、金具なしを確認。4配置の連続経路を実験。実作品の反復数、紐端、奥行、支持部は要確認。",
+    "model": "hugging-awaji",
+    "template": "hugging-awaji",
+    "study": "rasen-study",
+    "studyLabel": "抱き淡路の立体反復試験を表示"
+  },
+  "/products/rasen-02-gold-wall-art": {
+    "finding": "写真で立体的な反復と付属花を確認。交差・立体経路・固定部を要確認。"
+  },
+  "/products/tako-osushi-hashioki-お寿司箸置き-たこ-tokyo-mizuhiki-original": {
+    "finding": "白い透かし土台の縁に赤褐色の巻きと白い小輪が並ぶ。各小輪を通る赤線の連続性、側面と底の接地、結び端は要確認。"
+  },
+  "/products/tamago-osushi-hashioki-お寿司箸置き-玉子-tokyo-mizuhiki-original": {
+    "finding": "約40×25×20 mm。写真から黒帯と黄の編みの一交差を採点。白い台の全経路、帯の裏と固定は未確認。",
+    "template": "tamago-band-cross",
+    "study": "tamago-support",
+    "studyLabel": "公表寸法の断面配置・接地試験を表示"
+  },
+  "/products/the-bell-2024": {
+    "finding": "写真でベル形の立体と垂下部を確認。各紐の経路、固定部、裏面は要確認。"
+  },
+  "/products/テキストテキストテキスト-platinum-color-mizuhiki-tokyo-mizuhiki-by-emi-6": {
+    "finding": "写真でC字形のバングル台を確認。本文末にはピアスとの表記もある。台の内径、端の固定、台と紐の接続は要確認。"
+  },
+  "/products/仮-600円のコピーのコピーのコピー": {
+    "finding": "公開写真の右側で追える5経路。黒1本は影から見える位置まで。かしめの内部、耳金具、左側、実寸と奥行きは未採点。",
+    "study": "tassel-visible",
+    "studyLabel": "右側で見えるタッセルの5経路を表示"
+  }
+}

@@ -1,0 +1,17 @@
+nav { margin-bottom: 8px; font-size: .9rem; }
+.filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px 16px; margin:16px 0 8px; }
+.filters label { flex:1 1 200px; max-width:360px; }
+input[type="search"], .filters select {
+  width:100%; min-height:36px; border:1px solid #bcaa9b; border-radius:5px;
+  padding:4px 8px; margin:0; background:#fffefa; color:inherit; font:inherit;
+}
+#result-count { color:#5e5147; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:12px; }
+.cards article {
+  background:#fffefa; border:1px solid #ded4c6; border-radius:8px; padding:12px 14px;
+}
+.cards h2 { margin:0; font-size:1.05rem; }
+.cards p { margin:.3rem 0; }
+.card-meta, .card-sources { font-size:.85rem; color:#5e5147; }
+.card-aliases { color:#654457; font-size:.85rem; }
+.card-actions { display:flex; flex-wrap:wrap; gap:.7rem; font-size:.9rem; }

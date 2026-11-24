@@ -1,0 +1,113 @@
+{
+  "id": "tamago-band-cross",
+  "name": "Sushi / Tamagoの黒帯と黄の帯",
+  "source": "https://tokyomizuhiki.com/products/tamago-osushi-hashioki-%E3%81%8A%E5%AF%BF%E5%8F%B8%E7%AE%B8%E7%BD%AE%E3%81%8D-%E7%8E%89%E5%AD%90-tokyo-mizuhiki-original",
+  "image": "https://cdn.shopify.com/s/files/1/0534/3490/8826/files/FullSizeRender_c6056a11-9422-4972-861f-aed233144254.jpg?v=1776580765",
+  "locator": "横1050 pxの向き補正済み代表写真。点 (499,345) から2倍した局所座標。上面で黒い帯が黄色い帯を横切る位置。",
+  "scope": "黒帯と黄の帯の上面の一交差。黒帯の裏の閉じ方、白い台、土台への固定、全体の経路は未採点。",
+  "publishedDimensionsMm": [
+    40,
+    25,
+    20
+  ],
+  "origin": [
+    397,
+    188
+  ],
+  "scale": 0.1,
+  "depth": 1.7,
+  "tolerancePixels": 12,
+  "crossings": [
+    {
+      "id": "top",
+      "xy": [
+        391,
+        181
+      ]
+    }
+  ],
+  "strands": [
+    {
+      "id": "black",
+      "label": "手前の黒帯",
+      "radius": 0.65,
+      "color": "#272231",
+      "visits": [
+        "top+"
+      ],
+      "points": [
+        [
+          301,
+          398
+        ],
+        [
+          310,
+          351
+        ],
+        [
+          335,
+          301
+        ],
+        [
+          360,
+          248
+        ],
+        [
+          382,
+          204
+        ],
+        [
+          402,
+          166
+        ],
+        [
+          424,
+          139
+        ],
+        [
+          441,
+          136
+        ]
+      ]
+    },
+    {
+      "id": "yellow",
+      "label": "奥の黄の帯",
+      "radius": 0.65,
+      "color": "#dfae50",
+      "visits": [
+        "top-"
+      ],
+      "points": [
+        [
+          311,
+          157
+        ],
+        [
+          346,
+          163
+        ],
+        [
+          384,
+          176
+        ],
+        [
+          413,
+          188
+        ],
+        [
+          445,
+          201
+        ],
+        [
+          484,
+          216
+        ],
+        [
+          523,
+          237
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1182 @@
+{
+  "node": "v22.15.0",
+  "entries": 48,
+  "sources": 23,
+  "statuses": {
+    "trace": 6,
+    "partial": 1,
+    "generated": 3,
+    "reviewed": 32,
+    "obscured": 3,
+    "index": 3
+  },
+  "measured": {
+    "awaji-one": {
+      "scope": "trace",
+      "cords": 1,
+      "declaredCrossings": 8,
+      "crossingSignature": "1+ 2- 3+ 4- 5+ 6- 2+ 7- 4+ 8- 6+ 1- 7+ 3- 8+ 5-",
+      "crossingTypes": {
+        "self": 8,
+        "mutual": 0
+      },
+      "minSelf": 1.8999999999999995,
+      "minBetween": null,
+      "maxBend": 0.49446987323455194,
+      "lengths": [
+        {
+          "id": "M1",
+          "length": 673.4126393014028
+        }
+      ]
+    },
+    "awaji-photo": {
+      "scope": "trace",
+      "cords": 1,
+      "declaredCrossings": 8,
+      "crossingSignature": "1+ 2- 3+ 4- 5+ 6- 2+ 7- 4+ 8- 6+ 1- 7+ 3- 8+ 5-",
+      "crossingTypes": {
+        "self": 8,
+        "mutual": 0
+      },
+      "minSelf": 2.6963487809578446,
+      "minBetween": null,
+      "maxBend": 0.0769264558011552,
+      "lengths": [
+        {
+          "id": "M1",
+          "length": 1012.996154037033
+        }
+      ]
+    },
+    "awaji-two-tsuda": {
+      "scope": "trace",
+      "cords": 2,
+      "declaredCrossings": 8,
+      "crossingSignature": "1+ 2- 3+ 4- 5+ 6- 2+ 7- | 4+ 8- 6+ 1- 7+ 3- 8+ 5-",
+      "crossingTypes": {
+        "self": 2,
+        "mutual": 6
+      },
+      "minSelf": 2.297009691505023,
+      "minBetween": 3.3,
+      "maxBend": 0.10983285542277418,
+      "lengths": [
+        {
+          "id": "gray",
+          "length": 372.5285731629129
+        },
+        {
+          "id": "white",
+          "length": 362.73990333238953
+        }
+      ]
+    },
+    "reverse-awaji-tora": {
+      "scope": "trace",
+      "cords": 1,
+      "declaredCrossings": 8,
+      "crossingSignature": "1- 2+ 3- 4+ 5- 6+ 2- 7+ 5+ 8- 3+ 7- 1+ 6- 8+ 4-",
+      "crossingTypes": {
+        "self": 8,
+        "mutual": 0
+      },
+      "minSelf": 1.9531022667491467,
+      "minBetween": null,
+      "maxBend": 0.4517403526053656,
+      "lengths": [
+        {
+          "id": "cord",
+          "length": 704.2651864182203
+        }
+      ]
+    },
+    "eight-one": {
+      "scope": "trace",
+      "cords": 1,
+      "declaredCrossings": 4,
+      "crossingSignature": "1+ 2- 3+ 4- 2+ 1- 4+ 3-",
+      "crossingTypes": {
+        "self": 4,
+        "mutual": 0
+      },
+      "minSelf": 0.1626276575601493,
+      "minBetween": null,
+      "maxBend": 0.4066420790919816,
+      "lengths": [
+        {
+          "id": "M1",
+          "length": 458.32564910707356
+        }
+      ]
+    },
+    "koma-front": {
+      "scope": "partial",
+      "cords": 2,
+      "declaredCrossings": 6,
+      "crossingSignature": "1+ 2- 3+ 4+ 5- 6+ | 3- 2+ 1- 6- 5+ 4-",
+      "crossingTypes": {
+        "self": 0,
+        "mutual": 6
+      },
+      "minSelf": 1.4944574874433298,
+      "minBetween": 2.7,
+      "maxBend": 0.1452348501050825,
+      "lengths": [
+        {
+          "id": "left-arc",
+          "length": 220.13726877671698
+        },
+        {
+          "id": "right-arc",
+          "length": 227.73721760595964
+        }
+      ]
+    },
+    "overhand": {
+      "scope": "generated",
+      "cords": 1,
+      "declaredCrossings": 3,
+      "crossingSignature": "1+ 2- 3+ 1- 2+ 3-",
+      "crossingTypes": {
+        "self": 3,
+        "mutual": 0
+      },
+      "minSelf": 2.107376960399909,
+      "minBetween": null,
+      "maxBend": 0.0826349674055583,
+      "lengths": [
+        {
+          "id": "cord",
+          "length": 276.10311771437614
+        }
+      ]
+    },
+    "eight-narrow": {
+      "scope": "generated",
+      "cords": 2,
+      "declaredCrossings": 16,
+      "crossingSignature": "1+ 2+ 3- 4- 5+ 6+ 7- 8- 4+ 9+ 10- 1- 11+ 7+ 6- 12- | 10+ 13+ 14- 9- 15+ 12+ 11- 16- 3+ 14+ 13- 2- 16+ 8+ 5- 15-",
+      "crossingTypes": {
+        "self": 8,
+        "mutual": 8
+      },
+      "minSelf": 0.23291815325325338,
+      "minBetween": 0.16968086946996208,
+      "maxBend": 0.17420929452515524,
+      "lengths": [
+        {
+          "id": "M1",
+          "length": 458.31388331275275
+        },
+        {
+          "id": "M2",
+          "length": 458.33882424713954
+        }
+      ]
+    },
+    "parallel-awaji": {
+      "scope": "generated",
+      "cords": 2,
+      "declaredCrossings": 32,
+      "crossingSignature": "1+ 2+ 3- 4- 5+ 6+ 7- 8- 9+ 10+ 11- 12- 13+ 3+ 14- 15- 8+ 16+ 17- 18- 19+ 11+ 20- 1- 15+ 21+ 6- 22- 23+ 17+ 24- 9- | 10- 25- 18+ 26+ 27- 5- 28+ 14+ 2- 29- 12+ 30+ 26- 23- 31+ 7+ 21- 28- 4+ 32+ 30- 19- 25+ 24+ 16- 31- 22+ 27+ 32- 13- 29+ 20+",
+      "crossingTypes": {
+        "self": 16,
+        "mutual": 16
+      },
+      "minSelf": 1.8999999999999995,
+      "minBetween": 0.6983143285328222,
+      "maxBend": 0.5762871727683948,
+      "lengths": [
+        {
+          "id": "M1",
+          "length": 696.4367065872457
+        },
+        {
+          "id": "M2",
+          "length": 650.4303586385096
+        }
+      ]
+    },
+    "hugging-awaji": {
+      "scope": "trace",
+      "cords": 2,
+      "declaredCrossings": 8,
+      "crossingSignature": "1+ 2- 3+ 4- 5+ 6- 2+ 7- | 4+ 8- 6+ 1- 7+ 3- 8+ 5-",
+      "crossingTypes": {
+        "self": 2,
+        "mutual": 6
+      },
+      "minSelf": 1.4,
+      "minBetween": 1.4,
+      "maxBend": 0.0456588548131961,
+      "lengths": [
+        {
+          "id": "purple",
+          "length": 442.2967611598364
+        },
+        {
+          "id": "magenta",
+          "length": 464.2799991066471
+        }
+      ]
+    }
+  },
+  "matchingSignatures": [
+    [
+      "awaji-one",
+      "awaji-photo"
+    ],
+    [
+      "awaji-two-tsuda",
+      "hugging-awaji"
+    ]
+  ],
+  "landmarks": {
+    "awaji-two-tsuda": [
+      {
+        "steps": 8,
+        "landmarks": [
+          {
+            "label": "c2",
+            "estimated": [
+              139.27855036320895,
+              459.87772049430004
+            ],
+            "errorPixels": 0.3042081234255023
+          },
+          {
+            "label": "c1",
+            "estimated": [
+              111.55485130588127,
+              444.7582026008391
+            ],
+            "errorPixels": 0.5065800451227545
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              174.64752096593895,
+              475.93127640060754
+            ],
+            "errorPixels": 0.35911614077630116
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              228.85586831267727,
+              474.7039455170274
+            ],
+            "errorPixels": 0.32927526505745514
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              235.33050692496172,
+              431.1611731945729
+            ],
+            "errorPixels": 0.3677113352841917
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              171.05243049621356,
+              432.3277869905734
+            ],
+            "errorPixels": 0.6742546158355933
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              121.33397092371905,
+              482.93003444480576
+            ],
+            "errorPixels": 1.9587162979937698
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              205.0542538445444,
+              454.84504393765036
+            ],
+            "errorPixels": 2.0600898618954404
+          }
+        ]
+      },
+      {
+        "steps": 16,
+        "landmarks": [
+          {
+            "label": "c2",
+            "estimated": [
+              139.27313890294323,
+              459.8742832256618
+            ],
+            "errorPixels": 0.3006818379134774
+          },
+          {
+            "label": "c1",
+            "estimated": [
+              111.5479733456205,
+              444.7539886981595
+            ],
+            "errorPixels": 0.5146354602072958
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              174.66069643727187,
+              475.9385792812625
+            ],
+            "errorPixels": 0.3448179409053952
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              228.8661168765414,
+              474.7166972136635
+            ],
+            "errorPixels": 0.3133451124448051
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              235.33569708090624,
+              431.1568915283358
+            ],
+            "errorPixels": 0.3705502419274788
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              171.04984397690038,
+              432.3196793175516
+            ],
+            "errorPixels": 0.682144158518035
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              121.32979007672787,
+              482.9353750912482
+            ],
+            "errorPixels": 1.9632723291821164
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              205.0580708249245,
+              454.84262739707776
+            ],
+            "errorPixels": 2.064078888161964
+          }
+        ]
+      },
+      {
+        "steps": 24,
+        "landmarks": [
+          {
+            "label": "c2",
+            "estimated": [
+              139.27369648647422,
+              459.87448243574283
+            ],
+            "errorPixels": 0.3011053397822524
+          },
+          {
+            "label": "c1",
+            "estimated": [
+              111.54801958041429,
+              444.75383879274835
+            ],
+            "errorPixels": 0.5146665324697745
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              174.65912285557587,
+              475.93892708053176
+            ],
+            "errorPixels": 0.34630496543237965
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              228.86448020779977,
+              474.71694440765526
+            ],
+            "errorPixels": 0.31382492322252425
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              235.3374368882977,
+              431.155468036816
+            ],
+            "errorPixels": 0.3715292236896767
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              171.05053889117164,
+              432.3200506106686
+            ],
+            "errorPixels": 0.6818250153617128
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              121.3283981604435,
+              482.9372114879053
+            ],
+            "errorPixels": 1.96484953639075
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              205.05869522505083,
+              454.84228714738487
+            ],
+            "errorPixels": 2.0647274332286756
+          }
+        ]
+      }
+    ],
+    "koma-front": [
+      {
+        "steps": 8,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              937.2805111364935,
+              426.4128303307201
+            ],
+            "errorPixels": 0.49911459571860367
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              968.0994893746722,
+              417.6739732321782
+            ],
+            "errorPixels": 1.7225631698132418
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              991.9391411500388,
+              424.84765655622624
+            ],
+            "errorPixels": 0.8498384769660206
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              993.4675611164229,
+              436.6416607551796
+            ],
+            "errorPixels": 0.5890843844213288
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              973.4595552623852,
+              441.85522172414903
+            ],
+            "errorPixels": 1.7619234339498757
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              937.0430237570648,
+              435.32345052208063
+            ],
+            "errorPixels": 1.171973858759361
+          }
+        ]
+      },
+      {
+        "steps": 16,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              937.2757201702469,
+              426.41794289100176
+            ],
+            "errorPixels": 0.5006973860725675
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              968.0994575372091,
+              417.673928882566
+            ],
+            "errorPixels": 1.7225769894604526
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              991.9404224635766,
+              424.84865673487184
+            ],
+            "errorPixels": 0.8507454005104043
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              993.4834328632855,
+              436.634355974916
+            ],
+            "errorPixels": 0.606137679396434
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              973.4676830277227,
+              441.8539838572888
+            ],
+            "errorPixels": 1.754218838126784
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              937.030224921104,
+              435.32405498249216
+            ],
+            "errorPixels": 1.1821020981037764
+          }
+        ]
+      },
+      {
+        "steps": 24,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              937.2741320156199,
+              426.4195996319639
+            ],
+            "errorPixels": 0.5012107472232102
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              968.0995609104368,
+              417.67395497950133
+            ],
+            "errorPixels": 1.7226228815820266
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              991.9408048553067,
+              424.84897332846197
+            ],
+            "errorPixels": 0.851034533726479
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              993.4880704682478,
+              436.6337797127016
+            ],
+            "errorPixels": 0.6101885616795213
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              973.4707462453422,
+              441.8535134327925
+            ],
+            "errorPixels": 1.7513144281060107
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              937.0305131587966,
+              435.323902427593
+            ],
+            "errorPixels": 1.1819529020571224
+          }
+        ]
+      }
+    ],
+    "reverse-awaji-tora": [
+      {
+        "steps": 8,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              686.5802618358742,
+              491.4557767068561
+            ],
+            "errorPixels": 0.795539308251025
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              695.7388238857152,
+              472.59014160232084
+            ],
+            "errorPixels": 1.326102973901595
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              707.9787460349619,
+              458.05443139312314
+            ],
+            "errorPixels": 1.3608981560956952
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              727.0886775144647,
+              452.5662759928714
+            ],
+            "errorPixels": 0.44269652803171594
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              731.2718838390332,
+              485.4740116353818
+            ],
+            "errorPixels": 2.320806585766586
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              718.2036775870864,
+              483.40044203237943
+            ],
+            "errorPixels": 1.3447339849172728
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              681.9562641870097,
+              466.65364780375137
+            ],
+            "errorPixels": 0.3491026570855299
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              722.2175403899172,
+              469.30550345708866
+            ],
+            "errorPixels": 0.37504157574653885
+          }
+        ]
+      },
+      {
+        "steps": 16,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              686.5793490027827,
+              491.45801968441793
+            ],
+            "errorPixels": 0.7933397314541454
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              695.7379087632099,
+              472.58791377589085
+            ],
+            "errorPixels": 1.3276631146803852
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              707.9787642883551,
+              458.05133869755605
+            ],
+            "errorPixels": 1.3630619204254786
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              727.088164299609,
+              452.5619965652707
+            ],
+            "errorPixels": 0.4467884874974005
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              731.276083873358,
+              485.48030662399003
+            ],
+            "errorPixels": 2.326209846855786
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              718.2110098630216,
+              483.40274298794236
+            ],
+            "errorPixels": 1.3502817582962134
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              681.9546826081038,
+              466.65058532601296
+            ],
+            "errorPixels": 0.35234114208497724
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              722.2195459901985,
+              469.29558326415764
+            ],
+            "errorPixels": 0.3681981910090511
+          }
+        ]
+      },
+      {
+        "steps": 24,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              686.5790362131852,
+              491.4588016450734
+            ],
+            "errorPixels": 0.7925771858659107
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              695.7380545073479,
+              472.587360427904
+            ],
+            "errorPixels": 1.3276964422956503
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              707.9787727442869,
+              458.0502709261656
+            ],
+            "errorPixels": 1.3638113500939963
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              727.0886067513511,
+              452.56061636825103
+            ],
+            "errorPixels": 0.44822888375684705
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              731.277465227063,
+              485.48233922685284
+            ],
+            "errorPixels": 2.3279817418188684
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              718.2102606469194,
+              483.4025178609376
+            ],
+            "errorPixels": 1.3497095020708754
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              681.9541792778288,
+              466.6495771352942
+            ],
+            "errorPixels": 0.35340588943724116
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              722.2206626347003,
+              469.29268925973884
+            ],
+            "errorPixels": 0.36655013452368107
+          }
+        ]
+      }
+    ],
+    "hugging-awaji": [
+      {
+        "steps": 8,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              520.5170928881828,
+              312.1757122783607
+            ],
+            "errorPixels": 4.982989071971856
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              669.3840534225461,
+              204.71899879656917
+            ],
+            "errorPixels": 0.9467573373072229
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              433.3636020130711,
+              367.16842144353325
+            ],
+            "errorPixels": 4.620899581918794
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              305.61324286577246,
+              408.7392135125921
+            ],
+            "errorPixels": 0.4664661540674326
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              192.34349454157933,
+              190.23091702980412
+            ],
+            "errorPixels": 2.3548438039635835
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              369.10817454858574,
+              191.48828536042737
+            ],
+            "errorPixels": 4.166689172273144
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              589.3484545649958,
+              404.59551909964523
+            ],
+            "errorPixels": 1.723424686839419
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              311.06650508446893,
+              295.0305240277171
+            ],
+            "errorPixels": 1.3458441284770872
+          }
+        ]
+      },
+      {
+        "steps": 16,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              520.5294097978392,
+              312.1797374642702
+            ],
+            "errorPixels": 4.9736739105815095
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              669.3947076991195,
+              204.71683237036729
+            ],
+            "errorPixels": 0.9382043576489956
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              433.36707072255297,
+              367.17079917156633
+            ],
+            "errorPixels": 4.625054879358631
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              305.60912495045545,
+              408.74378077532856
+            ],
+            "errorPixels": 0.4673666606077999
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              192.33829011282643,
+              190.232027704271
+            ],
+            "errorPixels": 2.3497739268472397
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              369.10846897109263,
+              191.48339141581738
+            ],
+            "errorPixels": 4.16466851519656
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              589.3623993164019,
+              404.61184417520514
+            ],
+            "errorPixels": 1.7333713614997346
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              311.0580249498598,
+              295.02502107839837
+            ],
+            "errorPixels": 1.355692034591213
+          }
+        ]
+      },
+      {
+        "steps": 24,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              520.5335369029642,
+              312.1813960141044
+            ],
+            "errorPixels": 4.9706922221691645
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              669.397358964322,
+              204.71448280023947
+            ],
+            "errorPixels": 0.9346988230018365
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              433.3681829651483,
+              367.171573456484
+            ],
+            "errorPixels": 4.626395430201486
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              305.60766835821204,
+              408.745304539529
+            ],
+            "errorPixels": 0.4677540964359066
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              192.33693724366026,
+              190.23287927399602
+            ],
+            "errorPixels": 2.348511962299388
+          },
+          {
+            "label": "c6",
+            "estimated": [
+              369.10857530950915,
+              191.48175730133664
+            ],
+            "errorPixels": 4.163987370517142
+          },
+          {
+            "label": "c7",
+            "estimated": [
+              589.3673866394677,
+              404.6170141156273
+            ],
+            "errorPixels": 1.7363566206462024
+          },
+          {
+            "label": "c8",
+            "estimated": [
+              311.05672355788306,
+              295.02423815008575
+            ],
+            "errorPixels": 1.357159398891991
+          }
+        ]
+      }
+    ]
+  },
+  "bundleSweep": [
+    {
+      "spacing": 0.65,
+      "radius": 0.24,
+      "crossings": 16,
+      "minSelf": 0.23291815325325338,
+      "minBetween": 0.16968086946996208
+    },
+    {
+      "spacing": 0.8,
+      "radius": 0.296,
+      "crossings": 16,
+      "minSelf": -0.029015547965347555,
+      "minBetween": 0.2076073722921633
+    },
+    {
+      "spacing": 1,
+      "radius": 0.37,
+      "crossings": 16,
+      "minSelf": -0.3769275762733893,
+      "minBetween": 0.2595094560708967
+    },
+    {
+      "spacing": 1.5,
+      "radius": 0.45,
+      "error": "Missing lane crossing in group 3"
+    },
+    {
+      "spacing": 3.4,
+      "radius": 0.45,
+      "error": "Missing lane crossing in group 3"
+    }
+  ],
+  "narrowRepeat": [
+    {
+      "steps": 8,
+      "crossings": 16,
+      "minDepthGap": 2.4,
+      "minSelf": 0.22634951647614532,
+      "minBetween": 0.16876979882768695
+    },
+    {
+      "steps": 16,
+      "crossings": 16,
+      "minDepthGap": 2.4,
+      "minSelf": 0.23291815325325338,
+      "minBetween": 0.16968086946996208
+    },
+    {
+      "steps": 24,
+      "crossings": 16,
+      "minDepthGap": 2.4,
+      "minSelf": 0.23558930718823357,
+      "minBetween": 0.16985614032145913
+    },
+    {
+      "steps": 32,
+      "crossings": 16,
+      "minDepthGap": 2.4,
+      "minSelf": 0.23530147942302437,
+      "minBetween": 0.1699184761446726
+    }
+  ],
+  "attachments": [
+    {
+      "spacing": 1.5,
+      "id": "fix",
+      "kind": "tie",
+      "cords": [
+        "first",
+        "second"
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1.5,
+          0,
+          0
+        ]
+      ],
+      "gap": -0.5,
+      "status": "too-close"
+    },
+    {
+      "spacing": 2,
+      "id": "fix",
+      "kind": "tie",
+      "cords": [
+        "first",
+        "second"
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "gap": 0,
+      "status": "within-range"
+    },
+    {
+      "spacing": 2.2,
+      "id": "fix",
+      "kind": "tie",
+      "cords": [
+        "first",
+        "second"
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2.2,
+          0,
+          0
+        ]
+      ],
+      "gap": 0.20000000000000018,
+      "status": "within-range"
+    },
+    {
+      "spacing": 2.3,
+      "id": "fix",
+      "kind": "tie",
+      "cords": [
+        "first",
+        "second"
+      ],
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2.3,
+          0,
+          0
+        ]
+      ],
+      "gap": 0.2999999999999998,
+      "status": "too-far"
+    }
+  ]
+}

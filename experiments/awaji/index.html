@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水引構造の技術デモ</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./demo.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>水引の構造検証</h1>
+    <p>あわじ結びと8の字結びの参照資料を切り替えて、経路と交差を比較できます。</p>
+  </header>
+  <div class="layout">
+    <section aria-label="3D表示">
+      <div class="viewport">
+        <canvas id="view" aria-label="水引の立体モデル" aria-describedby="view-help"></canvas>
+        <div id="landmarks" aria-hidden="true"></div>
+      </div>
+      <p id="view-help">ドラッグで回転。視点はスライダーでも変更できます。</p>
+    </section>
+    <aside aria-label="検証操作">
+      <fieldset>
+        <legend>モデル</legend>
+        <label for="sample">参照資料</label>
+        <select id="sample" disabled></select>
+        <label><input type="radio" name="count" value="1"> 1本 · 資料から採点</label>
+        <label><input type="radio" name="count" value="2" checked> 2本 · 平行オフセット</label>
+        <div id="palette"></div>
+        <p id="stats"></p>
+        <label><input type="checkbox" id="mark"> 正面で交差番号を表示</label>
+      </fieldset>
+      <fieldset>
+        <legend>視点</legend>
+        <div class="buttons">
+          <button type="button" id="front">表</button>
+          <button type="button" id="back">裏</button>
+          <button type="button" id="side">側面</button>
+        </div>
+        <label for="azimuth">水平回転 <output id="azimuth-value" for="azimuth"></output></label>
+        <input type="range" id="azimuth" min="-180" max="180" value="0">
+        <label for="elevation">仰角 <output id="elevation-value" for="elevation"></output></label>
+        <input type="range" id="elevation" min="-90" max="90" value="0">
+        <label for="zoom">拡大 <output id="zoom-value" for="zoom"></output></label>
+        <input type="range" id="zoom" min="1" max="3" value="1" step="0.1">
+      </fieldset>
+      <fieldset>
+        <legend>構造と配色</legend>
+        <button type="button" id="save">JSONを保存</button>
+        <label class="load" for="load">JSONを読み込む</label>
+        <input type="file" id="load" accept=".json,application/json">
+      </fieldset>
+      <p id="status" role="status">モデルを読み込み中</p>
+    </aside>
+  </div>
+  <footer>実物比較は未実施 · <a id="source" href="https://mizuhiki.jp/mizuhikiasobi/">参照資料</a> · <a href="./scene/">3D構成実験</a> · <a href="./catalog/">結びの資料集</a> · <a href="./tokyo/">本数の展開実験</a></footer>
+</main>
+</body>
+</html>
+
+

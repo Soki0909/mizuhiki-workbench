@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mizuhiki Scene 1",
+  "type": "object",
+  "required": ["format","version","units","parts","instances","cords","crossings"],
+  "properties": {
+    "format": {"const":"mizuhiki-scene"},
+    "version": {"const":1},
+    "units": {"enum":["design","mm"]},
+    "parts": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/part"}},
+    "instances": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/instance"}},
+    "cords": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/cord"}},
+    "crossings": {"type":"array","items":{"$ref":"#/$defs/sceneCrossing"}},
+    "attachments": {"type":"array","items":{"$ref":"#/$defs/attachment"}}
+  },
+  "$defs": {
+    "id": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+    "point": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},
+    "positive": {"type":"number","exclusiveMinimum":0},
+    "t": {"type":"number","minimum":0,"maximum":1},
+    "segment": {
+      "type":"object","required":["id","kind","to"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"kind":{"enum":["line","cubic"]},"to":{"$ref":"#/$defs/point"},
+        "controls":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/point"}}
+      },
+      "if":{"properties":{"kind":{"const":"cubic"}}},
+      "then":{"required":["controls"]}
+    },
+    "path": {
+      "type":"object","required":["id","start","segments"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/point"},
+        "segments":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/segment"}}
+      }
+    },
+    "instance": {
+      "type":"object","required":["id","part","translation","rotation","scale"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"part":{"$ref":"#/$defs/id"},"translation":{"$ref":"#/$defs/point"},
+        "rotation":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},
+        "scale":{"$ref":"#/$defs/positive"}
+      }
+    },
+    "route": {
+      "type":"object","required":["instance","path"],
+      "properties":{"instance":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/id"},"reverse":{"type":"boolean"}}
+    },
+    "cord": {
+      "type":"object","required":["id","radius","color","closed","route"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"radius":{"$ref":"#/$defs/positive"},
+        "color":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"closed":{"type":"boolean"},
+        "route":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/route"}}
+      }
+    },
+    "localSite": {
+      "type":"object","required":["path","segment","t"],
+      "properties":{"path":{"$ref":"#/$defs/id"},"segment":{"$ref":"#/$defs/id"},"t":{"$ref":"#/$defs/t"}}
+    },
+    "sceneSite": {
+      "allOf":[{"$ref":"#/$defs/localSite"},
+        {"required":["instance"],"properties":{"instance":{"$ref":"#/$defs/id"}}}]
+    },
+    "crossing": {
+      "type":"object","required":["id","axis","over","under"],
+      "properties":{"id":{"$ref":"#/$defs/id"},"axis":{"$ref":"#/$defs/point"}}
+    },
+    "localCrossing": {
+      "allOf":[{"$ref":"#/$defs/crossing"},
+        {"properties":{"over":{"$ref":"#/$defs/localSite"},"under":{"$ref":"#/$defs/localSite"}}}]
+    },
+    "sceneCrossing": {
+      "allOf":[{"$ref":"#/$defs/crossing"},
+        {"properties":{"over":{"$ref":"#/$defs/sceneSite"},"under":{"$ref":"#/$defs/sceneSite"}}}]
+    },
+    "attachment": {
+      "type":"object","required":["id","kind","a","b","gap"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"kind":{"enum":["tie","adhesive","contact"]},
+        "a":{"$ref":"#/$defs/sceneSite"},"b":{"$ref":"#/$defs/sceneSite"},
+        "gap":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}}
+      }
+    },
+    "provenance": {
+      "type":"object","required":["kind"],
+      "properties":{
+        "kind":{"enum":["source-trace","authored","generated"]},
+        "source":{"type":"string","minLength":1},"note":{"type":"string"}
+      },
+      "if":{"properties":{"kind":{"const":"source-trace"}}},
+      "then":{"required":["source"]}
+    },
+    "part": {
+      "type":"object","required":["id","paths","crossings"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"paths":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/path"}},
+        "crossings":{"type":"array","items":{"$ref":"#/$defs/localCrossing"}},
+        "provenance":{"$ref":"#/$defs/provenance"}
+      }
+    }
+  }
+}

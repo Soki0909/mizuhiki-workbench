@@ -47,3 +47,4 @@
 - [ト音記号の上の輪](tokyo-clef-upper.png) と [青海波の局所交差](tokyo-wave-cross.png) はT10の描画証拠。[採点と部分範囲](../docs/11_tokyo_mizuhiki.md#t10-ト音記号の上の輪と青海波の前側交差)。
 
 - [Tamagoの帯](tokyo-tamago-band.png) と [断面配置](tokyo-tamago-support.png) はT11の描画証拠。実物の土台と試験の範囲は[記録](../docs/11_tokyo_mizuhiki.md#t11-sushiシリーズの比較と公表寸法の接地試験)。
+- [葉っぱ結びの3束](tokyo-leaf-three-groups.png) はT12で設定を保存して開き直した画面。採点誤差・3束の計測・固定寸法の負例は [計測JSON](tokyo-bundle-measurements.json) の `leafLandmarks`、`leafBundles`、`leafFixedError`。

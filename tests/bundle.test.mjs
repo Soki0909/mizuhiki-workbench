@@ -20,10 +20,41 @@ const eight = json("../experiments/awaji/trace-eight.json");
 const plum = json("../experiments/tokyo/hiraume-front.json");
 const clef = json("../experiments/tokyo/clef-upper.json");
 const wave = json("../experiments/tokyo/wave-cross.json");
+const leaf = json("../experiments/tokyo/leaf-outer-arc.json");
 const awajiPhoto = json("../experiments/awaji/trace-awaji-photo.json");
 const recipe = (trace, overrides) => ({
   format: "mizuhiki-bundle", version: 1, template: trace.id,
   count: 3, diameter: 0.8, gap: 0.25, fit: "grow", colors: [], ...overrides
+});
+
+test("leaf fragment preserves both signed crossings with three independently sized groups", () => {
+  for (const steps of [8,16,32]) {
+    const {landmarks} = compileObservation(leaf, {steps});
+    assert.deepEqual(landmarks.map(hit => hit.label), ["shoulder","rim"]);
+    assert.ok(landmarks.every(hit => hit.errorPixels < 6));
+  }
+  const groups = [
+    {id:"outer", count:3, diameter:0.8, gap:0.25, colors:[]},
+    {id:"stem", count:2, diameter:1, gap:0.3, colors:[]},
+    {id:"return", count:4, diameter:0.65, gap:0.2, colors:["#518b81"]}
+  ];
+  const settings = {format:"mizuhiki-bundle", version:2, template:leaf.id, fit:"fixed", groups};
+  const model = buildBundle(leaf, settings);
+  const outerOver = model.crossings.filter(({over,under}) =>
+    over.strand.startsWith("outer.") && under.strand.startsWith("stem."));
+  const returnOver = model.crossings.filter(({over,under}) =>
+    over.strand.startsWith("return.") && under.strand.startsWith("outer."));
+  assert.equal(outerOver.length, 6);
+  assert.equal(returnOver.length, 12);
+  assert.equal(model.crossings.length, 18);
+  assert.ok(model.minBetween > 0.19);
+  const restored = buildBundle(leaf, {...model.recipe, groups: [...model.recipe.groups].reverse()});
+  assert.deepEqual(compileScene(restored.scene), compileScene(model.scene));
+  const large = {...settings, groups:groups.map(group => ({...group, count:9}))};
+  assert.throws(() => buildBundle(leaf, large), /指定条件で経路を生成できません/);
+  const expanded = buildBundle(leaf, {...large, fit:"grow"});
+  assert.ok(expanded.scale > 1);
+  assert.equal(expanded.crossings.length, 162);
 });
 
 for (const [trace, groups] of [[awaji, 8], [awajiPhoto, 8], [eight, 4], [plum, 11], [clef, 1]]) {

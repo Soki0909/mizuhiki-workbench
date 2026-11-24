@@ -1250,6 +1250,394 @@
       }
     }
   ],
+  "leafLandmarks": [
+    {
+      "steps": 8,
+      "landmarks": [
+        {
+          "label": "shoulder",
+          "estimated": [
+            500.6007013636174,
+            142.54554679275626
+          ],
+          "errorPixels": 5.958833252958073
+        },
+        {
+          "label": "rim",
+          "estimated": [
+            611.0707134166784,
+            322.6549307931888
+          ],
+          "errorPixels": 3.036691671098514
+        }
+      ]
+    },
+    {
+      "steps": 16,
+      "landmarks": [
+        {
+          "label": "shoulder",
+          "estimated": [
+            500.60047736406517,
+            142.5473987623511
+          ],
+          "errorPixels": 5.957228309975538
+        },
+        {
+          "label": "rim",
+          "estimated": [
+            611.0785480970719,
+            322.6556683514849
+          ],
+          "errorPixels": 3.031149665307778
+        }
+      ]
+    },
+    {
+      "steps": 32,
+      "landmarks": [
+        {
+          "label": "shoulder",
+          "estimated": [
+            500.6000750455486,
+            142.5480204467467
+          ],
+          "errorPixels": 5.956821370168041
+        },
+        {
+          "label": "rim",
+          "estimated": [
+            611.0818476453957,
+            322.6570364475525
+          ],
+          "errorPixels": 3.0280004398235287
+        }
+      ]
+    }
+  ],
+  "leafBundles": [
+    {
+      "recipe": {
+        "format": "mizuhiki-bundle",
+        "version": 2,
+        "template": "leaf-outer-arc",
+        "fit": "grow",
+        "groups": [
+          {
+            "id": "outer",
+            "count": 1,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#2f6687",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "stem",
+            "count": 1,
+            "diameter": 1,
+            "gap": 0.3,
+            "colors": [
+              "#8a7e4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "return",
+            "count": 1,
+            "diameter": 0.65,
+            "gap": 0.2,
+            "colors": [
+              "#518b81",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          }
+        ]
+      },
+      "scale": 1,
+      "crossings": 2,
+      "minBetween": 0.7
+    },
+    {
+      "recipe": {
+        "format": "mizuhiki-bundle",
+        "version": 2,
+        "template": "leaf-outer-arc",
+        "fit": "grow",
+        "groups": [
+          {
+            "id": "outer",
+            "count": 2,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#2f6687",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "stem",
+            "count": 2,
+            "diameter": 1,
+            "gap": 0.3,
+            "colors": [
+              "#8a7e4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "return",
+            "count": 2,
+            "diameter": 0.65,
+            "gap": 0.2,
+            "colors": [
+              "#518b81",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          }
+        ]
+      },
+      "scale": 1,
+      "crossings": 8,
+      "minBetween": 0.199832
+    },
+    {
+      "recipe": {
+        "format": "mizuhiki-bundle",
+        "version": 2,
+        "template": "leaf-outer-arc",
+        "fit": "grow",
+        "groups": [
+          {
+            "id": "outer",
+            "count": 3,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#2f6687",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "stem",
+            "count": 2,
+            "diameter": 1,
+            "gap": 0.3,
+            "colors": [
+              "#8a7e4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "return",
+            "count": 4,
+            "diameter": 0.65,
+            "gap": 0.2,
+            "colors": [
+              "#518b81",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          }
+        ]
+      },
+      "scale": 1,
+      "crossings": 18,
+      "minBetween": 0.199829
+    },
+    {
+      "recipe": {
+        "format": "mizuhiki-bundle",
+        "version": 2,
+        "template": "leaf-outer-arc",
+        "fit": "grow",
+        "groups": [
+          {
+            "id": "outer",
+            "count": 5,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#2f6687",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "stem",
+            "count": 4,
+            "diameter": 1,
+            "gap": 0.3,
+            "colors": [
+              "#8a7e4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "return",
+            "count": 2,
+            "diameter": 0.65,
+            "gap": 0.2,
+            "colors": [
+              "#518b81",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          }
+        ]
+      },
+      "scale": 1.5,
+      "crossings": 30,
+      "minBetween": 0.199832
+    },
+    {
+      "recipe": {
+        "format": "mizuhiki-bundle",
+        "version": 2,
+        "template": "leaf-outer-arc",
+        "fit": "grow",
+        "groups": [
+          {
+            "id": "outer",
+            "count": 9,
+            "diameter": 0.8,
+            "gap": 0.25,
+            "colors": [
+              "#2f6687",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "stem",
+            "count": 9,
+            "diameter": 1,
+            "gap": 0.3,
+            "colors": [
+              "#8a7e4d",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          },
+          {
+            "id": "return",
+            "count": 9,
+            "diameter": 0.65,
+            "gap": 0.2,
+            "colors": [
+              "#518b81",
+              "#a5803e",
+              "#39485e",
+              "#70886a",
+              "#d09199",
+              "#828492",
+              "#ded0ab",
+              "#67505e",
+              "#51727a"
+            ]
+          }
+        ]
+      },
+      "scale": 2.25,
+      "crossings": 162,
+      "minBetween": 0.199826
+    }
+  ],
+  "leafFixedError": "指定条件で経路を生成できません。 基準の交差に対応しない交点があります。",
   "tamagoBundles": [
     {
       "recipe": {

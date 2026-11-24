@@ -169,3 +169,11 @@ Tamagoの黒帯と黄の帯が交差する上面の1か所を採点した。補�
 公表約40×25×20 mmを座標系の外形として、黒帯と黄の帯の可視部品2経路を上面位置に置き、白い4輪の試験台を生成した。下の4輪は、水平面 Z=0 に対する接地の検証用。作品固有の形・結び・台の連続経路とは未照合。0.05 mm以内の中心線標本と各紐半径から水平面への近接を判定し、断面の投影点の凸包を求めた。試験の4輪は面に接し、凸包面積624 mm²に原点の検査点が入った。検査点は重心測定値ではない。面を0.1 mm上げると貫通、0.1 mm下げると浮きを検出した。白い輪の支持強度、上面の固定、滑り止め、実作品の奥行きと底面は未検証。`NEEDS_HUMAN_VALIDATION`。[断面配置の3D試験](http://127.0.0.1:4173/scene/?work=tamago-support) · [出力シーン](../experiments/tokyo/tamago-support.json)
 
 T9 のコマンドで `tamago-support.json` と計測JSONの `tamagoLandmarks`、`tamagoBundles`、`tamagoSupport`、`tableTrials` を再生成できる。写真の一交差と接地試験の表示は、商品調査から別々に開ける。
+
+## T12 葉っぱ結びの可視交差と3区間の編集
+
+東京水引のワークショップ案内で、淡路から葉っぱ結びへ展開する記述を確認した。予約ページの集合写真では、左・上中央の銀金系2点、中央・左下の金系2点、右上・右下の青金系2点を識別した。右上の青金系の作例を採点し、別の5点は色と外見のみを確認した。水引工房花果の公開工程には、淡路から余端を交差させて輪をくぐらせ、長さを変えながら4段へ増やした例がある。東京水引の作例に同じ通し方・段数が使われたかは未照合。参照日は2026-11-24。[東京水引の案内](https://tokyomizuhiki.com/pages/workshop) · [東京水引の作例写真](https://tokyomizuhiki.com/pages/workshop?lang=en&view=tm-booking) · [水引工房花果の工程](https://mizuhiki-kaka.com/happa-knot/)
+
+右上の耳飾りでは、外側の弧が上から降りる区間の上を通り、右下へ戻る区間の下を通る。青系の帯を代表中心線に置き、元写真の4倍の局所座標で2点を別に記録した。補間密度8・16・32で両点との差が6局所px未満だった。画面の3束の色と断面は検証値。作品全体を復元するには、折返しと次段の連続性を追える背面と側面、金具の根元と内部、スケール入り写真が必要。実物制作は `NEEDS_HUMAN_VALIDATION`。[採点データ](../experiments/tokyo/leaf-outer-arc.json)
+
+設定v2のグループ数から寸法欄を作る方式に変更した。3束は個別に本数・太さ・間隔・色を変更できる。外側3本、上2本、戻り4本を同じ基準外形で生成し、外側が上を通る6交差と下を通る12交差を確認した。同じ太さ・間隔で9本ずつにすると、固定外形では基準にない交点が発生し、中心線を2.25倍に拡張すると162交差が成立した。`node experiments/tokyo/reproduce.mjs --write` で `leafLandmarks`、`leafBundles`、`leafFixedError` を更新する。Chromeでは3束から単束に切り替え、保存設定を再読込して3束の値と18交差を復帰させた。[3D実験](http://127.0.0.1:4173/tokyo/?template=leaf-outer-arc) · [描画](../evidence/tokyo-leaf-three-groups.png) · [計測](../evidence/tokyo-bundle-measurements.json)

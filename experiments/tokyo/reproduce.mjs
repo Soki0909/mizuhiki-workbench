@@ -112,7 +112,23 @@ const tamagoBundles = [[1,1],[2,2],[3,2],[5,5],[9,9]].map(([front, rear]) => {
   return {recipe, crossings: model.crossings.length, scale:model.scale, minBetween: round(model.minBetween)};
 });
 const tamagoLandmarks = [8,16,32].map(steps => ({steps, landmarks:compileObservation(tamago, {steps}).landmarks}));
-const report = {products, tamagoBundles, tamagoLandmarks, tamagoSupport, tableTrials, photoLandmarks, waveBundles, tassel, rasen, rasenVariants, rasenIndividualError, layeredUme, sharedPlum, node: process.version, scope: "sampled geometry, design units", cases, paired, pairedRepeatError,
+const leaf = await read("leaf-outer-arc.json");
+const leafLandmarks = [8,16,32].map(steps => ({steps, landmarks:compileObservation(leaf, {steps}).landmarks}));
+const leafRecipe = (counts, fit) => ({format:"mizuhiki-bundle", version:2, template:leaf.id, fit,
+  groups:leaf.strands.map(({id,color}, i) => ({id, count:counts[i], diameter:[0.8,1,0.65][i],
+    gap:[0.25,0.3,0.2][i], colors:[color]}))});
+const leafBundles = [[1,1,1], [2,2,2], [3,2,4], [5,4,2], [9,9,9]].map(counts => {
+  const {recipe, scale, crossings, minBetween} = buildBundle(leaf, leafRecipe(counts, "grow"));
+  return {recipe, scale, crossings:crossings.length, minBetween:round(minBetween)};
+});
+let leafFixedError;
+try {
+  buildBundle(leaf, leafRecipe([9,9,9], "fixed"));
+} catch (error) {
+  leafFixedError = error.message;
+}
+if (!leafFixedError) throw new Error("Expected the fixed leaf fragment at 9+9+9 to fail");
+const report = {products, leafLandmarks, leafBundles, leafFixedError, tamagoBundles, tamagoLandmarks, tamagoSupport, tableTrials, photoLandmarks, waveBundles, tassel, rasen, rasenVariants, rasenIndividualError, layeredUme, sharedPlum, node: process.version, scope: "sampled geometry, design units", cases, paired, pairedRepeatError,
   rejected: {recipe: constrained, reason: rejected},
   continuous: {recipe: awajiThree.recipe, instances: continuousScene.instances.length,
     strands: continuous.strands.length, crossings: continuous.crossings.length,

@@ -42,3 +42,5 @@ T9 の写真台帳は `experiments/tokyo/product-photos.json`。タッセルの�
 T10 の入力は `experiments/tokyo/clef-upper.json`、`experiments/tokyo/wave-cross.json`。商品索引とデモから開ける。青海波を大きく拡張する場合は固定寸法で成立したかを設定・画面から確認する。奥の渡り方は別資料待ち。
 
 T11 の写真採点は `experiments/tokyo/tamago-band.json`、寸法を使った試作は `tamago-support.json`。Sushi 4品の白い土台が同じ構造かと、帯の裏は未照合。
+
+T12 の写真採点は `experiments/tokyo/leaf-outer-arc.json`。外側の弧が別々の区間と交差する。次の段への渡りと金具につながる紐端の同一性を、工程・別角度で確認する。

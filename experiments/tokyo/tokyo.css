@@ -21,5 +21,5 @@ input[type="number"], input[type="search"] {
 
 
 .group-name { font-weight: 600; margin: .6rem 0 0; }
-#second-group { padding-inline: 7px; }
-#second-group .size-controls { margin: 2px 0; }
+.additional-group { padding-inline: 7px; }
+.additional-group .size-controls { margin: 2px 0; }

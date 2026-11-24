@@ -294,6 +294,11 @@
     "source-linked treble loop and wave crossing with adjustable cords",
     "Tamago photo crossing and dimensioned support study"
   ],
+  "leafChecks": [
+    "independent counts, radii, gaps and color",
+    "three-group recipe round trip",
+    "390px layout"
+  ],
   "catalogChecks": [
     "48 records",
     "filter 10 models",

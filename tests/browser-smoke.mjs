@@ -465,11 +465,11 @@ try {
     template.dispatchEvent(new Event("change"));
     document.querySelector("#count").value = 3;
     document.querySelector("#diameter").value = 1.2;
-    document.querySelector("#second-count").value = 2;
+    document.querySelector('[data-group="magenta"] input[name="count"]').value = 2;
     document.querySelector("#bundle-form").requestSubmit();
   `);
   assert.match(await evaluate("document.querySelector('#bundle-stats').textContent"),/紐 5本 · 交差 49件/);
-  assert.match(await evaluate("document.querySelector('#second-group-name').textContent"),/赤紫側/);
+  assert.match(await evaluate(`document.querySelector('[data-group="magenta"] legend').textContent`),/赤紫側/);
   const pairedSave = await evaluate(`
     (async () => {
       const create = URL.createObjectURL, click = HTMLAnchorElement.prototype.click;
@@ -614,9 +614,64 @@ try {
   assert.match(await evaluate("document.querySelector('#scene-origin').textContent"),/白い支持輪の形・本数・配置は試験値/);
   assert.equal(await evaluate("document.querySelector('#scene-elevation').value"),"-38");
   await capture("tokyo-tamago-support");
+  await call("Page.navigate", {url:origin+"/tokyo/?template=leaf-outer-arc"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#bundle-stats')?.textContent.includes('交差 8件')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#bundle-stats').textContent"),/紐 6本 · 交差 8件/);
+  const leafSave = await evaluate(`(async () => {
+    document.querySelector("#count").value = 3;
+    document.querySelector('[data-group="stem"] input[name="diameter"]').value = 1;
+    document.querySelector('[data-group="stem"] input[name="gap"]').value = 0.3;
+    document.querySelector('[data-group="return"] input[name="count"]').value = 4;
+    document.querySelector('[data-group="return"] input[name="diameter"]').value = 0.65;
+    document.querySelector('[data-group="return"] input[name="gap"]').value = 0.2;
+    document.querySelector("#bundle-form").requestSubmit();
+    const create = URL.createObjectURL, click = HTMLAnchorElement.prototype.click;
+    let blob;
+    try {
+      URL.createObjectURL = value => { blob = value; return create(value); };
+      HTMLAnchorElement.prototype.click = () => {};
+      const select = document.querySelector("#lane");
+      select.value = [...select.options].find(option => option.dataset.id === "return.M4").value;
+      select.dispatchEvent(new Event("change"));
+      const color = document.querySelector("#lane-color");
+      color.value = "#a55276";
+      color.dispatchEvent(new Event("input"));
+      document.querySelector("#save-recipe").click();
+      return blob.text();
+    } finally {
+      URL.createObjectURL = create;
+      HTMLAnchorElement.prototype.click = click;
+    }
+  })()`);
+  const leafGroups = JSON.parse(leafSave).groups;
+  assert.deepEqual(leafGroups.map(group => [group.id,group.count,group.diameter,group.gap]),
+    [["outer",3,0.8,0.25],["stem",2,1,0.3],["return",4,0.65,0.2]]);
+  assert.equal(leafGroups[2].colors[3], "#a55276");
+  await evaluate(`(() => {
+    const select = document.querySelector("#template");
+    select.value = "awaji-tsuda-01";
+    select.dispatchEvent(new Event("change"));
+    document.querySelector("#bundle-form").requestSubmit();
+  })()`);
+  assert.equal(await evaluate("document.querySelector('#additional-groups').childElementCount"), 0);
+  await evaluate(`(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([${JSON.stringify(leafSave)}], "leaf.json", {type:"application/json"}));
+    const input = document.querySelector("#load-recipe");
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change"));
+  })()`);
+  for (let i = 0; i < 50 && !(await evaluate("document.querySelector('#bundle-stats').textContent.includes('18件')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#bundle-stats').textContent"),/紐 9本 · 交差 18件/);
+  assert.equal(await evaluate(`document.querySelector('[data-group="return"] input[name="count"]').value`), "4");
+  assert.match(await evaluate("document.querySelector('#bundle-source').textContent"),/3区間の端の連続性/);
+  await capture("tokyo-leaf-three-groups");
+  await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:false});
+  assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
+    leafChecks:["independent counts, radii, gaps and color", "three-group recipe round trip", "390px layout"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

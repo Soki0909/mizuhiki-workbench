@@ -8,9 +8,9 @@ const byId = id => document.getElementById(id);
 const canvas = byId("bundle-view"), template = byId("template");
 const lane = byId("lane"), laneColor = byId("lane-color");
 const fit = byId("fit");
-const fields = ["", "second-"].map(prefix =>
-  Object.fromEntries(["count", "diameter", "gap"].map(name => [name, byId(prefix + name)])));
-const secondGroup = byId("second-group"), firstGroup = byId("first-group");
+const firstFields = Object.fromEntries(["count", "diameter", "gap"].map(name => [name, byId(name)]));
+const additionalGroups = byId("additional-groups"), groupControls = byId("group-controls");
+const firstGroup = byId("first-group");
 
 const query = byId("query"), filter = byId("filter"), results = byId("results");
 const ranges = ["azimuth", "elevation", "zoom"].map(byId);
@@ -40,7 +40,7 @@ function download(data, suffix) {
 
 async function start() {
   const files = ["../trace.json", "../trace-awaji-photo.json", "../trace-eight.json", "hiraume-front.json", "ume-walker.json",
-    "../catalog/traces/hugging-awaji.json", "clef-upper.json", "wave-cross.json", "tamago-band.json"];
+    "../catalog/traces/hugging-awaji.json", "clef-upper.json", "wave-cross.json", "tamago-band.json", "leaf-outer-arc.json"];
   const [inventory, cases, photoAudit, ...references] = await Promise.all([json("inventory.json"), json("cases.json"), json("product-photos.json"), ...files.map(json)]);
   const traces = new Map(references.map(trace => [trace.id, trace]));
 
@@ -65,16 +65,22 @@ async function start() {
   }
 
   const groupLabel = (trace, id) => trace.strands?.find(strand => strand.id === id)?.label ?? id;
+  let activeFields = [firstFields];
   function setFields(recipe) {
-    const groups = groupsFor(recipe), paired = groups.length > 1;
-    firstGroup.hidden = !paired;
-    secondGroup.hidden = secondGroup.disabled = !paired;
-    if (paired) {
-      firstGroup.textContent = groupLabel(traces.get(recipe.template), groups[0].id);
-      byId("second-group-name").textContent = groupLabel(traces.get(recipe.template), groups[1].id);
-    }
+    const groups = groupsFor(recipe), trace = traces.get(recipe.template);
+    firstGroup.hidden = groups.length === 1;
+    firstGroup.textContent = groups.length > 1 ? groupLabel(trace, groups[0].id) : "";
+    const addedFields = groups.slice(1).map(group => {
+      const fieldset = groupControls.content.firstElementChild.cloneNode(true);
+      fieldset.dataset.group = group.id;
+      fieldset.querySelector("legend").textContent = groupLabel(trace, group.id);
+      const fields = Object.fromEntries([...fieldset.querySelectorAll("input")].map(input => [input.name, input]));
+      return {fieldset, fields};
+    });
+    additionalGroups.replaceChildren(...addedFields.map(({fieldset}) => fieldset));
+    activeFields = [firstFields, ...addedFields.map(({fields}) => fields)];
     groups.forEach((group, i) => {
-      for (const [field, input] of Object.entries(fields[i])) input.value = group[field];
+      for (const [field, input] of Object.entries(activeFields[i])) input.value = group[field];
     });
     fit.value = recipe.fit;
   }
@@ -140,7 +146,7 @@ async function start() {
     event.preventDefault();
     const settings = suggested(traces.get(template.value));
     const groups = groupsFor(settings).map((group, i) => ({...group,
-      ...Object.fromEntries(Object.entries(fields[i]).map(([name, input]) => [name, input.valueAsNumber]))
+      ...Object.fromEntries(Object.entries(activeFields[i]).map(([name, input]) => [name, input.valueAsNumber]))
     }));
     applySafely({...settings, ...(settings.version === 2 ? {groups} : groups[0]), fit: fit.value});
   });

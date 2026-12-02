@@ -30,3 +30,4 @@ textarea {
 }
 .sculpt-offset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sculpt-offset input { width: 100%; }
+#local-bundle-members label { display: inline-block; padding: 9px 8px; }

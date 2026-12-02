@@ -1,5 +1,5 @@
 {
-  "browser": "Chrome/157.0.8103.79",
+  "browser": "Chrome/158.0.8127.88",
   "node": "v24.22.3",
   "crossingPixels": [
     {
@@ -312,7 +312,8 @@
     "derived crossing windows and join retained after a placement and count edit",
     "guarded editing stops before replacing a declared crossing",
     "coordinate form detects swept collision and applies a checked detour",
-    "local curve control marks a point, preserves a shared part, and rejects a bend-limit violation"
+    "local curve control marks a point, preserves a shared part, and rejects a bend-limit violation",
+    "local bundle subset edit, replay, undo, catalog combination and emulated touch selection"
   ],
   "catalogChecks": [
     "48 records",

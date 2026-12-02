@@ -2,6 +2,7 @@ import {add, arcLengths, cross3, distance, dot, measureBends, measureGeometry, m
 import {attachPath, compileScene, recolorScene, transformPoint} from "./format.mjs";
 import {expandConstraints} from "./design-constraints.mjs";
 import {measureLoopPassage} from "./loop-passage.mjs";
+import {resolveLocalBundles} from "./local-bundles.mjs";
 
 export const designFormat = "mizuhiki-design";
 const positive = value => Number.isFinite(value) && value > 0;
@@ -183,7 +184,7 @@ function evaluate(model, scene, sources, crossingIssues, document) {
 }
 
 export function compileDesign(document, {subdivisions = 32} = {}) {
-  const fields = new Set(["format","version","scene","joins","bundles","materials","materialByCord","crossingWindows","attachmentLanes","passages"]);
+  const fields = new Set(["format","version","scene","joins","bundles","localBundles","materials","materialByCord","crossingWindows","attachmentLanes","passages"]);
   if (document?.format !== designFormat || document.version !== 1 || document.scene?.format !== "mizuhiki-scene" ||
     Object.keys(document).some(key => !fields.has(key))) {
     fail("Unsupported design format");
@@ -191,9 +192,12 @@ export function compileDesign(document, {subdivisions = 32} = {}) {
   const {scene,resolved} = resolveJoins(document.scene,document.joins);
   const base = compileScene(scene,{subdivisions,includeAnchorSamples:true});
   const {model,sources,crossingIssues,crossingSearches,crossingWitnesses} = bundleStrands(base,document.bundles,document);
+  const localBundles = Object.hasOwn(document,"localBundles") ? resolveLocalBundles(document.localBundles,document.scene,scene,
+    new Set([...sources].filter(([id,root])=>id !== root).map(([,root])=>root))) : [];
   const chordBounds = Object.fromEntries(model.strands.map(({id}) =>
     [id,id === sources.get(id) ? base.anchorSamples.chordBounds.get(id) : null]));
   return {scene,model,report:{subdivisions,joins:resolved,chordBounds,crossingSearches,crossingWitnesses,
+    ...(Object.hasOwn(document,"localBundles") && {localBundles}),
     ...evaluate(model,scene,sources,crossingIssues,document)},sources};
 }
 

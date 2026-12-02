@@ -1,0 +1,79 @@
+{
+  "format": "mizuhiki-design",
+  "version": 1,
+  "scene": {
+    "format": "mizuhiki-scene", "version": 1, "units": "design",
+    "parts": [
+      {"id":"entry","paths":[
+        {"id":"c1","start":[0,0,0],"segments":[{"kind":"line","id":"shape","to":[15,0,0]}]},
+        {"id":"c2","start":[0,2.4,0],"segments":[{"kind":"line","id":"shape","to":[15,2.4,0]}]},
+        {"id":"c3","start":[0,4.8,0],"segments":[{"kind":"line","id":"shape","to":[15,4.8,0]}]},
+        {"id":"c4","start":[0,7.199999999999999,0],"segments":[{"kind":"line","id":"shape","to":[15,7.199999999999999,0]}]},
+        {"id":"c5","start":[0,9.6,0],"segments":[{"kind":"line","id":"shape","to":[15,9.6,0]}]},
+        {"id":"c6","start":[0,12,0],"segments":[{"kind":"line","id":"shape","to":[15,12,0]}]}
+      ],"crossings":[]},
+      {"id":"split","paths":[
+        {"id":"c1","start":[15,0,0],"segments":[{"kind":"cubic","id":"shape","controls":[[23,0,5],[31,0,5]],"to":[39,0,0]}]},
+        {"id":"c2","start":[15,2.4,0],"segments":[{"kind":"cubic","id":"shape","controls":[[23,2.4,5],[31,2.4,5]],"to":[39,2.4,0]}]},
+        {"id":"c3","start":[15,4.8,0],"segments":[{"kind":"line","id":"shape","to":[39,4.8,0]}]},
+        {"id":"c4","start":[15,7.199999999999999,0],"segments":[{"kind":"line","id":"shape","to":[39,7.199999999999999,0]}]},
+        {"id":"c5","start":[15,9.6,0],"segments":[{"kind":"line","id":"shape","to":[39,9.6,0]}]},
+        {"id":"c6","start":[15,12,0],"segments":[{"kind":"line","id":"shape","to":[39,12,0]}]}
+      ],"crossings":[]},
+      {"id":"return","paths":[
+        {"id":"c1","start":[39,0,0],"segments":[{"kind":"line","id":"shape","to":[54,0,0]}]},
+        {"id":"c2","start":[39,2.4,0],"segments":[{"kind":"line","id":"shape","to":[54,2.4,0]}]},
+        {"id":"c3","start":[39,4.8,0],"segments":[{"kind":"line","id":"shape","to":[54,4.8,0]}]},
+        {"id":"c4","start":[39,7.199999999999999,0],"segments":[{"kind":"line","id":"shape","to":[54,7.199999999999999,0]}]},
+        {"id":"c5","start":[39,9.6,0],"segments":[{"kind":"line","id":"shape","to":[54,9.6,0]}]},
+        {"id":"c6","start":[39,12,0],"segments":[{"kind":"line","id":"shape","to":[54,12,0]}]}
+      ],"crossings":[]},
+      {"id":"exchange","paths":[
+        {"id":"c1","start":[54,0,0],"segments":[{"kind":"line","id":"shape","to":[78,0,0]}]},
+        {"id":"c2","start":[54,2.4,0],"segments":[{"kind":"cubic","id":"shape","controls":[[62,2.4,5],[70,2.4,5]],"to":[78,2.4,0]}]},
+        {"id":"c3","start":[54,4.8,0],"segments":[{"kind":"line","id":"shape","to":[78,4.8,0]}]},
+        {"id":"c4","start":[54,7.199999999999999,0],"segments":[{"kind":"cubic","id":"shape","controls":[[62,7.199999999999999,5],[70,7.199999999999999,5]],"to":[78,7.199999999999999,0]}]},
+        {"id":"c5","start":[54,9.6,0],"segments":[{"kind":"line","id":"shape","to":[78,9.6,0]}]},
+        {"id":"c6","start":[54,12,0],"segments":[{"kind":"cubic","id":"shape","controls":[[62,12,5],[70,12,5]],"to":[78,12,0]}]}
+      ],"crossings":[]},
+      {"id":"exit","paths":[
+        {"id":"c1","start":[78,0,0],"segments":[{"kind":"line","id":"shape","to":[93,0,0]}]},
+        {"id":"c2","start":[78,2.4,0],"segments":[{"kind":"line","id":"shape","to":[93,2.4,0]}]},
+        {"id":"c3","start":[78,4.8,0],"segments":[{"kind":"line","id":"shape","to":[93,4.8,0]}]},
+        {"id":"c4","start":[78,7.199999999999999,0],"segments":[{"kind":"line","id":"shape","to":[93,7.199999999999999,0]}]},
+        {"id":"c5","start":[78,9.6,0],"segments":[{"kind":"line","id":"shape","to":[93,9.6,0]}]},
+        {"id":"c6","start":[78,12,0],"segments":[{"kind":"line","id":"shape","to":[93,12,0]}]}
+      ],"crossings":[]}
+    ],
+    "instances": [
+      {"id":"entry","part":"entry","translation":[0,0,0],"rotation":[0,0,0,1],"scale":1},
+      {"id":"split","part":"split","translation":[0,0,0],"rotation":[0,0,0,1],"scale":1},
+      {"id":"return","part":"return","translation":[0,0,0],"rotation":[0,0,0,1],"scale":1},
+      {"id":"exchange","part":"exchange","translation":[0,0,0],"rotation":[0,0,0,1],"scale":1},
+      {"id":"exit","part":"exit","translation":[0,0,0],"rotation":[0,0,0,1],"scale":1}
+    ],
+    "cords": [
+      {"id":"c1","radius":0.35,"color":"#a74e61","closed":false,"route":[{"instance":"entry","path":"c1"},{"instance":"split","path":"c1"},{"instance":"return","path":"c1"},{"instance":"exchange","path":"c1"},{"instance":"exit","path":"c1"}]},
+      {"id":"c2","radius":0.35,"color":"#ca7846","closed":false,"route":[{"instance":"entry","path":"c2"},{"instance":"split","path":"c2"},{"instance":"return","path":"c2"},{"instance":"exchange","path":"c2"},{"instance":"exit","path":"c2"}]},
+      {"id":"c3","radius":0.35,"color":"#b38935","closed":false,"route":[{"instance":"entry","path":"c3"},{"instance":"split","path":"c3"},{"instance":"return","path":"c3"},{"instance":"exchange","path":"c3"},{"instance":"exit","path":"c3"}]},
+      {"id":"c4","radius":0.35,"color":"#47677c","closed":false,"route":[{"instance":"entry","path":"c4"},{"instance":"split","path":"c4"},{"instance":"return","path":"c4"},{"instance":"exchange","path":"c4"},{"instance":"exit","path":"c4"}]},
+      {"id":"c5","radius":0.35,"color":"#6463a6","closed":false,"route":[{"instance":"entry","path":"c5"},{"instance":"split","path":"c5"},{"instance":"return","path":"c5"},{"instance":"exchange","path":"c5"},{"instance":"exit","path":"c5"}]},
+      {"id":"c6","radius":0.35,"color":"#287a69","closed":false,"route":[{"instance":"entry","path":"c6"},{"instance":"split","path":"c6"},{"instance":"return","path":"c6"},{"instance":"exchange","path":"c6"},{"instance":"exit","path":"c6"}]}
+    ],
+    "crossings": [],
+    "attachments": [{
+      "id":"tie","kind":"tie","gap":[1.6,1.8],
+      "a":{"instance":"return","path":"c5","segment":"shape","t":0.5},
+      "b":{"instance":"return","path":"c6","segment":"shape","t":0.5}
+    }]
+  },
+  "localBundles": [
+    {"id":"entry-five","members":[{"cord":"c1","from":{"instance":"entry","path":"c1"},"to":{"instance":"entry","path":"c1"}},{"cord":"c2","from":{"instance":"entry","path":"c2"},"to":{"instance":"entry","path":"c2"}},{"cord":"c3","from":{"instance":"entry","path":"c3"},"to":{"instance":"entry","path":"c3"}},{"cord":"c4","from":{"instance":"entry","path":"c4"},"to":{"instance":"entry","path":"c4"}},{"cord":"c5","from":{"instance":"entry","path":"c5"},"to":{"instance":"entry","path":"c5"}}]},
+    {"id":"split-two","members":[{"cord":"c1","from":{"instance":"split","path":"c1"},"to":{"instance":"split","path":"c1"}},{"cord":"c2","from":{"instance":"split","path":"c2"},"to":{"instance":"split","path":"c2"}}]},
+    {"id":"split-three","members":[{"cord":"c3","from":{"instance":"split","path":"c3"},"to":{"instance":"split","path":"c3"}},{"cord":"c4","from":{"instance":"split","path":"c4"},"to":{"instance":"split","path":"c4"}},{"cord":"c5","from":{"instance":"split","path":"c5"},"to":{"instance":"split","path":"c5"}}]},
+    {"id":"return-five","members":[{"cord":"c1","from":{"instance":"return","path":"c1"},"to":{"instance":"return","path":"c1"}},{"cord":"c2","from":{"instance":"return","path":"c2"},"to":{"instance":"return","path":"c2"}},{"cord":"c3","from":{"instance":"return","path":"c3"},"to":{"instance":"return","path":"c3"}},{"cord":"c4","from":{"instance":"return","path":"c4"},"to":{"instance":"return","path":"c4"}},{"cord":"c5","from":{"instance":"return","path":"c5"},"to":{"instance":"return","path":"c5"}}]},
+    {"id":"joined-other","members":[{"cord":"c2","from":{"instance":"exchange","path":"c2"},"to":{"instance":"exchange","path":"c2"}},{"cord":"c4","from":{"instance":"exchange","path":"c4"},"to":{"instance":"exchange","path":"c4"}},{"cord":"c6","from":{"instance":"exchange","path":"c6"},"to":{"instance":"exchange","path":"c6"}}]},
+    {"id":"exchange-three","members":[{"cord":"c1","from":{"instance":"exchange","path":"c1"},"to":{"instance":"exchange","path":"c1"}},{"cord":"c3","from":{"instance":"exchange","path":"c3"},"to":{"instance":"exchange","path":"c3"}},{"cord":"c5","from":{"instance":"exchange","path":"c5"},"to":{"instance":"exchange","path":"c5"}}]},
+    {"id":"exit-five","members":[{"cord":"c1","from":{"instance":"exit","path":"c1"},"to":{"instance":"exit","path":"c1"}},{"cord":"c2","from":{"instance":"exit","path":"c2"},"to":{"instance":"exit","path":"c2"}},{"cord":"c3","from":{"instance":"exit","path":"c3"},"to":{"instance":"exit","path":"c3"}},{"cord":"c4","from":{"instance":"exit","path":"c4"},"to":{"instance":"exit","path":"c4"}},{"cord":"c5","from":{"instance":"exit","path":"c5"},"to":{"instance":"exit","path":"c5"}}]}
+  ]
+}

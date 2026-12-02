@@ -21,16 +21,18 @@ function uniqueId(ids,stem) {
   return id;
 }
 
-// Set a curve point's position using a world-space displacement. The form of
-// the output remains mizuhiki-design v1 and compiled constraints stay reusable.
-export function sculptDesignPoint(document,{instance,path,segment,t,offset}) {
+function movePoint(scene,{instance,path,segment,t,offset}) {
   if (!Number.isFinite(t) || t <= 0 || t >= 1 || !Array.isArray(offset) || offset.length !== 3 ||
       !offset.every(Number.isFinite)) throw new Error("Expected an interior parameter and a finite displacement");
-  const before = compileDesign(document);
-  const candidate = structuredClone(document);
-  const {scene} = candidate;
   const placement = scene.instances.find(item=>item.id === instance);
-  const part = scene.parts.find(item=>item.id === placement?.part);
+  let part = scene.parts.find(item=>item.id === placement?.part);
+  if (part && offset.some(value=>value !== 0) &&
+      scene.instances.some(item=>item !== placement && item.part === placement.part)) {
+    part = structuredClone(part);
+    part.id = uniqueId(new Set(scene.parts.map(item=>item.id)),part.id+"-edited");
+    scene.parts.push(part);
+    placement.part = part.id;
+  }
   const route = part?.paths.find(item=>item.id === path);
   const index = route?.segments.findIndex(item=>item.id === segment) ?? -1;
   if (index < 0) throw new Error("Unknown authored span");
@@ -69,13 +71,25 @@ export function sculptDesignPoint(document,{instance,path,segment,t,offset}) {
   const provenance = part.provenance;
   part.provenance = {kind:"authored",...(provenance?.source && {source:provenance.source}),
     note:"曲線上の点を指定した設計編集。"};
-  if (document.scene.instances.some(item=>item.id !== instance && item.part === placement.part)) {
-    const original = document.scene.parts.find(item=>item.id === placement.part);
-    scene.parts[scene.parts.indexOf(part)] = structuredClone(original);
-    part.id = uniqueId(new Set(scene.parts.map(item=>item.id)),part.id+"-edited");
-    scene.parts.push(part);
-    placement.part = part.id;
+  return {status:"applied",from,to:add(from,offset),bounds:[lo,hi]};
+}
+
+// Resolve every point against the same authored paths. A prospective change
+// to several cords is validated together, with no intermediate commit.
+export function sculptDesignPoints(document,commands) {
+  if (!Array.isArray(commands) || commands.length === 0 ||
+      new Set(commands.map(({instance,path})=>instance+"/"+path)).size !== commands.length) {
+    throw new Error("Expected one point edit per distinct placed path");
   }
+  const before = compileDesign(document);
+  const candidate = structuredClone(document);
+  const edits = [];
+  for (const command of commands) {
+    const edit = movePoint(candidate.scene,command);
+    if (edit.status === "blocked") return edit;
+    edits.push(edit);
+  }
+  if (edits.every(edit=>edit.status === "unchanged")) return {status:"unchanged",edits};
   let after;
   try {
     after = compileDesign(candidate);
@@ -91,5 +105,12 @@ export function sculptDesignPoint(document,{instance,path,segment,t,offset}) {
   if (prior.size !== witnesses.length || witnesses.some(({id,sense})=>!prior.has(id) || prior.get(id) !== sense)) {
     return {status:"blocked",reason:"crossing-witness-changed"};
   }
-  return {status:"applied",document:candidate,from,to:add(from,offset),bounds:[lo,hi],compiled:after};
+  return {status:"applied",document:candidate,edits,compiled:after};
+}
+
+export function sculptDesignPoint(document,command) {
+  const {edits,...result} = sculptDesignPoints(document,[command]);
+  if (!edits) return result;
+  const {from,to,bounds} = edits[0];
+  return {...result,from,to,...(bounds && {bounds})};
 }

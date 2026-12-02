@@ -69,6 +69,19 @@
         <button id="add-knot" type="button">右隣に追加</button>
       </details>
       <p id="scene-status" role="status">構成を読み込み中</p>
+      <details id="local-bundle-study" hidden>
+        <summary>束の一部の膨らみを試す</summary>
+        <form id="local-bundle-form">
+          <label>区間の束 <select id="local-bundle"></select></label>
+          <fieldset id="local-bundle-members"><legend>動かす紐</legend></fieldset>
+          <label>膨らみ <output id="local-bundle-value">2</output>
+            <input type="range" id="local-bundle-lift" min="-6" max="6" value="2" step="0.5">
+          </label>
+          <button type="submit">形を試す</button>
+          <button type="button" id="local-bundle-undo" disabled>元に戻す</button>
+          <p id="local-bundle-status" role="status"></p>
+        </form>
+      </details>
       <details id="sculpt-study" hidden>
         <summary>曲線上の点を動かす</summary>
         <form id="sculpt-form">

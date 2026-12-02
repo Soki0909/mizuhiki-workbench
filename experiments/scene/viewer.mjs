@@ -5,7 +5,7 @@ import {placeBeside} from "../catalog/models.mjs";
 import {compileDesign, designFormat, recolorDesign} from "./design.mjs";
 import {guardDesignEdit} from "./design-edit.mjs";
 import {detourTranslation} from "./design-detour.mjs";
-import {sculptDesignPoint} from "./design-sculpt.mjs";
+import {sculptDesignPoint, sculptDesignPoints} from "./design-sculpt.mjs";
 
 const studies = new Map([
   ["layered-ume", {name: "梅結びを重ねる配置試験", file: "layered-ume-study.json", view: [-15, 15]}],
@@ -18,7 +18,8 @@ const studies = new Map([
   ["spatial-crossing", {name: "自由設計の試験 · 交差と固定点", file: "spatial-crossing.json", directory: "./", view: [22, 26]}],
   ["derived-design", {name: "自由設計の試験 · 交差と接続の自動計算", file: "derived-design.json", directory: "./", view: [20, 30]}],
   ["guarded-design", {name: "自由設計の試験 · 交差を追跡する変形", file: "guarded-design.json", directory: "./", view: [15, 28]}],
-  ["swept-design", {name: "自由設計の試験 · 移動中の衝突と迂回", file: "swept-design.json", directory: "./", view: [19, 16]}]
+  ["swept-design", {name: "自由設計の試験 · 移動中の衝突と迂回", file: "swept-design.json", directory: "./", view: [19, 16]}],
+  ["local-bundles-design", {name: "自由設計の試験 · 束の分離と再合流", file: "local-bundles-design.json", directory: "./", view: [23, 47]}]
 ]);
 const byId = id => document.getElementById(id);
 const canvas = byId("scene-view"), status = byId("scene-status"), example = byId("example");
@@ -28,6 +29,9 @@ const translationInstance = byId("translation-instance");
 const translationInputs = ["translation-x","translation-y","translation-z"].map(byId);
 const sculptStudy = byId("sculpt-study"), sculptSpan = byId("sculpt-span"), sculptPosition = byId("sculpt-position");
 const sculptMarker = byId("sculpt-marker"), sculptStatus = byId("sculpt-status");
+const bundleStudy = byId("local-bundle-study"), bundleChoice = byId("local-bundle");
+const bundleMembers = byId("local-bundle-members"), bundleLift = byId("local-bundle-lift");
+const bundleUndo = byId("local-bundle-undo"), bundleStatus = byId("local-bundle-status");
 const cordLabels = {
   continuous:"連続する紐",rim:"花の縁",collar:"花筒の根元",crown:"花の中心",
   gray:"図の灰線",white:"図の白線","left-arc":"左から入る経路","right-arc":"右から入る経路",cord:"紐",
@@ -52,6 +56,7 @@ async function start() {
   example.append(...[...studies].map(([id, {name}]) => new Option(name, "work-" + id)), group);
   const renderer = createRenderer(canvas);
   let current, model, sources, swapped = false, editableSpans = [];
+  let localBundles = [], bundleBaseline;
   let request = 0;
 
   function draw() {
@@ -91,12 +96,38 @@ async function start() {
     translationInputs.forEach((input,i)=>{ input.value = instance.translation[i]; });
   }
 
+  function resetBundleTrial() {
+    bundleBaseline = undefined;
+    bundleUndo.disabled = true;
+    bundleStatus.textContent = "";
+  }
+
+  function showBundleMembers(selected) {
+    for (const label of bundleMembers.querySelectorAll("label")) label.remove();
+    const group = localBundles[bundleChoice.selectedIndex];
+    for (const {cord} of group?.members ?? []) {
+      const label = document.createElement("label"), input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = cord;
+      input.checked = selected ? selected.has(cord) : true;
+      label.append(input," "+cord);
+      bundleMembers.append(label);
+    }
+  }
+
   function load(data,kind) {
     const design = data?.format === designFormat ? compileDesign(data) : null;
     const scene = design?.scene ?? data;
     const compiled = design?.model ?? compileScene(scene);
     renderer.setGeometry(compiled);
     current = data;
+    resetBundleTrial();
+    localBundles = design?.report.localBundles ?? [];
+    bundleStudy.hidden = localBundles.length === 0;
+    const groupId = bundleChoice.value;
+    bundleChoice.replaceChildren(...localBundles.map(({id,members})=>new Option(id+" ("+members.length+"本)",id)));
+    if (localBundles.some(({id})=>id === groupId)) bundleChoice.value = groupId;
+    showBundleMembers();
     byId("scene-guard").hidden = !design;
     byId("translation-study").hidden = !design;
     byId("translation-status").textContent = "";
@@ -216,6 +247,7 @@ async function start() {
   });
   selection.addEventListener("change",setColorControl);
   color.addEventListener("input",()=>{
+    resetBundleTrial();
     const id = selection.value;
     current = sources ? recolorDesign(current,id,sources.get(id),color.value) : recolorScene(current,id,color.value);
     model = {...model,strands:model.strands.map(strand=>strand.id === id ? {...strand,color:color.value} : strand)};
@@ -257,6 +289,52 @@ async function start() {
     } catch (error) { byId("scene-edit-status").textContent = "変形エラー · "+error.message; }
   });
   translationInstance.addEventListener("change",updateTranslation);
+  bundleChoice.addEventListener("change",()=>{
+    resetBundleTrial();
+    showBundleMembers();
+  });
+  bundleLift.addEventListener("input",()=>{
+    byId("local-bundle-value").textContent = bundleLift.value;
+  });
+  bundleUndo.addEventListener("click",()=>{
+    if (!bundleBaseline) return;
+    request++;
+    load(bundleBaseline,"custom");
+    bundleStatus.textContent = "試す前の形に戻しました";
+  });
+  byId("local-bundle-form").addEventListener("submit",event=>{
+    event.preventDefault();
+    try {
+      request++;
+      const selected = new Set([...bundleMembers.querySelectorAll("input:checked")].map(input=>input.value));
+      if (!selected.size) {
+        bundleStatus.textContent = "動かす紐を選んでください";
+        return;
+      }
+      const baseline = bundleBaseline ?? current;
+      const group = localBundles[bundleChoice.selectedIndex];
+      const authoredPlacements = new Set(baseline.scene.instances.map(({id})=>id));
+      const commands = group.members.filter(({cord})=>selected.has(cord)).map(({route})=>{
+        const authoredRoute = route.filter(({instance})=>authoredPlacements.has(instance));
+        const {instance,path} = authoredRoute[Math.floor((authoredRoute.length-1)/2)];
+        const placement = baseline.scene.instances.find(item=>item.id === instance);
+        const authored = baseline.scene.parts.find(item=>item.id === placement?.part)?.paths.find(item=>item.id === path);
+        if (!authored) throw new Error("編集できる区間がありません");
+        return {instance,path,segment:authored.segments[Math.floor((authored.segments.length-1)/2)].id,
+          t:0.5,offset:[0,0,bundleLift.valueAsNumber]};
+      });
+      const result = sculptDesignPoints(baseline,commands);
+      if (result.status === "blocked") {
+        bundleStatus.textContent = "変更を保留 · "+result.reason;
+        return;
+      }
+      load(result.document ?? baseline,"custom");
+      bundleBaseline = baseline;
+      bundleUndo.disabled = false;
+      showBundleMembers(selected);
+      bundleStatus.textContent = result.status === "unchanged" ? "膨らみなし" : selected.size+"本の形を更新";
+    } catch (error) { bundleStatus.textContent = "編集エラー · "+error.message; }
+  });
   function selectSculptPoint() {
     sculptStatus.textContent = "";
     byId("sculpt-position-value").textContent = sculptPosition.value+"%";

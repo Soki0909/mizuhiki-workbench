@@ -1,0 +1,335 @@
+{
+  "node": "v24.22.3",
+  "before": {
+    "physicalCords": [
+      {
+        "id": "c1",
+        "color": "#a74e61",
+        "samples": 37
+      },
+      {
+        "id": "c2",
+        "color": "#ca7846",
+        "samples": 68
+      },
+      {
+        "id": "c3",
+        "color": "#b38935",
+        "samples": 6
+      },
+      {
+        "id": "c4",
+        "color": "#47677c",
+        "samples": 37
+      },
+      {
+        "id": "c5",
+        "color": "#6463a6",
+        "samples": 6
+      },
+      {
+        "id": "c6",
+        "color": "#287a69",
+        "samples": 37
+      }
+    ],
+    "groups": [
+      {
+        "id": "entry-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "split-two",
+        "members": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "split-three",
+        "members": [
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "return-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "joined-other",
+        "members": [
+          "c2",
+          "c4",
+          "c6"
+        ]
+      },
+      {
+        "id": "exchange-three",
+        "members": [
+          "c1",
+          "c3",
+          "c5"
+        ]
+      },
+      {
+        "id": "exit-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "crossings": 0,
+    "attachments": [
+      {
+        "id": "tie",
+        "gap": 1.7000000000000002,
+        "status": "within-range"
+      }
+    ],
+    "geometryStatus": "pass",
+    "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+  },
+  "after": {
+    "physicalCords": [
+      {
+        "id": "c1",
+        "color": "#a74e61",
+        "samples": 69
+      },
+      {
+        "id": "c2",
+        "color": "#ca7846",
+        "samples": 100
+      },
+      {
+        "id": "c3",
+        "color": "#b38935",
+        "samples": 6
+      },
+      {
+        "id": "c4",
+        "color": "#47677c",
+        "samples": 37
+      },
+      {
+        "id": "c5",
+        "color": "#6463a6",
+        "samples": 6
+      },
+      {
+        "id": "c6",
+        "color": "#287a69",
+        "samples": 37
+      }
+    ],
+    "groups": [
+      {
+        "id": "entry-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "split-two",
+        "members": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "split-three",
+        "members": [
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "return-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "joined-other",
+        "members": [
+          "c2",
+          "c4",
+          "c6"
+        ]
+      },
+      {
+        "id": "exchange-three",
+        "members": [
+          "c1",
+          "c3",
+          "c5"
+        ]
+      },
+      {
+        "id": "exit-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "crossings": 0,
+    "attachments": [
+      {
+        "id": "tie",
+        "gap": 1.7000000000000002,
+        "status": "within-range"
+      }
+    ],
+    "geometryStatus": "pass",
+    "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+  },
+  "combined": {
+    "physicalCords": [
+      {
+        "id": "c1",
+        "color": "#a74e61",
+        "samples": 69
+      },
+      {
+        "id": "c2",
+        "color": "#ca7846",
+        "samples": 100
+      },
+      {
+        "id": "c3",
+        "color": "#b38935",
+        "samples": 6
+      },
+      {
+        "id": "c4",
+        "color": "#47677c",
+        "samples": 37
+      },
+      {
+        "id": "c5",
+        "color": "#6463a6",
+        "samples": 6
+      },
+      {
+        "id": "c6",
+        "color": "#287a69",
+        "samples": 37
+      },
+      {
+        "id": "awaji-one-1.M1",
+        "color": "#a12c4d",
+        "samples": 609
+      }
+    ],
+    "groups": [
+      {
+        "id": "entry-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "split-two",
+        "members": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "split-three",
+        "members": [
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "return-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "joined-other",
+        "members": [
+          "c2",
+          "c4",
+          "c6"
+        ]
+      },
+      {
+        "id": "exchange-three",
+        "members": [
+          "c1",
+          "c3",
+          "c5"
+        ]
+      },
+      {
+        "id": "exit-five",
+        "members": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "crossings": 8,
+    "attachments": [
+      {
+        "id": "tie",
+        "gap": 1.7000000000000002,
+        "status": "within-range"
+      }
+    ],
+    "geometryStatus": "pass",
+    "physicalStatus": "NEEDS_HUMAN_VALIDATION"
+  },
+  "unchanged": [
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+  ]
+}

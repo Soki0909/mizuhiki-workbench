@@ -6,11 +6,75 @@ import {guardDesignEdit} from "../experiments/scene/design-edit.mjs";
 import {detourTranslation} from "../experiments/scene/design-detour.mjs";
 import {compileScene, tangentAt, transformPoint, valueAt} from "../experiments/scene/format.mjs";
 import {sweptClearance} from "../experiments/scene/swept-clearance.mjs";
-import {sculptDesignPoint} from "../experiments/scene/design-sculpt.mjs";
+import {sculptDesignPoint, sculptDesignPoints} from "../experiments/scene/design-sculpt.mjs";
 
 const read = relative => JSON.parse(readFileSync(new URL(relative,import.meta.url),"utf8").replace(/^\uFEFF/,""));
 const spatial = () => read("../experiments/scene/spatial-design.json");
 const crossing = () => read("../experiments/scene/spatial-crossing.json");
+const local = () => read("../experiments/scene/local-bundles-design.json");
+
+test("local bundles preserve physical identity through a split, reunion and handoff to a different group", () => {
+  const document = local(), compiled = compileDesign(document);
+  assert.equal(compiled.report.geometryStatus,"pass");
+  assert.equal(compiled.model.strands.length,6);
+  const groups = compiled.report.localBundles;
+  assert.deepEqual(groups.map(group=>group.members.length),[5,2,3,5,3,3,5]);
+  assert.deepEqual(groups.find(group=>group.id === "joined-other").members.map(({cord})=>cord),["c2","c4","c6"]);
+  assert.deepEqual(compiled.model.attachments[0].cords,["c5","c6"]);
+  const variant = recolorDesign(document,"c2","c2","#123456");
+  const reloaded = compileDesign(JSON.parse(JSON.stringify(variant)));
+  assert.deepEqual(reloaded.report.localBundles,groups);
+  assert.equal(reloaded.model.strands.find(({id})=>id === "c2").color,"#123456");
+  assert.deepEqual(reloaded.model.strands.map(({points})=>points),compiled.model.strands.map(({points})=>points));
+});
+
+test("local membership rejects broken routes, shared pieces, duplicate members and reversed open intervals", () => {
+  const missing = local();
+  missing.localBundles[0].members[0].to.path = "c2";
+  assert.throws(()=>compileDesign(missing),/Invalid local bundle route interval/);
+  const reversed = local();
+  reversed.localBundles[0].members[0].from.instance = "exit";
+  assert.throws(()=>compileDesign(reversed),/Invalid local bundle route interval/);
+  const duplicated = local();
+  duplicated.localBundles[0].members.push(duplicated.localBundles[0].members[0]);
+  assert.throws(()=>compileDesign(duplicated),/Invalid physical member/);
+  const overlap = local();
+  overlap.localBundles[0].members[0].to.instance = "split";
+  assert.throws(()=>compileDesign(overlap),/Overlapping local bundle membership/);
+  const broken = local();
+  broken.scene.cords[0].route.splice(1,1);
+  assert.throws(()=>compileDesign(broken),/Disconnected route/);
+  const joined = spatial(), original = joined.scene.cords[0];
+  const copy = {...structuredClone(original),id:"another"};
+  copy.route = original.route.map(ref=>({...ref,instance:"other-"+ref.instance}));
+  joined.scene.cords.push(copy);
+  joined.scene.instances.push(...joined.scene.instances.map(item=>({...item,id:"other-"+item.id,
+    translation:item.translation.map((value,i)=>value+(i === 1 ? 100 : 0))})));
+  joined.joins.push({...joined.joins[0],id:"other-bridge",cord:copy.id});
+  joined.localBundles = [{id:"across-join",members:[original,copy].map(({id,route})=>({cord:id,
+    from:{instance:route[0].instance,path:route[0].path},to:{instance:route[1].instance,path:route[1].path}}))}];
+  assert.throws(()=>compileDesign(joined),/Invalid physical member/);
+  delete joined.bundles;
+  const interval = compileDesign(joined).report.localBundles[0];
+  assert.deepEqual(interval.members.map(({route})=>route[1]),[
+    {instance:"generated-joins",path:"bridge"},{instance:"generated-joins",path:"other-bridge"}]);
+});
+
+test("a batch of local edits changes only the selected physical paths and rolls back as a unit", () => {
+  const document = local(), baseline = compileDesign(document), snapshot = JSON.stringify(document);
+  const command = (instance,path)=>({instance,path,segment:"shape",t:0.5,offset:[0,0,2]});
+  const result = sculptDesignPoints(document,[command("split","c1"),command("split","c2"),command("exchange","c4")]);
+  assert.equal(result.status,"applied");
+  assert.equal(JSON.stringify(document),snapshot);
+  assert.deepEqual(result.compiled.report.localBundles,baseline.report.localBundles);
+  assert.deepEqual(result.compiled.model.attachments,baseline.model.attachments);
+  assert.deepEqual(result.compiled.model.strands.filter(({id})=>["c3","c5","c6"].includes(id)),
+    baseline.model.strands.filter(({id})=>["c3","c5","c6"].includes(id)));
+  assert.deepEqual(result.compiled.model.strands.map(({id,color})=>[id,color]),baseline.model.strands.map(({id,color})=>[id,color]));
+  const locked = sculptDesignPoints(document,[command("split","c1"),command("return","c5")]);
+  assert.deepEqual(locked,{status:"blocked",reason:"locked-point"});
+  assert.equal(JSON.stringify(document),snapshot);
+});
 
 test("a portable design joins reversed 3D parts and regenerates every continuous bundle lane", () => {
   const design = spatial();

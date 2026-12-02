@@ -839,6 +839,52 @@ try {
   })()`),true);
   await call("Emulation.setDeviceMetricsOverride",{width:1200,height:1120,deviceScaleFactor:1,mobile:false});
   await capture("design-sculpt-point");
+  await call("Page.navigate",{url:origin+"/scene/?work=local-bundles-design"});
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#local-bundle option')?.value === 'entry-five'")); i++) await delay(60);
+  const beforeLocalDocument = await evaluate("document.querySelector('#scene-json').value");
+  await evaluate("document.querySelector('#local-bundle-study').open = true");
+  await delay(80);
+  const beforeLocal = await sceneHash();
+  await evaluate(`(() => {
+    document.querySelector("#local-bundle-study").open = true;
+    const group = document.querySelector("#local-bundle");
+    group.value = "split-two";
+    group.dispatchEvent(new Event("change"));
+    document.querySelector('#local-bundle-members input[value="c1"]').click();
+    document.querySelector("#local-bundle-form").requestSubmit();
+  })()`);
+  assert.match(await evaluate("document.querySelector('#local-bundle-status').textContent"),/1本の形を更新/);
+  assert.notEqual(await sceneHash(),beforeLocal);
+  await evaluate(`(() => {
+    document.querySelector("#local-bundle-lift").value = 4;
+    document.querySelector("#local-bundle-lift").dispatchEvent(new Event("input"));
+    document.querySelector("#local-bundle-form").requestSubmit();
+  })()`);
+  assert.deepEqual(await evaluate(`JSON.parse(document.querySelector("#scene-json").value)
+    .scene.parts.find(part=>part.id === "split").paths.slice(0,2).map(path=>path.segments.length)`),[1,2]);
+  await capture("design-local-bundles");
+  await evaluate("document.querySelector('#local-bundle-undo').click()");
+  assert.equal(await evaluate("document.querySelector('#scene-json').value"),beforeLocalDocument);
+  await evaluate(`(() => {
+    document.querySelector('#add-knot-choice').value = "awaji-one";
+    document.querySelector('#add-knot').click();
+  })()`);
+  for (let i = 0; i < 100 && !(await evaluate("document.querySelector('#scene-stats')?.textContent.includes('紐 7本')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/紐 7本/);
+  assert.equal(await evaluate("document.querySelector('#local-bundle').options.length"),7);
+  await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
+  await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+  assert.equal(await evaluate("matchMedia('(pointer: coarse)').matches"),true);
+  const touchTarget = await evaluate(`(() => {
+    const target = document.querySelector('#local-bundle-members input');
+    target.scrollIntoView({block:"center"});
+    const rect = target.getBoundingClientRect();
+    return {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+  })()`);
+  await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[touchTarget]});
+  await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  for (let i = 0; i < 20 && await evaluate("document.querySelector('#local-bundle-members input').checked"); i++) await delay(50);
+  assert.equal(await evaluate("document.querySelector('#local-bundle-members input').checked"),false);
   assert.deepEqual(problems,[]);
   const result = {browser:details.Browser,node:process.version,crossingPixels,
     bundleChecks:["3 to 5 cords","fixed-size rollback","automatic expansion","color and recipe round trip","rotation","175 URL inventory and search","390px layout","scoped plum bundle","Rasen source links to the verified knot component","independent 3+2 bundle controls and recipe roundtrip","plum with both ends","linked three-layer study front and side","parameterized hugging-Awaji repeat export","Rasen linked study front and side","94 product photo records and visible tassel","source-linked treble loop and wave crossing with adjustable cords","Tamago photo crossing and dimensioned support study"],
@@ -851,7 +897,8 @@ try {
       "derived crossing windows and join retained after a placement and count edit",
       "guarded editing stops before replacing a declared crossing",
       "coordinate form detects swept collision and applies a checked detour",
-      "local curve control marks a point, preserves a shared part, and rejects a bend-limit violation"],
+      "local curve control marks a point, preserves a shared part, and rejects a bend-limit violation",
+      "local bundle subset edit, replay, undo, catalog combination and emulated touch selection"],
     catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",

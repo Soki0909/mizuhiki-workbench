@@ -1,5 +1,7 @@
 # 検証証拠
 
+D15–D16の [局所束の3D操作](design-local-bundles.png) と [数値証拠](local-bundle-measurements.json) は、`node tests/browser-smoke.mjs` と `node experiments/scene/evaluate-local-bundles.mjs --write` で再生成する。
+
 - [単線正面](awaji-one-front.png) — 公開図と可視の交差を照合する画像。
 - 2本モデルの [表](awaji-two-front.png)、[裏](awaji-two-back.png)、[側面](awaji-two-side.png)、[斜め拡大・M1のみ緑](awaji-two-recolored-detail.png)。[幅390pxでの表示](awaji-mobile-front.png)。
 - [ブラウザーログ](browser-smoke.json) — Chromeのバージョン、全相互16交差の表裏画素、操作の確認結果。 [保存例](awaji-two-recolored.json) はデモのJSON読込で再表示できる。

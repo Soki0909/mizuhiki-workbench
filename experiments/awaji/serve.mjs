@@ -19,6 +19,8 @@ const sceneFiles = {
   "/scene/scene.css":"text/css",
   "/scene/format.mjs":"text/javascript",
   "/scene/design.mjs":"text/javascript",
+  "/scene/local-bundles.mjs":"text/javascript",
+  "/scene/local-bundles-design.json":"application/json",
   "/scene/design-constraints.mjs":"text/javascript",
   "/scene/design-edit.mjs":"text/javascript",
   "/scene/design-sculpt.mjs":"text/javascript",

@@ -41,6 +41,19 @@
         }
       }
     },
+    "localBundles": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["id","members"], "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/$defs/id"},
+          "members": {"type":"array","minItems":2,"items":{
+            "type":"object","required":["cord","from","to"],"additionalProperties":false,
+            "properties":{"cord":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/placedPath"},"to":{"$ref":"#/$defs/placedPath"}}
+          }}
+        }
+      }
+    },
     "crossingWindows": {
       "type": "array",
       "items": {
@@ -96,6 +109,8 @@
     }
   },
   "$defs": {
+    "placedPath": {"type":"object","required":["instance","path"],"additionalProperties":false,
+      "properties":{"instance":{"$ref":"#/$defs/id"},"path":{"$ref":"#/$defs/id"}}},
     "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"},
     "positive": {"type": "number", "exclusiveMinimum": 0}
   }

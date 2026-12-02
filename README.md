@@ -47,11 +47,13 @@ node tests/browser-smoke.mjs
 Get-ChildItem experiments/awaji/*.mjs,experiments/scene/*.mjs,experiments/catalog/*.mjs,experiments/tokyo/*.mjs,tests/*.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) { throw "構文チェック失敗" } }
 ```
 
-単体テスト78件、計測ログ、描画画像51枚とブラウザーログが得られる。ブラウザー検証は別のローカルポートと新規プロファイルを使用する。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。共通規格の比較計測は `node experiments/scene/evaluate-design.mjs --write`、変形の計測は `node experiments/scene/evaluate-edit.mjs --write`、曲線編集の計測は `node experiments/scene/evaluate-sculpt.mjs --write` で再生成する。実物制作、寸法、材質、保持は [実物検証票](docs/06_human_validation.md) に従って評価する。[実験結果](docs/03_findings.md) · [証拠一覧](evidence/README.md)
+単体テスト81件、計測ログ、ブラウザー操作の記録を再現できる。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。数値計測は `node experiments/scene/evaluate-local-bundles.mjs --write` など各実験のコマンドで再生成する。[実験結果](docs/03_findings.md) · [証拠一覧と再現手順](evidence/README.md) · [実物検証票](docs/06_human_validation.md)
 
 異なる紐の移動中の干渉と、同じ目標位置へ迂回する操作を3Dで試せる。[変形・迂回デモ](http://127.0.0.1:4173/scene/?work=swept-design) · [操作と検証手順](docs/12_design_engine.md#d7d10-移動中の紐間干渉と迂回)
 
 曲線上の点を指定し、接続点や交差の基準を維持する局所編集を試せる。[曲線上の点の編集デモ](http://127.0.0.1:4173/scene/?work=spatial-design) · [方式と操作手順](docs/12_design_engine.md#d12-曲線上の一点から形を編集)
+
+局所束で分離・再合流する紐を選び、膨らみを調整できる。[局所束のデモ](http://127.0.0.1:4173/scene/?work=local-bundles-design)
 
 ## 最初に読むもの
 
@@ -118,7 +120,7 @@ PowerShellスクリプトでも起動できます。ログは `logs/` に保存�
 
 ## 情報の出所
 
-`docs/00_product_context.md` はユーザーのヒアリング結果を要約した、2026-11-24時点の**作業用スナップショット**です。現在の企画上の正本はGoogle Driveの以下の文書です（Codex側に自動同期されるとは限りません）。
+`docs/00_product_context.md` はユーザーの共有と企画の確認結果を記録した、2026-12-03時点の**作業用スナップショット**です。企画の正本はGoogle Driveにあります。[スナップショットと正本一覧](docs/00_product_context.md)
 
 - [02 プロダクト思想・ペルソナ・ペイン・提供価値](https://docs.google.com/document/d/10Y8SPOHxwiuzpshEDXjvS82YgjWKgRDUdIyMK1e0_84/edit)
 - [03 開発プロセス・検証計画](https://docs.google.com/document/d/1e9UqeQNF6NVRDXKBC_e0lllibz8gzAh8VO-qJt0E6BQ/edit)

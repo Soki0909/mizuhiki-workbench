@@ -1,5 +1,7 @@
 # 引継ぎ
 
+2026-12-03時点の企画は作業スナップショットに反映済み。D15〜D16は `node experiments/scene/evaluate-local-bundles.mjs --write` と `--timings` で再現する。D13の再編集の課題には基準形状からの試行で対処し、編集意図の永続化は引き続き研究する。次は全長束のレーンを明示した物理紐へ変換し、交差、固定、配色を引き継げる条件を調べる。[企画スナップショット](00_product_context.md) · [方式と計測](12_design_engine.md)
+
 - M0〜M3・M5は完了。M4は実物制作待ち。参照図の単線経路、並走計算した2本、描画・配色の証拠は [実験結果](03_findings.md) にある。
 - 実装は [実験ディレクトリ](../experiments/awaji/)。正常系は `node experiments/awaji/serve.mjs` から起動し、`node --test tests/awaji.test.mjs`（9件）と `node tests/browser-smoke.mjs`（新規Chromeプロファイル）で追試できる。 `node experiments/awaji/measure.mjs --write` で数値を更新する。
 - 1本の元データは津田水引折型の図から採点した。2本は1本から計算したモデル。材質、寸法、工程、締め込み、形状の保持時間の実測は未取得。企画のDrive正本は認証が必要なため未照合。

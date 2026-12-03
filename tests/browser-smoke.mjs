@@ -334,7 +334,7 @@ try {
   const origin = "http://127.0.0.1:"+server.address().port;
   await call("Page.navigate",{url:origin+"/catalog/"});
   for (let i = 0; i < 50 && !(await evaluate("document.querySelector('#results article')!==null")); i++) await delay(50);
-  assert.equal(await evaluate("document.querySelectorAll('#results article').length"),48);
+  assert.equal(await evaluate("document.querySelectorAll('#results article').length"),51);
   await evaluate(`
     window.setCatalog = (view,term)=>{
       const filter = document.querySelector("#filter"), query = document.querySelector("#query");
@@ -348,7 +348,7 @@ try {
   const names = await evaluate("[...document.querySelectorAll('#results article h2')].map(h=>h.textContent)");
   assert.ok(names.includes("こま結び（包みの表側）") && names.includes("連続亀の子結び"));
   await evaluate('setCatalog("model","")');
-  assert.equal(await evaluate("document.querySelectorAll('#results article').length"),10);
+  assert.equal(await evaluate("document.querySelectorAll('#results article').length"),14);
   await capture("catalog-models");
   await evaluate(`document.querySelector('a[href="../scene/?knot=koma-front"]').click()`);
   for (let i = 0; i < 50 && !(await evaluate("document.querySelector('#scene-origin')?.textContent.includes('裏面')")); i++) await delay(60);
@@ -366,6 +366,18 @@ try {
   await displayKnot("reverse-awaji-tora","紙筒");
   await displayKnot("awaji-two-tsuda","紐間6件");
   await displayKnot("eight-narrow","0.65");
+  await displayKnot("half-knot","途中形");
+  await displayKnot("reef","独立2本");
+  await displayKnot("plait-three","左右1組");
+  await displayKnot("plait-four-flat","反復2回");
+  await evaluate(`
+    const plaitChoice = document.querySelector("#add-knot-choice");
+    plaitChoice.value = "reef";
+    document.querySelector("#add-knot").click();
+  `);
+  for (let i = 0; i < 50 && !(await evaluate("document.querySelector('#scene-stats').textContent.includes('13件')")); i++) await delay(60);
+  assert.match(await evaluate("document.querySelector('#scene-stats').textContent"),/配置 2個 · 紐 6本 · 指定交差 13件/);
+  await capture("catalog-new-combination");
   await displayKnot("overhand","3交差");
   await evaluate(`
     const choice = document.querySelector("#add-knot-choice");
@@ -899,7 +911,7 @@ try {
       "coordinate form detects swept collision and applies a checked detour",
       "local curve control marks a point, preserves a shared part, and rejects a bend-limit violation",
       "local bundle subset edit, replay, undo, catalog combination and emulated touch selection"],
-    catalogChecks:["48 records","filter 10 models","alias search preserves two Koma uses",
+    catalogChecks:["51 records","filter 14 models","alias search preserves two Koma uses","four new models and mixed plait and reef placement",
       "source-backed deep link","source and computed specimens","place a catalog asset beside an existing knot"],
     sceneChecks:["morning glory front and side","original local crossings","single cord across reordered modules",
       "recolor retained after reorder","schema-compatible JSON export and re-open","valid placement edit",

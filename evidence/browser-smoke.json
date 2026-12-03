@@ -316,9 +316,10 @@
     "local bundle subset edit, replay, undo, catalog combination and emulated touch selection"
   ],
   "catalogChecks": [
-    "48 records",
-    "filter 10 models",
+    "51 records",
+    "filter 14 models",
     "alias search preserves two Koma uses",
+    "four new models and mixed plait and reef placement",
     "source-backed deep link",
     "source and computed specimens",
     "place a catalog asset beside an existing knot"

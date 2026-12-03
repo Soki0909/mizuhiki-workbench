@@ -1,12 +1,12 @@
 {
-  "node": "v22.15.0",
-  "entries": 48,
-  "sources": 23,
+  "node": "v24.22.3",
+  "entries": 51,
+  "sources": 28,
   "statuses": {
     "trace": 6,
     "partial": 1,
-    "generated": 3,
-    "reviewed": 32,
+    "generated": 7,
+    "reviewed": 31,
     "obscured": 3,
     "index": 3
   },
@@ -218,6 +218,110 @@
         {
           "id": "magenta",
           "length": 464.2799991066471
+        }
+      ]
+    },
+    "reef": {
+      "scope": "generated",
+      "cords": 2,
+      "declaredCrossings": 5,
+      "crossingSignature": "1+ 2- 3+ 4+ 5- | 3- 2+ 1- 5+ 4-",
+      "crossingTypes": {
+        "self": 0,
+        "mutual": 5
+      },
+      "minSelf": 1.0953060169534514,
+      "minBetween": 2.1,
+      "maxBend": 0.12460468297883498,
+      "lengths": [
+        {
+          "id": "blue",
+          "length": 182.82703148530888
+        },
+        {
+          "id": "red",
+          "length": 193.40593015957478
+        }
+      ]
+    },
+    "half-knot": {
+      "scope": "generated",
+      "cords": 2,
+      "declaredCrossings": 3,
+      "crossingSignature": "1+ 2- 3+ | 1- 2+ 3-",
+      "crossingTypes": {
+        "self": 0,
+        "mutual": 3
+      },
+      "minSelf": 1.1006429866466334,
+      "minBetween": 2.1,
+      "maxBend": 0.07268826114595385,
+      "lengths": [
+        {
+          "id": "blue",
+          "length": 179.2734738281851
+        },
+        {
+          "id": "red",
+          "length": 192.5976393705131
+        }
+      ]
+    },
+    "plait-three": {
+      "scope": "generated",
+      "cords": 3,
+      "declaredCrossings": 6,
+      "crossingSignature": "1+ 2- 3+ 4- | 1- 5+ 3- 6+ | 2+ 5- 4+ 6-",
+      "crossingTypes": {
+        "self": 0,
+        "mutual": 6
+      },
+      "minSelf": 0.777723972851852,
+      "minBetween": 1.8552709730248282,
+      "maxBend": 0.10916104060980154,
+      "lengths": [
+        {
+          "id": "cord-1",
+          "length": 43.52409678456896
+        },
+        {
+          "id": "cord-2",
+          "length": 43.52409678456897
+        },
+        {
+          "id": "cord-3",
+          "length": 43.52409678456896
+        }
+      ]
+    },
+    "plait-four-flat": {
+      "scope": "generated",
+      "cords": 4,
+      "declaredCrossings": 8,
+      "crossingSignature": "1+ 2- 3+ 4- 5+ | 1- 2+ 6- 7+ 5- | 3- 6+ 8- | 4+ 7- 8+",
+      "crossingTypes": {
+        "self": 0,
+        "mutual": 8
+      },
+      "minSelf": 0.777723972851852,
+      "minBetween": 1.8552709730248282,
+      "maxBend": 0.10916104060980322,
+      "lengths": [
+        {
+          "id": "cord-1",
+          "length": 57.505120980711204
+        },
+        {
+          "id": "cord-2",
+          "length": 57.50512098071121
+        },
+        {
+          "id": "cord-3",
+          "length": 54.34307258842672
+        },
+        {
+          "id": "cord-4",
+          "length": 54.34307258842672
         }
       ]
     }
@@ -1017,6 +1121,232 @@
               295.02423815008575
             ],
             "errorPixels": 1.357159398891991
+          }
+        ]
+      }
+    ],
+    "half-knot": [
+      {
+        "steps": 8,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              288.320528616708,
+              248.03241084671436
+            ],
+            "errorPixels": 0.32216309086155315
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              392.20567252924627,
+              272.28557295999695
+            ],
+            "errorPixels": 0.35192769821084113
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              467.20986892156554,
+              246.82064055996983
+            ],
+            "errorPixels": 0.2760702319465468
+          }
+        ]
+      },
+      {
+        "steps": 16,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              288.3155227800093,
+              248.03451700314528
+            ],
+            "errorPixels": 0.3174051798741326
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              392.19902378375315,
+              272.31269037692704
+            ],
+            "errorPixels": 0.3706558219186532
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              467.21566241393907,
+              246.7928770208231
+            ],
+            "errorPixels": 0.29901539306386327
+          }
+        ]
+      },
+      {
+        "steps": 24,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              288.31393101999845,
+              248.0353486692743
+            ],
+            "errorPixels": 0.31591488368978526
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              392.1952861141572,
+              272.31698256302553
+            ],
+            "errorPixels": 0.3723098328608387
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              467.2136201792594,
+              246.79248143709984
+            ],
+            "errorPixels": 0.29782131376879356
+          }
+        ]
+      }
+    ],
+    "reef": [
+      {
+        "steps": 8,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              313.3598179225747,
+              247.96545242167525
+            ],
+            "errorPixels": 0.3614726442956109
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              395.31463819869714,
+              270.4876391349494
+            ],
+            "errorPixels": 0.6012577252017435
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              463.0585639094044,
+              248.1757959793684
+            ],
+            "errorPixels": 0.18529424666411162
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              392.09378545849427,
+              188.83774902125927
+            ],
+            "errorPixels": 0.18740622275502103
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              295.9931265211696,
+              177.1660755142035
+            ],
+            "errorPixels": 0.16621769198610786
+          }
+        ]
+      },
+      {
+        "steps": 16,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              313.3701533167689,
+              247.9825537171902
+            ],
+            "errorPixels": 0.37056423289207413
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              395.30296365310085,
+              270.50041147271685
+            ],
+            "errorPixels": 0.5842736274154073
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              463.10753607033666,
+              248.1725257938602
+            ],
+            "errorPixels": 0.20329573524926742
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              392.094838744982,
+              188.8367717425742
+            ],
+            "errorPixels": 0.1887799024579183
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              295.9804047146782,
+              177.18105117999102
+            ],
+            "errorPixels": 0.1821084978329761
+          }
+        ]
+      },
+      {
+        "steps": 24,
+        "landmarks": [
+          {
+            "label": "c1",
+            "estimated": [
+              313.37349575468795,
+              247.9883448974387
+            ],
+            "errorPixels": 0.37367756179042466
+          },
+          {
+            "label": "c2",
+            "estimated": [
+              395.29843386739117,
+              270.5051310361409
+            ],
+            "errorPixels": 0.5778910490715765
+          },
+          {
+            "label": "c3",
+            "estimated": [
+              463.11639327738857,
+              248.17138523876753
+            ],
+            "errorPixels": 0.20717213878476623
+          },
+          {
+            "label": "c4",
+            "estimated": [
+              392.09526108845574,
+              188.83650365404137
+            ],
+            "errorPixels": 0.18922402097936294
+          },
+          {
+            "label": "c5",
+            "estimated": [
+              295.9760693621131,
+              177.18526941281308
+            ],
+            "errorPixels": 0.1868085403662785
           }
         ]
       }

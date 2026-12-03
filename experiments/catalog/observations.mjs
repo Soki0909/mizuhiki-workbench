@@ -75,7 +75,8 @@ export function compileObservation(observation,{steps=16}={}) {
     const one = {strand:strands[a].id,index:i}, two = {strand:strands[b].id,index:j};
     return {id:label,over:first>0?one:two,under:first>0?two:one};
   });
-  const scene = sampledScene({id,source,note:observation.locator,strands,crossings});
+  const scene = sampledScene({id,source,note:observation.locator,strands,crossings,
+    ...(observation.basis === "rope" && {provenance:{kind:"generated",source,note:observation.locator}})});
   compileScene(scene);
   return {scene,landmarks:hits.map(({label,estimated,errorPixels})=>({label,estimated,errorPixels}))};
 }

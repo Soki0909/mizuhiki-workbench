@@ -1,5 +1,7 @@
 # 引継ぎ
 
+L5の4モデルは `node experiments/catalog/reproduce.mjs --write` で再生成する。本結びと半結びは採点入力、三つ編み・平四つ編みは `experiments/catalog/plaits.mjs` の編み順が原本。L6の優先候補は平結びの芯、蝶結びの輪の根元、玉結びの締め込み。各候補で紐の連続性と投影の上下を読める資料を採点する。[資料集と再現](10_knot_catalog.md)
+
 2026-12-03時点の企画は作業スナップショットに反映済み。D15〜D16は `node experiments/scene/evaluate-local-bundles.mjs --write` と `--timings` で再現する。D13の再編集の課題には基準形状からの試行で対処し、編集意図の永続化は引き続き研究する。次は全長束のレーンを明示した物理紐へ変換し、交差、固定、配色を引き継げる条件を調べる。[企画スナップショット](00_product_context.md) · [方式と計測](12_design_engine.md)
 
 - M0〜M3・M5は完了。M4は実物制作待ち。参照図の単線経路、並走計算した2本、描画・配色の証拠は [実験結果](03_findings.md) にある。

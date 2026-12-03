@@ -24,7 +24,12 @@
     "tanaka":{"author":"田中宗吉商店","title":"技法と素材","url":"https://www.mizuhikisoukichi.jp/techniques/"},
     "wrap":{"author":"水引館","title":"水引掛けの方法","url":"https://www.mizuhikiya.com/school/mizuhikikake.html"},
     "nakagawa":{"author":"津田水引折型（指導）／中川政七商店・小俣荘子（文・写真）","title":"簡単にできる、水引のアレンジ結び（2018）","url":"https://story.nakagawa-masashichi.jp/61024"},
-    "overhand-math":{"author":"Kaiduan Huang、Weifeng Wei、Zhennan Gao（2025）","title":"Generation and characteristics analysis of the overhand knot using co-screw as gene","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12227768/"}
+    "overhand-math":{"author":"Kaiduan Huang、Weifeng Wei、Zhennan Gao（2025）","title":"Generation and characteristics analysis of the overhand knot using co-screw as gene","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12227768/"},
+    "grog-reef":{"author":"Animated Knots by Grog","title":"Square Knot（第4・6コマ）","url":"https://www.animatedknots.com/square-knot","accessed":"2026-12-04"},
+    "shaddy":{"author":"シャディ","title":"水引とは何か？気になる水引の結び方","url":"https://shaddy.jp/manner/wrapping/decorative-cord/","accessed":"2026-12-04"},
+    "rakue-braid":{"author":"RAKUE","title":"水引キット 三つ編みブレスレット","url":"https://minne.com/items/45717541","accessed":"2026-12-04"},
+    "seibido-braid":{"author":"成美堂出版","title":"はじめての水引細工（目次）","url":"https://www.seibidoshuppan.co.jp/product/9784415318073","accessed":"2026-12-04"},
+    "misa-flat-four":{"author":"ミサンガミサミサ","title":"平四つ編みの作り方","url":"https://misamisa.me/269","accessed":"2026-12-04"}
   },
   "entries":[
     {"id":"awaji-one","name":"あわじ結び（津田・1本）","aliases":["淡路結び","あわび結び"],"family":"あわじ","status":"trace","cords":1,"crossings":8,"sources":["tsuda","washilabo","wrap"],"locator":"津田の1本最終図","note":"単線。別工房の工程写真でも交差順を照合済み。"},
@@ -41,7 +46,8 @@
     {"id":"continuous-hugging","name":"連続抱きあわじ結び","aliases":["連続抱きあわび結び"],"family":"あわじ","status":"reviewed","cords":null,"sources":["awaji-lesson"],"locator":"基礎編2・No.14","note":"複数色を使う例。反復の継ぎ目を未採点。"},
     {"id":"slipped-awaji","name":"抜きあわじ結び","aliases":[],"family":"あわじ","status":"reviewed","cords":null,"sources":["kesha"],"locator":"袈裟結びの冒頭","note":"独立した最終コマと端の通り道を未取得。"},
     {"id":"slipped-hugging","name":"抜き抱きあわじ結び","aliases":["抱き抜きあわじ結び"],"family":"あわじ","status":"reviewed","cords":null,"sources":["kesha","pine","turtle"],"locator":"袈裟結びの末尾、亀の子の連続例","note":"掛け始めと掛け終わりの端・束の数を資料ごとに確認する。"},
-    {"id":"reef","name":"真結び","aliases":["本結び"],"family":"基本","status":"reviewed","cords":2,"sources":["easy","tanaka"],"locator":"基礎編1・No.3・4","note":"2本で絡める変形も掲載。歴史資料のこまと同一の条件かは未判定。"},
+    {"id":"reef","name":"真結び（本結び・2本模式）","aliases":["本結び","結び切り"],"family":"基本","status":"generated","cords":2,"crossings":5,"sources":["easy","tanaka","shaddy","grog-reef"],"locator":"水引での使用と、紐で締める前の第6コマの交差を照合","note":"独立2本で構成する計算モデル。5箇所は観測した投影の数。包みの裏の連続や締めた状態は対象外。"},
+    {"id":"half-knot","name":"半結び（本結びの第1段）","aliases":["ハーフノット"],"family":"基本","status":"generated","cords":2,"crossings":3,"sources":["shaddy","grog-reef"],"locator":"紐による本結びの第4コマ。第2段を加える前。","note":"独立2本の途中形。一筆のひとつ結びと区別する。固定や荷重は未検証。"},
     {"id":"musubikiri","name":"結び切り（用途分類）","aliases":[],"family":"包み","status":"index","cords":null,"sources":["tanaka"],"locator":"冠婚葬祭での水引","note":"同記事は淡路と真結びを含める。単一の交差署名を割り当てない。"},
     {"id":"kake","name":"かけ結び","aliases":["ひっかけ結び"],"family":"基本","status":"reviewed","cords":1,"sources":["easy","hare"],"locator":"基礎編1・No.5・8","note":"輪の数を増やせる手順。資料の画像で輪は読めたが各掛けの裏側は未採点。"},
     {"id":"hinode","name":"日の出結び","aliases":[],"family":"包み","status":"reviewed","cords":null,"sources":["tora"],"locator":"日の出、淡路から巻きつける図","note":"大きな輪の終端と包みの周囲、裏側の連続性が不明。"},
@@ -74,7 +80,9 @@
     {"id":"hajimari","name":"はじまり結び","aliases":[],"family":"あわじ","status":"reviewed","cords":null,"sources":["hajimari"],"locator":"オリジナルと裏あわじの発展例","note":"同名に複数パターン。逆淡路の図と自動で同一視しない。"},
     {"id":"flower-fold","name":"折りたたむ花の結び","aliases":[],"family":"花","status":"reviewed","cords":5,"sources":["flowers-fold"],"locator":"ひと連なりを折りたたむ工程","note":"5本帯、中心の組み方向に差。端までの連続性を未採点。"},
     {"id":"flower-assemble","name":"組む花の結び","aliases":["梅結び","二重梅","牡丹"],"family":"花","status":"reviewed","cords":null,"sources":["flowers-assemble"],"locator":"別パーツを組む工程","note":"別名は資料内の用例。花弁を別部品化できる候補。固定・接触の観測を待つ。"},
-    {"id":"awaji-arranged","name":"あわじ応用（津田の内側通し）","aliases":[],"family":"あわじ","status":"reviewed","cords":3,"sources":["nakagawa"],"locator":"3本束の結び、その後に端を輪へ通す","note":"表側写真と文章を確認。追加で入れる包装用1本は型の対象外。"}
+    {"id":"awaji-arranged","name":"あわじ応用（津田の内側通し）","aliases":[],"family":"あわじ","status":"reviewed","cords":3,"sources":["nakagawa"],"locator":"3本束の結び、その後に端を輪へ通す","note":"表側写真と文章を確認。追加で入れる包装用1本は型の対象外。"},
+    {"id":"plait-three","name":"三つ編み（3本）","aliases":["三つ編み","三つ組"],"family":"連続・編み","status":"generated","cords":3,"crossings":6,"sources":["rakue-braid","seibido-braid"],"locator":"水引3本の使用例と交互に中央の上へ移す基本手順","note":"左右1組を3回。輪への成形・留め金具は範囲外。"},
+    {"id":"plait-four-flat","name":"平四つ編み（4本）","aliases":["四つ編み"],"family":"連続・編み","status":"generated","cords":4,"crossings":8,"sources":["seibido-braid","misa-flat-four"],"locator":"水引での使用例と、糸の手順3〜8を照合","note":"平らな並びの開始手順と上・下・上の反復2回。端留めと丸四つ編みは対象外。"}
   ]
 }
 

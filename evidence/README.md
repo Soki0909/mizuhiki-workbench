@@ -1,5 +1,7 @@
 # 検証証拠
 
+L5の [14モデルの計測](catalog-measurements.json) と [平四つ編み・真結びの組み合わせ](catalog-new-combination.png) は、`node experiments/catalog/reproduce.mjs --write` と `node tests/browser-smoke.mjs` で再生成する。
+
 D15–D16の [局所束の3D操作](design-local-bundles.png) と [数値証拠](local-bundle-measurements.json) は、`node tests/browser-smoke.mjs` と `node experiments/scene/evaluate-local-bundles.mjs --write` で再生成する。
 
 - [単線正面](awaji-one-front.png) — 公開図と可視の交差を照合する画像。

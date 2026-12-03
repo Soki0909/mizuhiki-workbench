@@ -5,6 +5,7 @@ import {buildModel,inspectModel} from "../awaji/model.mjs";
 import {arcLengths,measureBends,measureGeometry} from "../awaji/geometry.mjs";
 import {compileScene} from "../scene/format.mjs";
 import {crossingSignature} from "./signature.mjs";
+import {makePlait,plaitRecipes} from "./plaits.mjs";
 
 const read = url=>JSON.parse(readFileSync(url,"utf8").replace(/^\uFEFF/,""));
 const local = path=>new URL(path,import.meta.url);
@@ -19,9 +20,10 @@ const models = new Map([
   ["eight-one",migrateTrace(eight,"eight-one",{count:1})],
   ["parallel-awaji",migrateTrace(awaji,"parallel-awaji",{count:2})],
   ["eight-narrow",migrateTrace(eight,"eight-narrow",{count:2,spacing:0.65,radius:0.24})],
-  ["overhand",makeOverhand()]
+  ["overhand",makeOverhand()],
+  ...plaitRecipes.map(recipe=>[recipe.id,makePlait(recipe)])
 ]);
-const observations = ["awaji-two-tsuda","koma-front","reverse-awaji-tora","hugging-awaji"].map(id=>read(local("./traces/"+id+".json")));
+const observations = ["awaji-two-tsuda","koma-front","reverse-awaji-tora","hugging-awaji","half-knot","reef"].map(id=>read(local("./traces/"+id+".json")));
 const landmarks = {};
 for (const observation of observations) {
   const rounds = [8,16,24].map(steps=>({steps,...compileObservation(observation,{steps})}));

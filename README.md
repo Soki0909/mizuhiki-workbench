@@ -28,7 +28,7 @@ node experiments/awaji/serve.mjs
 
 ### 結びの資料集を検索する
 
-[結びの資料集](http://127.0.0.1:4173/catalog/) には48項目・10モデルを登録。名前、別名、出典、確認状況から検索できる。3Dで開き、同じ部品を別の構成に追加したり、JSONとして保存できる。採点範囲と今後必要な資料は [資料集の記録](docs/10_knot_catalog.md) を参照。
+[結びの資料集](http://127.0.0.1:4173/catalog/) には51項目・14モデルを登録。名前、別名、出典、確認状況から検索できる。3Dで開き、同じ部品を別の構成に追加したり、JSONとして保存できる。採点範囲と今後必要な資料は [資料集の記録](docs/10_knot_catalog.md) を参照。
 
 ### 本数を変更して東京水引の資料と照らし合わせる
 
@@ -47,7 +47,7 @@ node tests/browser-smoke.mjs
 Get-ChildItem experiments/awaji/*.mjs,experiments/scene/*.mjs,experiments/catalog/*.mjs,experiments/tokyo/*.mjs,tests/*.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) { throw "構文チェック失敗" } }
 ```
 
-単体テスト81件、計測ログ、ブラウザー操作の記録を再現できる。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。数値計測は `node experiments/scene/evaluate-local-bundles.mjs --write` など各実験のコマンドで再生成する。[実験結果](docs/03_findings.md) · [証拠一覧と再現手順](evidence/README.md) · [実物検証票](docs/06_human_validation.md)
+自動テスト83件、計測ログ、ブラウザー操作の記録を再現できる。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。数値計測は `node experiments/scene/evaluate-local-bundles.mjs --write` など各実験のコマンドで再生成する。[実験結果](docs/03_findings.md) · [証拠一覧と再現手順](evidence/README.md) · [実物検証票](docs/06_human_validation.md)
 
 異なる紐の移動中の干渉と、同じ目標位置へ迂回する操作を3Dで試せる。[変形・迂回デモ](http://127.0.0.1:4173/scene/?work=swept-design) · [操作と検証手順](docs/12_design_engine.md#d7d10-移動中の紐間干渉と迂回)
 

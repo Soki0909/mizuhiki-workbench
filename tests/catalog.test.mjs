@@ -3,10 +3,12 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import {readFile} from "node:fs/promises";
 import {buildModel,inspectModel} from "../experiments/awaji/model.mjs";
-import {measureGeometry} from "../experiments/awaji/geometry.mjs";
+import {interpolate,measureGeometry,projectedCrossings} from "../experiments/awaji/geometry.mjs";
 import {compileObservation} from "../experiments/catalog/observations.mjs";
 import {makeAttachmentTrial,makeOverhand,placeBeside,placeKnot} from "../experiments/catalog/models.mjs";
 import {crossingSignature} from "../experiments/catalog/signature.mjs";
+import {makePlait,plaitRecipes} from "../experiments/catalog/plaits.mjs";
+import {compileDesign} from "../experiments/scene/design.mjs";
 import {axisRotation,compileScene,recolorScene} from "../experiments/scene/format.mjs";
 
 const read = path=>JSON.parse(readFileSync(new URL("../experiments/"+path,import.meta.url),"utf8").replace(/^\uFEFF/,""));
@@ -42,6 +44,51 @@ test("landmarks and signed source traversal compile independently across drawing
     }
     assert.deepEqual(compileObservation(source).scene,asset(id));
   }
+});
+
+test("plait recipes reproduce the independently recorded order, colors and crossing directions",()=>{
+  const expected = {
+    "plait-three":["12","31","23","12","31","23"],
+    "plait-four-flat":["34","12","21","42","23","14","31","12"]
+  };
+  for (const recipe of plaitRecipes) {
+    const generated = makePlait(recipe);
+    assert.deepEqual(generated,asset(recipe.id));
+    for (const subdivisions of [7,15,31]) {
+      const {strands,crossings} = compileScene(generated,{subdivisions});
+      const raw = projectedCrossings(strands.map(({points})=>points)).sort((a,b)=>b.xy[1]-a.xy[1]);
+      const labels = raw.map(({a,b,i,j})=>{
+        const height = (lane,index)=>interpolate(strands[lane].points.map(point=>point[2]),index);
+        return height(a,i)>height(b,j) ? `${a+1}${b+1}` : `${b+1}${a+1}`;
+      });
+      assert.deepEqual(labels,expected[recipe.id]);
+      assert.equal(crossings.length,labels.length);
+      assert.ok(measureGeometry(strands).minBetween > 0);
+    }
+    assert.throws(()=>makePlait({...recipe,word:[recipe.count]}),/Invalid plait crossing word/);
+  }
+  const recipe = {...plaitRecipes[0],id:"five-path-control",count:5,word:[1,-2,3,-4,1,-2,3,-4]};
+  const control = compileScene(makePlait(recipe));
+  assert.equal(control.strands.length,5);
+  assert.equal(control.crossings.length,8);
+  assert.ok(measureGeometry(control.strands).minBetween > 0);
+});
+
+test("all four new templates can be combined, independently recolored and reloaded",()=>{
+  const ids = ["half-knot","reef","plait-three","plait-four-flat"];
+  let combined = asset(ids[0]);
+  for (const id of ids.slice(1)) combined = placeBeside(combined,asset(id),compileScene(combined));
+  const original = compileScene(combined);
+  assert.equal(new Set(original.strands.map(({id})=>id)).size,11);
+  assert.equal(original.crossings.length,22);
+  const target = combined.cords.find(({id})=>id.endsWith(".red")).id;
+  const recolored = recolorScene(combined,target,"#123456");
+  const saved = JSON.parse(JSON.stringify({format:"mizuhiki-design",version:1,scene:recolored}));
+  const {model,report} = compileDesign(saved);
+  assert.equal(report.geometryStatus,"pass");
+  assert.deepEqual(model.crossings,original.crossings);
+  assert.deepEqual(recolored.cords.filter(({id},i)=>recolored.cords[i].color!==combined.cords[i].color)
+    .map(({id})=>id),[target]);
 });
 
 test("incorrect crossing positions, traversal and over-under assignments are rejected",()=>{

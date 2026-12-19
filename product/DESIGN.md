@@ -1,0 +1,89 @@
+---
+version: alpha
+name: 水引工房
+description: A quiet precision workspace for arranging, inspecting, and making mizuhiki.
+colors:
+  primary: "#252925"
+  on-primary: "#FFFFFF"
+  secondary: "#35594C"
+  on-secondary: "#FFFFFF"
+  surface: "#F8F8F4"
+  on-surface: "#252925"
+  stage: "#EBECE6"
+  muted-text: "#50574F"
+  rule: "#C6C9C0"
+  focus: "#215B82"
+  attention: "#824339"
+typography:
+  title:
+    fontFamily: Yu Gothic UI
+    fontSize: 25px
+    fontWeight: 700
+    lineHeight: 1.3
+  label:
+    fontFamily: Yu Gothic UI
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 1.5
+  body:
+    fontFamily: Yu Gothic UI
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.6
+rounded:
+  control: 3px
+spacing:
+  small: 8px
+  medium: 16px
+  large: 24px
+  touch: 44px
+motion:
+  press:
+    duration: 90ms
+    timingFunction: ease-out
+components:
+  primary-button:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.control}"
+  view:
+    backgroundColor: "{colors.stage}"
+    textColor: "{colors.muted-text}"
+  inspector:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+  divider:
+    backgroundColor: "{colors.rule}"
+  input-focus:
+    textColor: "{colors.focus}"
+  inspection-alert:
+    textColor: "{colors.attention}"
+---
+# 水引工房
+
+## Overview
+
+Japanese Minimalism × Utilitarian Design × Swiss Style。作品を中央の大きな作業面に置く。配色・部品・形と検査は作業面の隣の見出しから探せるようにする。PCでは横のインスペクター、スマホは名称・視点・作業面を先に表示し、その下に編集パネルを置く。
+
+## Colors
+
+作業面は低彩度。水引の色は作品上と材料欄のみに現れる。濃緑は選択と行動、青はキーボード焦点、赤褐色は要調整。選択・検査の意味は文字や選択状態でも伝える。確認モードでは選択線と補助グリッドを隠す。
+
+## Typography
+
+見出しと本文は標準の日本語サンセリフ。端末のフォントを利用し外部配信しない。数値は等幅数字にし、単位を隣接させる。作品名や日本語の折り返しに固定高さを強制しない。
+
+## Layout
+
+8・16・24pxの配置のリズム。大きな作業面と一列の機能見出しで非対称に組む。画面幅不足時には要素を縦へ送る。ダイアログと重要操作はキーボードでも扱える。ボタンのポインター操作域は最低44 CSS px。360°回転と編集は明示的に切り替え、カメラ・ズーム値を比較する両案で共有する。
+
+## Components
+
+行と境界線で情報をまとめる。選択は背景と押下状態、無効理由は近くのテキストで確認できる。読み込み・失敗は同じ画面内に出し、不正ファイルで直前の作品状態を失わない。入力を取り消せる明確な動線を備える。
+
+## Do's and Don'ts
+
+- 作品の見え方、選択範囲、現在案、未確認を実画面で判別できるようにする。
+- 色以外の情報、フォーカス、代替操作を付ける。
+- UIの装飾を作品と競合させない。ヒーロー、バッジ、カードの反復、根拠のない訴求、固定待ちの演出、外部フォントを追加しない。
+- reduced motionで装飾的な移動を停止する。視点操作は使用者の入力と同期させる。

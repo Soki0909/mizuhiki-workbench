@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>水引工房</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#inspector">操作パネルへ</a>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>水引工房</span></div>
+    <div class="filebar" aria-label="作品ファイル">
+      <button id="open">開く</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <button id="export">書き出す</button>
+    </div>
+  </header>
+  <main>
+    <header class="project-band">
+      <div class="project-name">
+        <h1 id="title">水引工房</h1>
+        <button id="rename" class="quiet">名前を変更</button>
+      </div>
+      <div class="history" aria-label="編集履歴">
+        <button id="undo">元に戻す</button>
+        <button id="redo">やり直す</button>
+        <button id="save-variant" class="primary">案を残す</button>
+      </div>
+    </header>
+    <div class="workbench">
+      <section class="work-area" aria-label="作品ビュー">
+        <div class="viewport-toolbar">
+          <div class="segmented" aria-label="表示モード">
+            <button id="edit" aria-pressed="true">編集</button>
+            <button id="orbit" aria-pressed="false">観察</button>
+            <button id="compare" aria-pressed="false">比較</button>
+          </div>
+          <div class="camera-tools" aria-label="視点操作">
+            <button id="front">正面</button>
+            <button id="back">裏面</button>
+            <button id="side">側面</button>
+            <button id="zoom-out" aria-label="縮小">−</button>
+            <output id="zoom" aria-label="倍率">100%</output>
+            <button id="zoom-in" aria-label="拡大">＋</button>
+          </div>
+        </div>
+        <div class="surfaces" id="surfaces">
+          <div class="stage" id="primary-stage">
+            <span class="stage-label" id="scene-caption">現在案</span>
+            <canvas id="canvas" aria-label="水引の3D表示"></canvas>
+            <div id="path-preview" aria-hidden="true"></div>
+            <span class="axis" aria-hidden="true">Y ↑<br>　 └→ X</span>
+          </div>
+          <div class="stage" id="comparison-stage" hidden>
+            <span class="stage-label" id="comparison-caption">保存案</span>
+            <canvas id="comparison-canvas" aria-label="保存案の3D表示"></canvas>
+          </div>
+        </div>
+        <div class="view-foot">
+          <output id="view-help">3D表示を準備しています。</output>
+          <output id="view-angle" aria-label="視点角度"></output>
+        </div>
+        <div id="drawing-bar" class="button-row" hidden>
+          <button id="finish-path" class="primary">経路を追加</button>
+          <button id="cancel-path">取り消す</button>
+        </div>
+      </section>
+      <aside id="inspector" class="inspector">
+        <nav id="tabs" aria-label="操作の種類">
+          <button data-panel="cord" aria-pressed="true">水引</button>
+          <button data-panel="parts" aria-pressed="false">構成</button>
+          <button data-panel="check" aria-pressed="false">検査</button>
+          <button data-panel="make" aria-pressed="false">制作</button>
+        </nav>
+        <div id="variant-bar" hidden>
+          <label for="variant">比較する案</label>
+          <select id="variant"></select>
+          <div class="button-row" aria-label="比較の並べ方">
+            <button id="compare-pair" aria-pressed="true">並べる</button>
+            <button id="compare-current" aria-pressed="false">現在案</button>
+            <button id="compare-saved" aria-pressed="false">保存案</button>
+          </div>
+        </div>
+        <div id="panel"></div>
+      </aside>
+    </div>
+    <footer class="status-bar">
+      <output id="status" role="status" aria-live="polite">作品を開いています。</output>
+      <span id="save-state">この端末の下書き</span>
+    </footer>
+  </main>
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form method="dialog">
+      <h2 id="name-title">作品名</h2>
+      <label for="name-input">名前</label>
+      <input id="name-input" maxlength="80" required autofocus>
+      <div class="button-row">
+        <button value="cancel" formnovalidate>閉じる</button>
+        <button value="apply" class="primary">適用</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

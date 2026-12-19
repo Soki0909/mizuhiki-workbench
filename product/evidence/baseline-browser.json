@@ -1,0 +1,75 @@
+{
+  "browser": "Chrome/159.0.8154.110",
+  "node": "v24.22.3",
+  "scenarios": [
+    {
+      "width": 1280,
+      "height": 900,
+      "input": "CDP mouse",
+      "mode": "direct",
+      "checks": 8,
+      "actions": 15,
+      "drawMsMedian": 1.2000000029802322,
+      "drawMsP95": 1.7000000029802322,
+      "minButtonHeightCssPx": 44
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "input": "CDP mouse",
+      "mode": "guided",
+      "checks": 8,
+      "actions": 15,
+      "drawMsMedian": 1,
+      "drawMsP95": 1.699999999254942,
+      "minButtonHeightCssPx": 44
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "CDP touch",
+      "mode": "direct",
+      "checks": 8,
+      "actions": 15,
+      "drawMsMedian": 1.0999999977648258,
+      "drawMsP95": 1.5,
+      "minButtonHeightCssPx": 44
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "CDP touch",
+      "mode": "guided",
+      "checks": 8,
+      "actions": 15,
+      "drawMsMedian": 1.300000000745058,
+      "drawMsP95": 1.9000000022351742,
+      "minButtonHeightCssPx": 44
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "input": "CDP touch",
+      "mode": "direct",
+      "checks": 8,
+      "actions": 15,
+      "drawMsMedian": 1.3999999985098839,
+      "drawMsP95": 1.800000000745058,
+      "minButtonHeightCssPx": 44
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "input": "CDP touch",
+      "mode": "guided",
+      "checks": 8,
+      "actions": 15,
+      "drawMsMedian": 1.199999999254942,
+      "drawMsP95": 2,
+      "minButtonHeightCssPx": 44
+    }
+  ],
+  "localStorageReload": true,
+  "runtimeErrors": 0,
+  "scope": "Scripted task reachability and synchronous canvas submission. No human evaluation or device timing."
+}

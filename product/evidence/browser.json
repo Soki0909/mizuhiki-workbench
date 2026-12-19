@@ -1,0 +1,106 @@
+{
+  "browser": "Chrome/159.0.8154.110",
+  "node": "v24.22.3",
+  "scenarios": [
+    {
+      "width": 1440,
+      "height": 960,
+      "input": "mouse",
+      "taskActions": 20,
+      "taskWallMs": 3029,
+      "validationMs": [
+        78,
+        88,
+        7,
+        6
+      ],
+      "geometryUploadMs": [
+        39,
+        33,
+        2,
+        3
+      ],
+      "paneScrollWidth": 1440
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "touch emulation",
+      "taskActions": 23,
+      "taskWallMs": 5298,
+      "validationMs": [
+        68,
+        76,
+        5,
+        6
+      ],
+      "geometryUploadMs": [
+        25,
+        31,
+        2,
+        2
+      ],
+      "paneScrollWidth": 390
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "input": "touch emulation",
+      "taskActions": 23,
+      "taskWallMs": 5205,
+      "validationMs": [
+        91,
+        89,
+        6,
+        6
+      ],
+      "geometryUploadMs": [
+        45,
+        32,
+        2,
+        2
+      ],
+      "paneScrollWidth": 320
+    }
+  ],
+  "contrast": [
+    {
+      "fg": "#252925",
+      "bg": "#f8f8f4",
+      "ratio": 13.865627515500076
+    },
+    {
+      "fg": "#50574f",
+      "bg": "#ebece6",
+      "ratio": 6.273170643637006
+    },
+    {
+      "fg": "#ffffff",
+      "bg": "#35594c",
+      "ratio": 7.822135800183727
+    },
+    {
+      "fg": "#824339",
+      "bg": "#f8f8f4",
+      "ratio": 7.0166560363931385
+    },
+    {
+      "fg": "#215b82",
+      "bg": "#ebece6",
+      "ratio": 6.129219536211939
+    }
+  ],
+  "accessibility": {
+    "keyboardFocus": true,
+    "quotaError": true,
+    "coordinateEntryAlternative": true,
+    "touchMinCssPx": 44,
+    "selectedMobileColors": [
+      "rgb(37, 41, 37)",
+      "rgb(233, 237, 229)"
+    ],
+    "mobilePinchScale": 2
+  },
+  "runtimeErrors": 0,
+  "scope": "Chrome/SwiftShader, same task, virtual viewports, synthetic input"
+}

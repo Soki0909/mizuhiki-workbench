@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {makeWorkspace,validateWorkspace,parseWorkspace,serialize,sculpt,recolor,changeMaterial,
+  splitMembership,movePart,addPath,duplicatePart,addFixation,groupParts,moveGroup,calibrateUnits,joinOpenRoutes} from "../src/domain.mjs";
+import {createHistory} from "../src/history.mjs";
+import {saveDraft,loadDraft} from "../src/storage.mjs";
+import {inspection,materials} from "../src/inspection.mjs";
+const fixture=JSON.parse(await readFile(new URL("../../experiments/scene/local-bundles-design.json",import.meta.url)));
+const local=()=>makeWorkspace(fixture,"分離の試験");
+const makeLeaf=w=>addPath(w,[[2,30,0],[20,34,0],[28,40,1]],"別部品");
+const routes=w=>w.design.scene.cords.map(x=>x.route);
+test("任意の二本の局所変形後も水引・他の経路・固定を維持する",()=>{
+  const w=local(), before=validateWorkspace(w);
+  const edited=sculpt(w,["c2","c4"],"split",[0,0,1]);
+  const after=validateWorkspace(edited);
+  assert.deepEqual(routes(edited),routes(w));
+  assert.deepEqual(after.model.attachments,before.model.attachments);
+  assert.deepEqual(after.model.strands.filter((s,i)=>JSON.stringify(s.points)!==JSON.stringify(before.model.strands[i].points)).map(s=>s.id),["c2","c4"]);
+  assert.throws(()=>sculpt(w,["c2","c4"],"unknown",[0,0,1]),/選んで/);
+});
+test("区間内の部分集合を分離し再合流しても他の区間と物理水引は同一",()=>{
+  const w=local(), split=splitMembership(w,["c2","c4"],"entry");
+  assert.equal(validateWorkspace(split).report.localBundles.filter(b=>b.members.every(m=>m.route[0].instance==="entry")).length,2);
+  const rejoined=splitMembership(split,["c1","c2","c3","c4","c5"],"entry",true);
+  assert.deepEqual(routes(rejoined),routes(w));
+  assert.deepEqual(validateWorkspace(rejoined).model,validateWorkspace(w).model);
+  assert.throws(()=>splitMembership(split,["c1","c2"],"entry",true),/全水引/);
+});
+test("色は全経路に付き、材料の曲げ条件と幾何判定を区別する",()=>{
+  const w=local(), colored=recolor(w,["c1","c5"],"#112233");
+  const parsed=parseWorkspace(serialize(colored));
+  assert.deepEqual(parsed.compiled.model.strands.filter(c=>c.color==="#112233").map(c=>c.id),["c1","c5"]);
+  assert.deepEqual(routes(parsed.workspace),routes(w));
+  assert.throws(()=>changeMaterial(w,["c1"],{diameter:.7,minBend:200}),/尺度/);
+  const material=changeMaterial(calibrateUnits(w,1),["c1"],{diameter:.7,minBend:200});
+  const checks=inspection(validateWorkspace(material));
+  assert.equal(checks[0].state,"条件内");
+  assert.equal(checks[2].state,"要調整");
+  assert.deepEqual(checks.slice(3).map(c=>c.state),["未確認","未確認"]);
+});
+test("独立部品・複製・固定・グループの意味を分ける",()=>{
+  const original=local();
+  assert.throws(()=>movePart(original,"split",[3,0,0]),/続いて/);
+  const added=makeLeaf(original);
+  const moved=movePart(added.workspace,added.instance,[10,0,0],30);
+  const cloned=duplicatePart(moved,added.instance,[30,0,0]);
+  assert.equal(validateWorkspace(cloned.workspace).model.strands.length,8);
+  const grouped=groupParts(cloned.workspace,[added.instance,cloned.instance]);
+  assert.deepEqual(validateWorkspace(grouped).model.attachments,validateWorkspace(cloned.workspace).model.attachments);
+  const next=moveGroup(grouped,grouped.groups["group-1"],[1,0,0]);
+  assert.equal(next.design.scene.instances.find(p=>p.id===added.instance).translation[0],11);
+  const tied=addFixation(next,added.instance,cloned.instance,1);
+  assert.equal(inspection(validateWorkspace(tied))[1].state,"要調整");
+  assert.throws(()=>moveGroup(grouped,["entry","exit"],[1,0,0]),/境界/);
+});
+test("履歴と比較案・保存復元・入力エラーを独立に扱う",()=>{
+  const w=local(), fresh={workspace:w,compiled:validateWorkspace(w)};
+  const h=createHistory(fresh,2), edited=makeLeaf(w).workspace;
+  h.commit({workspace:edited,compiled:validateWorkspace(edited)});
+  h.undo();assert.equal(h.current,fresh);
+  h.redo();assert.equal(h.current.workspace,edited);
+  h.undo();h.commit(fresh);assert.equal(h.canRedo,false);
+  const db=new Map(), storage={getItem:key=>db.get(key)??null,setItem:(key,val)=>db.set(key,val)};
+  saveDraft(storage,edited,[w]);
+  const load=loadDraft(storage);
+  assert.deepEqual(load.draft.workspace,edited);assert.deepEqual(load.variants,[w]);
+  assert.throws(()=>parseWorkspace("{invalid"),/JSON/);
+  assert.throws(()=>parseWorkspace(JSON.stringify({...w,version:999})),/形式/);
+  assert.throws(()=>saveDraft({setItem(){throw new Error("quota");}},edited,[w]),/quota/);
+  const lengths=materials(w,fresh.compiled);
+  assert.equal(lengths[0].cut,null);
+  const after=materials({...w,allowance:{c1:10}},fresh.compiled);
+  assert.equal(after[0].cut,lengths[0].path+10);
+});
+test("独立した開経路を1本にしても全区間の材料IDと端が保たれる",()=>{
+  const first=makeLeaf(local());
+  const next=addPath(first.workspace,[[50,45,3],[70,45,3],[80,52,3]],"連結先");
+  const joined=joinOpenRoutes(next.workspace,first.cord,next.cord);
+  const parsed=parseWorkspace(serialize(joined));
+  const model=parsed.compiled.model.strands.find(c=>c.id===first.cord);
+  assert.equal(model.closed,false);
+  assert.equal(model.color,"#526655");
+  assert.equal(parsed.compiled.model.strands.length,7);
+  assert.equal(parsed.compiled.scene.cords.find(c=>c.id===first.cord).route.length,3);
+  assert.throws(()=>joinOpenRoutes(next.workspace,"c1",next.cord),/対象外/);
+});

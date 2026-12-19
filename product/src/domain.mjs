@@ -1,0 +1,297 @@
+import {compileDesign, recolorDesign} from "../../experiments/scene/design.mjs";
+import {sculptDesignPoints} from "../../experiments/scene/design-sculpt.mjs";
+import {axisRotation, transformPoint, valueAt} from "../../experiments/scene/format.mjs";
+
+export const palette = [
+  ["錆朱", "#a1463b"], ["胡粉", "#ded7c7"], ["金茶", "#b38a42"],
+  ["藍", "#355467"], ["松葉", "#526655"], ["墨", "#353935"]
+];
+export const format = "mizuhiki-workspace";
+const copy = structuredClone;
+const pose = [0, 0, 0, 1];
+const number = (value, limit = 10000) => Number.isFinite(value) && Math.abs(value) <= limit;
+const refId = /^[a-z0-9][a-z0-9_.-]*$/i;
+const failure = message => { throw new Error(message); };
+
+export function makeWorkspace(seed, title = "名称未設定") {
+  return {format, version:1, title, design:copy(seed), names:{}, groups:{}, allowance:{}};
+}
+
+export function validateWorkspace(value) {
+  if (value?.format !== format || value.version !== 1 || typeof value.title !== "string" ||
+      !value.title.trim() || value.title.length > 80 || !value.design?.scene) failure("この作品ファイルの形式を読み込めません。");
+  const {scene} = value.design;
+  if (!Array.isArray(scene.cords) || !scene.cords.length || scene.cords.length > 42 ||
+      !Array.isArray(scene.parts) || scene.parts.length > 64 || !Array.isArray(scene.instances) ||
+      scene.instances.length > 64 || !scene.parts.every(p=>Array.isArray(p.paths) &&
+      p.paths.every(p=>Array.isArray(p.segments) && p.segments.length <= 1024))) failure("この版で扱える作品の規模を超えています。");
+  for (const field of ["names","groups","allowance"]) {
+    const map = value[field];
+    if (!map || typeof map !== "object" || Array.isArray(map)) failure("作品情報の形式を確認してください。");
+  }
+  const segments=scene.parts.reduce((n,p)=>n+p.paths.reduce((sum,path)=>sum+path.segments.length,0),0);
+  if (segments>8000) failure("作品の経路がこの版の上限を超えています。");
+  const cords = new Set(scene.cords.map(c=>c.id)), parts = new Set(scene.instances.map(i=>i.id));
+  if (Object.entries(value.names).some(([k,v])=>!parts.has(k)||typeof v!=="string"||v.length>80) ||
+      Object.entries(value.allowance).some(([k,v])=>!cords.has(k)||!number(v)||v<0) ||
+      Object.entries(value.groups).some(([k,v])=>!refId.test(k)||!Array.isArray(v)||!v.length||
+      v.some(i=>!parts.has(i))||new Set(v).size!==v.length)) failure("部品・余長の参照が壊れています。");
+  return compileDesign(value.design, {subdivisions:16});
+}
+
+export const serialize = workspace => JSON.stringify(workspace, null, 2);
+export function parseWorkspace(text) {
+  if (text.length>3_000_000) failure("ファイルの容量が上限を超えています。");
+  let workspace;
+  try { workspace = JSON.parse(text); } catch { failure("作品ファイルのJSONを読み取れません。"); }
+  return {workspace, compiled:validateWorkspace(workspace)};
+}
+
+function freshId(scene, stem) {
+  const used = new Set([...scene.parts,...scene.instances,...scene.cords,...(scene.attachments??[])].map(x=>x.id));
+  for(let n=1;;n++){
+    const id=stem+"-"+n;
+    if(!used.has(id)) return id;
+  }
+}
+
+export const selectedCords = (workspace, ids) => workspace.design.scene.cords.filter(c=>ids.includes(c.id));
+export function recolor(workspace, ids, color) {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) failure("色は6桁のRGBで指定してください。");
+  let design = workspace.design;
+  for(const {id} of selectedCords(workspace,ids)) design = recolorDesign(design,id,id,color);
+  return {...workspace,design};
+}
+
+export function changeMaterial(workspace, ids, {diameter,minBend}) {
+  if (!number(diameter,30)||diameter<=0 || (minBend!==null && (!number(minBend)||minBend<=0)))
+    failure("径は0より大きく、最小曲げ半径は正の数か空欄にしてください。");
+  const next=copy(workspace), design=next.design;
+  if(minBend!==null&&design.scene.units!=="mm") failure("最小曲げ半径を使うには、制作欄で作品の尺度をmmに設定してください。");
+  design.materials ??= [];
+  design.materialByCord ??= [];
+  if (!ids.length) return next;
+  const material = "user-" + String(minBend).replace(".", "_");
+  if (minBend!==null && !design.materials.some(m=>m.id===material))
+    design.materials.push({id:material,minBendRadius:minBend,basis:"assumed"});
+  const active = new Set(selectedCords(next,ids).map(c=>c.id));
+  for(const cord of design.scene.cords) if(active.has(cord.id)) cord.radius=diameter/2;
+  design.materialByCord=design.materialByCord.filter(x=>!active.has(x.cord));
+  if(minBend!==null) for(const cord of active) design.materialByCord.push({cord,material});
+  return next;
+}
+
+export function calibrateUnits(workspace, millimetresPerUnit){
+  if(workspace.design.scene.units!=="design"||!number(millimetresPerUnit,100)||millimetresPerUnit<.01)
+    failure("尺度には0.01〜100 mmの値を指定してください。");
+  const next=copy(workspace), {scene}=next.design;
+  const factor=millimetresPerUnit;
+  scene.units="mm";
+  next.calibration=factor;
+  for(const item of scene.instances){
+    item.translation=item.translation.map(x=>x*factor);
+    item.scale*=factor;
+  }
+  for(const c of scene.cords)c.radius*=factor;
+  for(const attachment of scene.attachments??[])attachment.gap=attachment.gap.map(x=>x*factor);
+  for(const id of Object.keys(next.allowance))next.allowance[id]*=factor;
+  for(const join of next.design.joins??[])if(join.handle!==undefined)join.handle*=factor;
+  for(const group of next.design.bundles??[])group.pitch*=factor;
+  for(const window of next.design.crossingWindows??[])window.radius*=factor;
+  return next;
+}
+
+export function movable(workspace, instance) {
+  const {scene} = workspace.design;
+  return scene.instances.some(i=>i.id===instance) &&
+    scene.cords.every(c=>!c.route.some(r=>r.instance===instance)||c.route.every(r=>r.instance===instance));
+}
+export function movePart(workspace, instance, offset, rotation=0) {
+  if(!movable(workspace,instance)) failure("同じ水引が別の部品へ続いています。この部品だけは移動できません。");
+  if(offset.length!==3||!offset.every(x=>number(x))||!number(rotation,360)) failure("位置・角度を確認してください。");
+  const next=copy(workspace);
+  const target=next.design.scene.instances.find(i=>i.id===instance);
+  target.translation=target.translation.map((v,i)=>v+offset[i]);
+  if(rotation!==0){
+    const [x,y,z,w]=target.rotation;
+    const [,,s,c]=axisRotation([0,0,1],rotation*Math.PI/180);
+    target.rotation=[c*x-s*y,c*y+s*x,c*z+s*w,c*w-s*z];
+  }
+  return next;
+}
+
+export function groupParts(workspace, ids) {
+  const next=copy(workspace), parts=new Set(next.design.scene.instances.map(p=>p.id));
+  const distinct=[...new Set(ids)];
+  if(distinct.length<2||distinct.some(id=>!parts.has(id))) failure("グループに含める部品を2つ以上選んでください。");
+  const taken=new Set(Object.keys(next.groups));
+  let count=1;
+  while(taken.has("group-"+count)) count++;
+  next.groups["group-"+count]=distinct;
+  return next;
+}
+
+export function moveGroup(workspace, ids, offset) {
+  if(!ids?.length) failure("グループを選んでください。");
+  const group=new Set(ids), next=copy(workspace);
+  if(offset.length!==3||!offset.every(x=>number(x))) failure("移動量を確認してください。");
+  const crossesBorder=next.design.scene.cords.some(c=>
+    c.route.some(r=>group.has(r.instance))&&c.route.some(r=>!group.has(r.instance)));
+  if(crossesBorder) failure("グループの境界をまたぐ水引があります。連続する部品をすべて含めてください。");
+  for(const instance of next.design.scene.instances) if(group.has(instance.id))
+    instance.translation=instance.translation.map((p,i)=>p+offset[i]);
+  return next;
+}
+
+export function addPath(workspace, points, name="自由経路", color="#526655", closed=false) {
+  if(!Array.isArray(points)||points.length<(closed?3:2)||points.length>128||
+      !points.every(p=>Array.isArray(p)&&p.length===3&&p.every(x=>number(x)))) failure("経路の点を2つ以上指定してください。");
+  const next=copy(workspace), {scene}=next.design;
+  const id=freshId(scene,"part"), cord=freshId(scene,"cord"), path="route";
+  const route=closed?[...points,points[0]]:points;
+  const segments=route.slice(1).map((to,i)=>({id:"s"+i,kind:"line",to}));
+  scene.parts.push({id,provenance:{kind:"authored",note:"制作者が配置した経路"},paths:[{id:path,start:route[0],segments}],crossings:[]});
+  scene.instances.push({id,part:id,translation:[0,0,0],rotation:pose,scale:1});
+  scene.cords.push({id:cord,radius:.45,color,closed,route:[{instance:id,path}]});
+  next.names[id]=name;
+  return {workspace:next,instance:id,cord};
+}
+
+export function addTemplate(workspace, seed, name, offset) {
+  if(seed.scene.instances.length!==1 || seed.scene.cords.some(c=>c.route.length!==1)) failure("この資産は独立した配置単位ではありません。");
+  const next=copy(workspace), scene=next.design.scene;
+  const scale=scene.units===seed.scene.units?1:seed.scene.units==="design"&&scene.units==="mm"?workspace.calibration:null;
+  if(!number(scale,100)||scale<=0)failure("ライブラリの資産に適用する尺度がありません。");
+  const id=freshId(scene,"part"), original=seed.scene.instances[0];
+  const part=copy(seed.scene.parts.find(p=>p.id===original.part));
+  part.id=id;
+  scene.parts.push(part);
+  scene.instances.push({...original,id,part:id,translation:offset,scale:original.scale*scale});
+  for(const cord of seed.scene.cords) {
+    const id2=freshId(scene,"cord");
+    scene.cords.push({...copy(cord),id:id2,radius:cord.radius*scale,route:[{...cord.route[0],instance:id}]});
+  }
+  next.names[id]=name;
+  return {workspace:next,instance:id};
+}
+
+export function duplicatePart(workspace, instance, offset) {
+  if(!movable(workspace,instance)) failure("水引が続く部品は、全経路を含めて扱う必要があります。");
+  const scene=workspace.design.scene, placement=scene.instances.find(i=>i.id===instance);
+  const relevant=scene.cords.filter(c=>c.route.some(r=>r.instance===instance));
+  if(relevant.some(c=>c.route.length!==1)) failure("この部品の経路は複数区間を含むため複製に未対応です。");
+  const seed={scene:{units:scene.units,parts:scene.parts,instances:[placement],cords:relevant}};
+  const next=addTemplate(workspace,seed,(workspace.names[instance]??instance)+"の複製",placement.translation.map((x,i)=>x+offset[i]));
+  const original=workspace.design;
+  const added=next.workspace.design.scene.cords.slice(-relevant.length);
+  for(const [i,cord] of relevant.entries()){
+    const binding=original.materialByCord?.find(m=>m.cord===cord.id);
+    if(binding) next.workspace.design.materialByCord.push({...binding,cord:added[i].id});
+    if(Object.hasOwn(workspace.allowance,cord.id)) next.workspace.allowance[added[i].id]=workspace.allowance[cord.id];
+  }
+  return next;
+}
+
+export function curveScopes(workspace, ids) {
+  const cords=selectedCords(workspace,ids);
+  if(!cords.length) return [];
+  return workspace.design.scene.instances.filter(i=>cords.every(c=>c.route.some(r=>r.instance===i.id)));
+}
+
+export function splitMembership(workspace, ids, instance, unite=false) {
+  const next=copy(workspace), design=next.design, active=new Set(ids);
+  const bounds=rule=>rule.members.every(m=>m.from.instance===instance&&m.to.instance===instance&&m.from.path===m.to.path);
+  const local=(design.localBundles??[]).filter(bounds);
+  const touched=local.filter(rule=>rule.members.some(m=>active.has(m.cord)));
+  const filtered=touched.flatMap(r=>r.members);
+  const unique=[...new Map(filtered.map(m=>[m.cord,m])).values()];
+  if(!unite&&(touched.length!==1||active.size<1||active.size>=unique.length||
+    [...active].some(id=>!unique.some(m=>m.cord===id)))) failure("同じ束の一部を選択してください。");
+  if(unite){
+    if(active.size<2||unique.some(m=>!active.has(m.cord))) failure("再合流する束の全水引を選んでください。");
+    for(const cord of selectedCords(next,ids)){
+      if(unique.some(m=>m.cord===cord.id))continue;
+      const route=cord.route.find(r=>r.instance===instance);
+      if(!route)failure("選んだ区間を通る水引だけを選択してください。");
+      const ref={instance,path:route.path};
+      unique.push({cord:cord.id,from:ref,to:ref});
+    }
+  }
+  const kept=(design.localBundles??[]).filter(x=>!touched.includes(x));
+  const groups=unite?[unique]:[unique.filter(m=>active.has(m.cord)),unique.filter(m=>!active.has(m.cord))];
+  const used=new Set(kept.map(r=>r.id));
+  for(const members of groups) if(members.length>=2){
+    let i=1;while(used.has("scope-"+i))i++;
+    const id="scope-"+i;used.add(id);kept.push({id,members});
+  }
+  design.localBundles=kept;
+  return next;
+}
+
+export function sculpt(workspace, ids, instance, offset, position=.48) {
+  const {scene}=workspace.design;
+  const placement=scene.instances.find(i=>i.id===instance);
+  const part=scene.parts.find(p=>p.id===placement?.part);
+  const cords=selectedCords(workspace,ids);
+  if(!cords.length||!part||!(position>0&&position<1)) failure("水引と変更区間を選んでください。");
+  const commands=cords.map(cord=>{
+    const route=cord.route.find(r=>r.instance===instance);
+    const path=part.paths.find(p=>p.id===route?.path);
+    if(!path) failure("選択した水引に該当区間がありません。");
+    const index=Math.min(path.segments.length-1,Math.floor(path.segments.length*position));
+    return {instance,path:path.id,segment:path.segments[index].id,t:.47,offset};
+  });
+  const report=sculptDesignPoints(workspace.design,commands);
+  if(report.status!=="applied") failure(({ "locked-point":"交差または固定点に重なります。",
+    "geometry-constraint":"干渉または急な曲げが発生します。変位を小さくするか範囲を移動してください。",
+    "material-constraint":"入力された材料の曲げ条件を超えます。",
+    "crossing-witness-changed":"交差の関係が変わるため、形の操作を保留しました。" })[report.reason]??"経路を変更できませんでした。");
+  return {...workspace,design:report.document};
+}
+
+export function firstAnchor(workspace,id,end=false){
+  const {scene}=workspace.design;
+  const placement=scene.instances.find(x=>x.id===id);
+  const path=scene.parts.find(x=>x.id===placement?.part)?.paths[0];
+  if(!path) failure("固定する部品を選んでください。");
+  const segment=end?path.segments.at(-1):path.segments[0];
+  const start=end&&path.segments.length>1?path.segments.at(-2).to:path.start;
+  const t=end?1:0;
+  return {anchor:{instance:id,path:path.id,segment:segment.id,t},world:transformPoint(valueAt(start,segment,t),placement)};
+}
+
+export function addFixation(workspace,a,b,gap) {
+  if(a===b||!number(gap)||gap<=0) failure("別々の部品と、許容する最大の隙間を指定してください。");
+  const next=copy(workspace), scene=next.design.scene;
+  scene.attachments??=[];
+  scene.attachments.push({id:freshId(scene,"tie"),kind:"tie",a:firstAnchor(workspace,a,true).anchor,
+    b:firstAnchor(workspace,b).anchor,gap:[0,gap]});
+  return next;
+}
+
+export function joinOpenRoutes(workspace, firstId, secondId, reverseSecond=false) {
+  if(firstId===secondId)failure("別々の水引を選んでください。");
+  const next=copy(workspace), design=next.design, {scene}=design;
+  const first=scene.cords.find(c=>c.id===firstId), second=scene.cords.find(c=>c.id===secondId);
+  if(!first||!second||first.closed||second.closed)failure("両端がある2本を選んでください。");
+  const active=new Set([firstId,secondId]);
+  if((design.joins??[]).some(j=>active.has(j.cord))||
+      (design.localBundles??[]).some(bundle=>bundle.members.some(m=>active.has(m.cord)))||
+      (design.bundles??[]).some(b=>active.has(b.cord))||
+      (design.passages??[]).some(p=>active.has(p.rim)||active.has(p.traveler))||
+      (design.materialByCord??[]).some(m=>active.has(m.cord))||
+      [...active].some(id=>Object.hasOwn(next.allowance,id)))
+    failure("束・材料・工程・余長の記録を持つ水引は、この連結操作の対象外です。");
+  if(first.radius!==second.radius)failure("径の異なる水引は、一本として連結できません。");
+  if(first.route.at(-1).instance===second.route[reverseSecond?second.route.length-1:0].instance)
+    failure("異なる部品にある経路を選んでください。");
+  const after=first.route.length-1;
+  const route=reverseSecond?[...second.route].reverse().map(ref=>({...ref,reverse:!ref.reverse})):second.route;
+  first.route.push(...route);
+  scene.cords=scene.cords.filter(c=>c.id!==secondId);
+  design.joins??=[];
+  const ids=new Set(design.joins.map(j=>j.id));
+  let i=1;while(ids.has("bridge-"+i))i++;
+  design.joins.push({id:"bridge-"+i,cord:firstId,after});
+  return next;
+}

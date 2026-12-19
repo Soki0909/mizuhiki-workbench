@@ -18,7 +18,7 @@ export async function serve(port=4180){
     try{
       const data=await readFile(new URL("."+path,root));
       res.writeHead(200,{"Content-Type":type+"; charset=utf-8","X-Content-Type-Options":"nosniff",
-        "Content-Security-Policy":"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'",
+        "Content-Security-Policy":"default-src 'self'; connect-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         "Cache-Control":"no-cache","Content-Length":data.length}).end(req.method==="HEAD"?undefined:data);
     }catch(error){res.writeHead(error.code==="ENOENT"?404:500).end();}
   });

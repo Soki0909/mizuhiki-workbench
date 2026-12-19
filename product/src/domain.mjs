@@ -1,12 +1,17 @@
 import {compileDesign, recolorDesign} from "../../experiments/scene/design.mjs";
 import {sculptDesignPoints} from "../../experiments/scene/design-sculpt.mjs";
-import {axisRotation, transformPoint, valueAt} from "../../experiments/scene/format.mjs";
+import {axisRotation, compileScene, transformPoint, valueAt} from "../../experiments/scene/format.mjs";
+import {validStock} from "./stock.mjs";
 
 export const palette = [
   ["錆朱", "#a1463b"], ["胡粉", "#ded7c7"], ["金茶", "#b38a42"],
   ["藍", "#355467"], ["松葉", "#526655"], ["墨", "#353935"]
 ];
 export const format = "mizuhiki-workspace";
+export const workspaceVersion = 2;
+export const maxWorkspaceBytes = 3_000_000;
+export const maxImportBytes = 12_000_000;
+export const utf8Length = value => new TextEncoder().encode(value).byteLength;
 const copy = structuredClone;
 const pose = [0, 0, 0, 1];
 const number = (value, limit = 10000) => Number.isFinite(value) && Math.abs(value) <= limit;
@@ -14,12 +19,13 @@ const refId = /^[a-z0-9][a-z0-9_.-]*$/i;
 const failure = message => { throw new Error(message); };
 
 export function makeWorkspace(seed, title = "名称未設定") {
-  return {format, version:1, title, design:copy(seed), names:{}, groups:{}, allowance:{}};
+  return {format, version:workspaceVersion, title, design:copy(seed), names:{}, groups:{}, allowance:{}, assets:[], stock:{}};
 }
 
 export function validateWorkspace(value) {
-  if (value?.format !== format || value.version !== 1 || typeof value.title !== "string" ||
+  if (value?.format !== format || value.version !== workspaceVersion || typeof value.title !== "string" ||
       !value.title.trim() || value.title.length > 80 || !value.design?.scene) failure("この作品ファイルの形式を読み込めません。");
+  serialize(value);
   const {scene} = value.design;
   if (!Array.isArray(scene.cords) || !scene.cords.length || scene.cords.length > 42 ||
       !Array.isArray(scene.parts) || scene.parts.length > 64 || !Array.isArray(scene.instances) ||
@@ -36,14 +42,35 @@ export function validateWorkspace(value) {
       Object.entries(value.allowance).some(([k,v])=>!cords.has(k)||!number(v)||v<0) ||
       Object.entries(value.groups).some(([k,v])=>!refId.test(k)||!Array.isArray(v)||!v.length||
       v.some(i=>!parts.has(i))||new Set(v).size!==v.length)) failure("部品・余長の参照が壊れています。");
+  if(!value.stock||typeof value.stock!=="object"||Array.isArray(value.stock)||
+    Object.entries(value.stock).some(([id,profile])=>!cords.has(id)||!validStock(profile))) failure("購入量の材料情報を読み込めません。");
+  if (!Array.isArray(value.assets)||value.assets.length>12||new Set(value.assets.map(a=>a?.id)).size!==value.assets.length||
+      !value.assets.every(asset=>typeof asset?.id==="string"&&refId.test(asset.id)&&typeof asset.title==="string"&&
+        asset.title.trim()!==""&&asset.title.length<=60&&asset.provenance&&asset.seed?.scene?.parts?.length===1&&
+        asset.seed.scene.instances?.length===1&&Array.isArray(asset.seed.scene.cords)&&asset.seed.scene.cords.length>0&&
+        asset.seed.scene.cords.length<=42)) failure("ライブラリ資産の形式を読み込めません。");
+  for(const asset of value.assets){
+    try{compileScene(asset.seed.scene,{subdivisions:4});}
+    catch{failure("ライブラリ資産「"+asset.title+"」の経路や参照が壊れています。");}
+  }
   return compileDesign(value.design, {subdivisions:16});
 }
 
-export const serialize = workspace => JSON.stringify(workspace, null, 2);
-export function parseWorkspace(text) {
-  if (text.length>3_000_000) failure("ファイルの容量が上限を超えています。");
+export function serialize(workspace){
+  const file=JSON.stringify(workspace);
+  if(utf8Length(file)>maxWorkspaceBytes)failure("作品ファイルが3 MBを超えます。資産や経路を減らしてください。");
+  return file;
+}
+export function readWorkspace(text) {
+  if(text.length>maxImportBytes||utf8Length(text)>maxImportBytes)failure("読み込めるファイルは12 MBまでです。");
   let workspace;
   try { workspace = JSON.parse(text); } catch { failure("作品ファイルのJSONを読み取れません。"); }
+  if(workspace?.format===format&&workspace.version===1)workspace={...workspace,version:workspaceVersion,assets:[],stock:{}};
+  if(workspace?.format===format&&workspace.version===workspaceVersion&&!Object.hasOwn(workspace,"stock"))workspace={...workspace,stock:{}};
+  return workspace;
+}
+export function parseWorkspace(text) {
+  const workspace=readWorkspace(text);
   return {workspace, compiled:validateWorkspace(workspace)};
 }
 
@@ -56,10 +83,19 @@ function freshId(scene, stem) {
 }
 
 export const selectedCords = (workspace, ids) => workspace.design.scene.cords.filter(c=>ids.includes(c.id));
-export function recolor(workspace, ids, color) {
+export const hasDerivedBundles = workspace => (workspace.design.bundles??[]).some(bundle=>bundle.count>1);
+export const derivedBundleNotice = "この旧形式の生成束は、観察・配色・比較・書き出しができます。生成された水引ごとの経路編集、部分抽出、制作条件の入力には独立した経路が必要です。";
+export function requireExplicitRoutes(workspace) {
+  if(hasDerivedBundles(workspace))failure(derivedBundleNotice);
+}
+export function recolor(workspace, ids, color, sources) {
   if (!/^#[0-9a-f]{6}$/i.test(color)) failure("色は6桁のRGBで指定してください。");
   let design = workspace.design;
-  for(const {id} of selectedCords(workspace,ids)) design = recolorDesign(design,id,id,color);
+  const roots=sources??(hasDerivedBundles(workspace)?compileDesign(design).sources:new Map(design.scene.cords.map(c=>[c.id,c.id])));
+  for(const id of ids){
+    const root=roots.get(id);
+    if(root)design=recolorDesign(design,id,root,color);
+  }
   return {...workspace,design};
 }
 
@@ -188,6 +224,7 @@ export function duplicatePart(workspace, instance, offset) {
     const binding=original.materialByCord?.find(m=>m.cord===cord.id);
     if(binding) next.workspace.design.materialByCord.push({...binding,cord:added[i].id});
     if(Object.hasOwn(workspace.allowance,cord.id)) next.workspace.allowance[added[i].id]=workspace.allowance[cord.id];
+    if(Object.hasOwn(workspace.stock,cord.id)) next.workspace.stock[added[i].id]=structuredClone(workspace.stock[cord.id]);
   }
   return next;
 }
@@ -280,7 +317,7 @@ export function joinOpenRoutes(workspace, firstId, secondId, reverseSecond=false
       (design.bundles??[]).some(b=>active.has(b.cord))||
       (design.passages??[]).some(p=>active.has(p.rim)||active.has(p.traveler))||
       (design.materialByCord??[]).some(m=>active.has(m.cord))||
-      [...active].some(id=>Object.hasOwn(next.allowance,id)))
+      [...active].some(id=>Object.hasOwn(next.allowance,id)||Object.hasOwn(next.stock,id)))
     failure("束・材料・工程・余長の記録を持つ水引は、この連結操作の対象外です。");
   if(first.radius!==second.radius)failure("径の異なる水引は、一本として連結できません。");
   if(first.route.at(-1).instance===second.route[reverseSecond?second.route.length-1:0].instance)

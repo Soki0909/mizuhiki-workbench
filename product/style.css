@@ -83,6 +83,7 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 .observe canvas {cursor:grab}
 .observe canvas:active {cursor:grabbing}
 #path-preview span {position:absolute;width:8px;height:8px;border:2px solid var(--color-focus);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#structure-marker {position:absolute;width:19px;height:19px;border:2px solid var(--color-focus);outline:2px solid #f8f8f4;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%}
 .view-foot,.status-bar {
   display:flex;align-items:start;justify-content:space-between;gap:var(--space-medium);
   min-height:38px;padding:8px 12px 8px 0;color:var(--color-muted-text);font-size:12px;

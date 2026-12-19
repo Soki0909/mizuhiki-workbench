@@ -1,19 +1,26 @@
-import {palette,serialize,parseWorkspace,validateWorkspace,recolor,changeMaterial,movePart,movable,
-  addPath,addTemplate,duplicatePart,curveScopes,sculpt,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes} from "./domain.mjs";
+import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,changeMaterial,movePart,movable,
+  addPath,addTemplate,duplicatePart,curveScopes,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
+  derivedBundleNotice,hasDerivedBundles} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
 import {createView,createCamera,turn,zoomBy,combinedBounds} from "./view.mjs";
+import {recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
+import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
+import {createModelWorker} from "./worker-client.mjs";
+import {assignStock,procurement,stockExample} from "./stock.mjs";
 
 const $=id=>document.getElementById(id);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
 const pressed=(node,active)=>node.setAttribute("aria-pressed",String(active));
 const camera=createCamera();
+const checkModel=createModelWorker();
 const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,busy:false,points:null,comparison:"pair"};
 let library, history, view, secondView, variants=[], secondary=null, bounds, pendingFrame=0;
 const selected=()=>[...state.selected];
 const current=()=>history.current.workspace;
 const model=()=>history.current.compiled.model;
+const derived=()=>hasDerivedBundles(current());
 const units=()=>current().design.scene.units==="mm"?"mm":"設計単位";
 const formatNumber=new Intl.NumberFormat("ja",{maximumFractionDigits:1});
 const fmt=n=>formatNumber.format(n);
@@ -52,7 +59,7 @@ function input(type,value="",options={}){
 function select(items,value){
   const s=el("select");
   for(const [id,label] of items){const option=el("option",label);option.value=id;s.append(option);}
-  if(value!=null) s.value=value;
+  if(value!=null&&items.some(([id])=>String(id)===String(value))) s.value=value;
   return s;
 }
 function section(parent,title){
@@ -83,23 +90,25 @@ function persist(){
 }
 function reconcile(){
   const {scene}=current().design;
-  const ids=new Set(scene.cords.map(c=>c.id));
+  const ids=new Set(model().strands.map(c=>c.id));
   state.selected=new Set(selected().filter(id=>ids.has(id)));
   if(!scene.instances.some(i=>i.id===state.part))state.part=scene.instances[0]?.id;
 }
 const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-async function commit(build,message){
+async function commit(build,message,{allowDerived=false}={}){
   if(state.busy||state.mode==="compare")return false;
+  if(!allowDerived&&derived()){say(derivedBundleNotice,true);return false;}
   state.busy=true;
   say("作品を検査しています…");
   renderChrome();
   await nextPaint();
   try{
-    const workspace=build();
+    const workspace=await build();
     const started=performance.now();
-    const compiled=validateWorkspace(workspace);
+    const compiled=await checkModel("inspect",workspace);
     performance.measure("mizuhiki:validate",{start:started,end:performance.now()});
     history.commit({workspace,compiled});
+    state.structurePoint=null;
     reconcile();
     const rendering=performance.now();
     refreshGeometry();
@@ -118,8 +127,9 @@ async function commit(build,message){
 function applyColor(ids,color){
   if(state.busy||state.mode==="compare"||!ids.length)return;
   try{
-    const workspace=recolor(current(),ids,color);
     const compiled=history.current.compiled;
+    const workspace=recolor(current(),ids,color,compiled.sources);
+    serialize(workspace);
     // Palette changes keep all geometry, anchors, and material measurements.
     const active=new Set(ids);
     history.commit({workspace,compiled:{...compiled,model:{...compiled.model,
@@ -133,6 +143,7 @@ function restore(direction){
   if(state.busy||state.mode==="compare")return;
   if(direction==="undo"&&!history.canUndo||direction==="redo"&&!history.canRedo)return;
   history[direction]();
+  state.structurePoint=null;
   reconcile();
   refreshGeometry();
   say(direction==="undo"?"変更を取り消しました。":"変更をやり直しました。");
@@ -144,7 +155,7 @@ function toggleId(id){
   renderPanel(true);drawSoon();
 }
 function renderCord(){
-  const cords=current().design.scene.cords;
+  const cords=model().strands;
   const selection=selected();
   panel.append(el("h2","水引を選ぶ"));
   const list=section(panel,"物理的に連続する水引");
@@ -174,6 +185,7 @@ function renderCord(){
   const custom=input("color",cords.find(c=>c.id===selection[0])?.color??palette[0][1]);
   custom.setAttribute("aria-label","任意の色");
   row(materialsPanel,custom,button("指定色を適用",()=>applyColor(selection,custom.value),{disabled:!selection.length}));
+  if(derived())return;
   const bend=section(panel,"局所の形");
   const candidates=curveScopes(current(),selection);
   const scopes=select(candidates.map(x=>[x.id,partName(x.id)]),[state.scope,"split"].find(id=>candidates.some(x=>x.id===id)));
@@ -188,7 +200,7 @@ function renderCord(){
   form.append(field("区間内の位置（%）",position),field("変位（"+units()+"）",magnitude));
   bend.append(form);
   row(bend,...[["上へ曲げる",[0,1,0]],["下へ曲げる",[0,-1,0]],["奥へ曲げる",[0,0,-1]]].map(([label,axis])=>
-    button(label,()=>commit(()=>sculpt(current(),selection,scopes.value,axis.map(x=>x*Number(magnitude.value)),
+    button(label,()=>commit(()=>checkModel("sculpt",current(),selection,scopes.value,axis.map(x=>x*Number(magnitude.value)),
       Number(position.value)/100),"選んだ水引の局所形状を変更しました。"),{disabled:!candidates.length})));
   if(!candidates.length) bend.append(el("p","同じ区間を通る水引を選ぶと曲げを指定できます。"));
   const membership=section(panel,"区間の束");
@@ -215,7 +227,9 @@ function renderCord(){
   }
 }
 async function newFromLibrary(key){
-  if(await commit(()=>structuredClone(library[key]),"新しい下書きを開きました。元に戻すと前の作品へ戻れます。")){
+  if(await commit(()=>({...structuredClone(library[key]),assets:structuredClone(current().assets)}),
+    "ライブラリを保持して、新しい下書きを開きました。元に戻すと前の作品へ戻れます。",{allowDerived:true})){
+    cancelPath();render();
     camera.angles=key==="local"?[12,38]:[0,14];
     camera.zoom=1;
     drawSoon();
@@ -225,12 +239,24 @@ function renderParts(){
   panel.append(el("h2","部品と構成"));
   const libraryPanel=section(panel,"結びと作例");
   row(libraryPanel,button("あわじ結びを開く",()=>newFromLibrary("awaji")),button("分離・再合流を開く",()=>newFromLibrary("local")));
+  row(libraryPanel,button("交差・通過の作例を開く",()=>newFromLibrary("structure")));
+  if(derived())return;
   row(libraryPanel,button("あわじ結びを追加",()=>commit(()=>{
     const distance=Math.min(170,Math.max(20,bounds.halfExtents[0]*.72));
     return addTemplate(current(),library.awaji.design,"あわじ結び",[bounds.origin[0]+distance,bounds.origin[1]-38,5]).workspace;
   },"既存の結びを独立した部品として追加しました。")));
   const a=el("a","あわじ結びの参照資料");a.href="https://mizuhiki.jp/mizuhikiasobi/";a.target="_blank";a.rel="noreferrer";
   libraryPanel.append(a);
+  const assets=section(panel,"マイライブラリ");
+  const made=current().assets;
+  if(made.length){
+    const saved=select(made.map(a=>[a.id,a.title]),state.asset);
+    saved.addEventListener("change",()=>{state.asset=saved.value;renderPanel();});
+    const asset=made.find(a=>a.id===saved.value);
+    assets.append(field("保存した部分資産",saved),el("p","由来："+asset.provenance.title+"／新しく露出する端 "+asset.provenance.introducedEnds+"箇所"));
+    row(assets,button("資産を作品に置く",()=>commit(()=>placeAsset(current(),saved.value,
+      [bounds.origin[0]+Math.max(15,bounds.halfExtents[0]*.85),bounds.origin[1]-16,bounds.origin[2]]),"資産を新しい独立経路として追加しました。")));
+  }else assets.append(el("p","使い回したい区間を、下の部品欄から登録できます。"));
   const f=section(panel,"自由経路");
   row(f,button("点から描く",startPath,{active:state.points!==null}),button("葉を追加",()=>commit(()=>{
     const [x,y,z]=bounds.origin;const pts=Array.from({length:24},(_,i)=>{
@@ -261,6 +287,33 @@ function renderParts(){
   const options=partChoices(), part=select(options,idPart());
   part.addEventListener("change",()=>{state.part=part.value;renderPanel(true);});
   b.append(field("編集する部品",part));
+  const extraction=section(panel,"部品の部分抽出");
+  const chosenName=input("text",partName(part.value)+"の区間",{maxLength:60});
+  extraction.append(field("資産名",chosenName));
+  const startAt=input("number",0,{min:0,max:100,step:.1}),endAt=input("number",100,{min:0,max:100,step:.1});
+  const range=el("div","","field-set");
+  range.append(field("経路内の開始（%）",startAt),field("経路内の終了（%）",endAt));
+  extraction.append(range,el("p","割合は区間の並びに沿った指定です。実寸の長さは制作欄で確認できます。"));
+  const cutInfo=el("div","","stack");
+  extraction.append(cutInfo);
+  function describeCut(){
+    cutInfo.replaceChildren();
+    try{
+      if(startAt.value===""||endAt.value==="")throw new Error("開始と終了の割合を入力してください。");
+      const from=Number(startAt.value)/100,to=Number(endAt.value)/100;
+      const preview=extractionPreview(current(),part.value,selected(),from,to);
+      cutInfo.append(el("p","対象 "+preview.sources.length+"経路片。端 "+preview.ends+"個（新しい境界 "+preview.introducedEnds+"個）。"));
+      const omitted=[["固定",preview.external.length],["交差",preview.omittedCrossings],["通過",preview.omittedPassages],
+        ["局所束",preview.omittedBundles],["曲げ条件",preview.omittedMaterials],["余長",preview.omittedAllowance],
+        ["販売単位",preview.omittedStock]].filter(([,count])=>count>0);
+      if(omitted.length)cutInfo.append(el("p","引き継がない記録："+omitted.map(([label,count])=>label+" "+count+"件").join("、")+"。"));
+      row(cutInfo,button("対象区間を資産に保存",()=>commit(()=>extractAsset(current(),part.value,selected(),chosenName.value,from,to),
+        "元作品を保持し、選んだ区間をライブラリへ保存しました。")));
+    }catch(error){cutInfo.append(el("p",error.message));}
+  }
+  startAt.addEventListener("input",describeCut);
+  endAt.addEventListener("input",describeCut);
+  describeCut();
   const on=movable(current(),part.value);
   const step=input("number",5,{min:.1,step:.1,max:100});
   b.append(field("移動量（"+units()+"）",step));
@@ -311,7 +364,8 @@ function renderInspection(){
   const report=history.current.compiled.report;
   const relations=section(panel,"構造情報");
   const local=report.localBundles??[];
-  relations.append(el("p","水引 "+model().strands.length+" 本 · 交差 "+model().crossings.length+" 箇所 · 固定 "+(model().attachments?.length??0)+" 件"));
+  relations.append(el("p","水引 "+model().strands.length+" 本 · 交差 "+model().crossings.length+
+    " 箇所 · 通過 "+report.passages.length+" 件 · 固定 "+(model().attachments?.length??0)+" 件"));
   if(local.length){
     const byInstance=new Map();
     for(const bundle of local){
@@ -322,10 +376,85 @@ function renderInspection(){
     for(const [id,counts] of byInstance)list.append(el("li",partName(id)+" · "+counts.join(" ＋ ")));
     relations.append(list);
   }
+  if(!derived())renderRelationControls();
+}
+function renderRelationControls(){
+  const cords=current().design.scene.cords;
+  const labels=cords.map((c,i)=>[c.id,"水引 "+(i+1)+" · "+partName(c.route[0].instance)]);
+  const choices=[["z","正面（＋Z）"],["-z","裏面（−Z）"],["x","側面（＋X）"],["-x","反対側面（−X）"],
+    ["y","上方（＋Y）"],["-y","下方（−Y）"]];
+  const crossings=section(panel,"交差を登録");
+  const prefer=selected();
+  const first=select(labels,prefer[0]),second=select(labels,prefer[1]??labels[1]?.[0]),axis=select(choices);
+  crossings.append(field("先に指定する水引",first),field("もう一方の水引",second),field("交差を見る方向",axis));
+  const results=el("div","","stack");
+  let generation=0;
+  const parameters=()=>[first.value,second.value,axis.value].join("/");
+  const search=button("交差候補を探す",async()=>{
+    search.disabled=true;
+    const version=++generation, query=parameters();
+    results.replaceChildren(el("p","経路に沿って交差候補を確認しています…"));
+    const original=current();
+    try{
+      const hits=await checkModel("crossings",original,first.value,second.value,axis.value);
+      if(current()!==original||!results.isConnected||version!==generation||query!==parameters())return;
+      results.replaceChildren();
+      if(!hits.length){results.append(el("p","この方向の探索では、上下を区別できる交差候補は見つかりませんでした。"));return;}
+      const selectHit=select(hits.map((h,i)=>[i,"候補 "+(i+1)+" · "+(h.firstOver?"先に指定した水引が上":"もう一方の水引が上")+" · 高さ差 "+fmt(h.depth)]));
+      results.append(field("登録する交差",selectHit));
+      const point=el("p");
+      results.append(point);
+      function preview(){
+        const hit=hits[Number(selectHit.value)];
+        state.structurePoint=hit.point;
+        point.textContent="位置 "+hit.point.map(fmt).join(" / ")+" "+units();
+        drawSoon();
+      }
+      selectHit.addEventListener("change",preview);
+      preview();
+      row(results,button("選んだ交差を登録",()=>{
+        if(current()!==original||version!==generation||query!==parameters())return;
+        return commit(()=>recordCrossing(current(),hits[Number(selectHit.value)]),"設計上の投影と上下関係を作品に記録しました。");
+      }));
+    }catch(error){if(version===generation)results.replaceChildren(el("p",error.message));}
+    finally{if(version===generation)search.disabled=false;}
+  });
+  for(const control of [first,second,axis])control.addEventListener("change",()=>{
+    generation++;
+    search.disabled=false;
+    results.replaceChildren();
+    state.structurePoint=null;
+    drawSoon();
+  });
+  row(crossings,search);crossings.append(results);
+  const passage=section(panel,"輪への通過");
+  const loop=select(labels.filter(([id])=>cords.find(c=>c.id===id).closed));
+  const traveler=select(labels.filter(([id])=>!cords.find(c=>c.id===id).closed));
+  const direction=select(choices);
+  passage.append(field("閉じた輪",loop),field("通す水引",traveler),field("通す方向",direction));
+  if(!loop.options.length)passage.append(el("p","閉じた輪が必要です。構成欄の葉は閉じた経路です。"));
+  row(passage,button("通過を指定して検査",()=>commit(()=>recordPassage(current(),loop.value,traveler.value,direction.value),
+    "通過の意図を登録しました。検査欄に現在の条件を表示します。"),{disabled:!loop.options.length||!traveler.options.length}));
+  const existing=[...(current().design.scene.crossings??[]).map(c=>[c.id,"crossings","交差 "+c.id]),
+    ...(history.current.compiled.report.passages??[]).map(c=>[c.id,"passages","通過 "+c.id+" · "+({pass:"条件内",issues:"要調整",indeterminate:"未確認"}[c.status]??c.status)])];
+  for(const [id,kind,label] of existing){
+    const r=kind==="crossings"?crossings:passage;
+    const observed=kind==="crossings"?model().crossings.find(c=>c.id===id)?.over.point:
+      history.current.compiled.report.passages.find(p=>p.id===id)?.hits?.find(h=>h.state==="through")?.point;
+    const reverse=kind==="crossings"?button("上下を反転",()=>commit(()=>checkModel("flip",current(),id),
+      "局所の形を変更し、上下を反転しました。"),{name:label+" の上下を反転"}):
+      button("方向を反転",()=>commit(()=>reversePassage(current(),id),"指定方向を反転し、通過を再検査しました。"),{name:label+" の方向を反転"});
+    const locate=button("箇所を見る",()=>{
+      state.structurePoint=observed;
+      drawSoon();
+      stage.scrollIntoView({block:"nearest"});
+    },{disabled:!observed,name:label+" の箇所を見る"});
+    row(r,el("span",label),locate,reverse,button("解除",()=>commit(()=>removeRelation(current(),kind,id),"関係の登録を解除しました。"),{name:label+" を解除"}));
+  }
 }
 function renderMaking(){
   panel.append(el("h2","制作参照"));
-  if(units()!=="mm"){
+  if(units()!=="mm"&&!derived()){
     const scale=section(panel,"作品の尺度");
     const mm=input("number","",{min:.01,max:100,step:.01,placeholder:"未設定"});
     scale.append(field("設計単位1に相当するmm",mm),el("p","計測や設計意図をもとに換算値を入力します。物理検証の結果は変わりません。"));
@@ -340,20 +469,50 @@ function renderMaking(){
     const h=el("header");
     h.append(el("strong","水引 "+(i+1)),el("span",fmt(m.path)+" "+units(),"number"));
     li.append(h,el("p","端 "+m.ends+" · 切り出し "+(m.cut===null?"未計算":fmt(m.cut)+" "+units())));
-    const extra=input("number",m.extra??"",{min:0,step:.1,placeholder:"未入力"});
-    li.append(field("制作余長（"+units()+"）",extra));
-    row(li,button("余長を反映",()=>commit(()=>{
-      const w=structuredClone(current());
-      if(extra.value==="") delete w.allowance[m.id];
-      else w.allowance[m.id]=Number(extra.value);
-      return w;
-    },"余長を保存しました。"),{key:"allowance-"+m.id}));
+    if(!derived()){
+      const extra=input("number",m.extra??"",{min:0,step:.1,placeholder:"未入力"});
+      li.append(field("制作余長（"+units()+"）",extra));
+      row(li,button("余長を反映",()=>commit(()=>{
+        const w=structuredClone(current());
+        if(extra.value==="") delete w.allowance[m.id];
+        else w.allowance[m.id]=Number(extra.value);
+        return w;
+      },"余長を保存しました。"),{key:"allowance-"+m.id,name:"水引 "+(i+1)+" の余長を反映"}));
+    }
     ul.append(li);
   });
   list.append(ul);
   const order=section(panel,"購入量");
-  order.append(el("p","未確認。販売長、切り出し時の損失と、必要な試作本数を確認してください。"));
-  row(order,button("制作メモを書き出す",()=>exportMaking(rows)));
+  const estimate=procurement(current(),rows);
+  if(derived()){
+    order.append(el("p","この作品の購入量は未計算です。"));
+    row(order,button("制作メモを書き出す",()=>exportMaking(rows,estimate)));
+    return;
+  }
+  order.append(el("p",estimate.scaleMissing?"未計算。mm尺度・余長・材料の販売単位を入力してください。":
+    "入力値による試算です。実際の販売色、切りしろと余長は制作前に確認してください。"));
+  if(estimate.groups.length){
+    const list=el("ul","","readout");
+    for(const g of estimate.groups)list.append(el("li",g.profile.label+"／"+g.color+"　"+g.stockPieces+"本分・"+g.packs+"包装（"+g.cuts+"本切出し）"));
+    order.append(list);
+  }
+  if(estimate.missing>0)order.append(el("p","余長や販売情報が未入力の水引 "+estimate.missing+"本は試算外。"));
+  if(estimate.tooLong>0)order.append(el("p","販売長に納まらない水引 "+estimate.tooLong+"本は要調整。"));
+  const chosen=selected();
+  const profile=current().stock[chosen[0]];
+  const name=input("text",profile?.label??"",{maxLength:100,placeholder:"材料名"});
+  const lengths=el("div","","field-set");
+  const sale=input("number",profile?.length??"",{min:1,max:10000,step:.1});
+  const pack=input("number",profile?.pack??1,{min:1,max:10000,step:1});
+  const kerf=input("number",profile?.kerf??0,{min:0,step:.1});
+  lengths.append(field("販売長（mm）",sale),field("1包装の本数",pack),field("切りしろ（mm）",kerf));
+  order.append(el("p","選択中の水引 "+chosen.length+"本へ指定。別の水引は水引欄で選びます。"),field("購入する材料名",name),lengths);
+  row(order,button("販売単位を適用",()=>commit(()=>assignStock(current(),chosen,{label:name.value,length:Number(sale.value),
+    pack:Number(pack.value),kerf:Number(kerf.value)}),"販売条件を反映しました。"),{disabled:!chosen.length}),
+    button("90cm×50本の例を適用",()=>commit(()=>assignStock(current(),chosen,stockExample),"製品例の販売長と包装本数を割り当てました。"),{disabled:!chosen.length}),
+    button("割当を解除",()=>commit(()=>assignStock(current(),chosen,null),"販売条件の割当を解除しました。"),{disabled:!profile}));
+  const cite=el("a","販売例の出典");cite.href=stockExample.source;cite.target="_blank";cite.rel="noreferrer";order.append(cite);
+  row(order,button("制作メモを書き出す",()=>exportMaking(rows,estimate)));
 }
 
 function renderPanel(restoreFocus=false){
@@ -365,10 +524,11 @@ function renderPanel(restoreFocus=false){
     const saved=variants[state.variant];
     panel.append(el("h2","現在案と保存案"),el("p","作品の編集は「編集」で再開できます。比較中は視点と倍率を揃えて表示します。"));
     const summary=section(panel,"構成の差");
-    summary.append(el("p","水引　現在 "+current().design.scene.cords.length+" 本／保存 "+saved.design.scene.cords.length+" 本"),
+    summary.append(el("p","水引　現在 "+model().strands.length+" 本／保存 "+secondary.strands.length+" 本"),
       el("p","部品　現在 "+current().design.scene.instances.length+" 点／保存 "+saved.design.scene.instances.length+" 点"));
     return;
   }
+  if(derived())panel.append(el("p",derivedBundleNotice));
   ({cord:renderCord,parts:renderParts,check:renderInspection,make:renderMaking})[state.panel]();
   if(key) [...panel.querySelectorAll("button")].find(b=>!b.disabled&&keyFor(b)===key)?.focus({preventScroll:true});
 }
@@ -378,6 +538,12 @@ function drawSoon(){
     pendingFrame=0;
     const editing=state.mode==="edit"&&state.panel!=="make";
     view.draw(camera,{selected:selected(),observe:!editing});
+    const marker=$("structure-marker");
+    marker.hidden=!state.structurePoint||state.panel!=="check"||state.mode==="compare";
+    if(!marker.hidden){
+      const [x,y]=view.screen(state.structurePoint);
+      marker.style.left=x+"px";marker.style.top=y+"px";
+    }
     if(secondary)secondView.draw(camera,{observe:true});
     $("view-angle").textContent=Math.round((camera.angles[0]+360)%360)+"° / "+Math.round(camera.angles[1])+"°";
     $("zoom").textContent=Math.round(camera.zoom*100)+"%";
@@ -434,10 +600,12 @@ function download(filename,data,type="application/json"){
   const url=URL.createObjectURL(new Blob([data],{type}));
   const a=el("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function exportMaking(rows){
+function exportMaking(rows,estimate){
+  const purchase=estimate.groups.map(g=>g.profile.label+"／"+g.color+" "+g.stockPieces+"本・"+g.packs+"包装（試算）");
   const text=[current().title,"単位 "+units(),"水引, 経路長, 入力した余長, 切り出し長, 端の数",
     ...rows.map((m,i)=>[i+1,fmt(m.path),m.extra??"未入力",m.cut===null?"未計算":fmt(m.cut),m.ends].join(" / ")),
-    "購入量と固定の強度は未確認。"].join("\n");
+    "購入量",...purchase,estimate.scaleMissing?"尺度が未設定。":"未入力 "+estimate.missing+"本、販売長に納まらない "+estimate.tooLong+"本。",
+    "購入量は入力値で試算。固定強度は未確認。"].join("\n");
   download("mizuhiki-making.txt",text,"text/plain;charset=utf-8");
 }
 function startPath(){
@@ -506,6 +674,7 @@ async function start(){
   for(const panelButton of $("tabs").querySelectorAll("button"))panelButton.onclick=()=>{
     if(state.busy)return;
     state.panel=panelButton.dataset.panel;
+    if(state.panel!=="check")state.structurePoint=null;
     if(state.panel==="make")setMode("orbit");
     if(state.panel!=="parts")cancelPath();
     render();
@@ -521,17 +690,17 @@ async function start(){
   $("import-file").onchange=async()=>{
     const [file]=$("import-file").files;$("import-file").value="";
     if(!file)return;
-    if(file.size>3_000_000){say("ファイルは3 MB以下にしてください。",true);return;}
+    if(file.size>maxImportBytes){say("読み込めるファイルは12 MBまでです。",true);return;}
     try{
       const text=await file.text();
       if(state.mode==="compare")setMode("edit");
-      await commit(()=>parseWorkspace(text).workspace,"作品を読み込みました。");
+      if(await commit(()=>readWorkspace(text),"作品を読み込みました。",{allowDerived:true})){cancelPath();render();}
     }catch{say("作品ファイルを読み取れません。",true);}
   };
   $("export").onclick=()=>download("mizuhiki-workspace.json",serialize(current()));
   $("rename").onclick=()=>{$("name-input").value=current().title;$("name-dialog").returnValue="";$("name-dialog").showModal();};
   $("name-dialog").onclose=()=>{
-    if($("name-dialog").returnValue==="apply")commit(()=>({...current(),title:$("name-input").value.trim()}),"作品名を変更しました。");
+    if($("name-dialog").returnValue==="apply")commit(()=>({...current(),title:$("name-input").value.trim()}),"作品名を変更しました。",{allowDerived:true});
   };
   $("save-variant").onclick=()=>{
     if(state.busy)return;
@@ -558,7 +727,8 @@ async function start(){
   for(const canvas of [stage,secondStage]) canvas.addEventListener("webglcontextlost",e=>{
     e.preventDefault();say("3D描画が停止しました。作品を書き出してからページを開き直してください。",true);
   });
-  if($("status").textContent==="作品を開いています。")say(restored?"下書きを復元しました。":"あわじ結びを開きました。");
+  if($("status").textContent==="作品を開いています。")say(restored?.recovered?"破損前の下書きを復元しました。バージョンを確認してください。":
+    restored?"下書きを復元しました。":"あわじ結びを開きました。");
   render();
   document.documentElement.dataset.ready="true";
 }

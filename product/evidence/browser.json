@@ -7,18 +7,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3029,
+      "taskWallMs": 3164,
       "validationMs": [
-        78,
-        88,
-        7,
-        6
+        152,
+        49,
+        9,
+        7
       ],
       "geometryUploadMs": [
-        39,
-        33,
+        40,
+        23,
         2,
-        3
+        2
       ],
       "paneScrollWidth": 1440
     },
@@ -27,18 +27,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 23,
-      "taskWallMs": 5298,
+      "taskWallMs": 5470,
       "validationMs": [
-        68,
-        76,
-        5,
-        6
+        154,
+        60,
+        9,
+        7
       ],
       "geometryUploadMs": [
-        25,
-        31,
-        2,
-        2
+        42,
+        39,
+        3,
+        3
       ],
       "paneScrollWidth": 390
     },
@@ -47,18 +47,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 23,
-      "taskWallMs": 5205,
+      "taskWallMs": 5265,
       "validationMs": [
-        91,
-        89,
-        6,
-        6
+        155,
+        51,
+        9,
+        7
       ],
       "geometryUploadMs": [
-        45,
-        32,
+        38,
+        22,
         2,
-        2
+        3
       ],
       "paneScrollWidth": 320
     }
@@ -94,12 +94,24 @@
     "keyboardFocus": true,
     "quotaError": true,
     "coordinateEntryAlternative": true,
+    "desktopStructureAssetAndStock": true,
+    "legacyDerivedBundle": true,
+    "mobileStructureAssetAndStock": true,
     "touchMinCssPx": 44,
     "selectedMobileColors": [
       "rgb(37, 41, 37)",
       "rgb(233, 237, 229)"
     ],
     "mobilePinchScale": 2
+  },
+  "performanceSpike": {
+    "cords": 12,
+    "parts": 4,
+    "syncMs": 506,
+    "workerRoundTripMs": 706,
+    "mainThreadFrames": 43,
+    "sameStatus": true,
+    "sameGeometry": true
   },
   "runtimeErrors": 0,
   "scope": "Chrome/SwiftShader, same task, virtual viewports, synthetic input"

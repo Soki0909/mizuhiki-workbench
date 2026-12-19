@@ -1,15 +1,36 @@
-import {parseWorkspace} from "./domain.mjs";
+import {parseWorkspace,serialize,utf8Length} from "./domain.mjs";
 export const storageKey = "mizuhiki-product-v1";
-export function loadDraft(storage) {
-  const raw = storage.getItem(storageKey);
-  if (raw === null) return null;
+export const backupKey = storageKey+"-backup";
+const knownGood = new WeakMap();
+function decode(raw) {
   const data = JSON.parse(raw);
-  if (data?.version!==1||typeof data.draft!=="string"||!Array.isArray(data.variants)||data.variants.length>4)
+  if (![1,2].includes(data?.version)||typeof data.draft!=="string"||!Array.isArray(data.variants)||data.variants.length>4)
     throw new Error("保存した下書きの形式を読み込めません。");
   return {draft:parseWorkspace(data.draft),variants:data.variants.map(text=>parseWorkspace(text).workspace)};
 }
+export function loadDraft(storage) {
+  const raw=storage.getItem(storageKey);
+  if(raw===null&&!storage.getItem(backupKey))return null;
+  try{
+    const current=decode(raw);
+    knownGood.set(storage,raw);
+    return current;
+  }catch(error){
+    const backup=storage.getItem(backupKey);
+    if(!backup)throw error;
+    return {...decode(backup),recovered:true};
+  }
+}
 export function saveDraft(storage, workspace, variants) {
-  const value=JSON.stringify({version:1,draft:JSON.stringify(workspace),variants:variants.map(item=>JSON.stringify(item))});
-  if(value.length>4_500_000) throw new Error("保存できる容量を超えました。作品をファイルに書き出してください。");
+  const value=JSON.stringify({version:2,draft:serialize(workspace),variants:variants.map(serialize)});
+  if(utf8Length(value)>4_500_000) throw new Error("保存できる容量を超えました。作品をファイルに書き出してください。");
+  const previous=storage.getItem?.(storageKey);
+  const alreadyChecked=knownGood.get(storage)===previous;
   storage.setItem(storageKey,value);
+  knownGood.set(storage,value);
+  if(!previous||previous===value||utf8Length(previous)>600_000)return;
+  try{
+    if(!alreadyChecked)decode(previous);
+    storage.setItem(backupKey,previous);
+  }catch{/* Preserve an existing backup when the previous primary is invalid or backup storage is full. */}
 }

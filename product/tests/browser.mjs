@@ -59,6 +59,7 @@ try{
   await call("Page.enable");await call("Runtime.enable");
   const rows=[];
   const accessibility={};
+  let performanceSpike=null;
   let touch=false, count=0;
   async function input(x,y,dx=0,dy=0){
     count++;
@@ -78,7 +79,7 @@ try{
   }
   async function click(label){
     const q=JSON.stringify(label);
-    const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>el.id===q||el.textContent===q);if(!n||n.disabled||!n.getClientRects().length)throw Error('Unavailable: '+q);n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
+    const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>el.id===q||el.textContent===q||el.getAttribute('aria-label')===q);if(!n||n.disabled||!n.getClientRects().length)throw Error('Unavailable: '+q);n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
     await delay(55);await input(...coord);
   }
   const saved=()=>value("JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-product-v1')).draft)");
@@ -208,6 +209,101 @@ try{
       assert.equal((await saved()).design.scene.cords.length,bent.design.scene.cords.length+1);
       accessibility.coordinateEntryAlternative=true;
     }
+    if(width!==320){
+      await click("構成");
+      await click("交差・通過の作例を開く");
+      await until("document.querySelector('h1').textContent==='交差と通過'");
+      await click("検査");
+      await value("(()=>{const find=text=>[...document.querySelectorAll('label')].find(l=>l.textContent.startsWith(text)).querySelector('select');find('先に指定する水引').selectedIndex=2;find('もう一方の水引').selectedIndex=3})()");
+      await click("交差候補を探す");
+      await until("document.querySelector('#panel').textContent.includes('選んだ交差を登録')");
+      await value("(()=>{const s=[...document.querySelectorAll('label')].find(l=>l.textContent.startsWith('交差を見る方向')).querySelector('select');s.selectedIndex=1;s.dispatchEvent(new Event('change'))})()");
+      assert.equal(await value("document.querySelector('#panel').textContent.includes('選んだ交差を登録')"),false);
+      await value("(()=>{const s=[...document.querySelectorAll('label')].find(l=>l.textContent.startsWith('交差を見る方向')).querySelector('select');s.selectedIndex=0;s.dispatchEvent(new Event('change'))})()");
+      await click("交差候補を探す");
+      await until("document.querySelector('#panel').textContent.includes('選んだ交差を登録')");
+      await click("選んだ交差を登録");
+      await until("document.querySelector('#status').textContent.includes('上下関係')");
+      assert.equal((await saved()).design.scene.crossings.length,1);
+      await click("通過を指定して検査");
+      await until("document.querySelector('#status').textContent.includes('通過の意図')");
+      assert.equal((await saved()).design.passages.length,1);
+      assert.equal(await value("document.querySelector('#panel').textContent.includes('thread-1 · 条件内')"),true);
+      await screenshot(touch?"mobile-structure":"desktop-structure",width,height);
+      await click("方向を反転");
+      await until("document.querySelector('#panel').textContent.includes('thread-1 · 要調整')");
+      await click("方向を反転");
+      await until("document.querySelector('#panel').textContent.includes('thread-1 · 条件内')");
+      await click("水引");
+      if(await value("!document.querySelector('[data-key=none]').disabled"))await click("選択解除");
+      await click("水引 4");
+      await click("制作");
+      await value("[...document.querySelectorAll('#panel label')].filter(l=>l.textContent.startsWith('制作余長'))[3].querySelector('input').value='4'");
+      await click("水引 4 の余長を反映");
+      await until("document.querySelector('#status').textContent.includes('余長を保存')");
+      await click("90cm×50本の例を適用");
+      await until("document.querySelector('#status').textContent.includes('包装本数を割り当てました')");
+      await until("document.querySelector('#panel').textContent.includes('1包装')");
+      assert.equal((await saved()).stock["cord-2"].length,900);
+      await click("構成");
+      await click("edit");
+      await click("分離・再合流を開く");
+      await until("document.querySelector('h1').textContent==='分離と再合流'");
+      await click("対象区間を資産に保存");
+      await until("document.querySelector('#status').textContent.includes('ライブラリへ保存')");
+      const assets=await saved();
+      assert.equal(assets.assets.length,1);
+      assert.equal(assets.assets[0].provenance.introducedEnds,6);
+      await click("資産を作品に置く");
+      await until("document.querySelector('#status').textContent.includes('独立経路として追加')");
+      assert.equal((await saved()).design.scene.cords.length,12);
+      accessibility[touch?"mobileStructureAssetAndStock":"desktopStructureAssetAndStock"]=true;
+    }
+    if(width===1440){
+      performanceSpike=await value(`(async()=>{
+        const domain=await import("./src/domain.mjs");
+        const {createModelWorker}=await import("./src/worker-client.mjs");
+        const samples=await fetch("./library.json").then(r=>r.json());
+        let large=samples.awaji;
+        const spans=samples.awaji.design.scene.parts[0].paths.reduce((total,path)=>total+path.segments.length,0);
+        const repeats=Math.min(5,Math.floor(7600/spans)-1);
+        for(let i=0;i<repeats;i++)large=domain.addTemplate(large,samples.awaji.design,"反復 "+i,[250*(i+1),0,0]).workspace;
+        const syncStart=performance.now();
+        const baseline=domain.validateWorkspace(large), syncMs=performance.now()-syncStart;
+        const worker=createModelWorker(), workerStart=performance.now();
+        let mainThreadFrames=0, running=true;
+        function frame(){if(running){mainThreadFrames++;requestAnimationFrame(frame);}}
+        requestAnimationFrame(frame);
+        const result=await worker("inspect",large);
+        running=false;
+        return {cords:result.model.strands.length,parts:large.design.scene.instances.length,syncMs:Math.round(syncMs),
+          workerRoundTripMs:Math.round(performance.now()-workerStart),mainThreadFrames,
+          sameStatus:result.report.geometryStatus===baseline.report.geometryStatus,
+          sameGeometry:JSON.stringify(result.model)===JSON.stringify(baseline.model)};
+      })()`);
+      assert.ok(performanceSpike.mainThreadFrames>0);
+      assert.equal(performanceSpike.sameStatus,true);
+      assert.equal(performanceSpike.sameGeometry,true);
+      const research=JSON.parse(await readFile(new URL("../../experiments/scene/spatial-design.json",import.meta.url),"utf8"));
+      const legacyWork={format:"mizuhiki-workspace",version:1,title:"旧形式の生成束",design:research,names:{},groups:{},allowance:{}};
+      const item=join(profile,"legacy-bundle.json");await writeFile(item,JSON.stringify(legacyWork));
+      const {root}=await call("DOM.getDocument");
+      const {nodeId}=await call("DOM.querySelector",{nodeId:root.nodeId,selector:"#import-file"});
+      await call("DOM.setFileInputFiles",{nodeId,files:[item]});
+      await until("document.querySelector('h1').textContent==='旧形式の生成束'");
+      await click("水引");
+      const labels=await value("[...document.querySelectorAll('#panel .cord-list button')].map(b=>b.dataset.key)");
+      assert.ok(labels.includes("cord-ribbon.2"));
+      await click("水引 "+(labels.indexOf("cord-ribbon.2")+1));
+      await click("錆朱");
+      assert.equal((await saved()).design.bundles.find(b=>b.cord==="ribbon").colors[1],"#a1463b");
+      await click("構成");
+      assert.equal(await value("document.querySelector('#panel').textContent.includes('部分抽出')"),true);
+      assert.equal(await value("document.querySelector('#panel').textContent.includes('対象区間を資産に保存')"),false);
+      await click("save-variant");await click("compare");
+      assert.equal(await value("document.querySelector('#panel h2').textContent"),"現在案と保存案");
+      accessibility.legacyDerivedBundle=true;
+    }
     if(width===390){
       const sizes=await value("[...document.querySelectorAll('.camera-tools button, #tabs button, .cord-list button')].filter(n=>n.getClientRects().length).map(n=>[n.getBoundingClientRect().width,n.getBoundingClientRect().height])");
       assert(sizes.every(([w,h])=>w>=44&&h>=44));
@@ -224,7 +320,7 @@ try{
     }
   }
   assert.deepEqual(errors,[]);
-  const result={browser:version,node:process.version,scenarios:rows,contrast,accessibility,runtimeErrors:errors.length,
+  const result={browser:version,node:process.version,scenarios:rows,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,
     scope:"Chrome/SwiftShader, same task, virtual viewports, synthetic input"};
   await writeFile(new URL("browser.json",out),JSON.stringify(result,null,2)+"\n");
   console.log(JSON.stringify(result,null,2));

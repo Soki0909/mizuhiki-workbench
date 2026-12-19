@@ -1,6 +1,6 @@
 import {cp,mkdir,readFile,readdir,writeFile} from "node:fs/promises";
 import {buildBundle} from "../experiments/tokyo/bundle.mjs";
-import {makeWorkspace,validateWorkspace,palette} from "./src/domain.mjs";
+import {makeWorkspace,validateWorkspace,palette,addPath} from "./src/domain.mjs";
 const root=new URL("./",import.meta.url), out=new URL("dist/",root);
 const read=(path)=>readFile(new URL(path,root),"utf8").then(JSON.parse);
 export async function build(){
@@ -11,8 +11,15 @@ export async function build(){
   awaji.names.main="あわじ結び";
   const local=makeWorkspace(await read("../experiments/scene/local-bundles-design.json"),"分離と再合流");
   local.names={entry:"合流前",split:"分岐の区間",return:"再合流",exchange:"並び替えの区間",exit:"終端側"};
+  const ringInput=await read("../tests/fixtures/guarded-aperture.json");
+  delete ringInput.passages;
+  const ring=makeWorkspace(ringInput,"交差と通過");
+  ring.names={ring:"閉じた輪",route:"通す経路"};
+  const first=addPath(ring,[[29,-9,5],[62,9,5]],"上を通る経路",palette[0][1]);
+  const structure=addPath(first.workspace,[[29,9,1],[62,-9,1]],"下を通る経路",palette[3][1]).workspace;
   validateWorkspace(awaji);
   validateWorkspace(local);
+  validateWorkspace(structure);
   const app=new URL("product/",out);
   await mkdir(app,{recursive:true});
   await cp(new URL("src/",root),new URL("src/",app),{recursive:true});
@@ -26,9 +33,9 @@ export async function build(){
     await mkdir(target,{recursive:true});
     for(const f of files) await cp(new URL("../experiments/"+group+"/"+f,root),new URL(f,target));
   }
-  await writeFile(new URL("library.json",app),JSON.stringify({awaji,local}));
+  await writeFile(new URL("library.json",app),JSON.stringify({awaji,local,structure}));
   const entries=await readdir(out,{recursive:true,withFileTypes:true});
-  const stats={templates:2,modules:entries.filter(e=>e.isFile()&&e.name.endsWith(".mjs")).length};
+  const stats={templates:3,modules:entries.filter(e=>e.isFile()&&e.name.endsWith(".mjs")).length};
   console.log(JSON.stringify(stats));
   return out;
 }

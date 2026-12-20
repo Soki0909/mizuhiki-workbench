@@ -543,7 +543,7 @@ try{
       assert.equal((await saved()).title,"交差と通過");
       await call("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
       await click("export");
-      const exported=join(profile,"mizuhiki-workspace.json");
+      const exported=join(profile,"交差と通過.json");
       for(let i=0;i<60&&!existsSync(exported);i++)await delay(50);
       assert.deepEqual(JSON.parse(await readFile(exported,"utf8")),await saved());
       await call("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
@@ -871,7 +871,9 @@ try{
     const transferDir=join(profile,"mobile-transfer");
     await mkdir(transferDir);
     await call("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:transferDir});
-    const exported=join(transferDir,"mizuhiki-workspace.json"), invalid=join(transferDir,"invalid.json");
+    const exported=join(transferDir,"梅結び 赤.json"), invalid=join(transferDir,"invalid.json");
+    await click("rename");await value("document.getElementById('name-input').value='梅結び / 赤'");await click("適用");
+    await until("document.querySelector('h1').textContent==='梅結び / 赤'");
     const exportedWork=await saved();
     await click("export");
     for(let i=0;i<60&&!existsSync(exported);i++)await delay(50);
@@ -881,6 +883,15 @@ try{
     await click("rename");await value("document.getElementById('name-input').value='作業中の作品'");await click("適用");
     await until("document.querySelector('h1').textContent==='作業中の作品'");
     const userWork=await saved();
+    await click("export");
+    const secondExport=join(transferDir,"作業中の作品.json");
+    for(let i=0;i<60&&!existsSync(secondExport);i++)await delay(50);
+    assert.deepEqual(JSON.parse(await readFile(secondExport,"utf8")),userWork);
+    await click("制作");await click("制作メモを書き出す");
+    const makingMemo=join(transferDir,"作業中の作品-制作メモ.txt");
+    for(let i=0;i<60&&!existsSync(makingMemo);i++)await delay(50);
+    assert.ok((await readFile(makingMemo,"utf8")).startsWith(userWork.title+"\n"));
+    accessibility.mobileExportsUseWorkspaceTitle=true;
     await click("compare");await click("compare-saved");
     await call("Page.setInterceptFileChooserDialog",{enabled:true});
     await call("DOM.enable");const {root}=await call("DOM.getDocument");

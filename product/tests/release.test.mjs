@@ -9,12 +9,22 @@ import {inspection} from "../src/inspection.mjs";
 import {assignStock,procurement,stockExample} from "../src/stock.mjs";
 import {valueAt} from "../../experiments/scene/format.mjs";
 import {buildBundle} from "../../experiments/tokyo/bundle.mjs";
+import {exportFilename} from "../src/export-name.mjs";
 
 const read=path=>readFile(new URL("../../"+path,import.meta.url),"utf8").then(JSON.parse);
 const split=await read("experiments/scene/local-bundles-design.json");
 const loop=await read("tests/fixtures/guarded-aperture.json");
 const rings=()=>makeWorkspace({...structuredClone(loop),passages:[]},"輪の試験");
 const journey=()=>makeWorkspace(split,"元の作品");
+test("書き出しファイル名は作品を識別でき、端末で使える文字と長さに収める",()=>{
+  assert.equal(exportFilename("梅結び / 赤", ".json"),"梅結び 赤.json");
+  assert.equal(exportFilename("か\u3099く\u202e...", "-制作メモ.txt"),"がく-制作メモ.txt");
+  assert.equal(exportFilename(" LPT¹.tmp ", ".json"),"水引工房-LPT¹.tmp.json");
+  assert.equal(exportFilename(".. / ?", ".json"),"水引工房.json");
+  const long=exportFilename("🪢".repeat(70),"-制作メモ.txt");
+  assert.equal(long,"🪢".repeat(55)+"-制作メモ.txt");
+  assert.ok(utf8Length(long)<255);
+});
 test("実際の交点を検出し、方向と上下を保ったまま登録と解除ができる",()=>{
   const a=addPath(rings(),[[25,-7,5],[45,7,5]],"上");
   const b=addPath(a.workspace,[[25,7,2],[45,-7,2]],"下");

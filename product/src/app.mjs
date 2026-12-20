@@ -13,6 +13,7 @@ import {setupPwa} from "./pwa.mjs";
 import {captureSurface,dragTransform} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
 import {readViewport,rememberViewport} from "./viewport-storage.mjs";
+import {exportFilename} from "./export-name.mjs";
 
 const $=id=>document.getElementById(id);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
@@ -852,7 +853,7 @@ function exportMaking(rows,estimate){
     ...rows.map((m,i)=>[i+1,fmt(m.path),m.extra??"未入力",m.cut===null?"未計算":fmt(m.cut),m.ends].join(" / ")),
     "購入量",...purchase,estimate.scaleMissing?"尺度が未設定。":"未入力 "+estimate.missing+"本、販売長に納まらない "+estimate.tooLong+"本。",
     "購入量は入力値で試算。固定強度は未確認。"].join("\n");
-  download("mizuhiki-making.txt",text,"text/plain;charset=utf-8");
+  download(exportFilename(current().title,"-制作メモ.txt"),text,"text/plain;charset=utf-8");
 }
 function startPath(){
   if(state.mode!=="edit")setMode("edit");
@@ -1062,7 +1063,7 @@ async function start(){
       return readWorkspace(text);
     },"作品を読み込みました。",{openingFile:true});
   };
-  $("export").onclick=()=>download("mizuhiki-workspace.json",serialize(current()));
+  $("export").onclick=()=>download(exportFilename(current().title,".json"),serialize(current()));
   $("rename").onclick=()=>{$("name-input").value=current().title;$("name-dialog").returnValue="";$("name-dialog").showModal();};
   $("name-dialog").onclose=()=>{
     if($("name-dialog").returnValue==="apply")commit(()=>({...current(),title:$("name-input").value.trim()}),"作品名を変更しました。",{allowDerived:true});

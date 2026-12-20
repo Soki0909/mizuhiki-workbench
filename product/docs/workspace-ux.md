@@ -24,6 +24,8 @@
 
 ファイルを開くときは、読み取りと検査が完了してから作品を切り替える。読み込めなかった場合は作品・比較表示・履歴を保つ。正常に開いた作品は編集画面に戻り、直前の作品はUndoで戻せる。自由経路の描画中は先に追加または中止できるよう、ファイル選択画面を開かず案内する。
 
+書き出しでは `作品名.json`、制作メモでは `作品名-制作メモ.txt` を提案する。ファイル名として使えない記号は空白に置き換え、名前が長い場合は短くする。作品内のタイトルには入力した名前を保存する。 [Windowsのファイル名規則](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file) [ブラウザのダウンロード名](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#download)
+
 ## 参照と導入
 
 - Blender 5.3の操作原典。描画面の変形と独立した軸を採用し、操作部品と造形は独自に設計した。 https://docs.blender.org/manual/en/latest/editors/3dview/display/gizmo.html

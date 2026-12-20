@@ -57,6 +57,21 @@ export function combinedBounds(first,second) {
   return strands.length?modelBounds({strands}):{origin:[0,0,0],radius:70,halfExtents:[60,40,2]};
 }
 
+export function depthRangeFor(bounds,origin,eye,preview){
+  const relative=point=>dot(point.map((v,i)=>v-origin[i]),eye);
+  const extent=axes=>axes.reduce((sum,axis,i)=>sum+Math.abs(axis)*bounds.halfExtents[i],0);
+  let depth=Math.abs(relative(bounds.origin))+extent(eye);
+  if(preview){
+    // Bound both the original and transformed geometry when only some routes move.
+    const angle=preview.rotation*Math.PI/180, cos=Math.cos(angle), sin=Math.sin(angle);
+    const [x,y,z]=bounds.origin.map((v,i)=>v-preview.pivot[i]);
+    const center=[cos*x-sin*y,sin*x+cos*y,z].map((v,i)=>v+preview.pivot[i]+preview.offset[i]);
+    const localEye=[cos*eye[0]+sin*eye[1],-sin*eye[0]+cos*eye[1],eye[2]];
+    depth=Math.max(depth,Math.abs(relative(center))+extent(localEye));
+  }
+  return Math.max(depth*1.14,.001);
+}
+
 export function createView(canvas) {
   const gl=canvas.getContext("webgl",{alpha:true,antialias:true});
   if(!gl) throw new Error("この環境では3D表示に必要なWebGLを利用できません。");
@@ -76,13 +91,14 @@ export function createView(canvas) {
   const attrs=["position","normal"].map(name=>gl.getAttribLocation(program,name));
   attrs.forEach(index=>gl.enableVertexAttribArray(index));
   const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color","offset","pivot","rotation"].map(name=>[name,gl.getUniformLocation(program,name)]));
-  let frame, modelRef, angles, boundsRef;
+  let frame, modelRef, angles, boundsRef, geometryBounds;
   const buffers=new Map();
   function setGeometry(model,bounds){
     if(model===modelRef && bounds===boundsRef) return;
     boundsRef=bounds;
     if(model===modelRef)return;
     modelRef=model;
+    geometryBounds=combinedBounds(model);
     const ids=new Set(model.strands.map(s=>s.id));
     for(const [id,item] of buffers) if(!ids.has(id)){gl.deleteBuffer(item.buffer);buffers.delete(id);}
     for(const {id,points,radius,closed} of model.strands){
@@ -105,10 +121,11 @@ export function createView(canvas) {
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     angles=view.angles;
     frame=cameraFrame(view,boundsRef,width,height);
-    for(const [name,value] of Object.entries(camera(...angles))) gl.uniform3fv(u[name],value);
+    const axes=camera(...angles);
+    for(const [name,value] of Object.entries(axes)) gl.uniform3fv(u[name],value);
     gl.uniform3fv(u.origin,frame.origin);
     gl.uniform2f(u.halfSize,frame.halfWidth,frame.halfHeight);
-    gl.uniform1f(u.depthRange,frame.depthRange);
+    gl.uniform1f(u.depthRange,depthRangeFor(geometryBounds,frame.origin,axes.eye,preview));
     for(const cord of modelRef.strands){
       const {buffer,count}=buffers.get(cord.id);
       const dim=!observe&&selected.length&&!selected.includes(cord.id);

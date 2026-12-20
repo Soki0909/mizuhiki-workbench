@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {dragTransform,twoFingerMotion} from "../src/gestures.mjs";
 import {emptyWorkspace,addPath,parseWorkspace,serialize,validateWorkspace} from "../src/domain.mjs";
 import {pickStrand} from "../src/picking.mjs";
-import {cameraFrame,createCamera,moveViewport} from "../src/view.mjs";
+import {cameraFrame,createCamera,depthRangeFor,moveViewport} from "../src/view.mjs";
 import {projectPoint} from "../../experiments/awaji/renderer.mjs";
 
 test("ドラッグは描画面の座標差から移動量を求める",()=>{
@@ -32,6 +32,15 @@ test("拡縮の上限でもピンチの中心と表示した点を一致させ�
     assert.ok(display().every((x,i)=>Math.abs(x-to[i])<1e-9));
   }
   assert.equal(view.zoom,3.5);
+});
+
+test("表示中心から離れた部品と回転プレビューを奥行きで切らない",()=>{
+  const bounds={origin:[72,-32,0],halfExtents:[9,2,1]}, frameOrigin=[0,0,0];
+  assert.ok(depthRangeFor(bounds,frameOrigin,[1,0,0])>81);
+  const preview={offset:[0,0,40],rotation:90,pivot:[0,0,0]};
+  assert.ok(depthRangeFor(bounds,frameOrigin,[0,1,0],preview)>81);
+  assert.ok(depthRangeFor(bounds,frameOrigin,[0,0,1],preview)>41);
+  assert.ok(depthRangeFor(bounds,frameOrigin,[0,0,1])<5);
 });
 
 test("重なる水引は接点での実際の手前を選び、同じ場所なら明示した選択を優先する",()=>{

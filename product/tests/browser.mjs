@@ -180,6 +180,21 @@ try{
         assert.ok(Math.abs(await handleX()-firstX)<1);
         await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
         accessibility.twoFingerNavigationKeepsAnchor=true;
+        await click("構成");
+        for(const distance of [100,200,300]){
+          await value("[...document.querySelectorAll('#panel label')].find(l=>l.textContent.startsWith('移動量')).querySelector('input').value='100'");
+          await click("右へ");
+          await until("JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-product-v1')).draft).design.scene.instances[0].translation[0]==="+distance);
+        }
+        await click("close-inspector");
+        await click("side");
+        await until("document.getElementById('view-angle').textContent==='90° / 0°'");
+        const actualDepth=await value(`(()=>{const gl=document.querySelector("#canvas").getContext("webgl");
+          const program=gl.getParameter(gl.CURRENT_PROGRAM);
+          return gl.getUniform(program,gl.getUniformLocation(program,"depthRange"));})()`);
+        assert.ok(actualDepth>300,"初期表示中心から外れた作品にも奥行きが足りる");
+        await screenshot("mobile-moved-side",width,height);
+        accessibility.mobileMovedPartStaysVisibleFromSide=true;
       }
       await value("localStorage.clear()");
       await call("Page.reload");await delay(90);await until("document.documentElement.dataset.ready==='true'");

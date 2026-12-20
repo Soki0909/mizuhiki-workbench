@@ -27,6 +27,26 @@ test("自由端だけをつかめて、反転した連続経路の継ぎ目は�
     b:{instance:first.instance,path:"route",segment:"s0",t:1}}];
   assert.deepEqual(freeEnds(work,first.cord).map(tip=>tip.world),[]);
 });
+test("曲線の自由端を引くと接線を保ち、反転経路のプレビューが確定形に一致する",()=>{
+  const first=addPath(emptyWorkspace(),[[0,0,0],[10,0,0]]);
+  const second=addPath(first.workspace,[[24,0,0],[17,4,0],[10,0,0]]);
+  const work=second.workspace, scene=work.design.scene;
+  scene.cords[0].route.push({...scene.cords.pop().route[0],reverse:true});
+  const path=scene.parts[1].paths[0];
+  path.segments[0]={...path.segments[0],kind:"cubic",controls:[[23,2,0],[19,4,0]]};
+  const tip=freeEnds(work,first.cord)[1], offset=[3,5,0];
+  assert.deepEqual(tip.world,[24,0,0]);
+  const plan=planPull(work,first.cord,tip,20,16);
+  const after=applyPulls(work,[plan],offset);
+  const edited=after.design.scene.parts[1].paths[0];
+  assert.deepEqual(edited.start,[27,5,0]);
+  assert.deepEqual(edited.segments[0].controls,[[26,7,0],[19,4,0]]);
+  assert.deepEqual(edited.segments[1],path.segments[1]);
+  const before=validateWorkspace(work).model.strands[0];
+  const next=validateWorkspace(after).model.strands[0];
+  assert.deepEqual(next.points,pullPreview(plan,offset,before));
+  assert.deepEqual(next.points.slice(0,3),before.points.slice(0,3));
+});
 test("連続する区間を引いても固定の参照点と経路の両端を保つ",()=>{
   const {workspace,instance,cord}=addPath(emptyWorkspace(),Array.from({length:11},(_,i)=>[i*10,0,0]));
   const other=addPath(workspace,Array.from({length:11},(_,i)=>[i*10,6,0]));

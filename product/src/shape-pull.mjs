@@ -1,4 +1,4 @@
-import {rotate,transformPoint} from "../../experiments/scene/format.mjs";
+import {rotate,transformPoint,valueAt} from "../../experiments/scene/format.mjs";
 
 function lockedSpans(scene,part,instance,path){
   const crossingRefs=item=>[item.over,item.under];
@@ -16,7 +16,7 @@ export function freeEnds(workspace,cordId){
     const placement=scene.instances.find(item=>item.id===ref.instance);
     const part=scene.parts.find(item=>item.id===placement?.part);
     const path=part?.paths.find(item=>item.id===ref.path);
-    if(!path||path.segments.some(span=>span.kind!=="line")||
+    if(!path||
       scene.instances.some(item=>item!==placement&&item.part===part.id))return [];
     const last=Boolean(end)!==Boolean(ref.reverse), index=last?path.segments.length-1:0;
     const segment=path.segments[index];
@@ -25,6 +25,10 @@ export function freeEnds(workspace,cordId){
       position:(index+.5)/path.segments.length,parameter:last?1:0,
       world:transformPoint(last?segment.to:path.start,placement)}];
   });
+}
+
+function sampleCount(segments,subdivisions){
+  return segments.reduce((count,span)=>count+(span.kind==="line"?1:subdivisions),0);
 }
 
 // An authored polyline can be pulled across consecutive spans while its joins
@@ -37,12 +41,29 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
   const placement=scene.instances.find(item=>item.id===grab.instance);
   const part=scene.parts.find(item=>item.id===placement?.part);
   const path=part?.paths.find(item=>item.id===grab.path);
-  if(index<0||!path||(!grab.endpoint&&path.segments.length<3)||path.segments.some(span=>span.kind!=="line")||
+  if(index<0||!path||
       scene.instances.some(item=>item!==placement&&item.part===part.id))return null;
   if(grab.endpoint&&!freeEnds(workspace,cordId).some(end=>end.endpoint===grab.endpoint&&
     end.instance===grab.instance&&end.path===grab.path&&end.segment===grab.segment&&end.parameter===grab.parameter))return null;
   const at=path.segments.findIndex(span=>span.id===grab.segment);
   if(at<0||!(reach>0))return null;
+  const curved=path.segments.some(span=>span.kind!=="line");
+  if(!grab.endpoint&&(curved||path.segments.length<3))return null;
+  // Count the original samples before this placed path in the rendered cord.
+  let first=0;
+  for(const ref of cord.route.slice(0,index)){
+    const owner=scene.instances.find(item=>item.id===ref.instance);
+    const source=scene.parts.find(item=>item.id===owner.part).paths.find(item=>item.id===ref.path);
+    first+=sampleCount(source.segments,subdivisions);
+  }
+  const base={cord:cordId,part:part.id,path:path.id,placement,first,reverse:cord.route[index].reverse};
+  if(curved){
+    const span=path.segments[at];
+    const preceding=base.reverse?path.segments.slice(at+1):path.segments.slice(0,at);
+    return {...base,first:first+sampleCount(preceding,subdivisions),
+      terminal:{at,start:path.segments[at-1]?.to??path.start,span,end:grab.endpoint==="end",
+        steps:span.kind==="line"?1:subdivisions}};
+  }
   const points=[path.start,...path.segments.map(span=>span.to)];
   const distance=[0];
   for(let i=1;i<points.length;i++)distance.push(distance[i-1]+placement.scale*
@@ -64,15 +85,7 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
   });
   const influence=weights[at]*(1-grab.parameter)+weights[at+1]*grab.parameter;
   if(influence<.7)return null;
-  // Count the original samples before this placed path in the rendered cord.
-  let first=0;
-  for(const ref of cord.route.slice(0,index)){
-    const owner=scene.instances.find(item=>item.id===ref.instance);
-    const source=scene.parts.find(item=>item.id===owner.part).paths.find(item=>item.id===ref.path);
-    for(const span of source.segments)first+=span.kind==="line"?1:subdivisions;
-  }
-  return {cord:cordId,part:part.id,path:path.id,placement,points,first,reverse:cord.route[index].reverse,
-    weights:weights.map(value=>value/influence)};
+  return {...base,points,weights:weights.map(value=>value/influence)};
 }
 
 // Match only nearby portions of the same placement and similar route progress.
@@ -116,9 +129,32 @@ export function planPulls(workspace,ids,held,grab,reach,subdivisions){
   return plans;
 }
 
+function localOffset(placement,offset){
+  const [x,y,z,w]=placement.rotation;
+  return rotate(offset,[-x,-y,-z,w]).map(v=>v/placement.scale);
+}
+
+function moveTerminal({start,span,end},delta){
+  const move=point=>point.map((v,k)=>v+delta[k]);
+  const edited={...span,to:end?move(span.to):span.to};
+  if(span.kind==="cubic"){
+    // Move the adjacent control with the tip to keep its tangent.
+    edited.controls=end?[span.controls[0],move(span.controls[1])]:[move(span.controls[0]),span.controls[1]];
+  }
+  return {start:end?start:move(start),span:edited};
+}
+
 export function pullPreview(plan,offset,strand){
-  const touched=plan.points.map((point,i)=>transformPoint(point,plan.placement)
-    .map((v,k)=>v+offset[k]*plan.weights[i]));
+  let touched;
+  if(plan.terminal){
+    const {start,span}=moveTerminal(plan.terminal,localOffset(plan.placement,offset));
+    const {steps}=plan.terminal;
+    touched=[transformPoint(start,plan.placement)];
+    for(let step=1;step<=steps;step++)touched.push(transformPoint(valueAt(start,span,step/steps),plan.placement));
+  }else{
+    touched=plan.points.map((point,i)=>transformPoint(point,plan.placement)
+      .map((v,k)=>v+offset[k]*plan.weights[i]));
+  }
   if(plan.reverse)touched.reverse();
   return [...strand.points.slice(0,plan.first),...touched,...strand.points.slice(plan.first+touched.length)];
 }
@@ -128,11 +164,16 @@ export function applyPulls(workspace,plans,offset){
   for(const plan of plans){
     const part=next.design.scene.parts.find(item=>item.id===plan.part);
     const path=part.paths.find(item=>item.id===plan.path);
-    const q=plan.placement.rotation;
-    const delta=rotate(offset,[-q[0],-q[1],-q[2],q[3]]).map(v=>v/plan.placement.scale);
-    if(plan.weights[0])path.start=path.start.map((v,k)=>v+delta[k]*plan.weights[0]);
-    for(const [i,span] of path.segments.entries()){
-      if(plan.weights[i+1])span.to=span.to.map((v,k)=>v+delta[k]*plan.weights[i+1]);
+    const delta=localOffset(plan.placement,offset);
+    if(plan.terminal){
+      const {start,span}=moveTerminal(plan.terminal,delta);
+      if(!plan.terminal.end)path.start=start;
+      path.segments[plan.terminal.at]=structuredClone(span);
+    }else{
+      if(plan.weights[0])path.start=path.start.map((v,k)=>v+delta[k]*plan.weights[0]);
+      for(const [i,span] of path.segments.entries()){
+        if(plan.weights[i+1])span.to=span.to.map((v,k)=>v+delta[k]*plan.weights[i+1]);
+      }
     }
     part.provenance={kind:"authored",...(part.provenance?.source&&{source:part.provenance.source}),note:"連続区間の引き調整"};
   }

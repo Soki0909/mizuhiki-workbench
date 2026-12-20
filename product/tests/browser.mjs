@@ -1067,6 +1067,31 @@ try{
     assert.deepEqual(newPath.segments,oldPath.segments);
     await click("undo");assert.deepEqual(await saved(),endBefore);
     accessibility.mobilePullsAFreeCordEnd=true;
+    await click("tool-bend");
+    await until("!document.getElementById('free-end-grips').hasAttribute('hidden')");
+    const [mx,my]=await value(`(()=>{const grips=[...document.querySelectorAll('#free-end-grips circle')];
+      const [a,b]=grips.map(node=>node.getBoundingClientRect());
+      return [(a.x+a.width/2+b.x+b.width/2)/2,(a.y+a.height/2+b.y+b.height/2)/2];})()`);
+    await input(mx,my,0,-35);
+    await until("document.querySelector('#status').textContent==='曲げを反映しました。'");
+    const curvedBefore=await saved();
+    const curvedPath=curvedBefore.design.scene.parts[0].paths[0];
+    assert.equal(curvedPath.segments[0].kind,"cubic");
+    await until("!document.getElementById('free-end-grips').hasAttribute('hidden')");
+    const [cx,cy]=await value(`(()=>{const r=document.querySelector('#free-end-grips circle').getBoundingClientRect();
+      return [r.x+r.width/2,r.y+r.height/2];})()`);
+    await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:cx,y:cy}]});
+    await call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:cx-23,y:cy+18}]});
+    await until("!document.getElementById('pull-preview').hasAttribute('hidden')");
+    assert.deepEqual(await saved(),curvedBefore);
+    await screenshot("mobile-curved-end-pull",390,844);
+    await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await until("document.querySelector('#status').textContent==='形を調整しました。'");
+    const changedCurve=(await saved()).design.scene.parts[0].paths[0];
+    assert.notDeepEqual(changedCurve.start,curvedPath.start);
+    assert.deepEqual(changedCurve.segments.slice(1),curvedPath.segments.slice(1));
+    await click("undo");assert.deepEqual(await saved(),curvedBefore);
+    accessibility.mobilePullsABentCordEnd=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3506,
+      "taskWallMs": 3862,
       "validationMs": [
-        197,
-        70,
-        10,
-        8
+        252,
+        127,
+        15,
+        14
       ],
       "geometryUploadMs": [
-        47,
-        38,
-        4,
-        3
+        52,
+        40,
+        3,
+        4
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5637,
+      "taskWallMs": 6263,
       "validationMs": [
-        127,
-        53,
-        9,
-        10
+        263,
+        218,
+        11,
+        12
       ],
       "geometryUploadMs": [
-        24,
-        26,
-        2,
-        3
+        53,
+        34,
+        3,
+        4
       ],
       "paneScrollWidth": 390
     },
@@ -48,18 +48,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5517,
+      "taskWallMs": 5764,
       "validationMs": [
         144,
-        53,
-        8,
-        6
+        54,
+        10,
+        9
       ],
       "geometryUploadMs": [
-        29,
-        21,
-        1,
-        2
+        34,
+        22,
+        2,
+        3
       ],
       "paneScrollWidth": 320
     }
@@ -130,6 +130,7 @@
     "onlineRecoversEvictedCache": true,
     "rejectsMixedReleaseAssets": true,
     "staleEditorCannotOverwriteDraft": true,
+    "firstTouchMovesShape390": true,
     "mobileStructureAssetAndStock": true,
     "mobileDirectManipulation": true,
     "touchMinCssPx": 44,
@@ -139,15 +140,16 @@
     ],
     "mobilePinchScale": 2,
     "mobileStartsFromBlank": true,
+    "firstTouchMovesShape320": true,
     "landscapeAndReducedMotion": true,
     "additionalViewportSmoke": true
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 710,
-    "workerRoundTripMs": 611,
-    "mainThreadFrames": 37,
+    "syncMs": 801,
+    "workerRoundTripMs": 661,
+    "mainThreadFrames": 40,
     "sameStatus": true,
     "sameGeometry": true
   },

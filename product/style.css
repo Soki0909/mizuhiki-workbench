@@ -100,6 +100,15 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 .canvas-actions {display:flex;align-items:center;gap:3px;border-top:1px solid var(--color-rule);border-bottom:1px solid var(--color-rule);padding-inline:8px}
 .canvas-actions output {color:var(--color-muted-text);font-size:12px;margin-inline-end:auto}
 .canvas-actions button {min-width:44px;white-space:nowrap}
+[data-icon] svg {display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button[data-icon] {display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.filebar button[data-icon],.history button[data-icon],.project-name button[data-icon],#focus-view,#tool-clear,#close-inspector {min-width:44px;padding-inline:8px}
+.filebar .icon-label,.history .icon-label,.project-name .icon-label,#focus-view .icon-label,#tool-clear .icon-label,#close-inspector .icon-label {
+  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#move-handle {position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;
+  display:grid;place-items:center;background:var(--color-secondary);color:white;border:2px solid var(--color-surface);border-radius:50%;z-index:1}
+.surfaces:not(.comparing) #scene-caption {display:none}
 #quick-palette {position:fixed;inset:auto auto var(--palette-bottom) var(--palette-left);width:min(252px,calc(100vw - 16px));max-height:calc(100dvh - var(--palette-bottom) - 8px);margin:0;padding:8px;border:1px solid var(--color-rule);background:var(--color-surface);box-shadow:0 8px 20px #25292519}
 #quick-palette h2 {font-size:14px;margin:0 6px 4px}
 .palette-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -177,7 +186,7 @@ dialog .button-row {justify-content:end}
   #panel {overflow:auto;overscroll-behavior:contain;max-height:31dvh;padding:12px 12px;scrollbar-gutter:auto}
   #inspector[data-expanded=false] #panel {display:none}
   #inspector[data-expanded=true] #tabs:not([hidden]) {grid-template-columns:repeat(4,minmax(0,1fr)) minmax(49px,auto)}
-  #inspector[data-expanded=true] #close-inspector:not([hidden]) {display:block;border-left:1px solid var(--color-rule);color:var(--color-muted-text)}
+  #inspector[data-expanded=true] #close-inspector:not([hidden]) {display:inline-flex;border-left:1px solid var(--color-rule);color:var(--color-muted-text)}
   .status-bar,.status-bar[data-error=true] {position:static;padding:3px 9px;min-height:24px;gap:5px;border-top:0}
   #save-state {margin-inline-start:auto;font-size:11px}
 }
@@ -189,6 +198,7 @@ dialog .button-row {justify-content:end}
   .canvas-actions {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:3px;gap:0}
   .canvas-actions output {grid-column:1/-1;padding:3px 5px 0}
   .canvas-actions button {padding-inline:4px}
+  .canvas-actions button svg,#tabs button svg {width:17px;height:17px}
   .status-bar {flex-wrap:wrap}
 }
 @media(max-width:880px) and (orientation:landscape) and (max-height:550px){

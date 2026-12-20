@@ -43,7 +43,7 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
       return;
     }
     if(gesture)return;
-    gesture={id:event.pointerId,origin,last:origin,moved:false,context:start(origin),type:event.pointerType};
+    gesture={id:event.pointerId,origin,last:origin,moved:false,context:start(origin,event.pointerType),type:event.pointerType};
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove",event=>{

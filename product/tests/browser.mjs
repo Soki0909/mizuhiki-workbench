@@ -125,6 +125,37 @@ try{
     await until("document.documentElement.dataset.ready==='true'");
     await value("localStorage.clear()");
     await call("Page.reload");await delay(90);await until("document.documentElement.dataset.ready==='true'");
+    if(touch){
+      const target=await value(`(async()=>{
+        const {validateWorkspace}=await import("./src/domain.mjs");
+        const {modelBounds,viewFrame,projectPoint}=await import("../experiments/awaji/renderer.mjs");
+        const w=(await fetch("./library.json").then(r=>r.json())).awaji;
+        const {model}=validateWorkspace(w), r=document.querySelector("#canvas").getBoundingClientRect();
+        const frame=viewFrame(modelBounds(model),r.width,r.height,1,[0,14]);
+        const strand=model.strands[0];
+        const point=strand.points.reduce((left,next)=>next[0]<left[0]?next:left);
+        const [x,y]=projectPoint(point,[0,14],frame);
+        return {x:r.left+x*r.width,y:r.top+(1-y)*r.height,origin:w.design.scene.instances[0].translation};
+      })()`);
+      const angle=await value("document.getElementById('view-angle').textContent");
+      const handleX=()=>value("document.getElementById('move-handle').getBoundingClientRect().left");
+      await until("!document.getElementById('move-handle').hidden");
+      const firstX=await handleX();
+      await input(target.x,target.y,34,-15);
+      await until("document.querySelector('#status').textContent.includes('部品を移動しました')");
+      assert.notDeepEqual((await saved()).design.scene.instances[0].translation,target.origin);
+      assert.equal(await value("document.getElementById('view-angle').textContent"),angle);
+      await until("!document.getElementById('move-handle').hidden");
+      assert.ok(await handleX()>firstX+25,"作品に追従してカメラが中央へ戻らない");
+      if(width===390)await screenshot("mobile-direct-touch",width,height);
+      await click("undo");
+      assert.deepEqual((await saved()).design.scene.instances[0].translation,target.origin);
+      assert.ok(Math.abs(await handleX()-firstX)<1);
+      await value("localStorage.clear()");
+      await call("Page.reload");await delay(90);await until("document.documentElement.dataset.ready==='true'");
+      count=0;
+      accessibility["firstTouchMovesShape"+width]=true;
+    }
     const start=await value("performance.now()");
     assert.equal(await value("document.documentElement.scrollWidth <= innerWidth"),true);
     if(touch)await click("水引");

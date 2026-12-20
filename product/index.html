@@ -15,9 +15,9 @@
   <header class="masthead">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>水引工房</span></div>
     <div class="filebar" aria-label="作品ファイル">
-      <button id="open">開く</button>
+      <button id="open" data-icon="folder" title="開く">開く</button>
       <input id="import-file" type="file" accept="application/json,.json" hidden>
-      <button id="export">書き出す</button>
+      <button id="export" data-icon="download" title="書き出す">書き出す</button>
       <button id="app-install" hidden>アプリを追加</button>
       <button id="app-update" hidden>更新を適用</button>
     </div>
@@ -26,12 +26,12 @@
     <header class="project-band">
       <div class="project-name">
         <h1 id="title">水引工房</h1>
-        <button id="rename" class="quiet">名前を変更</button>
+        <button id="rename" class="quiet" data-icon="pencil" title="名前を変更">名前を変更</button>
       </div>
       <div class="history" aria-label="編集履歴">
-        <button id="undo">元に戻す</button>
-        <button id="redo">やり直す</button>
-        <button id="save-variant" class="primary">案を残す</button>
+        <button id="undo" data-icon="undo" title="元に戻す">元に戻す</button>
+        <button id="redo" data-icon="redo" title="やり直す">やり直す</button>
+        <button id="save-variant" class="primary" data-icon="bookmark" title="案を残す">案を残す</button>
       </div>
     </header>
     <div class="workbench">
@@ -55,9 +55,9 @@
             <button id="back">裏面</button>
             <button id="side">側面</button>
             <button id="zoom-out" aria-label="縮小">−</button>
-            <output id="zoom" aria-label="倍率">100%</output>
+            <button id="zoom" aria-label="倍率。押すと作品全体を表示" title="作品全体を表示">100%</button>
             <button id="zoom-in" aria-label="拡大">＋</button>
-            <button id="focus-view" aria-label="作業面を広げる" aria-pressed="false" title="作業面を広げる">拡幅</button>
+            <button id="focus-view" data-icon="expand" aria-label="作業面を広げる" aria-pressed="false" title="作業面を広げる">拡幅</button>
           </div>
         </div>
         <div class="surfaces" id="surfaces">
@@ -67,6 +67,7 @@
             <div id="path-preview" aria-hidden="true"></div>
             <span id="structure-marker" aria-hidden="true" hidden></span>
             <span id="transform-marker" aria-hidden="true" hidden></span>
+            <span id="move-handle" data-icon="move" aria-hidden="true" hidden></span>
             <div id="empty-stage" hidden>
               <button id="start-empty" class="primary">経路を描く</button>
               <button id="start-library">結び・部品を追加</button>
@@ -79,12 +80,12 @@
           </div>
         </div>
         <div id="canvas-actions" class="canvas-actions" aria-label="選択と変形">
-          <output id="selection-label">水引をタップして選ぶ</output>
-          <button id="tool-color">配色</button>
-          <button id="tool-move" aria-pressed="false">移動</button>
-          <button id="tool-rotate" aria-pressed="false">回転</button>
-          <button id="tool-bend" aria-pressed="false">曲げ</button>
-          <button id="tool-clear" aria-label="選択を解除">解除</button>
+          <output id="selection-label"></output>
+          <button id="tool-color" data-icon="color">配色</button>
+          <button id="tool-move" data-icon="move" aria-pressed="false">移動</button>
+          <button id="tool-rotate" data-icon="rotate" aria-pressed="false">回転</button>
+          <button id="tool-bend" data-icon="bend" aria-pressed="false">曲げ</button>
+          <button id="tool-clear" data-icon="close" aria-label="選択を解除" title="選択を解除">解除</button>
         </div>
         <div id="quick-palette" popover="auto" aria-label="選択した水引の配色"></div>
         <div class="view-foot">
@@ -98,11 +99,11 @@
       </section>
       <aside id="inspector" class="inspector">
         <nav id="tabs" aria-label="操作の種類">
-          <button data-panel="cord" aria-pressed="true">水引</button>
-          <button data-panel="parts" aria-pressed="false">構成</button>
-          <button data-panel="check" aria-pressed="false">検査</button>
-          <button data-panel="make" aria-pressed="false">制作</button>
-          <button id="close-inspector" aria-label="操作パネルを閉じる" hidden>閉じる</button>
+          <button data-panel="cord" data-icon="cords" aria-pressed="true">水引</button>
+          <button data-panel="parts" data-icon="layers" aria-pressed="false">構成</button>
+          <button data-panel="check" data-icon="check" aria-pressed="false">検査</button>
+          <button data-panel="make" data-icon="ruler" aria-pressed="false">制作</button>
+          <button id="close-inspector" data-icon="close" aria-label="操作パネルを閉じる" title="閉じる" hidden>閉じる</button>
         </nav>
         <div id="variant-bar" hidden>
           <label for="variant">比較する案</label>

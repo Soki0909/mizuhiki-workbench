@@ -785,16 +785,17 @@ function setupSurface(canvas, getRenderer, comparison){
     available:()=>!state.busy,
     start(origin,type){
       const editing=!comparison&&canEditCanvas();
-      const picked=editing?getRenderer().pick(...origin,type==="touch"?24:15):null;
+      const picked=editing?getRenderer().pick(...origin,type==="touch"?24:15,selected()):null;
       const hit=current().design.scene.cords.find(cord=>cord.id===picked)?.route[0]?.instance;
       const handlePart=editing?moveHandlePart():null;
       const overHandle=handlePart&&Math.hypot(...getRenderer().screen(toolCenter(handlePart)).map((v,i)=>v-origin[i]))<23;
       const candidate=overHandle?handlePart:hit;
       const direct=editing&&!state.tool&&!derived()&&candidate&&movable(current(),candidate);
+      const blocked=editing&&!state.tool&&picked&&!direct;
       const tool=editing?(state.tool||(direct?"move":null)):null;
       const part=direct?candidate:idPart();
       const pivot=tool?toolCenter(part,tool):null;
-      return {tool,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,
+      return {tool,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,
         generation:gestureGeneration};
     },
     drag({origin,last,context},at){
@@ -804,7 +805,7 @@ function setupSurface(canvas, getRenderer, comparison){
         const delta=dragTransform(tool,origin,at,getRenderer().onViewPlane,anchor);
         const ids=new Set(tool==="bend"?[]:targetsFor(part));
         if(delta)state.preview={...delta,ids,pivot,cursor:at};
-      }else if(!state.points)turn(camera,at[0]-last[0],at[1]-last[1]);
+      }else if(!state.points&&!context.blocked)turn(camera,at[0]-last[0],at[1]-last[1]);
       drawSoon();
     },
     end({moved,type,context},[x,y]){
@@ -815,6 +816,11 @@ function setupSurface(canvas, getRenderer, comparison){
           if(picked&&!state.selected.has(picked))state.selected=new Set([picked]);
         }
         finishTransform(tool,pivot);return;
+      }
+      if(moved&&context.blocked&&eligible(context)){
+        if(!state.selected.has(context.picked))toggleId(context.picked);
+        say(derived()?"この生成束は移動できません。":"この水引は複数の部品に続くため、単独では移動できません。",true);
+        return;
       }
       if(moved||comparison||state.mode!=="edit")return;
       if(state.points){

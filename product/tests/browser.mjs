@@ -504,6 +504,25 @@ try{
       assert.equal(scale,2);
       await call("Emulation.setPageScaleFactor",{pageScaleFactor:1});
       accessibility.mobilePinchScale=scale;
+      await click("構成");await click("分離・再合流を開く");
+      await until("document.querySelector('h1').textContent==='分離と再合流'");
+      await click("close-inspector");
+      const linked=await saved();
+      const touchPoint=await value(`(async()=>{
+        const {validateWorkspace}=await import("./src/domain.mjs");
+        const {modelBounds,viewFrame,projectPoint}=await import("../experiments/awaji/renderer.mjs");
+        const record=JSON.parse(JSON.parse(localStorage.getItem("mizuhiki-product-v1")).draft);
+        const {model}=validateWorkspace(record), r=document.querySelector("#canvas").getBoundingClientRect();
+        const angles=[12,38], frame=viewFrame(modelBounds(model),r.width,r.height,1,angles);
+        const points=model.strands[0].points,[x,y]=projectPoint(points[Math.floor(points.length/2)],angles,frame);
+        return [r.left+x*r.width,r.top+(1-y)*r.height];
+      })()`);
+      const beforeAngle=await value("document.getElementById('view-angle').textContent");
+      await input(...touchPoint,40,8);
+      await until("document.querySelector('#status').textContent.includes('複数の部品に続く')");
+      assert.equal(await value("document.getElementById('view-angle').textContent"),beforeAngle);
+      assert.deepEqual(await saved(),linked);
+      accessibility.connectedDragExplainsWithoutRotation=true;
       await click("構成");await click("白紙から始める");
       await until("document.querySelector('h1').textContent==='無題の作品'");
       assert.equal((await saved()).design.scene.cords.length,0);

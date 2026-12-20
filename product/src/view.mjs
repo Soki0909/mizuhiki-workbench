@@ -1,5 +1,6 @@
 import {tubeMesh, dot, add, mul} from "../../experiments/awaji/geometry.mjs";
 import {camera, modelBounds, projectPoint, viewFrame} from "../../experiments/awaji/renderer.mjs";
+import {pickStrand} from "./picking.mjs";
 
 const vertex=`
 attribute vec3 position, normal;
@@ -112,23 +113,10 @@ export function createView(canvas) {
     const [x,y]=projectPoint(point,angles,frame);
     return [x*canvas.clientWidth,(1-y)*canvas.clientHeight];
   }
-  function pick(x,y,threshold=15){
+  function pick(x,y,threshold=15,preferred){
     if(!frame)return null;
-    let best=null;
     const eye=camera(...angles).eye;
-    for(const cord of modelRef.strands){
-      let a=screen(cord.points[0]);
-      for(let i=1;i<cord.points.length;i++){
-        const point=cord.points[i], b=screen(point);
-        const dx=b[0]-a[0],dy=b[1]-a[1];
-        const t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
-        const distance=Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y), depth=dot(point,eye);
-        if(distance<threshold && (!best||distance<best.distance-1 || (Math.abs(distance-best.distance)<1&&depth>best.depth)))
-          best={id:cord.id,distance,depth};
-        a=b;
-      }
-    }
-    return best?.id??null;
+    return pickStrand(modelRef.strands,screen,point=>dot(point,eye),x,y,threshold,preferred);
   }
   function onViewPlane(x,y) {
     if(!frame) return null;

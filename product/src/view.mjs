@@ -1,6 +1,6 @@
 import {tubeMesh, dot, add, mul} from "../../experiments/awaji/geometry.mjs";
 import {camera, modelBounds, projectPoint, viewFrame} from "../../experiments/awaji/renderer.mjs";
-import {pickStrand} from "./picking.mjs";
+import {pickStrands} from "./picking.mjs";
 
 const vertex=`
 attribute vec3 position, normal;
@@ -147,9 +147,9 @@ export function createView(canvas) {
     return [x*canvas.clientWidth,(1-y)*canvas.clientHeight];
   }
   function pick(x,y,threshold=15,preferred){
-    if(!frame)return null;
+    if(!frame)return [];
     const eye=camera(...angles).eye;
-    return pickStrand(modelRef.strands,screen,point=>dot(point,eye),x,y,threshold,preferred);
+    return pickStrands(modelRef.strands,screen,point=>dot(point,eye),x,y,threshold,preferred);
   }
   function onViewPlane(x,y) {
     if(!frame) return null;

@@ -1,4 +1,4 @@
-export function pickStrand(strands, project, depth, x, y, tolerance, preferred=[]){
+export function pickStrands(strands, project, depth, x, y, tolerance, preferred=[]){
   const selected=new Set(preferred);
   const hits=[];
   for(const {id,points} of strands){
@@ -16,9 +16,9 @@ export function pickStrand(strands, project, depth, x, y, tolerance, preferred=[
     }
     if(best)hits.push(best);
   }
-  if(!hits.length)return null;
+  if(!hits.length)return [];
   const nearest=Math.min(...hits.map(hit=>hit.distance));
   const visible=hits.filter(hit=>hit.distance<=nearest+1.5);
   visible.sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id))||b.depth-a.depth||a.distance-b.distance);
-  return visible[0].id;
+  return visible.map(hit=>hit.id);
 }

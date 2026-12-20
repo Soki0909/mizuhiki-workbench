@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {dragTransform,twoFingerMotion} from "../src/gestures.mjs";
 import {emptyWorkspace,addPath,parseWorkspace,serialize,validateWorkspace} from "../src/domain.mjs";
-import {pickStrand} from "../src/picking.mjs";
+import {pickStrands} from "../src/picking.mjs";
 import {cameraFrame,createCamera,depthRangeFor,moveViewport} from "../src/view.mjs";
 import {projectPoint} from "../../experiments/awaji/renderer.mjs";
 
@@ -49,11 +49,11 @@ test("重なる水引は接点での実際の手前を選び、同じ場所な�
     {id:"middle-forward",points:[[0,-8,1],[0,8,1]]},
     {id:"nearby",points:[[-8,4,12],[8,4,12]]}
   ];
-  const pick=(x,y,selected=[])=>pickStrand(strands,([x,y])=>[x,y],p=>p[2],x,y,12,selected);
-  assert.equal(pick(0,0),"middle-forward");
-  assert.equal(pick(0,0,["ends-forward"]),"ends-forward");
-  assert.equal(pick(0,4,["ends-forward"]),"nearby");
-  assert.equal(pick(50,50),null);
+  const pick=(x,y,selected=[])=>pickStrands(strands,([x,y])=>[x,y],p=>p[2],x,y,12,selected);
+  assert.deepEqual(pick(0,0),["middle-forward","ends-forward"]);
+  assert.deepEqual(pick(0,0,["ends-forward"]),["ends-forward","middle-forward"]);
+  assert.deepEqual(pick(0,4,["ends-forward"]),["nearby","middle-forward"]);
+  assert.deepEqual(pick(50,50),[]);
 });
 
 test("白紙を保存して読み戻し、最初の経路を追加できる",()=>{

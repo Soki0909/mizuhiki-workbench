@@ -19,7 +19,7 @@ const pressed=(node,active)=>node.setAttribute("aria-pressed",String(active));
 const camera=createCamera();
 const checkModel=createModelWorker();
 const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,busy:false,points:null,comparison:"pair",
-  inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false};
+  inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false,pickCandidates:[]};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0;
 const workspaceFrames=new WeakMap();
 let storageSnapshot, saveQueue=Promise.resolve(), saveGeneration=0;
@@ -118,6 +118,7 @@ function reconcile(){
   const {scene}=current().design;
   const ids=new Set(model().strands.map(c=>c.id));
   state.selected=new Set(selected().filter(id=>ids.has(id)));
+  state.pickCandidates=[];
   if(!scene.instances.some(i=>i.id===state.part))state.part=scene.instances[0]?.id;
 }
 const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -167,32 +168,60 @@ function applyColor(ids,color){
     persist();render();
   }catch(error){say(error.message,true);}
 }
-function openQuickPalette(){
+function openCanvasPopover(popover,trigger,fill){
   clearTool();
   renderChrome();drawSoon();
-  const popover=$("quick-palette"), trigger=$("tool-color");
   if(typeof popover.showPopover!=="function"){openPanel("cord");return;}
   if(popover.matches(":popover-open")){popover.hidePopover();return;}
-  const items=palette.map(([name,color])=>{
-    const entry=button(name+"を適用",()=>{
-      popover.hidePopover();
-      applyColor(selected(),color);
-      trigger.focus();
-    });
-    entry.textContent=name;
-    entry.setAttribute("aria-label",name+"を適用");
-    const mark=el("span","","swatch");mark.style.backgroundColor=color;
-    entry.prepend(mark);
-    return entry;
-  });
-  popover.replaceChildren(el("h2","配色"),el("div","","palette-grid"),
-    button("詳細配色",()=>{popover.hidePopover();openPanel("cord");panel.querySelector("button")?.focus();}));
-  popover.querySelector(".palette-grid").append(...items);
+  const focus=fill();
   const box=trigger.getBoundingClientRect();
-  popover.style.setProperty("--palette-left",Math.max(8,Math.min(box.left,innerWidth-260))+"px");
-  popover.style.setProperty("--palette-bottom",(innerHeight-box.top+6)+"px");
+  popover.style.setProperty("--popover-left",Math.max(8,Math.min(box.left,innerWidth-260))+"px");
+  popover.style.setProperty("--popover-bottom",(innerHeight-box.top+6)+"px");
   popover.showPopover();
-  items[0].focus();
+  focus.focus();
+}
+function openQuickPalette(){
+  const popover=$("quick-palette"), trigger=$("tool-color");
+  openCanvasPopover(popover,trigger,()=>{
+    const items=palette.map(([name,color])=>{
+      const entry=button(name,()=>{
+        popover.hidePopover();
+        applyColor(selected(),color);
+        trigger.focus();
+      },{name:name+"を適用"});
+      const mark=el("span","","swatch");mark.style.backgroundColor=color;
+      entry.prepend(mark);
+      return entry;
+    });
+    const grid=el("div","","palette-grid");grid.append(...items);
+    popover.replaceChildren(el("h2","配色"),grid,
+      button("詳細配色",()=>{popover.hidePopover();openPanel("cord");panel.querySelector("button")?.focus();}));
+    return items[0];
+  });
+}
+function openPickList(){
+  if(state.pickCandidates.length<2)return;
+  const popover=$("quick-picks"), trigger=$("tool-picks");
+  openCanvasPopover(popover,trigger,()=>{
+    const ids=state.pickCandidates;
+    const list=el("div");list.id="pick-list";
+    for(const id of ids){
+      const index=model().strands.findIndex(c=>c.id===id);
+      const cord=model().strands[index];
+      const root=history.current.compiled.sources.get(id);
+      const part=current().design.scene.cords.find(c=>c.id===root)?.route[0]?.instance;
+      const title="水引 "+(index+1)+(part?" · "+partName(part):"");
+      const entry=button(title,()=>{
+        for(const alternate of ids)state.selected.delete(alternate);
+        selectId(id);
+        popover.hidePopover();render();trigger.focus();
+      },{name:"候補 "+title,active:state.selected.has(id)});
+      const mark=el("span","","swatch");mark.style.backgroundColor=cord.color;
+      entry.prepend(mark);list.append(entry);
+    }
+    popover.replaceChildren(list);
+    return list.querySelector("[aria-pressed=true]")??list.firstElementChild;
+  });
 }
 function restore(direction){
   if(state.busy||state.mode==="compare")return;
@@ -206,13 +235,15 @@ function restore(direction){
   say(direction==="undo"?"変更を取り消しました。":"変更をやり直しました。");
   persist();render();
 }
-function toggleId(id){
+function selectId(id){
+  state.selected.add(id);
+  const route=current().design.scene.cords.find(c=>c.id===id)?.route;
+  if(route?.length&&!route.some(ref=>ref.instance===state.part))state.part=route[0].instance;
+}
+function toggleId(id,pickCandidates=[]){
+  state.pickCandidates=pickCandidates;
   if(state.selected.has(id))state.selected.delete(id);
-  else{
-    state.selected.add(id);
-    const route=current().design.scene.cords.find(c=>c.id===id)?.route;
-    if(route?.length&&!route.some(ref=>ref.instance===state.part))state.part=route[0].instance;
-  }
+  else selectId(id);
   clearTool();
   render();
 }
@@ -223,6 +254,7 @@ function clearTool(){
 }
 function resetSelection(){
   clearTool();
+  state.pickCandidates=[];
   state.selected.clear();
   state.part=current().design.scene.instances[0]?.id;
   state.scope=null;
@@ -318,7 +350,7 @@ function renderCord(){
 }
 async function newFromLibrary(key){
   if(await commit(()=>({...structuredClone(library[key]),assets:structuredClone(current().assets)}),
-    "ライブラリを保持して、新しい下書きを開きました。元に戻すと前の作品へ戻れます。",{allowDerived:true,reframe:true})){
+    key==="empty"?"白紙を開きました。":"作例を開きました。",{allowDerived:true,reframe:true})){
     resetSelection();
     if(key==="empty")state.inspector=false;
     cancelPath();render();
@@ -709,6 +741,11 @@ function renderChrome(){
   }
   $("tool-color").disabled=!selected().length||state.busy;
   $("tool-clear").disabled=(!selected().length&&!state.tool)||state.busy;
+  const picks=$("tool-picks");
+  picks.hidden=state.pickCandidates.length<2;
+  picks.disabled=state.busy;
+  picks.querySelector(".icon-label").textContent=state.pickCandidates.length+"候補";
+  picks.setAttribute("aria-label","重なった水引を選ぶ（"+state.pickCandidates.length+"候補）");
   $("undo").disabled=state.busy||!history.canUndo||state.mode==="compare";
   $("redo").disabled=state.busy||!history.canRedo||state.mode==="compare";
   $("compare").disabled=state.busy||!variants.length;
@@ -786,7 +823,7 @@ function setupSurface(canvas, getRenderer, comparison){
     available:()=>!state.busy,
     start(origin,type){
       const editing=!comparison&&canEditCanvas();
-      const picked=editing?getRenderer().pick(...origin,type==="touch"?24:15,selected()):null;
+      const picked=editing?getRenderer().pick(...origin,type==="touch"?24:15,selected())[0]:null;
       const hit=current().design.scene.cords.find(cord=>cord.id===picked)?.route[0]?.instance;
       const handlePart=editing?moveHandlePart():null;
       const overHandle=handlePart&&Math.hypot(...getRenderer().screen(toolCenter(handlePart)).map((v,i)=>v-origin[i]))<23;
@@ -830,10 +867,13 @@ function setupSurface(canvas, getRenderer, comparison){
         return;
       }
       if(state.panel==="make")return;
-      const id=getRenderer().pick(x,y,type==="touch"?24:15);
+      const ids=getRenderer().pick(x,y,type==="touch"?24:15);
+      const [id]=ids;
       if(id){
         if(state.panel!=="check")state.panel="cord";
-        toggleId(id);
+        toggleId(id,ids);
+      }else if(state.pickCandidates.length){
+        state.pickCandidates=[];renderChrome();
       }
     },
     pinch(motion){moveViewport(camera,bounds,canvas.clientWidth,canvas.clientHeight,motion);drawSoon();},
@@ -892,14 +932,16 @@ async function start(){
   for(const panelButton of $("tabs").querySelectorAll("[data-panel]"))panelButton.onclick=()=>openPanel(panelButton.dataset.panel);
   $("close-inspector").onclick=()=>{state.inspector=false;render();$("tabs").querySelector("[aria-pressed=true]")?.focus();};
   $("tool-color").onclick=openQuickPalette;
+  $("tool-picks").onclick=openPickList;
   $("quick-palette").hidden=typeof $("quick-palette").showPopover!=="function";
+  $("quick-picks").hidden=typeof $("quick-picks").showPopover!=="function";
   $("outline-filter").oninput=renderOutline;
   for(const group of ["parts","cords"])$("outline-"+group).onclick=()=>{
     state.outline=group;$("outline-filter").value="";renderOutline();
   };
   $("start-empty").onclick=()=>{openPanel("parts");startPath();};
   $("start-library").onclick=()=>openPanel("parts");
-  $("tool-clear").onclick=()=>{clearTool();state.selected.clear();render();};
+  $("tool-clear").onclick=()=>{clearTool();state.pickCandidates=[];state.selected.clear();render();};
   for(const tool of ["move","rotate","bend"])$("tool-"+tool).onclick=()=>chooseTool(tool);
   $("undo").onclick=()=>restore("undo");$("redo").onclick=()=>restore("redo");
   for(const [id,angle] of [["front",0],["side",90],["back",180]])$(id).onclick=()=>{

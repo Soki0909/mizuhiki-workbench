@@ -98,7 +98,11 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 #structure-marker,#transform-marker {position:absolute;width:19px;height:19px;border:2px solid var(--color-focus);outline:2px solid #f8f8f4;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%}
 #transform-marker {border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 .canvas-actions {display:flex;align-items:center;gap:3px;border-top:1px solid var(--color-rule);border-bottom:1px solid var(--color-rule);padding-inline:8px}
-.canvas-actions output {color:var(--color-muted-text);font-size:12px;margin-inline-end:auto}
+.selection-summary {display:flex;align-items:center;gap:6px;margin-inline-end:auto}
+.canvas-actions output {color:var(--color-muted-text);font-size:12px}
+#tool-picks {padding-inline:6px}
+#pick-list {display:grid;gap:3px}
+#pick-list button {display:flex;align-items:center;gap:8px;text-align:start}
 .canvas-actions button {min-width:44px;white-space:nowrap}
 [data-icon] svg {display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button[data-icon] {display:inline-flex;align-items:center;justify-content:center;gap:5px}
@@ -109,11 +113,11 @@ button[data-icon] {display:inline-flex;align-items:center;justify-content:center
 #move-handle {position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;
   display:grid;place-items:center;background:var(--color-secondary);color:white;border:2px solid var(--color-surface);border-radius:50%;z-index:1}
 .surfaces:not(.comparing) #scene-caption {display:none}
-#quick-palette {position:fixed;inset:auto auto var(--palette-bottom) var(--palette-left);width:min(252px,calc(100vw - 16px));max-height:calc(100dvh - var(--palette-bottom) - 8px);margin:0;padding:8px;border:1px solid var(--color-rule);background:var(--color-surface);box-shadow:0 8px 20px #25292519}
-#quick-palette h2 {font-size:14px;margin:0 6px 4px}
+.canvas-popover {position:fixed;inset:auto auto var(--popover-bottom) var(--popover-left);width:min(252px,calc(100vw - 16px));max-height:calc(100dvh - var(--popover-bottom) - 8px);margin:0;padding:8px;border:1px solid var(--color-rule);background:var(--color-surface);box-shadow:0 8px 20px #25292519}
+.canvas-popover h2 {font-size:14px;margin:0 6px 4px}
 .palette-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .palette-grid button {display:flex;align-items:center;justify-content:center;gap:4px;padding-inline:4px}
-#quick-palette:popover-open {animation:palette-in 110ms ease-out}
+.canvas-popover:popover-open {animation:palette-in 110ms ease-out}
 @keyframes palette-in {from {opacity:0;transform:translateY(4px)}}
 #empty-stage {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
 #empty-stage button {pointer-events:auto;background:var(--color-surface);border-color:var(--color-rule)}
@@ -196,7 +200,7 @@ dialog .button-row {justify-content:end}
   .history button,.filebar button {font-size:12px;padding-inline:7px}
   .camera-tools,.viewport-toolbar .segmented {gap:0}
   .canvas-actions {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:3px;gap:0}
-  .canvas-actions output {grid-column:1/-1;padding:3px 5px 0}
+  .selection-summary {grid-column:1/-1;padding:3px 5px 0}
   .canvas-actions button {padding-inline:4px}
   .canvas-actions button svg,#tabs button svg {width:17px;height:17px}
   .status-bar {flex-wrap:wrap}

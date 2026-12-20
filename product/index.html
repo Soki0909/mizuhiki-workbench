@@ -80,14 +80,18 @@
           </div>
         </div>
         <div id="canvas-actions" class="canvas-actions" aria-label="選択と変形">
-          <output id="selection-label"></output>
+          <div class="selection-summary">
+            <output id="selection-label"></output>
+            <button id="tool-picks" data-icon="layers" title="重なった水引を選ぶ" aria-controls="quick-picks" hidden>候補</button>
+          </div>
           <button id="tool-color" data-icon="color">配色</button>
           <button id="tool-move" data-icon="move" aria-pressed="false">移動</button>
           <button id="tool-rotate" data-icon="rotate" aria-pressed="false">回転</button>
           <button id="tool-bend" data-icon="bend" aria-pressed="false">曲げ</button>
           <button id="tool-clear" data-icon="close" aria-label="選択を解除" title="選択を解除">解除</button>
         </div>
-        <div id="quick-palette" popover="auto" aria-label="選択した水引の配色"></div>
+        <div id="quick-palette" class="canvas-popover" popover="auto" aria-label="選択した水引の配色"></div>
+        <div id="quick-picks" class="canvas-popover" popover="auto" aria-label="重なった水引"></div>
         <div class="view-foot">
           <output id="view-help">3D表示を準備しています。</output>
           <output id="view-angle" aria-label="視点角度"></output>

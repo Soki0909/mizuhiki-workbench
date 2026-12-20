@@ -320,6 +320,31 @@ try{
       await click("構成");
       await click("交差・通過の作例を開く");
       await until("document.querySelector('h1').textContent==='交差と通過'");
+      if(touch){
+        await click("close-inspector");
+        await click("front");
+        const crossing=await value(`(async()=>{
+          const domain=await import("./src/domain.mjs");
+          const {modelBounds,viewFrame,projectPoint}=await import("../experiments/awaji/renderer.mjs");
+          const workspace=JSON.parse(JSON.parse(localStorage.getItem("mizuhiki-product-v1")).draft);
+          const {model}=domain.validateWorkspace(workspace), box=document.querySelector("#canvas").getBoundingClientRect();
+          const angle=[0,0], frame=viewFrame(modelBounds(model),box.width,box.height,1,angle);
+          const [x,y]=projectPoint([45.5,0,1],angle,frame);
+          return [box.left+x*box.width,box.top+(1-y)*box.height];
+        })()`);
+        const draft=await saved();
+        await input(...crossing);
+        await until("!document.getElementById('tool-picks').hidden");
+        await click("tool-picks");
+        assert.equal(await value("document.querySelectorAll('#pick-list button').length"),2);
+        await screenshot("mobile-overlap",width,height);
+        await click("候補 水引 4 · 下を通る経路");
+        assert.deepEqual(await saved(),draft);
+        await click("水引");
+        assert.equal(await value("document.querySelector('[data-key=cord-cord-2]').getAttribute('aria-pressed')"),"true");
+        assert.equal(await value("document.querySelector('[data-key=cord-cord-1]').getAttribute('aria-pressed')"),"false");
+        accessibility.mobileOverlapPicker=true;
+      }
       await click("検査");
       await value("(()=>{const find=text=>[...document.querySelectorAll('label')].find(l=>l.textContent.startsWith(text)).querySelector('select');find('先に指定する水引').selectedIndex=2;find('もう一方の水引').selectedIndex=3})()");
       await click("交差候補を探す");

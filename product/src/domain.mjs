@@ -249,16 +249,39 @@ export function curveScopes(workspace, ids) {
   return workspace.design.scene.instances.filter(i=>cords.every(c=>c.route.some(r=>r.instance===i.id)));
 }
 
+function pathForCord(part,cord,instance) {
+  const route=cord.route.find(r=>r.instance===instance);
+  return part.paths.find(p=>p.id===route?.path);
+}
+
 export function curvePaths(workspace,ids,cordId) {
   if(!ids.includes(cordId))return [];
   const {scene}=workspace.design;
   const cord=scene.cords.find(c=>c.id===cordId);
   return curveScopes(workspace,ids).flatMap(placement=>{
-    const ref=cord.route.find(r=>r.instance===placement.id);
     const part=scene.parts.find(p=>p.id===placement.part);
-    const path=part.paths.find(p=>p.id===ref.path);
+    const path=pathForCord(part,cord,placement.id);
     return path?[{placement,path}]:[];
   });
+}
+
+function bendTargets(workspace,ids,instance,position) {
+  const {scene}=workspace.design;
+  const placement=scene.instances.find(i=>i.id===instance);
+  const part=scene.parts.find(p=>p.id===placement?.part);
+  const cords=selectedCords(workspace,ids);
+  if(!cords.length||!part||!(position>0&&position<1))failure("水引と変更区間を選んでください。");
+  return cords.map(cord=>{
+    const path=pathForCord(part,cord,instance);
+    if(!path)failure("選択した水引に該当区間がありません。");
+    const index=Math.min(path.segments.length-1,Math.floor(path.segments.length*position));
+    return {cord:cord.id,placement,path:path.id,segment:path.segments[index],start:path.segments[index-1]?.to??path.start};
+  });
+}
+
+export function bendAnchors(workspace,ids,{instance,position,parameter},grabbed) {
+  return bendTargets(workspace,ids,instance,position).filter(target=>target.cord!==grabbed)
+    .map(({placement,start,segment})=>transformPoint(valueAt(start,segment,parameter),placement));
 }
 
 export function splitMembership(workspace, ids, instance, unite=false) {
@@ -292,18 +315,8 @@ export function splitMembership(workspace, ids, instance, unite=false) {
 }
 
 export function sculpt(workspace, ids, instance, offset, position=.48, parameter=.47) {
-  const {scene}=workspace.design;
-  const placement=scene.instances.find(i=>i.id===instance);
-  const part=scene.parts.find(p=>p.id===placement?.part);
-  const cords=selectedCords(workspace,ids);
-  if(!cords.length||!part||!(position>0&&position<1)) failure("水引と変更区間を選んでください。");
-  const commands=cords.map(cord=>{
-    const route=cord.route.find(r=>r.instance===instance);
-    const path=part.paths.find(p=>p.id===route?.path);
-    if(!path) failure("選択した水引に該当区間がありません。");
-    const index=Math.min(path.segments.length-1,Math.floor(path.segments.length*position));
-    return {instance,path:path.id,segment:path.segments[index].id,t:parameter,offset};
-  });
+  const commands=bendTargets(workspace,ids,instance,position).map(({path,segment})=>
+    ({instance,path,segment:segment.id,t:parameter,offset}));
   const report=sculptDesignPoints(workspace.design,commands);
   if(report.status!=="applied") failure(({ "locked-point":"交差または固定点に重なります。",
     "geometry-constraint":"干渉または急な曲げが発生します。変位を小さくするか範囲を移動してください。",

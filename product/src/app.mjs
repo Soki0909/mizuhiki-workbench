@@ -1,5 +1,5 @@
 import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,changeMaterial,movePart,movable,
-  addPath,addTemplate,duplicatePart,curveScopes,curvePaths,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
+  addPath,addTemplate,duplicatePart,curveScopes,curvePaths,bendAnchors,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
@@ -714,16 +714,23 @@ function drawSoon(){
       marker.style.left=x+"px";marker.style.top=y+"px";
     }
     const transformMarker=$("transform-marker");
-    const bendGuide=$("bend-guide"), bend=state.preview?.bend;
+    const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend;
     bendGuide.toggleAttribute("hidden",!bend);
+    bendTargets.toggleAttribute("hidden",!bend?.others.length);
+    const label=state.tool?{move:partName(idPart()),rotate:"中心の周囲をドラッグ",
+      bend:bend?.others.length?(bend.others.length+1)+"本 · "+partName(bend.instance):"水引をつかんで曲げる"}[state.tool]:
+      selected().length?selected().length+"本":"水引をドラッグ";
+    if($("selection-label").textContent!==label)$("selection-label").textContent=label;
     transformMarker.hidden=!state.preview?.cursor&&(!state.tool||state.tool==="bend");
     if(!transformMarker.hidden){
       let anchor=state.preview?.cursor??view.screen(toolCenter());
       if(bend){
-        const [x,y]=view.screen(bend.world);
-        anchor=view.screen(bend.world.map((v,i)=>v+state.preview.offset[i]));
-        for(const [key,value] of Object.entries({x1:x,y1:y,x2:anchor[0],y2:anchor[1]}))
-          bendGuide.setAttribute(key,value);
+        const offset=state.preview.offset;
+        const tips=[bend.world,...bend.others].map(point=>({from:view.screen(point),
+          to:view.screen(point.map((v,i)=>v+offset[i]))}));
+        anchor=tips[0].to;
+        bendGuide.setAttribute("d",tips.map(({from,to})=>`M${from.join(",")} L${to.join(",")}`).join(" "));
+        bendTargets.setAttribute("d",tips.slice(1).map(({to:[x,y]})=>`M${x},${y-5} l5,5 -5,5 -5,-5 Z`).join(" "));
       }
       transformMarker.style.left=anchor[0]+"px";
       transformMarker.style.top=anchor[1]+"px";
@@ -763,8 +770,6 @@ function renderChrome(){
   $("close-inspector").hidden=!state.inspector;
   $("canvas-actions").hidden=state.mode!=="edit"||state.panel==="make"||state.points!==null||!model().strands.length;
   $("empty-stage").hidden=Boolean(model().strands.length||state.points||state.mode!=="edit");
-  $("selection-label").textContent=state.tool?{move:partName(idPart()),rotate:"中心の周囲をドラッグ",bend:"水引をつかんで曲げる"}[state.tool]:
-    selected().length?selected().length+"本":"水引をドラッグ";
   for(const tool of ["move","rotate","bend"]){
     const control=$("tool-"+tool);
     pressed(control,state.tool===tool);
@@ -857,8 +862,8 @@ function updateDrawing(){
   if($("point-count"))$("point-count").textContent=state.points.length+" 点";
   renderChrome();drawSoon();
 }
-function toolCenter(part=idPart(),tool=state.tool){
-  const ids=new Set(tool==="bend"?selected():targetsFor(part));
+function toolCenter(part=idPart()){
+  const ids=new Set(targetsFor(part));
   const target=model().strands.filter(cord=>ids.has(cord.id));
   return target.length?combinedBounds({strands:target}).origin:bounds.origin;
 }
@@ -880,7 +885,8 @@ function setupSurface(canvas, getRenderer, comparison){
       const tool=editing?(state.tool||(direct?"move":null)):null;
       const part=direct?candidate:idPart();
       const bend=tool==="bend"?pickCurve(curvePaths(current(),selected(),picked),getRenderer().screen,origin,tolerance):null;
-      const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part,tool):null);
+      if(bend)bend.others=bendAnchors(current(),selected(),bend,picked);
+      const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part):null);
       return {tool,bend,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,
         generation:gestureGeneration};
     },

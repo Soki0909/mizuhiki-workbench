@@ -22,13 +22,17 @@ export function twoFingerMotion(before, after){
 
 export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
   const touches=new Map();
-  let gesture;
+  let gesture, navigating=false;
   const xy=event=>{
     const rect=canvas.getBoundingClientRect();
     return [event.clientX-rect.left,event.clientY-rect.top];
   };
-  const stop=event=>{
+  const releaseTouch=event=>{
     touches.delete(event.pointerId);
+    if(!touches.size)navigating=false;
+  };
+  const stop=event=>{
+    releaseTouch(event);
     if(gesture?.id!==event.pointerId)return;
     gesture=null;
     cancel();
@@ -38,6 +42,7 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
     const origin=xy(event);
     if(event.pointerType==="touch")touches.set(event.pointerId,origin);
     if(touches.size>1){
+      navigating=true;
       gesture=null;
       cancel();
       canvas.setPointerCapture(event.pointerId);
@@ -50,9 +55,13 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
   canvas.addEventListener("pointermove",event=>{
     const at=xy(event);
     if(touches.has(event.pointerId)){
-      const last=[...touches.values()].slice(0,2);
+      const previous=touches.get(event.pointerId);
+      const last=navigating&&touches.size>1?[...touches.values()].slice(0,2):null;
       touches.set(event.pointerId,at);
-      if(touches.size>1){pinch(twoFingerMotion(last,[...touches.values()].slice(0,2)));return;}
+      if(navigating){
+        pinch(last?twoFingerMotion(last,[...touches.values()].slice(0,2)):{from:previous,to:at,factor:1});
+        return;
+      }
     }
     if(!gesture||gesture.id!==event.pointerId)return;
     if(!gesture.moved&&Math.hypot(at[0]-gesture.origin[0],at[1]-gesture.origin[1])<4)return;
@@ -61,7 +70,7 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
     gesture.last=at;
   });
   canvas.addEventListener("pointerup",event=>{
-    touches.delete(event.pointerId);
+    releaseTouch(event);
     if(!gesture||gesture.id!==event.pointerId)return;
     const completed=gesture;
     gesture=null;

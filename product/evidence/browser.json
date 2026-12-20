@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 4244,
+      "taskWallMs": 3784,
       "validationMs": [
-        301,
-        286,
-        17,
-        15
+        223,
+        130,
+        15,
+        12
       ],
       "geometryUploadMs": [
-        77,
-        57,
+        55,
+        39,
         3,
-        4
+        5
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6200,
+      "taskWallMs": 6577,
       "validationMs": [
-        217,
-        101,
+        372,
+        204,
         12,
         13
       ],
       "geometryUploadMs": [
-        46,
-        37,
-        3,
-        4
+        44,
+        57,
+        5,
+        6
       ],
       "paneScrollWidth": 390
     },
@@ -48,18 +48,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6190,
+      "taskWallMs": 6556,
       "validationMs": [
-        226,
-        177,
-        10,
-        13
+        352,
+        153,
+        13,
+        18
       ],
       "geometryUploadMs": [
-        40,
-        40,
-        3,
-        4
+        60,
+        56,
+        6,
+        8
       ],
       "paneScrollWidth": 320
     }
@@ -131,6 +131,7 @@
     "rejectsMixedReleaseAssets": true,
     "staleEditorCannotOverwriteDraft": true,
     "mobileResumesViewportAfterReload": true,
+    "pinchHandoffKeepsViewportControl": true,
     "twoFingerNavigationKeepsAnchor": true,
     "mobileMovedPartStaysVisibleFromSide": true,
     "firstTouchMovesShape390": true,
@@ -146,9 +147,10 @@
     "connectedDragExplainsWithoutRotation": true,
     "mobileSharedBendShowsBothTargets": true,
     "mobileBendLockAllowsRetry": true,
+    "pinchHandoffPreservesDrawing": true,
     "drawingHistoryIsSeparateFromWorkspace": true,
     "mobileBendsAtTouch": {
-      "fraction": 0.2502784131245914,
+      "fraction": 0.2500686794717989,
       "cancelLeavesDraft": true
     },
     "mobileStartsFromBlank": true,
@@ -170,9 +172,9 @@
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1966,
-    "workerRoundTripMs": 1288,
-    "mainThreadFrames": 77,
+    "syncMs": 1337,
+    "workerRoundTripMs": 1043,
+    "mainThreadFrames": 63,
     "sameStatus": true,
     "sameGeometry": true
   },

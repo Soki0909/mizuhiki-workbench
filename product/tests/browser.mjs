@@ -330,7 +330,8 @@ try{
       await click("save-variant");
       await until("document.querySelector('#save-state').textContent==='未保存'");
       assert.equal(await value("document.querySelector('#save-state').textContent"),"未保存");
-      assert.equal(await value("document.querySelector('#status').textContent.includes('書き出して')"),true);
+      assert.equal(await value("document.querySelector('#status').textContent.includes('保存に失敗')"),true);
+      assert.equal(await value("document.querySelector('#export-unsaved').hidden"),false);
       await value("Storage.prototype.setItem=originalWrite");
       accessibility.keyboardFocus=true;
       accessibility.quotaError=true;
@@ -926,6 +927,32 @@ try{
     assert.equal(await value("document.querySelector('#path-guide').points.numberOfItems"),1);
     assert.equal((await saved()).design.scene.cords.length,0);
     accessibility.mobileImportIsTransactional=true;
+    await click("cancel-path");
+    const lastSaved=await saved();
+    await value(`globalThis.draftSetItem=Storage.prototype.setItem; Storage.prototype.setItem=function(key,value){
+      if(key==='mizuhiki-product-v1')throw new DOMException('test quota','QuotaExceededError');
+      return draftSetItem.call(this,key,value);
+    };`);
+    await click("rename");await value("document.getElementById('name-input').value='保存できていない編集'");await click("適用");
+    await until("document.querySelector('#save-state').textContent==='未保存'");
+    assert.deepEqual(await saved(),lastSaved);
+    await click("orbit");
+    assert.equal(await value(`(()=>{const r=document.querySelector('#export-unsaved').getBoundingClientRect();
+      return r.width>=44&&r.height>=44&&r.bottom<=innerHeight+.5;
+    })()`),true);
+    await screenshot("mobile-unsaved-export",390,844);
+    await click("export-unsaved");
+    const recoveryFile=join(transferDir,"保存できていない編集.json");
+    for(let i=0;i<60&&!existsSync(recoveryFile);i++)await delay(50);
+    assert.deepEqual(JSON.parse(await readFile(recoveryFile,"utf8")),{...lastSaved,title:"保存できていない編集"});
+    assert.equal(await value("document.querySelector('#save-state').textContent"),"未保存");
+    assert.deepEqual(await saved(),lastSaved);
+    await value("Storage.prototype.setItem=draftSetItem");
+    await click("rename");await value("document.getElementById('name-input').value='保存を再開'");await click("適用");
+    await until("document.querySelector('#save-state').textContent==='下書きを端末に保存'");
+    assert.equal(await value("document.querySelector('#export-unsaved').hidden"),true);
+    assert.equal((await saved()).title,"保存を再開");
+    accessibility.mobileSaveFailureOffersCurrentExport=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

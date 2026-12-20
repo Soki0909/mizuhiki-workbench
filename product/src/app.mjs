@@ -117,11 +117,13 @@ function persist(){
       if(generation!==saveGeneration)return;
       state.unsaved=false;
       $("save-state").textContent="下書きを端末に保存";
+      $("export-unsaved").hidden=true;
       flushViewport();
     } catch(error) {
       if(generation!==saveGeneration)return;
       $("save-state").textContent="未保存";
-      say(error.message.includes("別の画面")?error.message:"下書きを保存できません。作品を書き出して保管してください。",true);
+      $("export-unsaved").hidden=false;
+      say(error.message.includes("別の画面")?"別の画面で下書きが更新されました。":"端末への保存に失敗しました。",true);
     }
   });
   return saveQueue;
@@ -847,6 +849,10 @@ function download(filename,data,type="application/json"){
   const url=URL.createObjectURL(new Blob([data],{type}));
   const a=el("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function exportWorkspace(){
+  const workspace=current();
+  download(exportFilename(workspace.title,".json"),serialize(workspace));
+}
 function exportMaking(rows,estimate){
   const purchase=estimate.groups.map(g=>g.profile.label+"／"+g.color+" "+g.stockPieces+"本・"+g.packs+"包装（試算）");
   const text=[current().title,"単位 "+units(),"水引, 経路長, 入力した余長, 切り出し長, 端の数",
@@ -1063,7 +1069,7 @@ async function start(){
       return readWorkspace(text);
     },"作品を読み込みました。",{openingFile:true});
   };
-  $("export").onclick=()=>download(exportFilename(current().title,".json"),serialize(current()));
+  $("export").onclick=$("export-unsaved").onclick=exportWorkspace;
   $("rename").onclick=()=>{$("name-input").value=current().title;$("name-dialog").returnValue="";$("name-dialog").showModal();};
   $("name-dialog").onclose=()=>{
     if($("name-dialog").returnValue==="apply")commit(()=>({...current(),title:$("name-input").value.trim()}),"作品名を変更しました。",{allowDerived:true});

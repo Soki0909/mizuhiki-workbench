@@ -26,6 +26,8 @@
 
 書き出しでは `作品名.json`、制作メモでは `作品名-制作メモ.txt` を提案する。ファイル名として使えない記号は空白に置き換え、名前が長い場合は短くする。作品内のタイトルには入力した名前を保存する。 [Windowsのファイル名規則](https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file) [ブラウザのダウンロード名](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#download)
 
+端末への保存に失敗した場合は、作業面の下に「未保存」と「書き出す」を表示する。ここから最後に保存できた下書きとは別に、現在開いている作品を書き出せる。書き出し後も、端末への自動保存が成功した時点で表示を戻す。
+
 ## 参照と導入
 
 - Blender 5.3の操作原典。描画面の変形と独立した軸を採用し、操作部品と造形は独自に設計した。 https://docs.blender.org/manual/en/latest/editors/3dview/display/gizmo.html

@@ -173,6 +173,12 @@ input[type=color] {width:44px;min-height:44px;padding:4px;cursor:pointer}
 .state[data-state="未確認"] {color:var(--color-muted-text)}
 .status-bar[data-error=true] #status {color:var(--color-attention);font-weight:650}
 .status-bar[data-error=true] {position:sticky;bottom:0;background:var(--color-surface);border-top:1px solid var(--color-rule);z-index:2}
+.status-bar:has(#export-unsaved:not([hidden])) {position:sticky;bottom:0;align-items:center;background:var(--color-surface);
+  border-top:1px solid var(--color-rule);z-index:2}
+.status-bar:has(#export-unsaved:not([hidden])) #status {flex:1 1 120px;min-width:0}
+.save-status {display:flex;align-items:center;gap:6px}
+.save-status:has(#export-unsaved:not([hidden])) #save-state {color:var(--color-attention);font-weight:650}
+#export-unsaved {border-color:var(--color-rule);white-space:nowrap}
 #save-state {white-space:nowrap}
 dialog {border:1px solid var(--color-primary);background:var(--color-surface);width:min(420px,calc(100% - 32px));padding:24px}
 dialog::backdrop {background:#25292546}
@@ -201,7 +207,8 @@ dialog .button-row {justify-content:end}
   #inspector[data-expanded=true] #tabs:not([hidden]) {grid-template-columns:repeat(4,minmax(0,1fr)) minmax(49px,auto)}
   #inspector[data-expanded=true] #close-inspector:not([hidden]) {display:inline-flex;border-left:1px solid var(--color-rule);color:var(--color-muted-text)}
   .status-bar,.status-bar[data-error=true] {position:static;padding:3px 9px;min-height:24px;gap:5px;border-top:0}
-  #save-state {margin-inline-start:auto;font-size:.786rem}
+  .save-status {margin-inline-start:auto}
+  #save-state {font-size:.786rem}
 }
 @media(max-width:490px){
   .project-band h1 {font-size:1.286rem}

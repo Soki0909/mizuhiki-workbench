@@ -45,11 +45,12 @@ try{
   assert.ok(target?.webSocketDebuggerUrl);
   socket=new WebSocket(target.webSocketDebuggerUrl);
   await once(socket,"open");
-  let seq=0;
+  let seq=0,fileChoosers=0;
   const pending=new Map(), errors=[];
   socket.addEventListener("message",e=>{
     const msg=JSON.parse(e.data);
     if(msg.method==="Runtime.exceptionThrown")errors.push(msg.params.exceptionDetails.exception?.description);
+    if(msg.method==="Page.fileChooserOpened")fileChoosers++;
     pending.get(msg.id)?.(msg);
   });
   const call=(method,params={})=>new Promise((resolve,reject)=>{
@@ -864,6 +865,56 @@ try{
     await until("document.getElementById('inspector').getClientRects().length>0");
     assert.equal((await saved()).design.scene.cords.length,1);
     accessibility.mobileDrawsThroughRotation={canvasWidth:drawingLayout.canvasWidth,canvasHeight:drawingLayout.canvasHeight,wideLandscape:932};
+    await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,mobile:true,deviceScaleFactor:1,
+      screenOrientation:{type:"portraitPrimary",angle:0}});
+    await until("innerWidth===390");
+    const transferDir=join(profile,"mobile-transfer");
+    await mkdir(transferDir);
+    await call("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:transferDir});
+    const exported=join(transferDir,"mizuhiki-workspace.json"), invalid=join(transferDir,"invalid.json");
+    const exportedWork=await saved();
+    await click("export");
+    for(let i=0;i<60&&!existsSync(exported);i++)await delay(50);
+    assert.deepEqual(JSON.parse(await readFile(exported,"utf8")),exportedWork);
+    await writeFile(invalid,"{damaged");
+    await click("save-variant");
+    await click("rename");await value("document.getElementById('name-input').value='作業中の作品'");await click("適用");
+    await until("document.querySelector('h1').textContent==='作業中の作品'");
+    const userWork=await saved();
+    await click("compare");await click("compare-saved");
+    await call("Page.setInterceptFileChooserDialog",{enabled:true});
+    await call("DOM.enable");const {root}=await call("DOM.getDocument");
+    const {nodeId}=await call("DOM.querySelector",{nodeId:root.nodeId,selector:"#import-file"});
+    const openFile=async file=>{
+      const previous=fileChoosers;
+      await click("open");
+      assert.equal(fileChoosers,previous+1);
+      await call("DOM.setFileInputFiles",{nodeId,files:[file]});
+    };
+    await openFile(invalid);
+    await until("document.querySelector('#status').textContent.includes('JSON')");
+    assert.equal(await value("document.querySelector('#compare').getAttribute('aria-pressed')"),"true");
+    assert.equal(await value("document.querySelector('#primary-stage').hidden"),true);
+    assert.deepEqual(await saved(),userWork);
+    await screenshot("mobile-file-import-rejected",390,844);
+    await openFile(exported);
+    await until("document.querySelector('#status').textContent.includes('作品を読み込みました')");
+    assert.equal(await value("document.querySelector('#edit').getAttribute('aria-pressed')"),"true");
+    assert.deepEqual(await saved(),exportedWork);
+    await click("undo");assert.deepEqual(await saved(),userWork);
+    await click("redo");assert.deepEqual(await saved(),exportedWork);
+    await click("構成");await click("白紙から始める");await click("start-empty");
+    const point=await value(`(()=>{const r=document.querySelector('#canvas').getBoundingClientRect();
+      return [r.x+r.width*.4,r.y+r.height*.5]})()`);
+    await input(...point);
+    await until("document.querySelector('#path-guide').points.numberOfItems===1");
+    const previous=fileChoosers;
+    await click("open");
+    await until("document.querySelector('#status').textContent.includes('描画を中止')");
+    assert.equal(fileChoosers,previous);
+    assert.equal(await value("document.querySelector('#path-guide').points.numberOfItems"),1);
+    assert.equal((await saved()).design.scene.cords.length,0);
+    accessibility.mobileImportIsTransactional=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

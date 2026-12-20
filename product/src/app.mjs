@@ -37,6 +37,7 @@ const partChoices=()=>current().design.scene.instances.map(x=>[x.id,partName(x.i
 const targetsFor=id=>current().design.scene.cords.filter(c=>c.route.some(ref=>ref.instance===id)).map(c=>c.id);
 const editablePart=()=>!derived()&&selected().some(id=>targetsFor(idPart()).includes(id))&&movable(current(),idPart());
 const canEditCanvas=()=>state.mode==="edit"&&state.panel!=="make"&&!state.points;
+const finishDrawingMessage="経路を追加するか、描画を中止してください。";
 let gestureGeneration=0;
 function moveHandlePart(){
   if(editablePart())return idPart();
@@ -132,10 +133,10 @@ function reconcile(){
   if(!scene.instances.some(i=>i.id===state.part))state.part=scene.instances[0]?.id;
 }
 const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-async function commit(build,message,{allowDerived=false,reframe=false,allowDrawing=false}={}){
-  if(state.busy||state.mode==="compare")return false;
-  if(state.points&&!allowDrawing){say("経路を追加するか、描画を中止してください。",true);return false;}
-  if(!allowDerived&&derived()){say(derivedBundleNotice,true);return false;}
+async function commit(build,message,{allowDerived=false,reframe=false,allowDrawing=false,openingFile=false}={}){
+  if(state.busy||(state.mode==="compare"&&!openingFile))return false;
+  if(state.points&&!allowDrawing){say(finishDrawingMessage,true);return false;}
+  if(!allowDerived&&!openingFile&&derived()){say(derivedBundleNotice,true);return false;}
   state.busy=true;
   say("作品を検査しています…");
   renderChrome();
@@ -146,11 +147,17 @@ async function commit(build,message,{allowDerived=false,reframe=false,allowDrawi
     const compiled=await checkModel("inspect",workspace);
     performance.measure("mizuhiki:validate",{start:started,end:performance.now()});
     history.commit({workspace,compiled});
+    if(openingFile){
+      state.mode="edit";
+      if(state.panel==="make")state.panel="cord";
+      camera.angles=[0,14];
+      resetSelection();
+    }
     state.preview=null;
     state.structurePoint=null;
     reconcile();
     const rendering=performance.now();
-    refreshGeometry(reframe);
+    refreshGeometry(reframe||openingFile);
     performance.measure("mizuhiki:geometry",{start:rendering,end:performance.now()});
     await persist();
     if(!state.unsaved)say(message);
@@ -166,7 +173,7 @@ async function commit(build,message,{allowDerived=false,reframe=false,allowDrawi
 }
 function applyColor(ids,color){
   if(state.busy||state.mode==="compare"||!ids.length)return;
-  if(state.points){say("経路を追加するか、描画を中止してください。",true);return;}
+  if(state.points){say(finishDrawingMessage,true);return;}
   try{
     const compiled=history.current.compiled;
     const workspace=recolor(current(),ids,color,compiled.sources);
@@ -1042,18 +1049,18 @@ async function start(){
   $("zoom-out").onclick=()=>{zoomBy(camera,1/1.2);drawSoon();};
   $("zoom").onclick=()=>refreshGeometry(true);
   $("focus-view").onclick=()=>{state.focused=!state.focused;render();};
-  $("open").onclick=()=>$("import-file").click();
-  $("import-file").onchange=async()=>{
+  $("open").onclick=()=>{
+    if(state.points){say(finishDrawingMessage,true);return;}
+    $("import-file").click();
+  };
+  $("import-file").onchange=()=>{
     const [file]=$("import-file").files;$("import-file").value="";
     if(!file)return;
     if(file.size>maxImportBytes){say("読み込めるファイルは12 MBまでです。",true);return;}
-    try{
-      const text=await file.text();
-      if(state.mode==="compare")setMode("edit");
-      if(await commit(()=>readWorkspace(text),"作品を読み込みました。",{allowDerived:true,reframe:true})){
-        camera.angles=[0,14];resetSelection();cancelPath();render();
-      }
-    }catch{say("作品ファイルを読み取れません。",true);}
+    commit(async()=>{
+      const text=await file.text().catch(()=>{throw new Error("作品ファイルを読み取れません。");});
+      return readWorkspace(text);
+    },"作品を読み込みました。",{openingFile:true});
   };
   $("export").onclick=()=>download("mizuhiki-workspace.json",serialize(current()));
   $("rename").onclick=()=>{$("name-input").value=current().title;$("name-dialog").returnValue="";$("name-dialog").showModal();};

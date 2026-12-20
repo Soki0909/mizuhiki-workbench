@@ -64,7 +64,10 @@
           <div class="stage" id="primary-stage">
             <span class="stage-label" id="scene-caption">現在案</span>
             <canvas id="canvas" aria-label="水引の3D表示"></canvas>
-            <div id="path-preview" aria-hidden="true"></div>
+            <div id="path-preview" aria-hidden="true">
+              <svg aria-hidden="true"><polyline id="path-guide"></polyline></svg>
+              <div id="path-points"></div>
+            </div>
             <span id="structure-marker" aria-hidden="true" hidden></span>
             <span id="transform-marker" aria-hidden="true" hidden></span>
             <span id="move-handle" data-icon="move" aria-hidden="true" hidden></span>
@@ -97,8 +100,10 @@
           <output id="view-angle" aria-label="視点角度"></output>
         </div>
         <div id="drawing-bar" class="button-row" hidden>
+          <button id="path-undo" data-icon="undo" title="直前の点を戻す">直前の点を戻す</button>
+          <button id="path-redo" data-icon="redo" title="点を戻し直す">点を戻し直す</button>
           <button id="finish-path" class="primary">経路を追加</button>
-          <button id="cancel-path">取り消す</button>
+          <button id="cancel-path" data-icon="close" title="描画を中止">描画を中止</button>
         </div>
       </section>
       <aside id="inspector" class="inspector">

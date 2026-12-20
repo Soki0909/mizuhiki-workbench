@@ -95,6 +95,8 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 .observe canvas {cursor:grab}
 .observe canvas:active {cursor:grabbing}
 #path-preview span {position:absolute;width:8px;height:8px;border:2px solid var(--color-focus);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#path-preview svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#path-guide {fill:none;stroke:var(--color-focus);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #structure-marker,#transform-marker {position:absolute;width:19px;height:19px;border:2px solid var(--color-focus);outline:2px solid #f8f8f4;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%}
 #transform-marker {border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 .canvas-actions {display:flex;flex-wrap:wrap;align-items:center;gap:3px;border-top:1px solid var(--color-rule);border-bottom:1px solid var(--color-rule);padding-inline:8px}
@@ -107,7 +109,7 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 [data-icon] svg {display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button[data-icon] {display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .filebar button[data-icon],.history button[data-icon],.project-name button[data-icon],#focus-view,#tool-clear,#close-inspector {min-width:44px;padding-inline:8px}
-.filebar .icon-label,.history .icon-label,.project-name .icon-label,#focus-view .icon-label,#tool-clear .icon-label,#close-inspector .icon-label {
+.filebar .icon-label,.history .icon-label,.project-name .icon-label,#focus-view .icon-label,#tool-clear .icon-label,#close-inspector .icon-label,#drawing-bar .icon-label {
   position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
 #move-handle {position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;
@@ -131,6 +133,7 @@ button[data-icon] {display:inline-flex;align-items:center;justify-content:center
 .focus-workspace .navigator,.focus-workspace .inspector {display:none}
 @media(min-width:881px){.focus-workspace canvas {height:clamp(370px,73dvh,920px)}}
 #drawing-bar {padding:0 12px 10px 0}
+#drawing-bar button[data-icon] {min-width:44px;padding-inline:6px}
 #variant-bar {padding:12px 16px;border-bottom:1px solid var(--color-rule)}
 #variant-bar label {display:block;margin-bottom:5px}
 #variant {width:100%;min-width:0}

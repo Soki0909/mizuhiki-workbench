@@ -20,7 +20,7 @@ const pressed=(node,active)=>node.setAttribute("aria-pressed",String(active));
 const camera=createCamera();
 const checkModel=createModelWorker();
 const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,busy:false,points:null,comparison:"pair",
-  inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false,pickCandidates:[]};
+  inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false,pickCandidates:[],redoPoints:[]};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0;
 const workspaceFrames=new WeakMap();
 let storageSnapshot, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0;
@@ -132,8 +132,9 @@ function reconcile(){
   if(!scene.instances.some(i=>i.id===state.part))state.part=scene.instances[0]?.id;
 }
 const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-async function commit(build,message,{allowDerived=false,reframe=false}={}){
+async function commit(build,message,{allowDerived=false,reframe=false,allowDrawing=false}={}){
   if(state.busy||state.mode==="compare")return false;
+  if(state.points&&!allowDrawing){say("経路を追加するか、描画を中止してください。",true);return false;}
   if(!allowDerived&&derived()){say(derivedBundleNotice,true);return false;}
   state.busy=true;
   say("作品を検査しています…");
@@ -165,6 +166,7 @@ async function commit(build,message,{allowDerived=false,reframe=false}={}){
 }
 function applyColor(ids,color){
   if(state.busy||state.mode==="compare"||!ids.length)return;
+  if(state.points){say("経路を追加するか、描画を中止してください。",true);return;}
   try{
     const compiled=history.current.compiled;
     const workspace=recolor(current(),ids,color,compiled.sources);
@@ -235,6 +237,11 @@ function openPickList(){
 }
 function restore(direction){
   if(state.busy||state.mode==="compare")return;
+  if(state.points){
+    const [from,to]=direction==="undo"?[state.points,state.redoPoints]:[state.redoPoints,state.points];
+    if(from.length){to.push(from.pop());updateDrawing();}
+    return;
+  }
   if(direction==="undo"&&!history.canUndo||direction==="redo"&&!history.canRedo)return;
   clearTool();
   history[direction]();
@@ -689,12 +696,16 @@ function drawSoon(){
     const editing=state.mode==="edit"&&state.panel!=="make";
     view.draw(camera,{selected:selected(),observe:!editing,preview:state.preview});
     if(state.points){
-      const markers=$("path-preview");
+      const markers=$("path-points");
       while(markers.childElementCount<state.points.length)markers.append(el("span"));
+      while(markers.childElementCount>state.points.length)markers.lastElementChild.remove();
+      const guide=[];
       state.points.forEach((point,i)=>{
         const [x,y]=view.screen(point), marker=markers.children[i];
         marker.style.left=x+"px";marker.style.top=y+"px";
+        guide.push(x+","+y);
       });
+      $("path-guide").setAttribute("points",guide.join(" "));
     }
     const marker=$("structure-marker");
     marker.hidden=!state.structurePoint||state.panel!=="check"||state.mode==="compare";
@@ -758,11 +769,17 @@ function renderChrome(){
   picks.disabled=state.busy;
   picks.querySelector(".icon-label").textContent=state.pickCandidates.length+"候補";
   picks.setAttribute("aria-label","重なった水引を選ぶ（"+state.pickCandidates.length+"候補）");
-  $("undo").disabled=state.busy||!history.canUndo||state.mode==="compare";
-  $("redo").disabled=state.busy||!history.canRedo||state.mode==="compare";
+  const canUndo=!state.busy&&state.mode!=="compare"&&(state.points?state.points.length>0:history.canUndo);
+  const canRedo=!state.busy&&state.mode!=="compare"&&(state.points?state.redoPoints.length>0:history.canRedo);
+  $("undo").disabled=!canUndo;
+  $("redo").disabled=!canRedo;
+  $("undo").setAttribute("aria-label",state.points?"直前の点を戻す":"元に戻す");
+  $("redo").setAttribute("aria-label",state.points?"点を戻し直す":"やり直す");
+  $("path-undo").disabled=!state.points||!canUndo;
+  $("path-redo").disabled=!state.points||!canRedo;
   $("compare").disabled=state.busy||!variants.length;
   $("rename").disabled=state.busy||state.mode==="compare";
-  $("save-variant").disabled=state.busy||state.mode==="compare";
+  $("save-variant").disabled=state.busy||state.mode==="compare"||Boolean(state.points);
   $("open").disabled=state.busy;
   const comparing=state.mode==="compare";
   $("surfaces").classList.toggle("comparing",comparing&&state.comparison==="pair");
@@ -814,12 +831,21 @@ function startPath(){
   if(state.points)return;
   clearTool();
   state.points=[];
+  state.redoPoints=[];
+  state.inspector=false;
   camera.angles=[0,0];camera.zoom=1;camera.pan=[0,0];render();
 }
-function cancelPath(){state.points=null;$("path-preview").replaceChildren();}
+function cancelPath(){
+  state.points=null;state.redoPoints=[];
+  $("path-points").replaceChildren();$("path-guide").removeAttribute("points");
+}
 function appendPoint(point){
   if(state.points.length===128){say("この経路に置ける点は128個までです。",true);return;}
   state.points.push(point);
+  state.redoPoints=[];
+  updateDrawing();
+}
+function updateDrawing(){
   if($("point-count"))$("point-count").textContent=state.points.length+" 点";
   renderChrome();drawSoon();
 }
@@ -963,6 +989,7 @@ async function start(){
   $("tool-clear").onclick=()=>{clearTool();state.pickCandidates=[];state.selected.clear();render();};
   for(const tool of ["move","rotate","bend"])$("tool-"+tool).onclick=()=>chooseTool(tool);
   $("undo").onclick=()=>restore("undo");$("redo").onclick=()=>restore("redo");
+  $("path-undo").onclick=()=>restore("undo");$("path-redo").onclick=()=>restore("redo");
   for(const [id,angle] of [["front",0],["side",90],["back",180]])$(id).onclick=()=>{
     camera.angles=[angle,0];renderChrome();drawSoon();
   };
@@ -1002,7 +1029,7 @@ async function start(){
   };
   $("finish-path").onclick=async()=>{
     const points=state.points;
-    if(points&&await commit(()=>addPath(current(),points).workspace,"独立した水引の経路を追加しました。")){cancelPath();render();}
+    if(points&&await commit(()=>addPath(current(),points).workspace,"独立した水引の経路を追加しました。",{allowDrawing:true})){cancelPath();render();}
   };
   $("cancel-path").onclick=()=>{cancelPath();render();};
   window.addEventListener("keydown",e=>{

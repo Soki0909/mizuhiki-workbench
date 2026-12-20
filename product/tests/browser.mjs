@@ -53,20 +53,20 @@ try{
     if(msg.method==="Page.fileChooserOpened")fileChoosers++;
     pending.get(msg.id)?.(msg);
   });
-  const call=(method,params={})=>new Promise((resolve,reject)=>{
+  const call=(method,params={},sessionId)=>new Promise((resolve,reject)=>{
     const id=++seq;
     const timer=setTimeout(()=>{pending.delete(id);reject(new Error("CDP: "+method));},10000);
     pending.set(id,msg=>{clearTimeout(timer);pending.delete(id);msg.error?reject(new Error(msg.error.message)):resolve(msg.result);});
-    socket.send(JSON.stringify({id,method,params}));
+    socket.send(JSON.stringify({id,method,params,sessionId}));
   });
-  const value=async expression=>{
-    const r=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
+  const value=async (expression,sessionId)=>{
+    const r=await call("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true},sessionId);
     if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description);
     return r.result.value;
   };
-  const until=async (expression,label=expression)=>{
-    for(let n=0;n<80;n++){if(await value(expression))return;await delay(60);}
-    throw new Error(label+" · "+await value("document.getElementById('status')?.textContent"));
+  const until=async (expression,label=expression,sessionId)=>{
+    for(let n=0;n<80;n++){if(await value(expression,sessionId))return;await delay(60);}
+    throw new Error(label+" · "+await value("document.getElementById('status')?.textContent",sessionId));
   };
   await call("Page.enable");await call("Runtime.enable");
   const rows=[];
@@ -953,6 +953,35 @@ try{
     assert.equal(await value("document.querySelector('#export-unsaved').hidden"),true);
     assert.equal((await saved()).title,"保存を再開");
     accessibility.mobileSaveFailureOffersCurrentExport=true;
+    await click("edit");await click("start-empty");
+    const draftPoint=await value(`(()=>{const r=document.getElementById('canvas').getBoundingClientRect();
+      return [r.x+r.width*.4,r.y+r.height*.47]})()`);
+    await input(...draftPoint);
+    await until("document.querySelector('#path-points').childElementCount===1");
+    const remoteTab=await call("Target.createTarget",{url:app,background:true});
+    const {sessionId:remoteSession}=await call("Target.attachToTarget",{targetId:remoteTab.targetId,flatten:true});
+    await call("Page.bringToFront",{},remoteSession);
+    await until("document.documentElement?.dataset.ready==='true'","copied tab ready",remoteSession);
+    await value(`(()=>{
+      document.getElementById('rename').click();document.getElementById('name-input').value='別画面の新しい下書き';
+      document.querySelector('#name-dialog button[value=apply]').click();
+    })()`,remoteSession);
+    await until("document.querySelector('#status').textContent.includes('作品名を変更しました')","copied tab saved",remoteSession);
+    await call("Page.bringToFront");
+    await until("!document.getElementById('reload-draft').hidden");
+    assert.equal(await value("document.querySelector('h1').textContent"),"保存を再開");
+    assert.equal(await value("document.querySelector('#save-state').textContent"),"別画面で更新");
+    await click("reload-draft");
+    await until("document.querySelector('#status').textContent.includes('描画を中止')");
+    assert.equal(await value("document.querySelector('#path-points').childElementCount"),1);
+    await click("cancel-path");
+    await screenshot("mobile-newer-draft",390,844);
+    await click("reload-draft");
+    await until("document.documentElement.dataset.ready==='true' && document.querySelector('h1').textContent==='別画面の新しい下書き'");
+    assert.equal(await value("document.getElementById('reload-draft').hidden"),true);
+    assert.equal((await saved()).title,"別画面の新しい下書き");
+    assert.equal((await call("Target.closeTarget",{targetId:remoteTab.targetId})).success,true);
+    accessibility.mobileNoticesOtherTabDraft=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

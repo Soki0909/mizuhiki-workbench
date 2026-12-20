@@ -24,7 +24,7 @@ const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,bus
   inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false,pickCandidates:[],redoPoints:[]};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0;
 const workspaceFrames=new WeakMap();
-let storageSnapshot, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0;
+let storageSnapshot, draftChange=null, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0;
 const selected=()=>[...state.selected];
 const current=()=>history.current.workspace;
 const model=()=>history.current.compiled.model;
@@ -101,10 +101,27 @@ function flushViewport(){
   try{rememberViewport(sessionStorage,viewportRevision,camera,editBounds);}
   catch{/* An optional view may be unavailable even when the draft is saved. */}
 }
+function renderDraftAvailability(){
+  $("reload-draft").hidden=state.unsaved||draftChange!=="updated";
+  if(state.unsaved)return;
+  if(draftChange)$("save-state").textContent=draftChange==="updated"?"別画面で更新":"端末の下書きが削除されました";
+  else $("save-state").textContent=storageSnapshot===null?"この端末の下書き":"下書きを端末に保存";
+}
+function checkForNewerDraft(){
+  if(storageSnapshot===undefined)return;
+  let currentSnapshot;
+  try{currentSnapshot=localStorage.getItem(storageKey);}
+  catch{return;}
+  const change=currentSnapshot===storageSnapshot?null:currentSnapshot===null?"removed":"updated";
+  if(change===draftChange)return;
+  draftChange=change;
+  renderDraftAvailability();
+}
 function persist(){
   const workspace=current(), alternatives=[...variants], generation=++saveGeneration;
   state.unsaved=true;
   $("save-state").textContent="保存中…";
+  renderDraftAvailability();
   const write=()=>{
     const revision=[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,"0")).join("");
     storageSnapshot=saveDraft(localStorage,workspace,alternatives,{expected:storageSnapshot,viewportRevision:revision});
@@ -116,7 +133,8 @@ function persist(){
       else write();
       if(generation!==saveGeneration)return;
       state.unsaved=false;
-      $("save-state").textContent="下書きを端末に保存";
+      draftChange=null;
+      renderDraftAvailability();
       $("export-unsaved").hidden=true;
       flushViewport();
     } catch(error) {
@@ -874,6 +892,9 @@ function cancelPath(){
   state.points=null;state.redoPoints=[];
   $("path-points").replaceChildren();$("path-guide").removeAttribute("points");
 }
+function discardDrawing(){
+  cancelPath();say("");render();
+}
 function appendPoint(point){
   if(state.points.length===128){say("この経路に置ける点は128個までです。",true);return;}
   state.points.push(point);
@@ -1070,6 +1091,19 @@ async function start(){
     },"作品を読み込みました。",{openingFile:true});
   };
   $("export").onclick=$("export-unsaved").onclick=exportWorkspace;
+  $("reload-draft").onclick=()=>{
+    checkForNewerDraft();
+    if(draftChange!=="updated"||state.busy||state.unsaved)return;
+    if(state.points){say(finishDrawingMessage,true);return;}
+    location.reload();
+  };
+  addEventListener("storage",event=>{
+    if(event.key===storageKey||event.key===null)checkForNewerDraft();
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible")checkForNewerDraft();
+  });
+  checkForNewerDraft();
   $("rename").onclick=()=>{$("name-input").value=current().title;$("name-dialog").returnValue="";$("name-dialog").showModal();};
   $("name-dialog").onclose=()=>{
     if($("name-dialog").returnValue==="apply")commit(()=>({...current(),title:$("name-input").value.trim()}),"作品名を変更しました。",{allowDerived:true});
@@ -1090,10 +1124,10 @@ async function start(){
     const points=state.points;
     if(points&&await commit(()=>addPath(current(),points).workspace,"独立した水引の経路を追加しました。",{allowDrawing:true})){cancelPath();render();}
   };
-  $("cancel-path").onclick=()=>{cancelPath();render();};
+  $("cancel-path").onclick=discardDrawing;
   window.addEventListener("keydown",e=>{
     if(e.target.closest?.("input,textarea,select,dialog"))return;
-    if(e.key==="Escape"&&state.points){cancelPath();render();return;}
+    if(e.key==="Escape"&&state.points){discardDrawing();return;}
     if(e.key==="Escape"&&(state.tool||state.preview)){clearTool();render();return;}
     if(e.key==="Escape"&&state.focused){state.focused=false;render();$("focus-view").focus();return;}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();restore(e.shiftKey?"redo":"undo");}

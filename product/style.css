@@ -173,12 +173,12 @@ input[type=color] {width:44px;min-height:44px;padding:4px;cursor:pointer}
 .state[data-state="未確認"] {color:var(--color-muted-text)}
 .status-bar[data-error=true] #status {color:var(--color-attention);font-weight:650}
 .status-bar[data-error=true] {position:sticky;bottom:0;background:var(--color-surface);border-top:1px solid var(--color-rule);z-index:2}
-.status-bar:has(#export-unsaved:not([hidden])) {position:sticky;bottom:0;align-items:center;background:var(--color-surface);
+.status-bar:has(:is(#export-unsaved,#reload-draft):not([hidden])) {position:sticky;bottom:0;align-items:center;background:var(--color-surface);
   border-top:1px solid var(--color-rule);z-index:2}
 .status-bar:has(#export-unsaved:not([hidden])) #status {flex:1 1 120px;min-width:0}
 .save-status {display:flex;align-items:center;gap:6px}
 .save-status:has(#export-unsaved:not([hidden])) #save-state {color:var(--color-attention);font-weight:650}
-#export-unsaved {border-color:var(--color-rule);white-space:nowrap}
+:is(#export-unsaved,#reload-draft) {border-color:var(--color-rule);white-space:nowrap}
 #save-state {white-space:nowrap}
 dialog {border:1px solid var(--color-primary);background:var(--color-surface);width:min(420px,calc(100% - 32px));padding:24px}
 dialog::backdrop {background:#25292546}

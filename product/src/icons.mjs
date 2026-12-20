@@ -4,6 +4,7 @@ const paths={
   pencil:"m4 20 1-5L16 4l4 4L9 19l-5 1m9-13 4 4",
   undo:"m9 6-5 5 5 5M4 11h10a5 5 0 0 1 5 5",
   redo:"m15 6 5 5-5 5m5-5H10a5 5 0 0 0-5 5",
+  refresh:"M20 7v5h-5M4 17v-5h5m-5 0a8 8 0 0 1 14-5l2 5M4 12l2 5a8 8 0 0 0 14-5",
   bookmark:"M6 20V4h12v16l-6-4z",
   expand:"M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
   move:"M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3",

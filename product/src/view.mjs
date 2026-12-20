@@ -31,11 +31,27 @@ void main() {
   gl_FragColor = vec4(color*(0.60+0.40*diffuse)+0.13*glint,1.0);
 }`;
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-export function createCamera(){return {angles:[0,14],zoom:1};}
+export function createCamera(){return {angles:[0,14],zoom:1,pan:[0,0]};}
 export function turn(view, dx,dy) {
   view.angles=[(view.angles[0]+dx*.65)%360,clamp(view.angles[1]+dy*.55,-88,88)];
 }
 export function zoomBy(view,factor){view.zoom=clamp(view.zoom*factor,.55,3.5);}
+export function cameraFrame(view,bounds,width,height){
+  const frame=viewFrame(bounds,width,height,view.zoom,view.angles);
+  const {right,up}=camera(...view.angles);
+  frame.origin=add(add(frame.origin,mul(right,view.pan[0])),mul(up,view.pan[1]));
+  return frame;
+}
+export function moveViewport(view,bounds,width,height,{from,to,factor}){
+  if(!width||!height)return;
+  const before=viewFrame(bounds,width,height,view.zoom,view.angles);
+  zoomBy(view,factor);
+  const after=viewFrame(bounds,width,height,view.zoom,view.angles);
+  const x=p=>2*p[0]/width-1;
+  const y=p=>1-2*p[1]/height;
+  view.pan[0]+=x(from)*before.halfWidth-x(to)*after.halfWidth;
+  view.pan[1]+=y(from)*before.halfHeight-y(to)*after.halfHeight;
+}
 export function combinedBounds(first,second) {
   const strands=[...first.strands,...(second?.strands??[])];
   return strands.length?modelBounds({strands}):{origin:[0,0,0],radius:70,halfExtents:[60,40,2]};
@@ -88,7 +104,7 @@ export function createView(canvas) {
     gl.viewport(0,0,width,height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     angles=view.angles;
-    frame=viewFrame(boundsRef,width,height,view.zoom,angles);
+    frame=cameraFrame(view,boundsRef,width,height);
     for(const [name,value] of Object.entries(camera(...angles))) gl.uniform3fv(u[name],value);
     gl.uniform3fv(u.origin,frame.origin);
     gl.uniform2f(u.halfSize,frame.halfWidth,frame.halfHeight);

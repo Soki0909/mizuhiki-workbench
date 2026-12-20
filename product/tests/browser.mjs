@@ -151,6 +151,36 @@ try{
       await click("undo");
       assert.deepEqual((await saved()).design.scene.instances[0].translation,target.origin);
       assert.ok(Math.abs(await handleX()-firstX)<1);
+      if(width===390){
+        const handle=()=>value("(()=>{const r=document.getElementById('move-handle').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()");
+        const [x,y]=await handle();
+        const draft=await saved();
+        const touchPair=(type,cx,cy,radius)=>call("Input.dispatchTouchEvent",{type,touchPoints:[
+          {x:cx-radius,y:cy,id:0},{x:cx+radius,y:cy,id:1}]});
+        await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:2});
+        await touchPair("touchStart",x-35,y-35,24);
+        await touchPair("touchMove",x-16,y-20,24);
+        await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+        await delay(80);
+        const afterPan=await handle();
+        assert.ok(Math.abs(afterPan[0]-x-19)<2);
+        assert.ok(Math.abs(afterPan[1]-y-15)<2);
+        assert.equal(await value("document.getElementById('zoom').textContent"),"100%");
+        await touchPair("touchStart",x-16,y-20,24);
+        await touchPair("touchMove",x-16,y-20,48);
+        await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+        await until("document.getElementById('zoom').textContent==='200%'");
+        const afterPinch=await handle();
+        assert.ok(Math.abs(afterPinch[0]-afterPan[0]-35)<2);
+        assert.ok(Math.abs(afterPinch[1]-afterPan[1]-35)<2);
+        assert.deepEqual(await saved(),draft);
+        assert.equal(await value("visualViewport.scale"),1);
+        await click("zoom");
+        await until("document.getElementById('zoom').textContent==='100%'");
+        assert.ok(Math.abs(await handleX()-firstX)<1);
+        await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+        accessibility.twoFingerNavigationKeepsAnchor=true;
+      }
       await value("localStorage.clear()");
       await call("Page.reload");await delay(90);await until("document.documentElement.dataset.ready==='true'");
       count=0;

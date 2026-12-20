@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {dragTransform,twoFingerMotion} from "../src/gestures.mjs";
 import {emptyWorkspace,addPath,parseWorkspace,serialize,validateWorkspace} from "../src/domain.mjs";
 import {pickStrand} from "../src/picking.mjs";
+import {cameraFrame,createCamera,moveViewport} from "../src/view.mjs";
+import {projectPoint} from "../../experiments/awaji/renderer.mjs";
 
 test("ドラッグは描画面の座標差から移動量を求める",()=>{
   const plane=(x,y)=>[x/2,-y/2,12];
@@ -16,8 +18,20 @@ test("回転は中心と開始点、終了点の向きから求める",()=>{
   assert.equal(dragTransform("rotate",[0,0],[0,24],null,[0,0]),null);
 });
 
-test("ピンチは2本指の距離の比を返す",()=>{
-  assert.equal(twoFingerMotion([[0,0],[3,4]],[[0,0],[6,8]]),2);
+test("ピンチは接点の中心と距離の比を返す",()=>{
+  assert.deepEqual(twoFingerMotion([[0,0],[3,4]],[[0,0],[6,8]]),{from:[1.5,2],to:[3,4],factor:2});
+});
+
+test("拡縮の上限でもピンチの中心と表示した点を一致させる",()=>{
+  const view=createCamera(), bounds={origin:[0,0,0],radius:10,halfExtents:[8,4,3]}, width=390,height=500;
+  const point=[3,2,0];
+  const display=()=>projectPoint(point,view.angles,cameraFrame(view,bounds,width,height)).map((x,i)=>i?(1-x)*height:x*width);
+  for(const factor of [2,1,4]){
+    const from=display(),to=[from[0]+9,from[1]-6];
+    moveViewport(view,bounds,width,height,{from,to,factor});
+    assert.ok(display().every((x,i)=>Math.abs(x-to[i])<1e-9));
+  }
+  assert.equal(view.zoom,3.5);
 });
 
 test("重なる水引は接点での実際の手前を選び、同じ場所なら明示した選択を優先する",()=>{

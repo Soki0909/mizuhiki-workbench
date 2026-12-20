@@ -8,17 +8,17 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3665,
+      "taskWallMs": 3611,
       "validationMs": [
-        219,
-        142,
-        14,
-        12
+        212,
+        88,
+        15,
+        17
       ],
       "geometryUploadMs": [
-        44,
-        36,
-        4,
+        43,
+        43,
+        3,
         4
       ],
       "paneScrollWidth": 1440
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5925,
+      "taskWallMs": 5918,
       "validationMs": [
-        236,
-        65,
-        8,
+        166,
+        62,
+        16,
         12
       ],
       "geometryUploadMs": [
         39,
-        32,
-        2,
-        3
+        22,
+        4,
+        5
       ],
       "paneScrollWidth": 390
     },
@@ -48,17 +48,17 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5752,
+      "taskWallMs": 5662,
       "validationMs": [
-        226,
-        62,
-        11,
+        182,
+        56,
+        9,
         12
       ],
       "geometryUploadMs": [
-        44,
-        25,
-        3,
+        28,
+        23,
+        2,
         4
       ],
       "paneScrollWidth": 320
@@ -130,6 +130,7 @@
     "onlineRecoversEvictedCache": true,
     "rejectsMixedReleaseAssets": true,
     "staleEditorCannotOverwriteDraft": true,
+    "twoFingerNavigationKeepsAnchor": true,
     "firstTouchMovesShape390": true,
     "mobileStructureAssetAndStock": true,
     "mobileDirectManipulation": true,
@@ -148,8 +149,8 @@
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 812,
-    "workerRoundTripMs": 856,
+    "syncMs": 960,
+    "workerRoundTripMs": 845,
     "mainThreadFrames": 52,
     "sameStatus": true,
     "sameGeometry": true

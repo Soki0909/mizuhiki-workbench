@@ -4,7 +4,7 @@ import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
-import {createView,createCamera,turn,zoomBy,combinedBounds} from "./view.mjs";
+import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport} from "./view.mjs";
 import {recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
 import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
@@ -682,6 +682,7 @@ function drawSoon(){
 }
 function refreshGeometry(reframe=false){
   secondary=state.mode==="compare"&&variants[state.variant]?validateWorkspace(variants[state.variant]).model:null;
+  if(reframe){camera.zoom=1;camera.pan=[0,0];}
   if(!editBounds||reframe)editBounds=combinedBounds(model());
   workspaceFrames.set(current(),editBounds);
   bounds=secondary?combinedBounds(model(),secondary):editBounds;
@@ -728,7 +729,7 @@ function renderChrome(){
   $("view-help").textContent=state.points?"表示面を押して点を置く。2点以上で追加できます。":
     state.mode==="compare"?"同じ角度・倍率で比較。ドラッグで両方を回転。":
       state.mode==="orbit"||state.panel==="make"?"ドラッグで回転。方向キーでも操作できます。":
-        "タップで選択。ドラッグで視点を回転。";
+        "水引をドラッグで移動。空白をドラッグで回転。";
   stage.tabIndex=0;
 }
 function render(){renderChrome();renderPanel(true);renderOutline();drawSoon();}
@@ -764,7 +765,7 @@ function startPath(){
   if(state.points)return;
   clearTool();
   state.points=[];
-  camera.angles=[0,0];camera.zoom=1;render();
+  camera.angles=[0,0];camera.zoom=1;camera.pan=[0,0];render();
 }
 function cancelPath(){state.points=null;$("path-preview").replaceChildren();}
 function appendPoint(point){
@@ -835,13 +836,15 @@ function setupSurface(canvas, getRenderer, comparison){
         toggleId(id);
       }
     },
-    pinch(factor){zoomBy(camera,factor);drawSoon();},
+    pinch(motion){moveViewport(camera,bounds,canvas.clientWidth,canvas.clientHeight,motion);drawSoon();},
     cancel(){state.preview=null;drawSoon();}
   });
   canvas.addEventListener("wheel",event=>{
     if(event.ctrlKey||event.metaKey||state.tool||state.points)return;
     event.preventDefault();
-    zoomBy(camera,Math.exp(Math.max(-1,Math.min(1,-event.deltaY*.003))));
+    const rect=canvas.getBoundingClientRect(), at=[event.clientX-rect.left,event.clientY-rect.top];
+    moveViewport(camera,bounds,canvas.clientWidth,canvas.clientHeight,
+      {from:at,to:at,factor:Math.exp(Math.max(-1,Math.min(1,-event.deltaY*.003)))});
     drawSoon();
   },{passive:false});
   canvas.addEventListener("keydown",e=>{
@@ -904,7 +907,7 @@ async function start(){
   };
   $("zoom-in").onclick=()=>{zoomBy(camera,1.2);drawSoon();};
   $("zoom-out").onclick=()=>{zoomBy(camera,1/1.2);drawSoon();};
-  $("zoom").onclick=()=>{camera.zoom=1;refreshGeometry(true);};
+  $("zoom").onclick=()=>refreshGeometry(true);
   $("focus-view").onclick=()=>{state.focused=!state.focused;render();};
   $("open").onclick=()=>$("import-file").click();
   $("import-file").onchange=async()=>{

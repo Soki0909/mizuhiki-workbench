@@ -16,7 +16,8 @@ export function dragTransform(kind, from, to, toPlane, anchor){
 
 export function twoFingerMotion(before, after){
   const span=points=>Math.hypot(points[1][0]-points[0][0],points[1][1]-points[0][1]);
-  return span(after)/Math.max(1,span(before));
+  const center=([a,b])=>a.map((value,i)=>(value+b[i])/2);
+  return {from:center(before),to:center(after),factor:span(after)/Math.max(1,span(before))};
 }
 
 export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){

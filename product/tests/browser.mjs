@@ -682,6 +682,43 @@ try{
     assert.equal(await value("getComputedStyle(document.getElementById('panel')).display"),"none");
     await value("document.documentElement.style.fontSize=''");
     accessibility.mobileLargeTextReflow=enlarged;
+    await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,mobile:true,deviceScaleFactor:1,
+      screenOrientation:{type:"portraitPrimary",angle:0}});
+    await until("innerWidth===390");
+    await click("構成");await click("白紙から始める");await click("start-empty");
+    const portraitPoint=await value(`(()=>{const r=document.getElementById('canvas').getBoundingClientRect();
+      return [r.x+r.width*.4,r.y+r.height*.45]})()`);
+    await input(...portraitPoint);
+    await until("document.querySelector('#path-guide').points.numberOfItems===1");
+    await call("Emulation.setDeviceMetricsOverride",{width:740,height:320,mobile:true,deviceScaleFactor:1,
+      screenOrientation:{type:"landscapePrimary",angle:90}});
+    await until("innerWidth===740");
+    await value("window.scrollTo(0,0)");
+    const drawingLayout=await value(`(()=>{const canvas=document.getElementById('canvas').getBoundingClientRect();
+      const controls=[...document.querySelectorAll('#drawing-bar button')];
+      return {canvasWidth:canvas.width,canvasHeight:canvas.height,viewportWidth:innerWidth,
+        controlsFit:controls.every(b=>{const r=b.getBoundingClientRect();
+          return r.width>=44&&r.height>=44&&r.top>=canvas.bottom-.5&&r.bottom<=innerHeight+.5}),
+        point:[canvas.x+canvas.width*.58,canvas.y+canvas.height*.68]};
+    })()`);
+    assert.equal(drawingLayout.controlsFit,true);
+    assert.equal(drawingLayout.canvasWidth,drawingLayout.viewportWidth);
+    assert.ok(drawingLayout.canvasHeight>=144);
+    await input(...drawingLayout.point);
+    await until("document.querySelector('#path-guide').points.numberOfItems===2");
+    await screenshot("mobile-landscape-drawing",740,320);
+    await call("Emulation.setDeviceMetricsOverride",{width:932,height:430,mobile:true,deviceScaleFactor:1,
+      screenOrientation:{type:"landscapePrimary",angle:90}});
+    await until("innerWidth===932");
+    assert.equal(await value(`document.querySelector('#canvas').clientWidth===innerWidth&&
+      document.getElementById('drawing-bar').getBoundingClientRect().bottom<=innerHeight`),true);
+    assert.equal(await value("document.querySelector('#path-guide').points.numberOfItems"),2);
+    await click("path-undo");await until("document.querySelector('#path-guide').points.numberOfItems===1");
+    await click("path-redo");await until("document.querySelector('#path-guide').points.numberOfItems===2");
+    await click("finish-path");
+    await until("document.getElementById('inspector').getClientRects().length>0");
+    assert.equal((await saved()).design.scene.cords.length,1);
+    accessibility.mobileDrawsThroughRotation={canvasWidth:drawingLayout.canvasWidth,canvasHeight:drawingLayout.canvasHeight,wideLandscape:932};
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3525,
+      "taskWallMs": 3797,
       "validationMs": [
-        232,
-        138,
-        16,
-        14
+        230,
+        109,
+        15,
+        13
       ],
       "geometryUploadMs": [
-        36,
-        40,
-        2,
-        6
+        47,
+        44,
+        3,
+        5
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6015,
+      "taskWallMs": 6150,
       "validationMs": [
-        179,
-        106,
-        17,
-        22
+        222,
+        100,
+        10,
+        10
       ],
       "geometryUploadMs": [
-        30,
-        24,
-        5,
-        7
+        45,
+        53,
+        3,
+        6
       ],
       "paneScrollWidth": 390
     },
@@ -48,18 +48,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5822,
+      "taskWallMs": 6009,
       "validationMs": [
-        228,
-        97,
-        19,
-        12
+        214,
+        101,
+        12,
+        11
       ],
       "geometryUploadMs": [
-        35,
-        38,
-        5,
-        4
+        42,
+        37,
+        6,
+        6
       ],
       "paneScrollWidth": 320
     }
@@ -154,14 +154,19 @@
       "targetsFit": true,
       "bandsDoNotOverlap": true,
       "workArea": 144
+    },
+    "mobileDrawsThroughRotation": {
+      "canvasWidth": 740,
+      "canvasHeight": 204.8125,
+      "wideLandscape": 932
     }
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 802,
-    "workerRoundTripMs": 712,
-    "mainThreadFrames": 43,
+    "syncMs": 1302,
+    "workerRoundTripMs": 1186,
+    "mainThreadFrames": 72,
     "sameStatus": true,
     "sameGeometry": true
   },

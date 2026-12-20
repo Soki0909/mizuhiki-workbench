@@ -8,17 +8,17 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3232,
+      "taskWallMs": 3506,
       "validationMs": [
-        135,
-        68,
-        9,
-        9
+        197,
+        70,
+        10,
+        8
       ],
       "geometryUploadMs": [
-        34,
-        28,
-        2,
+        47,
+        38,
+        4,
         3
       ],
       "paneScrollWidth": 1440
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5730,
+      "taskWallMs": 5637,
       "validationMs": [
-        154,
-        58,
-        10,
-        9
+        127,
+        53,
+        9,
+        10
       ],
       "geometryUploadMs": [
-        48,
-        31,
+        24,
+        26,
         2,
-        5
+        3
       ],
       "paneScrollWidth": 390
     },
@@ -48,17 +48,17 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5521,
+      "taskWallMs": 5517,
       "validationMs": [
-        178,
-        91,
-        22,
-        8
+        144,
+        53,
+        8,
+        6
       ],
       "geometryUploadMs": [
-        53,
-        32,
-        2,
+        29,
+        21,
+        1,
         2
       ],
       "paneScrollWidth": 320
@@ -118,13 +118,18 @@
     "keyboardFocus": true,
     "quotaError": true,
     "coordinateEntryAlternative": true,
+    "expandedWorkspace": true,
     "desktopStructureAssetAndStock": true,
     "desktopDirectManipulation": true,
     "undoCancelsActiveTransform": true,
     "legacyDerivedBundle": true,
+    "browserInstallability": true,
     "offlineReloadAndWorkerEdit": true,
+    "offlineExport": true,
     "safeUpdateAndDraftRetention": true,
     "onlineRecoversEvictedCache": true,
+    "rejectsMixedReleaseAssets": true,
+    "staleEditorCannotOverwriteDraft": true,
     "mobileStructureAssetAndStock": true,
     "mobileDirectManipulation": true,
     "touchMinCssPx": 44,
@@ -134,13 +139,14 @@
     ],
     "mobilePinchScale": 2,
     "mobileStartsFromBlank": true,
-    "landscapeAndReducedMotion": true
+    "landscapeAndReducedMotion": true,
+    "additionalViewportSmoke": true
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 725,
-    "workerRoundTripMs": 618,
+    "syncMs": 710,
+    "workerRoundTripMs": 611,
     "mainThreadFrames": 37,
     "sameStatus": true,
     "sameGeometry": true

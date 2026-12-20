@@ -21,16 +21,19 @@ export function loadDraft(storage) {
     return {...decode(backup),recovered:true};
   }
 }
-export function saveDraft(storage, workspace, variants) {
+export function saveDraft(storage, workspace, variants, {expected}={}) {
   const value=JSON.stringify({version:2,draft:serialize(workspace),variants:variants.map(serialize)});
   if(utf8Length(value)>4_500_000) throw new Error("保存できる容量を超えました。作品をファイルに書き出してください。");
   const previous=storage.getItem?.(storageKey);
+  if(expected!==undefined&&previous!==expected)
+    throw new Error("別の画面で下書きが更新されました。この作品を書き出して保管してください。");
   const alreadyChecked=knownGood.get(storage)===previous;
   storage.setItem(storageKey,value);
   knownGood.set(storage,value);
-  if(!previous||previous===value||utf8Length(previous)>600_000)return;
+  if(!previous||previous===value||utf8Length(previous)>600_000)return value;
   try{
     if(!alreadyChecked)decode(previous);
     storage.setItem(backupKey,previous);
   }catch{/* Preserve an existing backup when the previous primary is invalid or backup storage is full. */}
+  return value;
 }

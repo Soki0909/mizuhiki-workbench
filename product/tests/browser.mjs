@@ -18,7 +18,9 @@ const profile=await mkdtemp(join(tmpdir(),"mizuhiki-product-"));
 const {MIZUHIKI_HTTPS_CERT:cert,MIZUHIKI_HTTPS_KEY:key}=process.env;
 const tls=cert&&key?{cert:await readFile(cert),key:await readFile(key)}:undefined;
 const server=await serve(0,{tls}), app=(tls?"https":"http")+"://127.0.0.1:"+server.address().port+"/product/";
+const edge=/msedge\.exe$/i.test(chrome);
 const browser=spawn(chrome,["--headless","--no-first-run","--no-proxy-server","--disable-background-networking",
+  ...(edge?["--edge-skip-compat-layer-relaunch","--disable-extensions","--disable-default-apps"]:[]),
   "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],
   {stdio:"ignore",windowsHide:true});
 const stop=Promise.race([once(browser,"exit"),once(browser,"error")]).catch(()=>{});
@@ -37,7 +39,10 @@ try{
   assert.ok(port);
   const endpoint="http://127.0.0.1:"+port;
   const {Browser:version}=await (await fetch(endpoint+"/json/version")).json();
-  const [target]=await (await fetch(endpoint+"/json/list")).json();
+  const targets=await (await fetch(endpoint+"/json/list")).json();
+  const target=edge?await (await fetch(endpoint+"/json/new?about:blank",{method:"PUT"})).json():
+    targets.find(candidate=>candidate.type==="page");
+  assert.ok(target?.webSocketDebuggerUrl);
   socket=new WebSocket(target.webSocketDebuggerUrl);
   await once(socket,"open");
   let seq=0;
@@ -89,7 +94,10 @@ try{
     const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>!el.disabled&&el.getClientRects().length&&(el.id===q||el.textContent===q||el.getAttribute('aria-label')===q));if(!n)throw Error('Unavailable: '+q);n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
     await delay(55);await input(...coord);
   }
-  const saved=()=>value("JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-product-v1')).draft)");
+  async function saved(){
+    await until("document.getElementById('save-state').textContent!=='保存中…'");
+    return value("JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-product-v1')).draft)");
+  }
   async function drawGesture(){
     const origin=await value("(()=>{const c=document.querySelector('#canvas');c.scrollIntoView({block:'center'});const r=c.getBoundingClientRect();return [r.x+r.width*.45,r.y+r.height*.5]})()");
     await delay(55);await input(...origin,35,10);
@@ -122,7 +130,7 @@ try{
     if(touch)await click("水引");
     await click("水引 2");
     await click("藍");
-    await until("document.querySelector('#save-state').textContent.includes('保存')");
+    await until("document.querySelector('#save-state').textContent==='下書きを端末に保存'");
     const colored=await saved();
     assert.equal(colored.design.scene.cords[1].color,"#355467");
     await click("save-variant");
@@ -210,6 +218,7 @@ try{
       assert.equal(await value("getComputedStyle(document.activeElement).outlineStyle"),"solid");
       await value("let originalWrite=Storage.prototype.setItem; Storage.prototype.setItem=function(){throw Error('active quota limit')}");
       await click("save-variant");
+      await until("document.querySelector('#save-state').textContent==='未保存'");
       assert.equal(await value("document.querySelector('#save-state').textContent"),"未保存");
       assert.equal(await value("document.querySelector('#status').textContent.includes('書き出して')"),true);
       await value("Storage.prototype.setItem=originalWrite");
@@ -380,6 +389,9 @@ try{
       await until("Boolean(navigator.serviceWorker.controller)");
       const manifest=await call("Page.getAppManifest");
       assert.equal(JSON.parse(manifest.data).display,"standalone");
+      const {installabilityErrors}=await call("Page.getInstallabilityErrors");
+      assert.deepEqual(installabilityErrors,[]);
+      accessibility.browserInstallability=true;
       const swBefore=await value("caches.keys()");
       assert.equal(swBefore.filter(name=>name.startsWith('mizuhiki-shell:')).length,1);
       await call("Network.enable");
@@ -390,8 +402,14 @@ try{
       await click("構成");await click("交差・通過の作例を開く");
       await until("document.querySelector('h1').textContent==='交差と通過'");
       assert.equal((await saved()).title,"交差と通過");
+      await call("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:profile});
+      await click("export");
+      const exported=join(profile,"mizuhiki-workspace.json");
+      for(let i=0;i<60&&!existsSync(exported);i++)await delay(50);
+      assert.deepEqual(JSON.parse(await readFile(exported,"utf8")),await saved());
       await call("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
       accessibility.offlineReloadAndWorkerEdit=true;
+      accessibility.offlineExport=true;
       const secondTab=await call("Target.createTarget",{url:app,background:true});
       await until("document.querySelector('h1').textContent==='交差と通過'");
       const currentDraft=await saved();
@@ -424,6 +442,22 @@ try{
       assert.equal(await value("document.querySelector('h1').textContent"),concurrentTitle);
       assert.equal((await value("caches.keys()")).filter(name=>name.startsWith("mizuhiki-shell:")).length,1);
       accessibility.onlineRecoversEvictedCache=true;
+      const styleFile=new URL("../dist/product/style.css",import.meta.url);
+      const approvedStyle=await readFile(styleFile,"utf8");
+      try{
+        await value("caches.keys().then(keys=>caches.open(keys.find(key=>key.startsWith('mizuhiki-shell:')))).then(cache=>cache.delete(new URL('./style.css',location.href).href))");
+        await writeFile(styleFile,approvedStyle+"\n/* different build fixture */\n");
+        assert.equal(await value("fetch('./style.css').then(response=>response.status)"),503);
+      }finally{
+        await writeFile(styleFile,approvedStyle);
+      }
+      assert.equal(await value("fetch('./style.css').then(response=>response.status)"),200);
+      accessibility.rejectsMixedReleaseAssets=true;
+      await value("(()=>{const key='mizuhiki-product-v1',stored=JSON.parse(localStorage.getItem(key)),draft=JSON.parse(stored.draft);draft.title='編集中に別画面で保存';stored.draft=JSON.stringify(draft);localStorage.setItem(key,JSON.stringify(stored))})()");
+      await click("save-variant");
+      await until("document.querySelector('#save-state').textContent==='未保存' && document.querySelector('#status').textContent.includes('別の画面')");
+      assert.equal((await saved()).title,"編集中に別画面で保存");
+      accessibility.staleEditorCannotOverwriteDraft=true;
     }
     if(width===390){
       const sizes=await value("[...document.querySelectorAll('.camera-tools button, #tabs button, .cord-list button')].filter(n=>n.getClientRects().length).map(n=>[n.getBoundingClientRect().width,n.getBoundingClientRect().height])");

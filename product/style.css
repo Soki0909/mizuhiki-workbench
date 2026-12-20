@@ -195,6 +195,9 @@ dialog .button-row {justify-content:end}
   .workbench {display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,32vw)}
   .inspector {border-left:1px solid var(--color-rule);min-height:0}
   #panel {max-height:none;flex:1;min-height:0}
+  #inspector[data-expanded=false] #panel {display:block}
+  #inspector[data-expanded=true] #tabs:not([hidden]) {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #inspector[data-expanded=true] #close-inspector:not([hidden]) {display:none}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after {scroll-behavior:auto!important;animation:none!important;transition:none!important}

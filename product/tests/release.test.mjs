@@ -123,6 +123,14 @@ test("主保存が破損し次の保存が容量不足でも有効なバック�
   assert.equal(db.get(backupKey),backup);
   assert.equal(loadDraft(storage).draft.workspace.title,"回復し保存");
 });
+test("別の画面が保存した版を古い下書きで上書きしない",()=>{
+  const w=journey(), db=new Map();
+  const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
+  const first=saveDraft(storage,w,[],{expected:null});
+  const latest=saveDraft(storage,{...w,title:"別の画面"},[],{expected:first});
+  assert.throws(()=>saveDraft(storage,{...w,title:"古い画面"},[],{expected:first}),/別の画面/);
+  assert.equal(storage.getItem(storageKey),latest);
+});
 test("経路長・余長・独立した材料の供給本数を混同しない",()=>{
   const w=rings();
   const stock={label:"試作条件",length:90,pack:2,kerf:1};

@@ -1,0 +1,155 @@
+{
+  "browser": "Edg/159.0.4402.55",
+  "node": "v24.22.3",
+  "origin": "trusted loopback HTTP",
+  "scenarios": [
+    {
+      "width": 1440,
+      "height": 960,
+      "input": "mouse",
+      "taskActions": 20,
+      "taskWallMs": 3567,
+      "validationMs": [
+        140,
+        62,
+        11,
+        9
+      ],
+      "geometryUploadMs": [
+        34,
+        40,
+        3,
+        2
+      ],
+      "paneScrollWidth": 1440
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "touch emulation",
+      "taskActions": 24,
+      "taskWallMs": 5791,
+      "validationMs": [
+        146,
+        91,
+        8,
+        6
+      ],
+      "geometryUploadMs": [
+        32,
+        30,
+        2,
+        5
+      ],
+      "paneScrollWidth": 390
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "input": "touch emulation",
+      "taskActions": 24,
+      "taskWallMs": 5557,
+      "validationMs": [
+        147,
+        56,
+        8,
+        7
+      ],
+      "geometryUploadMs": [
+        36,
+        31,
+        3,
+        3
+      ],
+      "paneScrollWidth": 320
+    }
+  ],
+  "comparison": [
+    {
+      "width": 1440,
+      "panelActions": 1,
+      "directActions": 3,
+      "panelScroll": 483,
+      "panelCanvasHeight": 595,
+      "directCanvasHeight": 595,
+      "panelDistance": 5,
+      "directDistance": 4.997607169754652
+    },
+    {
+      "width": 390,
+      "panelActions": 1,
+      "directActions": 3,
+      "panelScroll": 628,
+      "panelCanvasHeight": 253,
+      "directCanvasHeight": 515,
+      "panelDistance": 5,
+      "directDistance": 4.999999659611632
+    }
+  ],
+  "contrast": [
+    {
+      "fg": "#252925",
+      "bg": "#f8f8f4",
+      "ratio": 13.865627515500076
+    },
+    {
+      "fg": "#50574f",
+      "bg": "#ebece6",
+      "ratio": 6.273170643637006
+    },
+    {
+      "fg": "#ffffff",
+      "bg": "#35594c",
+      "ratio": 7.822135800183727
+    },
+    {
+      "fg": "#824339",
+      "bg": "#f8f8f4",
+      "ratio": 7.0166560363931385
+    },
+    {
+      "fg": "#215b82",
+      "bg": "#ebece6",
+      "ratio": 6.129219536211939
+    }
+  ],
+  "accessibility": {
+    "webglRecovery": true,
+    "keyboardFocus": true,
+    "quotaError": true,
+    "coordinateEntryAlternative": true,
+    "expandedWorkspace": true,
+    "desktopStructureAssetAndStock": true,
+    "desktopDirectManipulation": true,
+    "undoCancelsActiveTransform": true,
+    "legacyDerivedBundle": true,
+    "browserInstallability": true,
+    "offlineReloadAndWorkerEdit": true,
+    "offlineExport": true,
+    "safeUpdateAndDraftRetention": true,
+    "onlineRecoversEvictedCache": true,
+    "staleEditorCannotOverwriteDraft": true,
+    "mobileStructureAssetAndStock": true,
+    "mobileDirectManipulation": true,
+    "touchMinCssPx": 44,
+    "selectedMobileColors": [
+      "rgb(37, 41, 37)",
+      "rgb(233, 237, 229)"
+    ],
+    "mobilePinchScale": 2,
+    "mobileStartsFromBlank": true,
+    "landscapeAndReducedMotion": true,
+    "additionalViewportSmoke": true
+  },
+  "performanceSpike": {
+    "cords": 12,
+    "parts": 4,
+    "syncMs": 853,
+    "workerRoundTripMs": 813,
+    "mainThreadFrames": 50,
+    "sameStatus": true,
+    "sameGeometry": true
+  },
+  "runtimeErrors": 0,
+  "scope": "Chromium/SwiftShader, same task, virtual viewports, synthetic input"
+}

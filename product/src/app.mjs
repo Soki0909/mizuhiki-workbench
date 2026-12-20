@@ -2,7 +2,7 @@ import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor
   addPath,addTemplate,duplicatePart,curveScopes,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
-import {loadDraft,saveDraft} from "./storage.mjs";
+import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
 import {createView,createCamera,turn,zoomBy,combinedBounds} from "./view.mjs";
 import {recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
@@ -20,6 +20,7 @@ const checkModel=createModelWorker();
 const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,busy:false,points:null,comparison:"pair",
   inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false};
 let library, history, view, secondView, variants=[], secondary=null, bounds, pendingFrame=0;
+let storageSnapshot, saveQueue=Promise.resolve(), saveGeneration=0;
 const selected=()=>[...state.selected];
 const current=()=>history.current.workspace;
 const model=()=>history.current.compiled.model;
@@ -83,17 +84,26 @@ function say(message,error=false){
   $("status").parentElement.dataset.error=String(error);
 }
 function persist(){
-  try {
-    saveDraft(localStorage,current(),variants);
-    state.unsaved=false;
-    $("save-state").textContent="下書きを端末に保存";
-    return true;
-  } catch {
-    state.unsaved=true;
-    $("save-state").textContent="未保存";
-    say("下書きを保存できません。作品を書き出して保管してください。",true);
-    return false;
-  }
+  const workspace=current(), alternatives=[...variants], generation=++saveGeneration;
+  state.unsaved=true;
+  $("save-state").textContent="保存中…";
+  const write=()=>{
+    storageSnapshot=saveDraft(localStorage,workspace,alternatives,{expected:storageSnapshot});
+  };
+  saveQueue=saveQueue.then(async()=>{
+    try {
+      if(navigator.locks)await navigator.locks.request(storageKey,write);
+      else write();
+      if(generation!==saveGeneration)return;
+      state.unsaved=false;
+      $("save-state").textContent="下書きを端末に保存";
+    } catch(error) {
+      if(generation!==saveGeneration)return;
+      $("save-state").textContent="未保存";
+      say(error.message.includes("別の画面")?error.message:"下書きを保存できません。作品を書き出して保管してください。",true);
+    }
+  });
+  return saveQueue;
 }
 function reconcile(){
   const {scene}=current().design;
@@ -121,8 +131,8 @@ async function commit(build,message,{allowDerived=false}={}){
     const rendering=performance.now();
     refreshGeometry();
     performance.measure("mizuhiki:geometry",{start:rendering,end:performance.now()});
-    say(message);
-    persist();
+    await persist();
+    if(!state.unsaved)say(message);
     return true;
   }catch(error){
     state.preview=null;
@@ -825,7 +835,10 @@ async function start(){
   library=await fetch("./library.json").then(r=>{if(!r.ok)throw new Error("作例の読み込みに失敗しました。");return r.json();});
   library.empty=emptyWorkspace();
   let restored;
-  try{restored=loadDraft(localStorage);}catch{say("保存データを読み込めませんでした。作例を表示します。",true);}
+  try{
+    storageSnapshot=localStorage.getItem(storageKey);
+    restored=loadDraft(localStorage);
+  }catch{say("保存データを読み込めませんでした。作例を表示します。",true);}
   history=createHistory(restored?.draft??{workspace:library.awaji,compiled:validateWorkspace(library.awaji)});
   variants=restored?.variants??[];
   reconcile();

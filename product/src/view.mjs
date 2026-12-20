@@ -1,6 +1,7 @@
 import {tubeMesh, dot, add, mul} from "../../experiments/awaji/geometry.mjs";
 import {camera, modelBounds, projectPoint, viewFrame} from "../../experiments/awaji/renderer.mjs";
-import {pickStrands} from "./picking.mjs";
+import {closestOnSegment,pickStrands} from "./picking.mjs";
+import {transformPoint,valueAt} from "../../experiments/scene/format.mjs";
 
 const vertex=`
 attribute vec3 position, normal;
@@ -55,6 +56,30 @@ export function moveViewport(view,bounds,width,height,{from,to,factor}){
 export function combinedBounds(first,second) {
   const strands=[...first.strands,...(second?.strands??[])];
   return strands.length?modelBounds({strands}):{origin:[0,0,0],radius:70,halfExtents:[60,40,2]};
+}
+
+export function pickCurve(paths,screen,[x,y],tolerance){
+  let best;
+  for(const {placement,path} of paths){
+    let start=path.start;
+    for(const [index,segment] of path.segments.entries()){
+      const steps=segment.kind==="line"?1:16;
+      const world=t=>transformPoint(valueAt(start,segment,t),placement);
+      let a=screen(world(0));
+      for(let step=1;step<=steps;step++){
+        const b=screen(world(step/steps));
+        const {t,distance}=closestOnSegment(a,b,x,y);
+        if(distance<tolerance&&(!best||distance<best.distance)){
+          const parameter=clamp((step-1+t)/steps,.002,.998);
+          best={instance:placement.id,position:(index+.5)/path.segments.length,parameter,
+            world:world(parameter),distance};
+        }
+        a=b;
+      }
+      start=segment.to;
+    }
+  }
+  return best;
 }
 
 export function depthRangeFor(bounds,origin,eye,preview){

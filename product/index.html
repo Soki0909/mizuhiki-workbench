@@ -65,7 +65,10 @@
             <span class="stage-label" id="scene-caption">現在案</span>
             <canvas id="canvas" aria-label="水引の3D表示"></canvas>
             <div id="path-preview" aria-hidden="true">
-              <svg aria-hidden="true"><polyline id="path-guide"></polyline></svg>
+              <svg aria-hidden="true">
+                <polyline id="path-guide"></polyline>
+                <line id="bend-guide" hidden></line>
+              </svg>
               <div id="path-points"></div>
             </div>
             <span id="structure-marker" aria-hidden="true" hidden></span>

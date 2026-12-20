@@ -1,10 +1,10 @@
 import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,changeMaterial,movePart,movable,
-  addPath,addTemplate,duplicatePart,curveScopes,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
+  addPath,addTemplate,duplicatePart,curveScopes,curvePaths,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
-import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport} from "./view.mjs";
+import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,pickCurve} from "./view.mjs";
 import {recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
 import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
@@ -714,9 +714,17 @@ function drawSoon(){
       marker.style.left=x+"px";marker.style.top=y+"px";
     }
     const transformMarker=$("transform-marker");
-    transformMarker.hidden=!state.preview?.cursor&&!state.tool;
+    const bendGuide=$("bend-guide"), bend=state.preview?.bend;
+    bendGuide.toggleAttribute("hidden",!bend);
+    transformMarker.hidden=!state.preview?.cursor&&(!state.tool||state.tool==="bend");
     if(!transformMarker.hidden){
-      const anchor=state.preview?.cursor??view.screen(toolCenter());
+      let anchor=state.preview?.cursor??view.screen(toolCenter());
+      if(bend){
+        const [x,y]=view.screen(bend.world);
+        anchor=view.screen(bend.world.map((v,i)=>v+state.preview.offset[i]));
+        for(const [key,value] of Object.entries({x1:x,y1:y,x2:anchor[0],y2:anchor[1]}))
+          bendGuide.setAttribute(key,value);
+      }
       transformMarker.style.left=anchor[0]+"px";
       transformMarker.style.top=anchor[1]+"px";
     }
@@ -755,12 +763,12 @@ function renderChrome(){
   $("close-inspector").hidden=!state.inspector;
   $("canvas-actions").hidden=state.mode!=="edit"||state.panel==="make"||state.points!==null||!model().strands.length;
   $("empty-stage").hidden=Boolean(model().strands.length||state.points||state.mode!=="edit");
-  $("selection-label").textContent=state.tool?{move:partName(idPart()),rotate:"中心の周囲をドラッグ",bend:"変形方向へドラッグ"}[state.tool]:
+  $("selection-label").textContent=state.tool?{move:partName(idPart()),rotate:"中心の周囲をドラッグ",bend:"水引をつかんで曲げる"}[state.tool]:
     selected().length?selected().length+"本":"水引をドラッグ";
   for(const tool of ["move","rotate","bend"]){
     const control=$("tool-"+tool);
     pressed(control,state.tool===tool);
-    control.disabled=state.busy||(tool==="bend"?!curveScopes(current(),selected()).length:!editablePart());
+    control.disabled=state.busy||(tool==="bend"?derived()||!curveScopes(current(),selected()).length:!editablePart());
   }
   $("tool-color").disabled=!selected().length||state.busy;
   $("tool-clear").disabled=(!selected().length&&!state.tool)||state.busy;
@@ -861,7 +869,8 @@ function setupSurface(canvas, getRenderer, comparison){
     available:()=>!state.busy,
     start(origin,type){
       const editing=!comparison&&canEditCanvas();
-      const picked=editing?getRenderer().pick(...origin,type==="touch"?24:15,selected())[0]:null;
+      const tolerance=type==="touch"?24:15;
+      const picked=editing?getRenderer().pick(...origin,tolerance,selected())[0]:null;
       const hit=current().design.scene.cords.find(cord=>cord.id===picked)?.route[0]?.instance;
       const handlePart=editing?moveHandlePart():null;
       const overHandle=handlePart&&Math.hypot(...getRenderer().screen(toolCenter(handlePart)).map((v,i)=>v-origin[i]))<23;
@@ -870,17 +879,22 @@ function setupSurface(canvas, getRenderer, comparison){
       const blocked=editing&&!state.tool&&picked&&!direct;
       const tool=editing?(state.tool||(direct?"move":null)):null;
       const part=direct?candidate:idPart();
-      const pivot=tool?toolCenter(part,tool):null;
-      return {tool,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,
+      const bend=tool==="bend"?pickCurve(curvePaths(current(),selected(),picked),getRenderer().screen,origin,tolerance):null;
+      const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part,tool):null);
+      return {tool,bend,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,
         generation:gestureGeneration};
     },
     drag({origin,last,context},at){
-      const {tool,pivot,anchor,part}=context;
+      const {tool,bend,pivot,anchor,part}=context;
       if(tool&&!eligible(context))return;
       if(tool){
+        if(tool==="bend"&&!bend)return;
         const delta=dragTransform(tool,origin,at,getRenderer().onViewPlane,anchor);
         const ids=new Set(tool==="bend"?[]:targetsFor(part));
-        if(delta)state.preview={...delta,ids,pivot,cursor:at};
+        if(delta){
+          if(bend&&!state.preview)say("");
+          state.preview={...delta,ids,pivot,cursor:at,bend};
+        }
       }else if(!state.points&&!context.blocked)turn(camera,at[0]-last[0],at[1]-last[1]);
       drawSoon();
     },
@@ -892,6 +906,10 @@ function setupSurface(canvas, getRenderer, comparison){
           if(picked&&!state.selected.has(picked))state.selected=new Set([picked]);
         }
         finishTransform(tool,pivot);return;
+      }
+      if(moved&&context.tool==="bend"&&!context.bend&&eligible(context)){
+        say("選んだ水引に触れてから曲げてください。");
+        return;
       }
       if(moved&&context.blocked&&eligible(context)){
         if(!state.selected.has(context.picked))toggleId(context.picked);
@@ -930,18 +948,16 @@ function setupSurface(canvas, getRenderer, comparison){
     if(delta&&!state.tool&&!state.points){e.preventDefault();turn(camera,...delta);drawSoon();}
   });
 }
-function finishTransform(tool,pivot){
-  const {offset,rotation}=state.preview;
+async function finishTransform(tool,pivot){
+  const {offset,rotation,bend}=state.preview;
   const part=idPart();
-  state.tool=null;
   if(tool==="bend"){
-    const scopes=curveScopes(current(),selected()), scope=scopes.find(s=>s.id===state.scope)??scopes[0];
-    if(scope){
-      commit(()=>checkModel("sculpt",current(),selected(),scope.id,offset,Number(state.position??48)/100),"曲げを反映しました。");
-      return;
+    if(await commit(()=>checkModel("sculpt",current(),selected(),bend.instance,offset,bend.position,bend.parameter),"曲げを反映しました。")){
+      clearTool();render();
     }
-    clearTool();render();return;
+    return;
   }
+  state.tool=null;
   const target=current().design.scene.instances.find(instance=>instance.id===part);
   const displacement=tool==="rotate"?rotateOffset(target.translation,pivot,rotation):offset;
   commit(()=>movePart(current(),part,displacement,rotation),tool==="rotate"?"部品を回転しました。":"部品を移動しました。");

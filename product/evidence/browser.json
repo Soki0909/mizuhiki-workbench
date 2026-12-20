@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3797,
+      "taskWallMs": 3940,
       "validationMs": [
-        230,
-        109,
-        15,
-        13
+        250,
+        180,
+        23,
+        11
       ],
       "geometryUploadMs": [
-        47,
-        44,
-        3,
-        5
+        48,
+        37,
+        4,
+        4
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6150,
+      "taskWallMs": 6201,
       "validationMs": [
-        222,
+        225,
         100,
-        10,
-        10
+        9,
+        13
       ],
       "geometryUploadMs": [
-        45,
-        53,
-        3,
-        6
+        46,
+        47,
+        2,
+        8
       ],
       "paneScrollWidth": 390
     },
@@ -48,18 +48,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6009,
+      "taskWallMs": 6245,
       "validationMs": [
-        214,
-        101,
-        12,
-        11
+        237,
+        178,
+        8,
+        14
       ],
       "geometryUploadMs": [
-        42,
-        37,
-        6,
-        6
+        43,
+        43,
+        2,
+        4
       ],
       "paneScrollWidth": 320
     }
@@ -145,6 +145,10 @@
     "mobilePinchScale": 2,
     "connectedDragExplainsWithoutRotation": true,
     "drawingHistoryIsSeparateFromWorkspace": true,
+    "mobileBendsAtTouch": {
+      "fraction": 0.2502784131245914,
+      "cancelLeavesDraft": true
+    },
     "mobileStartsFromBlank": true,
     "firstTouchMovesShape320": true,
     "landscapeAndReducedMotion": true,
@@ -164,9 +168,9 @@
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1302,
-    "workerRoundTripMs": 1186,
-    "mainThreadFrames": 72,
+    "syncMs": 1242,
+    "workerRoundTripMs": 886,
+    "mainThreadFrames": 54,
     "sameStatus": true,
     "sameGeometry": true
   },

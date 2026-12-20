@@ -249,6 +249,18 @@ export function curveScopes(workspace, ids) {
   return workspace.design.scene.instances.filter(i=>cords.every(c=>c.route.some(r=>r.instance===i.id)));
 }
 
+export function curvePaths(workspace,ids,cordId) {
+  if(!ids.includes(cordId))return [];
+  const {scene}=workspace.design;
+  const cord=scene.cords.find(c=>c.id===cordId);
+  return curveScopes(workspace,ids).flatMap(placement=>{
+    const ref=cord.route.find(r=>r.instance===placement.id);
+    const part=scene.parts.find(p=>p.id===placement.part);
+    const path=part.paths.find(p=>p.id===ref.path);
+    return path?[{placement,path}]:[];
+  });
+}
+
 export function splitMembership(workspace, ids, instance, unite=false) {
   const next=copy(workspace), design=next.design, active=new Set(ids);
   const bounds=rule=>rule.members.every(m=>m.from.instance===instance&&m.to.instance===instance&&m.from.path===m.to.path);
@@ -279,7 +291,7 @@ export function splitMembership(workspace, ids, instance, unite=false) {
   return next;
 }
 
-export function sculpt(workspace, ids, instance, offset, position=.48) {
+export function sculpt(workspace, ids, instance, offset, position=.48, parameter=.47) {
   const {scene}=workspace.design;
   const placement=scene.instances.find(i=>i.id===instance);
   const part=scene.parts.find(p=>p.id===placement?.part);
@@ -290,7 +302,7 @@ export function sculpt(workspace, ids, instance, offset, position=.48) {
     const path=part.paths.find(p=>p.id===route?.path);
     if(!path) failure("選択した水引に該当区間がありません。");
     const index=Math.min(path.segments.length-1,Math.floor(path.segments.length*position));
-    return {instance,path:path.id,segment:path.segments[index].id,t:.47,offset};
+    return {instance,path:path.id,segment:path.segments[index].id,t:parameter,offset};
   });
   const report=sculptDesignPoints(workspace.design,commands);
   if(report.status!=="applied") failure(({ "locked-point":"交差または固定点に重なります。",

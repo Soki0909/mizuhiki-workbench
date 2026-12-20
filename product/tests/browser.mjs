@@ -404,6 +404,10 @@ try{
       await click("undo");
       if(touch)await click("close-inspector");
       const directArea=await value("document.querySelector('#canvas').clientHeight");
+      if(touch){
+        assert.ok(directArea>panelArea,"通常のスマホ表示ではパネルと作業面の両方を表示する");
+        assert.ok(panelArea>=144);
+      }
       const geometry=await value(`(async()=>{
         const {validateWorkspace}=await import("./src/domain.mjs");
         const {modelBounds,viewFrame,projectPoint}=await import("../experiments/awaji/renderer.mjs");
@@ -628,6 +632,30 @@ try{
       await screenshot(name,width,height);
     }
     accessibility.additionalViewportSmoke=true;
+    await call("Emulation.setDeviceMetricsOverride",{width:320,height:620,mobile:true,deviceScaleFactor:1,
+      screenOrientation:{type:"portraitPrimary",angle:0}});
+    await until("innerWidth===320");
+    await value("globalThis.normalText=parseFloat(getComputedStyle(document.documentElement).fontSize); document.documentElement.style.fontSize=(normalText*2)+'px';");
+    assert.equal(await value("parseFloat(getComputedStyle(document.getElementById('tool-move')).fontSize)===normalText*2"),true);
+    await click("構成");
+    const enlarged=await value(`(()=>{
+      const controls=[...document.querySelectorAll('.canvas-actions button,#tabs button,.camera-tools button')].filter(b=>b.getClientRects().length);
+      const bands=[".viewport-toolbar",".surfaces",".canvas-actions","#tabs","#panel",".status-bar"]
+        .map(selector=>document.querySelector(selector).getBoundingClientRect());
+      return {pageFits:document.documentElement.scrollWidth<=innerWidth,
+        targetsFit:controls.every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&r.width>=44&&r.height>=44&&b.scrollWidth<=b.clientWidth+2}),
+        bandsDoNotOverlap:bands.slice(1).every((band,i)=>band.top>=bands[i].bottom-.5),
+        workArea:document.getElementById('canvas').clientHeight};
+    })()`);
+    assert.equal(enlarged.pageFits,true);
+    assert.equal(enlarged.targetsFit,true);
+    assert.equal(enlarged.bandsDoNotOverlap,true);
+    assert.ok(enlarged.workArea>=144);
+    await screenshot("mobile-large-text",320,620);
+    await click("close-inspector");
+    assert.equal(await value("getComputedStyle(document.getElementById('panel')).display"),"none");
+    await value("document.documentElement.style.fontSize=''");
+    accessibility.mobileLargeTextReflow=enlarged;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

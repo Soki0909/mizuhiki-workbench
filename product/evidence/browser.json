@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3921,
+      "taskWallMs": 3326,
       "validationMs": [
-        251,
-        143,
-        19,
-        15
+        184,
+        84,
+        14,
+        14
       ],
       "geometryUploadMs": [
-        48,
-        43,
+        37,
+        34,
         2,
-        5
+        4
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5991,
+      "taskWallMs": 5861,
       "validationMs": [
-        227,
-        141,
-        28,
-        19
+        199,
+        75,
+        8,
+        12
       ],
       "geometryUploadMs": [
-        43,
-        30,
+        29,
+        25,
         2,
-        5
+        4
       ],
       "paneScrollWidth": 390
     },
@@ -48,17 +48,17 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5844,
+      "taskWallMs": 5472,
       "validationMs": [
-        176,
-        72,
+        169,
+        58,
         10,
-        13
+        10
       ],
       "geometryUploadMs": [
-        52,
-        29,
-        2,
+        24,
+        31,
+        4,
         4
       ],
       "paneScrollWidth": 320
@@ -146,14 +146,20 @@
     "mobileStartsFromBlank": true,
     "firstTouchMovesShape320": true,
     "landscapeAndReducedMotion": true,
-    "additionalViewportSmoke": true
+    "additionalViewportSmoke": true,
+    "mobileLargeTextReflow": {
+      "pageFits": true,
+      "targetsFit": true,
+      "bandsDoNotOverlap": true,
+      "workArea": 144
+    }
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1042,
-    "workerRoundTripMs": 1191,
-    "mainThreadFrames": 72,
+    "syncMs": 715,
+    "workerRoundTripMs": 643,
+    "mainThreadFrames": 39,
     "sameStatus": true,
     "sameGeometry": true
   },

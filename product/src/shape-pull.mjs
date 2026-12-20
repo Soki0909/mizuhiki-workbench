@@ -49,6 +49,46 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
     weights:weights.map(value=>value/influence)};
 }
 
+// Match only nearby portions of the same placement and similar route progress.
+// This keeps a companion strand on the intended arm when a knot overlaps itself.
+function companionGrab(workspace,cordId,grab,reach){
+  const {scene}=workspace.design;
+  const cord=scene.cords.find(item=>item.id===cordId);
+  const ref=cord?.route.find(item=>item.instance===grab.instance);
+  const placement=scene.instances.find(item=>item.id===ref?.instance);
+  const part=scene.parts.find(item=>item.id===placement?.part);
+  const path=part?.paths.find(item=>item.id===ref?.path);
+  if(!path||path.segments.some(span=>span.kind!=="line"))return null;
+  const count=path.segments.length;
+  let nearest=reach*.3, matched=null;
+  for(const [i,span] of path.segments.entries()){
+    if(Math.abs((i+.5)/count-grab.position)>.07+1/count)continue;
+    const from=transformPoint(path.segments[i-1]?.to??path.start,placement);
+    const to=transformPoint(span.to,placement);
+    const vector=to.map((v,k)=>v-from[k]);
+    const delta=grab.world.map((v,k)=>v-from[k]);
+    const projection=vector.reduce((sum,v,k)=>sum+v*delta[k],0)/vector.reduce((sum,v)=>sum+v*v,0);
+    const parameter=Math.max(.002,Math.min(.998,projection));
+    const gap=Math.hypot(...vector.map((v,k)=>delta[k]-v*parameter));
+    if(gap<nearest){
+      nearest=gap;
+      matched={...grab,path:path.id,segment:span.id,parameter};
+    }
+  }
+  return matched;
+}
+
+export function planPulls(workspace,ids,held,grab,reach,subdivisions){
+  const plans=[];
+  for(const cord of [held,...ids.filter(id=>id!==held)]){
+    const target=cord===held?grab:companionGrab(workspace,cord,grab,reach);
+    const plan=target&&planPull(workspace,cord,target,reach,subdivisions);
+    if(!plan)return null;
+    plans.push(plan);
+  }
+  return plans;
+}
+
 export function pullPreview(plan,offset,strand){
   const touched=plan.points.map((point,i)=>transformPoint(point,plan.placement)
     .map((v,k)=>v+offset[k]*plan.weights[i]));
@@ -56,15 +96,17 @@ export function pullPreview(plan,offset,strand){
   return [...strand.points.slice(0,plan.first),...touched,...strand.points.slice(plan.first+touched.length)];
 }
 
-export function applyPull(workspace,plan,offset){
+export function applyPulls(workspace,plans,offset){
   const next=structuredClone(workspace);
-  const part=next.design.scene.parts.find(item=>item.id===plan.part);
-  const path=part.paths.find(item=>item.id===plan.path);
-  const q=plan.placement.rotation;
-  const delta=rotate(offset,[-q[0],-q[1],-q[2],q[3]]).map(v=>v/plan.placement.scale);
-  for(const [i,span] of path.segments.entries()){
-    if(plan.weights[i+1])span.to=span.to.map((v,k)=>v+delta[k]*plan.weights[i+1]);
+  for(const plan of plans){
+    const part=next.design.scene.parts.find(item=>item.id===plan.part);
+    const path=part.paths.find(item=>item.id===plan.path);
+    const q=plan.placement.rotation;
+    const delta=rotate(offset,[-q[0],-q[1],-q[2],q[3]]).map(v=>v/plan.placement.scale);
+    for(const [i,span] of path.segments.entries()){
+      if(plan.weights[i+1])span.to=span.to.map((v,k)=>v+delta[k]*plan.weights[i+1]);
+    }
+    part.provenance={kind:"authored",...(part.provenance?.source&&{source:part.provenance.source}),note:"連続区間の引き調整"};
   }
-  part.provenance={kind:"authored",...(part.provenance?.source&&{source:part.provenance.source}),note:"連続区間の引き調整"};
   return next;
 }

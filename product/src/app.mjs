@@ -14,7 +14,7 @@ import {captureSurface,dragTransform} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
 import {readViewport,rememberViewport} from "./viewport-storage.mjs";
 import {exportFilename} from "./export-name.mjs";
-import {planPull,pullPreview,applyPull} from "./shape-pull.mjs";
+import {planPulls,pullPreview,applyPulls} from "./shape-pull.mjs";
 
 const $=id=>document.getElementById(id);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
@@ -752,6 +752,20 @@ function renderOutline(){
   if(!list.childElementCount)list.append(el("p",query?"一致する項目がありません。":"追加した部品や水引が表示されます。"));
   if(active?.startsWith("outline-"))[...list.children].find(b=>b.dataset.key===active)?.focus({preventScroll:true});
 }
+function drawPull(pull,offset){
+  const guides=$("pull-preview");
+  guides.toggleAttribute("hidden",!pull);
+  if(!pull)return;
+  while(guides.childElementCount<pull.plans.length)guides.append(document.createElementNS("http://www.w3.org/2000/svg","polyline"));
+  while(guides.childElementCount>pull.plans.length)guides.lastElementChild.remove();
+  pull.plans.forEach((plan,i)=>{
+    const strand=model().strands.find(cord=>cord.id===plan.cord), line=guides.children[i];
+    const points=pullPreview(plan,offset,strand);
+    line.setAttribute("points",points.map(point=>view.screen(point).join(",")).join(" "));
+    line.setAttribute("stroke",strand.color);
+    line.setAttribute("stroke-width",Math.max(1.5,strand.radius*2/pull.unitsPerPixel));
+  });
+}
 function drawSoon(){
   if(pendingFrame)return;
   pendingFrame=requestAnimationFrame(()=>{
@@ -778,15 +792,7 @@ function drawSoon(){
     }
     const transformMarker=$("transform-marker");
     const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend, pull=state.preview?.pull;
-    const previewLine=$("pull-preview");
-    previewLine.toggleAttribute("hidden",!pull);
-    if(pull){
-      const strand=model().strands.find(cord=>cord.id===pull.cord);
-      const points=pullPreview(pull,state.preview.offset,strand);
-      previewLine.setAttribute("points",points.map(point=>view.screen(point).join(",")).join(" "));
-      previewLine.setAttribute("stroke",strand.color);
-      previewLine.setAttribute("stroke-width",Math.max(1.5,strand.radius*2/pull.unitsPerPixel));
-    }
+    drawPull(pull,state.preview?.offset);
     const lockMarker=$("bend-lock-marker");
     lockMarker.hidden=state.tool!=="bend"||!state.bendLock;
     if(!lockMarker.hidden){
@@ -794,10 +800,11 @@ function drawSoon(){
       lockMarker.style.left=x+"px";lockMarker.style.top=y+"px";
     }
     bendGuide.toggleAttribute("hidden",!bend||Boolean(pull));
-    bendTargets.toggleAttribute("hidden",!bend?.others.length);
+    bendTargets.toggleAttribute("hidden",!bend?.others.length||Boolean(pull));
+    const count=state.selected.size;
     const label=state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
-      bend:bend?.others.length?(bend.others.length+1)+"本 · "+partName(bend.instance):"変えたい箇所を引く"}[state.tool]:
-      selected().length>1?selected().length+"本":"";
+      bend:count>1?count+"本 · "+(bend?partName(bend.instance):"縁を引く"):"変えたい箇所を引く"}[state.tool]:
+      count>1?count+"本":"";
     if($("selection-label").textContent!==label)$("selection-label").textContent=label;
     transformMarker.hidden=state.tool==="scale"||Boolean(state.preview?.scale)||
       (!state.preview?.cursor&&(!state.tool||state.tool==="bend"));
@@ -1019,10 +1026,10 @@ function setupSurface(canvas, getRenderer, comparison){
         const a=onPlane(...origin), b=onPlane(origin[0]+(type==="touch"?10:6),origin[1]);
         const lockRange=Math.hypot(...b.map((v,i)=>v-a[i]));
         lock=nearbyBendLock(model(),[{cord:picked,point:bend.world},...bend.others],lockRange);
-        if(!lock&&selected().length===1){
+        if(!lock){
           const unitsPerPixel=lockRange/(type==="touch"?10:6);
-          const plan=planPull(current(),picked,bend,unitsPerPixel*76,history.current.compiled.report.subdivisions);
-          if(plan)pull={...plan,unitsPerPixel};
+          const plans=planPulls(current(),selected(),picked,bend,unitsPerPixel*76,history.current.compiled.report.subdivisions);
+          if(plans)pull={plans,unitsPerPixel};
         }
       }
       const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part):null);
@@ -1100,7 +1107,7 @@ async function finishTransform(tool,pivot){
   const {offset,rotation,bend,scale,pull}=state.preview;
   const part=idPart();
   if(tool==="bend"){
-    const build=pull?()=>applyPull(current(),pull,offset):
+    const build=pull?()=>applyPulls(current(),pull.plans,offset):
       ()=>checkModel("sculpt",current(),selected(),bend.instance,offset,bend.position,bend.parameter);
     await commit(build,pull?"形を調整しました。":"曲げを反映しました。");
     return;

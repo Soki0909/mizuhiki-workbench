@@ -1026,6 +1026,24 @@ try{
     assert.equal(await value("document.getElementById('tool-bend').getAttribute('aria-pressed')"),"true");
     await click("undo");assert.deepEqual(await saved(),originalKnot);
     accessibility.mobilePullsExistingKnotLocally=true;
+    await click("tool-clear");await click("水引");await click("水引 1");await click("水引 2");
+    await click("close-inspector");await click("tool-bend");
+    await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:pullX,y:pullY}]});
+    await call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:pullX-3,y:pullY-27}]});
+    await until("!document.getElementById('pull-preview').hasAttribute('hidden')&&document.querySelectorAll('#pull-preview polyline').length===2");
+    assert.deepEqual(await saved(),originalKnot);
+    await screenshot("mobile-knot-bundle-pull",390,844);
+    await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await until("document.querySelector('#status').textContent==='形を調整しました。'");
+    const bundle=await saved(), originalPaths=originalKnot.design.scene.parts[0].paths;
+    const changed=bundle.design.scene.parts[0].paths.map((path,i)=>
+      path.segments.filter((span,j)=>JSON.stringify(span)!==JSON.stringify(originalPaths[i].segments[j])).length);
+    assert.ok(changed[0]>10&&changed[1]>10);
+    assert.equal(changed[2],0);
+    assert.deepEqual(bundle.design.scene.cords,originalKnot.design.scene.cords);
+    await until("document.getElementById('selection-label').textContent==='2本 · 縁を引く'");
+    await click("undo");assert.deepEqual(await saved(),originalKnot);
+    accessibility.mobilePullsTwoKnotStrandsTogether=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

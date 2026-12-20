@@ -6,22 +6,28 @@ import {makeWorkspace,emptyWorkspace,validateWorkspace,parseWorkspace,serialize,
 import {createHistory} from "../src/history.mjs";
 import {saveDraft,loadDraft} from "../src/storage.mjs";
 import {inspection,materials} from "../src/inspection.mjs";
-import {planPull,pullPreview,applyPull} from "../src/shape-pull.mjs";
+import {planPull,planPulls,pullPreview,applyPulls} from "../src/shape-pull.mjs";
 const fixture=JSON.parse(await readFile(new URL("../../experiments/scene/local-bundles-design.json",import.meta.url)));
 const local=()=>makeWorkspace(fixture,"分離の試験");
 const makeLeaf=w=>addPath(w,[[2,30,0],[20,34,0],[28,40,1]],"別部品");
 const routes=w=>w.design.scene.cords.map(x=>x.route);
 test("連続する区間を引いても固定の参照点と経路の両端を保つ",()=>{
   const {workspace,instance,cord}=addPath(emptyWorkspace(),Array.from({length:11},(_,i)=>[i*10,0,0]));
-  const other=addPath(workspace,[[0,6,0],[100,6,0]]);
+  const other=addPath(workspace,Array.from({length:11},(_,i)=>[i*10,6,0]));
   const work=other.workspace, scene=work.design.scene;
+  const parallel=scene.parts.pop().paths[0];
+  parallel.id="parallel";
+  scene.parts[0].paths.push(parallel);
+  scene.instances.pop();
+  scene.cords[1].route=[{instance,path:"parallel"}];
+  delete work.names[other.instance];
   scene.cords[0].route[0].reverse=true;
   scene.attachments=[{id:"fixed",kind:"tie",gap:[5,6],a:{instance,path:"route",segment:"s2",t:.5},
-    b:{instance:other.instance,path:"route",segment:"s0",t:.25}}];
+    b:{instance,path:"parallel",segment:"s2",t:.5}}];
   const before=validateWorkspace(work).model;
   const plan=planPull(work,cord,{instance,path:"route",segment:"s5",parameter:.5},50,16);
   assert.ok(plan);
-  const offset=[0,-6,0], edited=applyPull(work,plan,offset);
+  const offset=[0,-6,0], edited=applyPulls(work,[plan],offset);
   const after=validateWorkspace(edited).model;
   assert.deepEqual(after.attachments,before.attachments);
   assert.deepEqual(after.strands[0].points,pullPreview(plan,offset,before.strands[0]));
@@ -29,6 +35,12 @@ test("連続する区間を引いても固定の参照点と経路の両端を�
   assert.deepEqual(after.strands[0].points.at(-1),before.strands[0].points.at(-1));
   assert.ok(edited.design.scene.parts[0].paths[0].segments.filter(span=>span.to[1]!==0).length>3);
   assert.equal(planPull(work,cord,{instance,path:"route",segment:"s2",parameter:.5},50,16),null);
+  const plans=planPulls(work,[cord,other.cord],cord,
+    {instance,path:"route",segment:"s5",parameter:.5,position:.55,world:[55,0,0]},50,16);
+  assert.equal(plans.length,2);
+  const grouped=validateWorkspace(applyPulls(work,plans,offset)).model;
+  assert.deepEqual(grouped.attachments,before.attachments);
+  assert.deepEqual(grouped.strands[1].points,pullPreview(plans[1],offset,before.strands[1]));
 });
 test("曲げの拘束は同じ水引の実座標で探す",()=>{
   const over={cord:"over",point:[0,0,1]}, under={cord:"under",point:[0,0,-1]};

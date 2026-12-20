@@ -154,7 +154,7 @@ export function createView(canvas) {
     gl.uniform2f(u.halfSize,frame.halfWidth,frame.halfHeight);
     gl.uniform1f(u.depthRange,depthRangeFor(geometryBounds,frame.origin,axes.eye,preview));
     for(const cord of modelRef.strands){
-      if(cord.id===preview?.pull?.cord)continue;
+      if(preview?.pull?.plans.some(plan=>plan.cord===cord.id))continue;
       const {buffer,count}=buffers.get(cord.id);
       const dim=!observe&&selected.length&&!selected.includes(cord.id);
       const rgb=[1,3,5].map(i=>parseInt(cord.color.slice(i,i+2),16)/255);

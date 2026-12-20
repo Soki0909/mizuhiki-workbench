@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 4057,
+      "taskWallMs": 3930,
       "validationMs": [
-        273,
-        130,
-        15,
-        17
+        258,
+        124,
+        28,
+        14
       ],
       "geometryUploadMs": [
-        63,
-        49,
-        4,
-        6
+        58,
+        44,
+        3,
+        5
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6350,
+      "taskWallMs": 6231,
       "validationMs": [
-        351,
-        142,
+        209,
+        97,
         11,
-        12
+        13
       ],
       "geometryUploadMs": [
-        72,
-        53,
-        2,
-        6
+        50,
+        39,
+        3,
+        4
       ],
       "paneScrollWidth": 390
     },
@@ -48,16 +48,16 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5973,
+      "taskWallMs": 6180,
       "validationMs": [
-        209,
-        97,
-        11,
+        239,
+        159,
+        9,
         12
       ],
       "geometryUploadMs": [
-        43,
-        39,
+        41,
+        38,
         2,
         4
       ],
@@ -80,8 +80,8 @@
       "panelActions": 1,
       "directActions": 3,
       "panelScroll": 628,
-      "panelCanvasHeight": 253,
-      "directCanvasHeight": 515,
+      "panelCanvasHeight": 261,
+      "directCanvasHeight": 523,
       "panelDistance": 5,
       "directDistance": 4.999999659611632
     }
@@ -150,7 +150,7 @@
     "pinchHandoffPreservesDrawing": true,
     "drawingHistoryIsSeparateFromWorkspace": true,
     "mobileBendsAtTouch": {
-      "fraction": 0.2500686794717989,
+      "fraction": 0.25005931525607705,
       "cancelLeavesDraft": true
     },
     "mobileStartsFromBlank": true,
@@ -171,14 +171,15 @@
     "mobileExportsUseWorkspaceTitle": true,
     "mobileImportIsTransactional": true,
     "mobileSaveFailureOffersCurrentExport": true,
-    "mobileNoticesOtherTabDraft": true
+    "mobileNoticesOtherTabDraft": true,
+    "mobileLoopResizesOnCanvas": true
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1333,
-    "workerRoundTripMs": 1061,
-    "mainThreadFrames": 64,
+    "syncMs": 1503,
+    "workerRoundTripMs": 1227,
+    "mainThreadFrames": 74,
     "sameStatus": true,
     "sameGeometry": true
   },

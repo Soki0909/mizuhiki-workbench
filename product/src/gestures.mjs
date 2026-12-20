@@ -1,6 +1,11 @@
 export function dragTransform(kind, from, to, toPlane, anchor){
   const example={offset:[0,0,0],rotation:0};
-  if(kind==="rotate"){
+  if(kind==="scale"){
+    const x=from[0]-anchor[0], y=from[1]-anchor[1];
+    if(x*x+y*y<144)return null;
+    const factor=((to[0]-anchor[0])*x+(to[1]-anchor[1])*y)/(x*x+y*y);
+    example.scale=Math.max(.25,Math.min(4,factor));
+  }else if(kind==="rotate"){
     if(Math.hypot(from[0]-anchor[0],from[1]-anchor[1])<12)return null;
     const first=Math.atan2(from[1]-anchor[1],from[0]-anchor[0]);
     const last=Math.atan2(to[1]-anchor[1],to[0]-anchor[0]);

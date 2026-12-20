@@ -8,12 +8,13 @@ attribute vec3 position, normal;
 uniform vec3 right, up, eye, origin;
 uniform vec3 offset, pivot;
 uniform vec2 rotation;
+uniform float scale, radius;
 uniform vec2 halfSize;
 uniform float depthRange;
 varying vec3 n;
 void main() {
   mat2 rotate = mat2(rotation.x,rotation.y,-rotation.y,rotation.x);
-  vec3 p = position - pivot;
+  vec3 p = (position - pivot) * scale + normal * radius * (1.0 - scale);
   p.xy = rotate * p.xy;
   p += pivot + offset - origin;
   gl_Position = vec4(dot(p,right)/halfSize.x,dot(p,up)/halfSize.y,-dot(p,eye)/depthRange,1.0);
@@ -89,10 +90,11 @@ export function depthRangeFor(bounds,origin,eye,preview){
   if(preview){
     // Bound both the original and transformed geometry when only some routes move.
     const angle=preview.rotation*Math.PI/180, cos=Math.cos(angle), sin=Math.sin(angle);
-    const [x,y,z]=bounds.origin.map((v,i)=>v-preview.pivot[i]);
+    const scale=preview.scale??1;
+    const [x,y,z]=bounds.origin.map((v,i)=>(v-preview.pivot[i])*scale);
     const center=[cos*x-sin*y,sin*x+cos*y,z].map((v,i)=>v+preview.pivot[i]+preview.offset[i]);
     const localEye=[cos*eye[0]+sin*eye[1],-sin*eye[0]+cos*eye[1],eye[2]];
-    depth=Math.max(depth,Math.abs(relative(center))+extent(localEye));
+    depth=Math.max(depth,Math.abs(relative(center))+extent(localEye)*Math.max(1,scale));
   }
   return Math.max(depth*1.14,.001);
 }
@@ -115,7 +117,7 @@ export function createView(canvas) {
   gl.enable(gl.DEPTH_TEST);
   const attrs=["position","normal"].map(name=>gl.getAttribLocation(program,name));
   attrs.forEach(index=>gl.enableVertexAttribArray(index));
-  const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color","offset","pivot","rotation"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color","offset","pivot","rotation","scale","radius"].map(name=>[name,gl.getUniformLocation(program,name)]));
   let frame, modelRef, angles, boundsRef, geometryBounds;
   const buffers=new Map();
   function setGeometry(model,bounds){
@@ -160,6 +162,8 @@ export function createView(canvas) {
       const angle=(transform?.rotation??0)*Math.PI/180;
       gl.uniform3fv(u.offset,transform?.offset??[0,0,0]);
       gl.uniform3fv(u.pivot,transform?.pivot??[0,0,0]);
+      gl.uniform1f(u.scale,transform?.scale??1);
+      gl.uniform1f(u.radius,cord.radius);
       gl.uniform2f(u.rotation,Math.cos(angle),Math.sin(angle));
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       attrs.forEach((i,n)=>gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,n*12));

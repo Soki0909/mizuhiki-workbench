@@ -982,6 +982,27 @@ try{
     assert.equal((await saved()).title,"別画面の新しい下書き");
     assert.equal((await call("Target.closeTarget",{targetId:remoteTab.targetId})).success,true);
     accessibility.mobileNoticesOtherTabDraft=true;
+    await click("tool-loop");
+    await until("document.querySelector('#status').textContent.includes('輪を追加しました')");
+    const loopWork=await saved(), cord=loopWork.design.scene.cords[0];
+    assert.equal(cord.closed,true);
+    const zoomBeforeSize=await value("document.getElementById('zoom').textContent");
+    const gripX=()=>value("(()=>{const r=document.getElementById('scale-handle').getBoundingClientRect();return r.left+r.width/2})()");
+    await until("!document.getElementById('scale-handle').hidden");
+    const x=await gripX(), y=await value("(()=>{const r=document.getElementById('scale-handle').getBoundingClientRect();return r.top+r.height/2})()");
+    await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+    await call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+32,y}]});
+    await until(`document.getElementById('scale-handle').getBoundingClientRect().right>${x+39}`);
+    assert.deepEqual(await saved(),loopWork);
+    await screenshot("mobile-loop-resize",390,844);
+    await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await until("document.querySelector('#status').textContent.includes('大きさを変更しました')");
+    const resized=await saved();
+    assert.ok(resized.design.scene.instances[0].scale>1.2);
+    assert.equal(resized.design.scene.cords[0].radius,cord.radius);
+    assert.equal(await value("document.getElementById('zoom').textContent"),zoomBeforeSize);
+    await click("undo");assert.deepEqual(await saved(),loopWork);
+    accessibility.mobileLoopResizesOnCanvas=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

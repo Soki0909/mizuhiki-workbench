@@ -76,6 +76,7 @@
             <span id="transform-marker" aria-hidden="true" hidden></span>
             <span id="bend-lock-marker" data-icon="lock" aria-hidden="true" hidden></span>
             <span id="move-handle" data-icon="move" aria-hidden="true" hidden></span>
+            <span id="scale-handle" data-icon="scale" aria-hidden="true" hidden></span>
             <div id="empty-stage" hidden>
               <button id="start-empty" class="primary">経路を描く</button>
               <button id="start-library">結び・部品を追加</button>
@@ -87,16 +88,21 @@
             <canvas id="comparison-canvas" aria-label="保存案の3D表示"></canvas>
           </div>
         </div>
-        <div id="canvas-actions" class="canvas-actions" aria-label="選択と変形">
+        <div id="canvas-actions" class="canvas-actions" aria-label="造形ツール">
           <div class="selection-summary">
             <output id="selection-label"></output>
             <button id="tool-picks" data-icon="layers" title="重なった水引を選ぶ" aria-controls="quick-picks" hidden>候補</button>
+            <button id="tool-clear" data-icon="close" aria-label="選択を解除" title="選択を解除">解除</button>
           </div>
-          <button id="tool-color" data-icon="color">配色</button>
-          <button id="tool-move" data-icon="move" aria-pressed="false">移動</button>
-          <button id="tool-rotate" data-icon="rotate" aria-pressed="false">回転</button>
-          <button id="tool-bend" data-icon="bend" aria-pressed="false">曲げ</button>
-          <button id="tool-clear" data-icon="close" aria-label="選択を解除" title="選択を解除">解除</button>
+          <div class="tool-palette" role="group" aria-label="造形ツール">
+            <button id="tool-loop" data-icon="loop" aria-label="輪を追加" title="輪を追加">輪</button>
+            <button id="tool-path" data-icon="pen" aria-label="経路を描く" title="経路を描く">描く</button>
+            <button id="tool-move" data-icon="move" aria-pressed="false">移動</button>
+            <button id="tool-scale" data-icon="scale" aria-pressed="false">大きさ</button>
+            <button id="tool-rotate" data-icon="rotate" aria-pressed="false">回転</button>
+            <button id="tool-bend" data-icon="bend" aria-pressed="false">曲げ</button>
+            <button id="tool-color" data-icon="color">配色</button>
+          </div>
         </div>
         <div id="quick-palette" class="canvas-popover" popover="auto" aria-label="選択した水引の配色"></div>
         <div id="quick-picks" class="canvas-popover" popover="auto" aria-label="重なった水引"></div>

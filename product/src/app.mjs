@@ -1,5 +1,5 @@
-import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,changeMaterial,movePart,movable,
-  addPath,addTemplate,duplicatePart,curveScopes,curvePaths,bendAnchors,nearbyBendLock,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
+import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,changeMaterial,movePart,movable,resizePart,resizable,
+  addPath,addLoop,addTemplate,duplicatePart,curveScopes,curvePaths,bendAnchors,nearbyBendLock,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
@@ -37,6 +37,7 @@ const idPart=()=>state.part??current().design.scene.instances[0]?.id;
 const partChoices=()=>current().design.scene.instances.map(x=>[x.id,partName(x.id)]);
 const targetsFor=id=>current().design.scene.cords.filter(c=>c.route.some(ref=>ref.instance===id)).map(c=>c.id);
 const editablePart=()=>!derived()&&selected().some(id=>targetsFor(idPart()).includes(id))&&movable(current(),idPart());
+const shapeTools=["move","scale","rotate","bend"];
 const canEditCanvas=()=>state.mode==="edit"&&state.panel!=="make"&&!state.points;
 const finishDrawingMessage="経路を追加するか、描画を中止してください。";
 let gestureGeneration=0;
@@ -314,6 +315,31 @@ function chooseTool(tool){
   if(tool==="rotate")camera.angles=[0,0];
   renderChrome();drawSoon();
 }
+async function insertLoop(){
+  if(!canEditCanvas()||state.busy||derived())return;
+  const width=stage.clientWidth,height=stage.clientHeight;
+  const diameter=Math.min(width,height)*.34;
+  let x=width*.5,y=height*.5;
+  if(model().strands.length){
+    let top=height,bottom=0;
+    for(const cord of model().strands)for(const point of cord.points){
+      const [,at]=view.screen(point);
+      top=Math.min(top,at);bottom=Math.max(bottom,at);
+    }
+    const lowerRoom=height-bottom;
+    x=width*.66;
+    if(Math.max(top,lowerRoom)>diameter+24)y=top>lowerRoom+8?top/2:height-lowerRoom/2;
+    else y=height*.67;
+  }
+  const center=view.onViewPlane(x,y), edge=view.onViewPlane(x+diameter/2,y);
+  if(!center||!edge||!diameter)return;
+  const radius=Math.hypot(...edge.map((v,i)=>v-center[i]));
+  let created;
+  if(await commit(()=>{created=addLoop(current(),center,radius);return created.workspace;},"輪を追加しました。")){
+    state.selected=new Set([created.cord]);state.part=created.instance;state.inspector=false;
+    clearTool();render();
+  }
+}
 function openPanel(name){
   if(state.busy)return;
   const changed=state.panel!==name||!state.inspector;
@@ -494,6 +520,12 @@ function renderParts(){
     button(label,()=>commit(()=>movePart(current(),part.value,axis.map(x=>x*Number(step.value))),"部品を移動しました。"),{disabled:!on})));
   row(b,button("30°回転",()=>commit(()=>movePart(current(),part.value,[0,0,0],30),"部品を回転しました。"),{disabled:!on}),
     button("部品を複製",()=>commit(()=>duplicatePart(current(),part.value,[18,-14,4]).workspace,"別の水引IDで部品を複製しました。"),{disabled:!on}));
+  if(resizable(current(),part.value)){
+    const factor=input("number",1,{min:.25,max:4,step:.05});
+    b.append(field("大きさの倍率",factor));
+    row(b,button("大きさを適用",()=>commit(()=>resizePart(current(),part.value,toolCenter(part.value),Number(factor.value)),
+      "輪・部品の大きさを変更しました。")));
+  }
   if(!on)b.append(el("p","同じ水引が別の部品へ続くため、単独での配置変更は無効です。"));
   const groups=section(panel,"編集用グループ");
   const members=el("div","","cord-list");
@@ -753,11 +785,12 @@ function drawSoon(){
     }
     bendGuide.toggleAttribute("hidden",!bend);
     bendTargets.toggleAttribute("hidden",!bend?.others.length);
-    const label=state.tool?{move:partName(idPart()),rotate:"中心の周囲をドラッグ",
+    const label=state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
       bend:bend?.others.length?(bend.others.length+1)+"本 · "+partName(bend.instance):"水引をつかんで曲げる"}[state.tool]:
-      selected().length?selected().length+"本":"水引をドラッグ";
+      selected().length>1?selected().length+"本":"";
     if($("selection-label").textContent!==label)$("selection-label").textContent=label;
-    transformMarker.hidden=!state.preview?.cursor&&(!state.tool||state.tool==="bend");
+    transformMarker.hidden=state.tool==="scale"||Boolean(state.preview?.scale)||
+      (!state.preview?.cursor&&(!state.tool||state.tool==="bend"));
     if(!transformMarker.hidden){
       let anchor=state.preview?.cursor??view.screen(toolCenter());
       if(bend){
@@ -778,6 +811,13 @@ function drawSoon(){
       const [x,y]=view.screen(toolCenter(handlePart));
       handle.style.left=x+"px";
       handle.style.top=y+"px";
+    }
+    const scaleHandle=$("scale-handle"),grip=editing?scaleGrip(view):null;
+    scaleHandle.hidden=!grip;
+    if(grip){
+      const factor=state.preview?.scale??1;
+      const [x,y]=grip.position.map((v,i)=>grip.anchor[i]+(v-grip.anchor[i])*factor);
+      scaleHandle.style.left=x+"px";scaleHandle.style.top=y+"px";
     }
     if(secondary)secondView.draw(camera,{observe:true});
     $("view-angle").textContent=Math.round((camera.angles[0]+360)%360)+"° / "+Math.round(camera.angles[1])+"°";
@@ -804,15 +844,22 @@ function renderChrome(){
   document.body.classList.toggle("focus-workspace",state.focused);
   pressed($("focus-view"),state.focused);
   $("close-inspector").hidden=!state.inspector;
-  $("canvas-actions").hidden=state.mode!=="edit"||state.panel==="make"||state.points!==null||!model().strands.length;
+  $("canvas-actions").hidden=!canEditCanvas();
   $("empty-stage").hidden=Boolean(model().strands.length||state.points||state.mode!=="edit");
-  for(const tool of ["move","rotate","bend"]){
+  for(const tool of shapeTools){
     const control=$("tool-"+tool);
     pressed(control,state.tool===tool);
-    control.disabled=state.busy||(tool==="bend"?derived()||!curveScopes(current(),selected()).length:!editablePart());
+    const applies=tool==="bend"?!derived()&&curveScopes(current(),selected()).length:
+      editablePart()&&(tool!=="scale"||resizable(current(),idPart()));
+    control.hidden=!applies;
+    control.disabled=state.busy||!applies;
   }
   $("tool-color").disabled=!selected().length||state.busy;
+  $("tool-color").hidden=!selected().length;
   $("tool-clear").disabled=(!selected().length&&!state.tool)||state.busy;
+  $("tool-clear").hidden=!selected().length&&!state.tool;
+  $("tool-loop").disabled=state.busy||derived();
+  $("tool-path").disabled=state.busy||derived();
   const picks=$("tool-picks");
   picks.hidden=state.pickCandidates.length<2;
   picks.disabled=state.busy;
@@ -910,6 +957,20 @@ function toolCenter(part=idPart()){
   const target=model().strands.filter(cord=>ids.has(cord.id));
   return target.length?combinedBounds({strands:target}).origin:bounds.origin;
 }
+function scaleGrip(renderer){
+  if(!canEditCanvas()||(state.tool&&state.tool!=="scale")||!editablePart()||!resizable(current(),idPart()))return null;
+  const ids=new Set(targetsFor(idPart()));
+  const strands=model().strands.filter(cord=>ids.has(cord.id));
+  if(state.tool!=="scale"&&!strands.some(cord=>state.selected.has(cord.id)&&cord.closed))return null;
+  const pivot=toolCenter(),anchor=renderer.screen(pivot);
+  let position=anchor;
+  for(const strand of strands)for(const point of strand.points){
+    const projected=renderer.screen(point);
+    if(projected[0]>position[0])position=projected;
+  }
+  if(position[0]-anchor[0]<16)return null;
+  return {pivot,anchor,position};
+}
 function showBendLock(lock){
   if(state.bendLock===lock)return;
   state.bendLock=lock;
@@ -929,10 +990,12 @@ function setupSurface(canvas, getRenderer, comparison){
       const handlePart=editing?moveHandlePart():null;
       const overHandle=handlePart&&Math.hypot(...getRenderer().screen(toolCenter(handlePart)).map((v,i)=>v-origin[i]))<23;
       const candidate=overHandle?handlePart:hit;
-      const direct=editing&&!state.tool&&!derived()&&candidate&&movable(current(),candidate);
+      const grip=editing?scaleGrip(getRenderer()):null;
+      const scaleHit=grip&&Math.hypot(...grip.position.map((v,i)=>v-origin[i]))<22;
+      const direct=editing&&!state.tool&&(scaleHit||(!derived()&&candidate&&movable(current(),candidate)));
       const blocked=editing&&!state.tool&&picked&&!direct;
-      const tool=editing?(state.tool||(direct?"move":null)):null;
-      const part=direct?candidate:idPart();
+      const tool=editing?(state.tool||(scaleHit?"scale":direct?"move":null)):null;
+      const part=direct&&!scaleHit?candidate:idPart();
       const bend=tool==="bend"?pickCurve(curvePaths(current(),selected(),picked),getRenderer().screen,origin,tolerance):null;
       let lock=null;
       if(bend){
@@ -943,7 +1006,7 @@ function setupSurface(canvas, getRenderer, comparison){
         lock=nearbyBendLock(model(),[{cord:picked,point:bend.world},...bend.others],lockRange);
       }
       const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part):null);
-      return {tool,bend,lock,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,
+      return {tool,bend,lock,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,scaleHit,
         generation:gestureGeneration};
     },
     drag({origin,last,context},at){
@@ -951,7 +1014,7 @@ function setupSurface(canvas, getRenderer, comparison){
       if(tool&&!eligible(context))return;
       if(lock){showBendLock(lock);return;}
       if(tool){
-        if(tool==="bend"&&!bend)return;
+        if((tool==="bend"&&!bend)||(tool==="scale"&&!context.scaleHit&&(!context.picked||!targetsFor(part).includes(context.picked))))return;
         const delta=dragTransform(tool,origin,at,getRenderer().onViewPlane,anchor);
         const ids=new Set(tool==="bend"?[]:targetsFor(part));
         if(delta){
@@ -962,10 +1025,11 @@ function setupSurface(canvas, getRenderer, comparison){
       drawSoon();
     },
     end({moved,type,context},[x,y]){
+      if(context.scaleHit&&!moved)return;
       if(context.lock&&eligible(context)){showBendLock(context.lock);return;}
       if(moved&&context.tool&&state.preview&&eligible(context)){
         const {tool,pivot,part,direct,picked}=context;
-        if(direct){
+        if(direct&&tool!=="scale"){
           state.part=part;
           if(picked&&!state.selected.has(picked))state.selected=new Set([picked]);
         }
@@ -1013,7 +1077,7 @@ function setupSurface(canvas, getRenderer, comparison){
   });
 }
 async function finishTransform(tool,pivot){
-  const {offset,rotation,bend}=state.preview;
+  const {offset,rotation,bend,scale}=state.preview;
   const part=idPart();
   if(tool==="bend"){
     if(await commit(()=>checkModel("sculpt",current(),selected(),bend.instance,offset,bend.position,bend.parameter),"曲げを反映しました。")){
@@ -1022,6 +1086,10 @@ async function finishTransform(tool,pivot){
     return;
   }
   state.tool=null;
+  if(tool==="scale"){
+    await commit(()=>resizePart(current(),part,pivot,scale),"輪・部品の大きさを変更しました。");
+    return;
+  }
   const target=current().design.scene.instances.find(instance=>instance.id===part);
   const displacement=tool==="rotate"?rotateOffset(target.translation,pivot,rotation):offset;
   commit(()=>movePart(current(),part,displacement,rotation),tool==="rotate"?"部品を回転しました。":"部品を移動しました。");
@@ -1064,10 +1132,11 @@ async function start(){
   for(const group of ["parts","cords"])$("outline-"+group).onclick=()=>{
     state.outline=group;$("outline-filter").value="";renderOutline();
   };
-  $("start-empty").onclick=()=>{openPanel("parts");startPath();};
+  $("start-empty").onclick=$("tool-path").onclick=()=>{openPanel("parts");startPath();};
   $("start-library").onclick=()=>openPanel("parts");
   $("tool-clear").onclick=()=>{clearTool();state.pickCandidates=[];state.selected.clear();render();};
-  for(const tool of ["move","rotate","bend"])$("tool-"+tool).onclick=()=>chooseTool(tool);
+  for(const tool of shapeTools)$("tool-"+tool).onclick=()=>chooseTool(tool);
+  $("tool-loop").onclick=insertLoop;
   $("undo").onclick=()=>restore("undo");$("redo").onclick=()=>restore("redo");
   $("path-undo").onclick=()=>restore("undo");$("path-redo").onclick=()=>restore("redo");
   for(const [id,angle] of [["front",0],["side",90],["back",180]])$(id).onclick=()=>{

@@ -170,6 +170,21 @@ export function movePart(workspace, instance, offset, rotation=0) {
   return next;
 }
 
+export function resizable(workspace,instance){
+  const {scene}=workspace.design;
+  return movable(workspace,instance)&&!(scene.attachments??[])
+    .some(({a,b})=>(a.instance===instance)!==(b.instance===instance));
+}
+
+export function resizePart(workspace,instance,pivot,factor){
+  if(!resizable(workspace,instance))failure("つながっている部品は、単独で大きさを変えられません。");
+  if(!number(factor,4)||factor<.25||pivot.length!==3||!pivot.every(v=>number(v)))failure("大きさを確認してください。");
+  const next=copy(workspace), part=next.design.scene.instances.find(i=>i.id===instance);
+  part.translation=part.translation.map((v,i)=>pivot[i]+(v-pivot[i])*factor);
+  part.scale*=factor;
+  return next;
+}
+
 export function groupParts(workspace, ids) {
   const next=copy(workspace), parts=new Set(next.design.scene.instances.map(p=>p.id));
   const distinct=[...new Set(ids)];
@@ -205,6 +220,19 @@ export function addPath(workspace, points, name="自由経路", color="#526655",
   scene.cords.push({id:cord,radius:.45,color,closed,route:[{instance:id,path}]});
   next.names[id]=name;
   return {workspace:next,instance:id,cord};
+}
+
+export function addLoop(workspace,center,radius){
+  const rims=[[radius,0],[0,radius],[-radius,0],[0,-radius]];
+  const corners=rims.map(([x,y])=>[center[0]+x,center[1]+y,center[2]]);
+  const added=addPath(workspace,corners,"輪",undefined,true);
+  const path=added.workspace.design.scene.parts.at(-1).paths[0];
+  const tangents=rims.map(([x,y])=>[-y*.5522847498,x*.5522847498,0]);
+  path.segments=path.segments.map(({id,to},i)=>{
+    const j=(i+1)%corners.length;
+    return {id,to,kind:"cubic",controls:[corners[i].map((v,k)=>v+tangents[i][k]),to.map((v,k)=>v-tangents[j][k])]};
+  });
+  return added;
 }
 
 export function addTemplate(workspace, seed, name, offset) {

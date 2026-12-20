@@ -4,6 +4,10 @@
 
 ## UX-01 作業画面
 
+造形は、追加と選択対象の操作を一つのパレットにまとめる。常設の「輪」「描く」から作り始め、選んだ水引・部品に適用できる操作を表示する。構成・検査・制作は別の下段から開く。スマホの操作は Shapr3D の選択連動メニューと Canva の要素別ツールバー、PCの整理は Blender の用途別ハンドルと Figma のキャンバス用ツールバーを参照する。 [Shapr3Dの選択連動メニュー](https://support.shapr3d.com/hc/en-us/articles/7873882619548-Adaptive-user-interface) [Canvaのエディター](https://www.canva.com/help/glow-up/) [Blenderのギズモ](https://docs.blender.org/manual/en/latest/editors/3dview/display/gizmo.html) [Figmaのツールバー](https://help.figma.com/hc/en-us/articles/360041064174-Access-design-tools-from-the-toolbar)
+
+「輪」で作った閉じた経路には、選択中に外側のハンドルが出る。内外へ引いて大きさを変更できる。中央のハンドルは移動に使い、ピンチでは表示倍率が変わる。輪の中心・材料の太さ・水引IDは保つ。独立した部品には「大きさ」も出し、構成欄で倍率を入力できる。別の部品へ続く水引や部品間の固定を含む場合、部品単体の拡縮は選択肢から外す。造形を保存し、検査結果は制作時の確認に使う。 [Shapr3Dの拡縮ツール](https://support.shapr3d.com/hc/en-us/articles/7874396722460-Transform-menu-Scale-tool)
+
 基準版を Chrome の1440・390・320 CSS pxで再実行。代表課題はマウス20操作、タッチ相当23操作。基準版の3Dではタップで選択し、移動・局所変形はパネルで数値と方向を指定する。スマホではフォームを開くたびに作業面が上へ外れやすい。
 
 - PCは常設操作と対象選択を組み合わせる。フレーム内にキャンバス、文脈アクション、精密操作を収める。Blenderの直接移動と軸の意味、Figmaの選択と設定・構成の境界を参照する。

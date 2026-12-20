@@ -1003,6 +1003,29 @@ try{
     assert.equal(await value("document.getElementById('zoom').textContent"),zoomBeforeSize);
     await click("undo");assert.deepEqual(await saved(),loopWork);
     accessibility.mobileLoopResizesOnCanvas=true;
+    await value("localStorage.clear()");
+    await call("Page.reload");
+    await until("document.documentElement?.dataset.ready==='true' && document.querySelector('h1')?.textContent==='あわじ結び'");
+    const originalKnot=await value(`(async()=>{
+      const work=await fetch('./library.json').then(r=>r.json()).then(r=>r.awaji);
+      return work;
+    })()`);
+    const [pullX,pullY]=await value(`(()=>{const r=document.getElementById('canvas').getBoundingClientRect();
+      return [r.left+r.width*(136/390),r.top+r.height*.428];})()`);
+    await input(pullX,pullY);await click("tool-bend");
+    await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:pullX,y:pullY}]});
+    await call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:pullX-3,y:pullY-27}]});
+    await until("!document.getElementById('pull-preview').hasAttribute('hidden')");
+    assert.equal(await value("localStorage.getItem('mizuhiki-product-v1')"),null);
+    await screenshot("mobile-knot-pull",390,844);
+    await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await until("document.querySelector('#status').textContent==='形を調整しました。'");
+    const revisedKnot=await saved();
+    assert.deepEqual(revisedKnot.design.scene.cords,originalKnot.design.scene.cords);
+    assert.deepEqual(revisedKnot.design.scene.instances,originalKnot.design.scene.instances);
+    assert.equal(await value("document.getElementById('tool-bend').getAttribute('aria-pressed')"),"true");
+    await click("undo");assert.deepEqual(await saved(),originalKnot);
+    accessibility.mobilePullsExistingKnotLocally=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

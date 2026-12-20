@@ -14,6 +14,7 @@ import {captureSurface,dragTransform} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
 import {readViewport,rememberViewport} from "./viewport-storage.mjs";
 import {exportFilename} from "./export-name.mjs";
+import {planPull,pullPreview,applyPull} from "./shape-pull.mjs";
 
 const $=id=>document.getElementById(id);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
@@ -776,17 +777,26 @@ function drawSoon(){
       marker.style.left=x+"px";marker.style.top=y+"px";
     }
     const transformMarker=$("transform-marker");
-    const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend;
+    const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend, pull=state.preview?.pull;
+    const previewLine=$("pull-preview");
+    previewLine.toggleAttribute("hidden",!pull);
+    if(pull){
+      const strand=model().strands.find(cord=>cord.id===pull.cord);
+      const points=pullPreview(pull,state.preview.offset,strand);
+      previewLine.setAttribute("points",points.map(point=>view.screen(point).join(",")).join(" "));
+      previewLine.setAttribute("stroke",strand.color);
+      previewLine.setAttribute("stroke-width",Math.max(1.5,strand.radius*2/pull.unitsPerPixel));
+    }
     const lockMarker=$("bend-lock-marker");
     lockMarker.hidden=state.tool!=="bend"||!state.bendLock;
     if(!lockMarker.hidden){
       const [x,y]=view.screen(state.bendLock.point);
       lockMarker.style.left=x+"px";lockMarker.style.top=y+"px";
     }
-    bendGuide.toggleAttribute("hidden",!bend);
+    bendGuide.toggleAttribute("hidden",!bend||Boolean(pull));
     bendTargets.toggleAttribute("hidden",!bend?.others.length);
     const label=state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
-      bend:bend?.others.length?(bend.others.length+1)+"本 · "+partName(bend.instance):"水引をつかんで曲げる"}[state.tool]:
+      bend:bend?.others.length?(bend.others.length+1)+"本 · "+partName(bend.instance):"変えたい箇所を引く"}[state.tool]:
       selected().length>1?selected().length+"本":"";
     if($("selection-label").textContent!==label)$("selection-label").textContent=label;
     transformMarker.hidden=state.tool==="scale"||Boolean(state.preview?.scale)||
@@ -798,7 +808,7 @@ function drawSoon(){
         const tips=[bend.world,...bend.others.map(target=>target.point)].map(point=>({from:view.screen(point),
           to:view.screen(point.map((v,i)=>v+offset[i]))}));
         anchor=tips[0].to;
-        bendGuide.setAttribute("d",tips.map(({from,to})=>`M${from.join(",")} L${to.join(",")}`).join(" "));
+        if(!pull)bendGuide.setAttribute("d",tips.map(({from,to})=>`M${from.join(",")} L${to.join(",")}`).join(" "));
         bendTargets.setAttribute("d",tips.slice(1).map(({to:[x,y]})=>`M${x},${y-5} l5,5 -5,5 -5,-5 Z`).join(" "));
       }
       transformMarker.style.left=anchor[0]+"px";
@@ -840,6 +850,10 @@ function renderChrome(){
   $("title").textContent=current().title;
   for(const mode of ["edit","orbit","compare"])pressed($(mode),state.mode===mode);
   for(const b of $("tabs").querySelectorAll("[data-panel]"))pressed(b,b.dataset.panel===state.panel);
+  const checkTab=$("tabs").querySelector('[data-panel="check"]');
+  const needsCheck=history.current.compiled.report.geometryStatus==="issues";
+  checkTab.toggleAttribute("data-needs-check",needsCheck);
+  checkTab.setAttribute("aria-label",needsCheck?"検査（要確認あり）":"検査");
   $("inspector").dataset.expanded=String(state.inspector||state.mode==="compare");
   document.body.classList.toggle("focus-workspace",state.focused);
   pressed($("focus-view"),state.focused);
@@ -998,19 +1012,25 @@ function setupSurface(canvas, getRenderer, comparison){
       const part=direct&&!scaleHit?candidate:idPart();
       const bend=tool==="bend"?pickCurve(curvePaths(current(),selected(),picked),getRenderer().screen,origin,tolerance):null;
       let lock=null;
+      let pull=null;
       if(bend){
         bend.others=bendAnchors(current(),selected(),bend,picked);
         const onPlane=getRenderer().onViewPlane;
         const a=onPlane(...origin), b=onPlane(origin[0]+(type==="touch"?10:6),origin[1]);
         const lockRange=Math.hypot(...b.map((v,i)=>v-a[i]));
         lock=nearbyBendLock(model(),[{cord:picked,point:bend.world},...bend.others],lockRange);
+        if(!lock&&selected().length===1){
+          const unitsPerPixel=lockRange/(type==="touch"?10:6);
+          const plan=planPull(current(),picked,bend,unitsPerPixel*76,history.current.compiled.report.subdivisions);
+          if(plan)pull={...plan,unitsPerPixel};
+        }
       }
       const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part):null);
-      return {tool,bend,lock,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,scaleHit,
+      return {tool,bend,lock,pull,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,scaleHit,
         generation:gestureGeneration};
     },
     drag({origin,last,context},at){
-      const {tool,bend,lock,pivot,anchor,part}=context;
+      const {tool,bend,lock,pull,pivot,anchor,part}=context;
       if(tool&&!eligible(context))return;
       if(lock){showBendLock(lock);return;}
       if(tool){
@@ -1019,7 +1039,7 @@ function setupSurface(canvas, getRenderer, comparison){
         const ids=new Set(tool==="bend"?[]:targetsFor(part));
         if(delta){
           if(bend&&!state.preview){state.bendLock=null;say("");}
-          state.preview={...delta,ids,pivot,cursor:at,bend};
+          state.preview={...delta,ids,pivot,cursor:at,bend,pull};
         }
       }else if(!state.points&&!context.blocked)turn(camera,at[0]-last[0],at[1]-last[1]);
       drawSoon();
@@ -1077,12 +1097,12 @@ function setupSurface(canvas, getRenderer, comparison){
   });
 }
 async function finishTransform(tool,pivot){
-  const {offset,rotation,bend,scale}=state.preview;
+  const {offset,rotation,bend,scale,pull}=state.preview;
   const part=idPart();
   if(tool==="bend"){
-    if(await commit(()=>checkModel("sculpt",current(),selected(),bend.instance,offset,bend.position,bend.parameter),"曲げを反映しました。")){
-      clearTool();render();
-    }
+    const build=pull?()=>applyPull(current(),pull,offset):
+      ()=>checkModel("sculpt",current(),selected(),bend.instance,offset,bend.position,bend.parameter);
+    await commit(build,pull?"形を調整しました。":"曲げを反映しました。");
     return;
   }
   state.tool=null;

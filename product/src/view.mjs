@@ -72,7 +72,7 @@ export function pickCurve(paths,screen,[x,y],tolerance){
         const {t,distance}=closestOnSegment(a,b,x,y);
         if(distance<tolerance&&(!best||distance<best.distance)){
           const parameter=clamp((step-1+t)/steps,.002,.998);
-          best={instance:placement.id,position:(index+.5)/path.segments.length,parameter,
+          best={instance:placement.id,path:path.id,segment:segment.id,position:(index+.5)/path.segments.length,parameter,
             world:world(parameter),distance};
         }
         a=b;
@@ -154,6 +154,7 @@ export function createView(canvas) {
     gl.uniform2f(u.halfSize,frame.halfWidth,frame.halfHeight);
     gl.uniform1f(u.depthRange,depthRangeFor(geometryBounds,frame.origin,axes.eye,preview));
     for(const cord of modelRef.strands){
+      if(cord.id===preview?.pull?.cord)continue;
       const {buffer,count}=buffers.get(cord.id);
       const dim=!observe&&selected.length&&!selected.includes(cord.id);
       const rgb=[1,3,5].map(i=>parseInt(cord.color.slice(i,i+2),16)/255);

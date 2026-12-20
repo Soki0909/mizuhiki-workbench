@@ -21,13 +21,17 @@ const failure = message => { throw new Error(message); };
 export function makeWorkspace(seed, title = "名称未設定") {
   return {format, version:workspaceVersion, title, design:copy(seed), names:{}, groups:{}, allowance:{}, assets:[], stock:{}};
 }
+export function emptyWorkspace(title="無題の作品"){
+  return makeWorkspace({format:"mizuhiki-design",version:1,
+    scene:{format:"mizuhiki-scene",version:1,units:"design",parts:[],instances:[],cords:[],crossings:[]}},title);
+}
 
 export function validateWorkspace(value) {
   if (value?.format !== format || value.version !== workspaceVersion || typeof value.title !== "string" ||
       !value.title.trim() || value.title.length > 80 || !value.design?.scene) failure("この作品ファイルの形式を読み込めません。");
   serialize(value);
   const {scene} = value.design;
-  if (!Array.isArray(scene.cords) || !scene.cords.length || scene.cords.length > 42 ||
+  if (!Array.isArray(scene.cords) || scene.cords.length > 42 ||
       !Array.isArray(scene.parts) || scene.parts.length > 64 || !Array.isArray(scene.instances) ||
       scene.instances.length > 64 || !scene.parts.every(p=>Array.isArray(p.paths) &&
       p.paths.every(p=>Array.isArray(p.segments) && p.segments.length <= 1024))) failure("この版で扱える作品の規模を超えています。");
@@ -52,6 +56,16 @@ export function validateWorkspace(value) {
   for(const asset of value.assets){
     try{compileScene(asset.seed.scene,{subdivisions:4});}
     catch{failure("ライブラリ資産「"+asset.title+"」の経路や参照が壊れています。");}
+  }
+  if(!scene.cords.length){
+    const clean=emptyWorkspace().design;
+    if(Object.keys(value.design).length!==Object.keys(clean).length||value.design.format!==clean.format||
+      value.design.version!==clean.version||Object.keys(scene).length!==Object.keys(clean.scene).length||
+      scene.format!==clean.scene.format||scene.version!==clean.scene.version||!["design","mm"].includes(scene.units)||
+      scene.parts.length||scene.instances.length||!Array.isArray(scene.crossings)||scene.crossings.length)
+      failure("白紙の作品に未接続の部品や構造情報があります。");
+    return {scene,model:{strands:[],crossings:[],attachments:[]},sources:new Map(),
+      report:{geometryStatus:"empty",minSelf:null,minBetween:null,crossingIssues:[],passages:[],bends:[]}};
   }
   return compileDesign(value.design, {subdivisions:16});
 }

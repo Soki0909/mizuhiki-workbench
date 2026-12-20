@@ -5,6 +5,7 @@ import {existsSync} from "node:fs";
 import {mkdir,mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {pathToFileURL} from "node:url";
 import {setTimeout as delay} from "node:timers/promises";
 import {build} from "../build.mjs";
 import {serve} from "../serve.mjs";
@@ -14,14 +15,19 @@ const chrome=process.env.CHROME_PATH??["C:/Program Files/Google/Chrome/Applicati
   "/usr/bin/google-chrome","/usr/bin/chromium","/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find(existsSync);
 assert.ok(chrome,"Set CHROME_PATH to Chromium");
 const profile=await mkdtemp(join(tmpdir(),"mizuhiki-product-"));
-const server=await serve(0), app="http://127.0.0.1:"+server.address().port+"/product/";
+const {MIZUHIKI_HTTPS_CERT:cert,MIZUHIKI_HTTPS_KEY:key}=process.env;
+const tls=cert&&key?{cert:await readFile(cert),key:await readFile(key)}:undefined;
+const server=await serve(0,{tls}), app=(tls?"https":"http")+"://127.0.0.1:"+server.address().port+"/product/";
 const browser=spawn(chrome,["--headless","--no-first-run","--no-proxy-server","--disable-background-networking",
   "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],
   {stdio:"ignore",windowsHide:true});
 const stop=Promise.race([once(browser,"exit"),once(browser,"error")]).catch(()=>{});
-const out=new URL("../evidence/",import.meta.url);
+const out=process.env.MIZUHIKI_EVIDENCE_DIR?
+  pathToFileURL(join(process.env.MIZUHIKI_EVIDENCE_DIR,"." )+"/"):new URL("../evidence/",import.meta.url);
 await mkdir(out,{recursive:true});
 let socket;
+const workerFile=new URL("../dist/product/sw.js",import.meta.url);
+const originalWorker=await readFile(workerFile,"utf8");
 try{
   let port;
   for(let i=0;i<100&&!port;i++){
@@ -59,6 +65,7 @@ try{
   await call("Page.enable");await call("Runtime.enable");
   const rows=[];
   const accessibility={};
+  const comparison=[];
   let performanceSpike=null;
   let touch=false, count=0;
   async function input(x,y,dx=0,dy=0){
@@ -79,7 +86,7 @@ try{
   }
   async function click(label){
     const q=JSON.stringify(label);
-    const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>el.id===q||el.textContent===q||el.getAttribute('aria-label')===q);if(!n||n.disabled||!n.getClientRects().length)throw Error('Unavailable: '+q);n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
+    const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>!el.disabled&&el.getClientRects().length&&(el.id===q||el.textContent===q||el.getAttribute('aria-label')===q));if(!n)throw Error('Unavailable: '+q);n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
     await delay(55);await input(...coord);
   }
   const saved=()=>value("JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-product-v1')).draft)");
@@ -105,12 +112,14 @@ try{
     touch=isMobile;count=0;
     await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:touch,deviceScaleFactor:1});
     await call("Emulation.setTouchEmulationEnabled",{enabled:touch,maxTouchPoints:touch?1:undefined});
-    await call("Page.navigate",{url:app});
+    const navigation=await call("Page.navigate",{url:app});
+    assert.equal(navigation.errorText,undefined);
     await until("document.documentElement.dataset.ready==='true'");
     await value("localStorage.clear()");
     await call("Page.reload");await delay(90);await until("document.documentElement.dataset.ready==='true'");
     const start=await value("performance.now()");
     assert.equal(await value("document.documentElement.scrollWidth <= innerWidth"),true);
+    if(touch)await click("水引");
     await click("水引 2");
     await click("藍");
     await until("document.querySelector('#save-state').textContent.includes('保存')");
@@ -174,6 +183,14 @@ try{
       taskWallMs:Math.round(timing.taskMs-start),validationMs:timing.validation.map(Math.round),
       geometryUploadMs:timing.geometry.map(Math.round),paneScrollWidth:await value("document.documentElement.scrollWidth")});
     if(width===1440){
+      const workBeforeContextLoss=await saved();
+      assert.equal(await value("Boolean(document.querySelector('#canvas').getContext('webgl').getExtension('WEBGL_lose_context'))"),true);
+      await value("let fixtureContext=document.querySelector('#canvas').getContext('webgl').getExtension('WEBGL_lose_context'); fixtureContext.loseContext()");
+      await until("document.querySelector('#status').textContent.includes('復旧しています')");
+      await value("fixtureContext.restoreContext()");
+      await until("document.querySelector('#status').textContent.includes('復旧しました')");
+      assert.deepEqual(await saved(),workBeforeContextLoss);
+      accessibility.webglRecovery=true;
       await click("rename");
       assert.equal(await value("document.activeElement.id"),"name-input");
       await call("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
@@ -210,6 +227,11 @@ try{
       accessibility.coordinateEntryAlternative=true;
     }
     if(width!==320){
+      await click("focus-view");
+      assert.equal(await value("getComputedStyle(document.getElementById('inspector')).display"),"none");
+      await click("focus-view");
+      assert.notEqual(await value("getComputedStyle(document.getElementById('inspector')).display"),"none");
+      accessibility.expandedWorkspace=true;
       await click("構成");
       await click("交差・通過の作例を開く");
       await until("document.querySelector('h1').textContent==='交差と通過'");
@@ -258,6 +280,57 @@ try{
       await until("document.querySelector('#status').textContent.includes('独立経路として追加')");
       assert.equal((await saved()).design.scene.cords.length,12);
       accessibility[touch?"mobileStructureAssetAndStock":"desktopStructureAssetAndStock"]=true;
+      await click("交差・通過の作例を開く");
+      await until("document.querySelector('h1').textContent==='交差と通過'");
+      const oldPlacement=(await saved()).design.scene.instances[0].translation;
+      const panelStart=count;
+      const panelScrollStart=await value("document.getElementById('panel').scrollTop");
+      await click("右へ");
+      await until("document.querySelector('#status').textContent.includes('部品を移動しました')");
+      const numericPlacement=(await saved()).design.scene.instances[0].translation;
+      const panelActions=count-panelStart;
+      const panelArea=await value("document.querySelector('#canvas').clientHeight");
+      const panelScroll=await value("document.getElementById('panel').scrollTop")-panelScrollStart;
+      await click("undo");
+      if(touch)await click("close-inspector");
+      const directArea=await value("document.querySelector('#canvas').clientHeight");
+      const geometry=await value(`(async()=>{
+        const {validateWorkspace}=await import("./src/domain.mjs");
+        const {modelBounds,viewFrame,projectPoint}=await import("../experiments/awaji/renderer.mjs");
+        const {model}=validateWorkspace(JSON.parse(JSON.parse(localStorage.getItem("mizuhiki-product-v1")).draft));
+        const r=document.querySelector("#canvas").getBoundingClientRect();
+        const frame=viewFrame(modelBounds(model),r.width,r.height,1,[0,14]);
+        const point=model.strands.find(c=>c.id==="loop").points.reduce((a,b)=>a[0]<b[0]?a:b);
+        const [x,y]=projectPoint(point,[0,14],frame);
+        return {x:r.left+x*r.width,y:r.top+(1-y)*r.height,step:r.width*5/(2*frame.halfWidth)};
+      })()`);
+      const directStart=count;
+      await input(geometry.x,geometry.y);
+      await click("tool-move");
+      await input(geometry.x,geometry.y,geometry.step,0);
+      await until("document.querySelector('#status').textContent.includes('部品を移動しました')");
+      const moved=(await saved()).design.scene.instances[0].translation;
+      assert.ok(Math.abs(moved[0]-numericPlacement[0])<1);
+      assert.deepEqual(moved.slice(1),numericPlacement.slice(1));
+      comparison.push({width,panelActions,directActions:count-directStart,panelScroll,panelCanvasHeight:panelArea,directCanvasHeight:directArea,
+        panelDistance:numericPlacement[0]-oldPlacement[0],directDistance:moved[0]-oldPlacement[0]});
+      await click("undo");
+      assert.deepEqual((await saved()).design.scene.instances[0].translation,oldPlacement);
+      accessibility[touch?"mobileDirectManipulation":"desktopDirectManipulation"]=true;
+      if(!touch){
+        await click("tool-rotate");
+        const [x,y]=await value("(()=>{const r=document.getElementById('canvas').getBoundingClientRect();return [Math.round(r.left+r.width*.55),Math.round(r.top+r.height*.55)]})()");
+        await call("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",buttons:1,clickCount:1});
+        await call("Input.dispatchMouseEvent",{type:"mouseMoved",x:x+40,y:y-35,button:"left",buttons:1});
+        await until("!document.getElementById('transform-marker').hidden");
+        await call("Input.dispatchKeyEvent",{type:"keyDown",key:"z",code:"KeyZ",modifiers:2,windowsVirtualKeyCode:90});
+        await call("Input.dispatchKeyEvent",{type:"keyUp",key:"z",code:"KeyZ",modifiers:2,windowsVirtualKeyCode:90});
+        const afterUndo=await saved();
+        await call("Input.dispatchMouseEvent",{type:"mouseReleased",x:x+40,y:y-35,button:"left",clickCount:1});
+        assert.deepEqual(await saved(),afterUndo);
+        assert.equal(await value("document.getElementById('redo').disabled"),false);
+        accessibility.undoCancelsActiveTransform=true;
+      }
     }
     if(width===1440){
       performanceSpike=await value(`(async()=>{
@@ -303,11 +376,60 @@ try{
       await click("save-variant");await click("compare");
       assert.equal(await value("document.querySelector('#panel h2').textContent"),"現在案と保存案");
       accessibility.legacyDerivedBundle=true;
+      await click("edit");
+      await until("Boolean(navigator.serviceWorker.controller)");
+      const manifest=await call("Page.getAppManifest");
+      assert.equal(JSON.parse(manifest.data).display,"standalone");
+      const swBefore=await value("caches.keys()");
+      assert.equal(swBefore.filter(name=>name.startsWith('mizuhiki-shell:')).length,1);
+      await call("Network.enable");
+      await call("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+      const offlineWork=await saved();
+      await call("Page.reload");await delay(120);await until("document.documentElement.dataset.ready==='true'");
+      assert.deepEqual(await saved(),offlineWork);
+      await click("構成");await click("交差・通過の作例を開く");
+      await until("document.querySelector('h1').textContent==='交差と通過'");
+      assert.equal((await saved()).title,"交差と通過");
+      await call("Network.emulateNetworkConditions",{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+      accessibility.offlineReloadAndWorkerEdit=true;
+      const secondTab=await call("Target.createTarget",{url:app,background:true});
+      await until("document.querySelector('h1').textContent==='交差と通過'");
+      const currentDraft=await saved();
+      const updatedWorker=originalWorker.replace(/"id":"([a-f0-9]+)"/u,(_,id)=>'"id":"'+id+'-updated"');
+      assert.notEqual(updatedWorker,originalWorker);
+      await writeFile(workerFile,updatedWorker);
+      await value("navigator.serviceWorker.getRegistration().then(registration=>registration.update()).then(()=>true)");
+      await until("!document.getElementById('app-update').hidden");
+      await click("app-update");
+      await until("document.querySelector('#status').textContent.includes('別タブ')");
+      assert.deepEqual(await saved(),currentDraft);
+      const concurrentTitle="別のタブから保存した版";
+      await value("(()=>{const key='mizuhiki-product-v1',stored=JSON.parse(localStorage.getItem(key)),draft=JSON.parse(stored.draft);draft.title="+
+        JSON.stringify(concurrentTitle)+";stored.draft=JSON.stringify(draft);localStorage.setItem(key,JSON.stringify(stored));return true})()");
+      assert.equal((await call("Target.closeTarget",{targetId:secondTab.targetId})).success,true);
+      await call("Page.bringToFront");
+      await delay(250);
+      await value("document.getElementById('app-update').click()");
+      await until("document.documentElement.dataset.ready==='true' && document.getElementById('app-update').hidden");
+      assert.deepEqual(await saved(),{...currentDraft,title:concurrentTitle});
+      assert.equal(await value("document.querySelector('h1').textContent"),concurrentTitle);
+      const swAfter=await value("caches.keys()");
+      const cachesAfter=swAfter.filter(name=>name.startsWith("mizuhiki-shell:"));
+      assert.equal(cachesAfter.length,1);
+      assert.ok(cachesAfter[0].endsWith("-updated"));
+      accessibility.safeUpdateAndDraftRetention=true;
+      assert.equal(await value("caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('mizuhiki-shell:')).map(key=>caches.delete(key)))).then(results=>results.every(Boolean))"),true);
+      await call("Page.reload");await delay(120);
+      await until("document.documentElement.dataset.ready==='true'");
+      assert.equal(await value("document.querySelector('h1').textContent"),concurrentTitle);
+      assert.equal((await value("caches.keys()")).filter(name=>name.startsWith("mizuhiki-shell:")).length,1);
+      accessibility.onlineRecoversEvictedCache=true;
     }
     if(width===390){
       const sizes=await value("[...document.querySelectorAll('.camera-tools button, #tabs button, .cord-list button')].filter(n=>n.getClientRects().length).map(n=>[n.getBoundingClientRect().width,n.getBoundingClientRect().height])");
       assert(sizes.every(([w,h])=>w>=44&&h>=44));
       await click("制作");
+      await until("getComputedStyle(document.querySelector('#tabs [aria-pressed=true]')).backgroundColor==='rgb(233, 237, 229)'");
       const activeColors=await value("(()=>{const s=getComputedStyle(document.querySelector('#tabs [aria-pressed=true]'));return [s.color,s.backgroundColor]})()");
       assert.deepEqual(activeColors,["rgb(37, 41, 37)","rgb(233, 237, 229)"]);
       accessibility.touchMinCssPx=Math.min(...sizes.flat());
@@ -317,14 +439,49 @@ try{
       assert.equal(scale,2);
       await call("Emulation.setPageScaleFactor",{pageScaleFactor:1});
       accessibility.mobilePinchScale=scale;
+      await click("構成");await click("白紙から始める");
+      await until("document.querySelector('h1').textContent==='無題の作品'");
+      assert.equal((await saved()).design.scene.cords.length,0);
+      await screenshot("mobile-empty",width,height);
+      await click("start-empty");
+      const initialArea=await value("(()=>{const r=document.querySelector('#canvas').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()");
+      assert.ok(initialArea[3]>80);
+      const [left,top,w,h]=initialArea;
+      await input(left+w*.35,top+h*.45);
+      await input(left+w*.65,top+h*.55);
+      await click("finish-path");
+      await until("document.querySelector('#status').textContent.includes('独立した水引の経路')");
+      assert.equal((await saved()).design.scene.cords.length,1);
+      await click("水引");await click("水引 1");await click("tool-color");await click("錆朱を適用");
+      assert.equal((await saved()).design.scene.cords[0].color,"#a1463b");
+      accessibility.mobileStartsFromBlank=true;
     }
   }
+  if(accessibility.mobileStartsFromBlank){
+    await call("Emulation.setDeviceMetricsOverride",{width:844,height:390,mobile:true,deviceScaleFactor:1,
+      screenOrientation:{type:"landscapePrimary",angle:90}});
+    await until("innerWidth===844");
+    assert.equal(await value("document.documentElement.scrollWidth<=innerWidth"),true);
+    await screenshot("mobile-landscape",844,390);
+    await call("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+    assert.equal(await value("getComputedStyle(document.getElementById('tool-move')).transitionDuration"),"0s");
+    accessibility.landscapeAndReducedMotion=true;
+    for(const [width,height,mobile,name] of [[1366,768,false,"notebook"],[430,932,true,"mobile-large"]]){
+      await call("Emulation.setDeviceMetricsOverride",{width,height,mobile,deviceScaleFactor:1});
+      await until("innerWidth==="+width);
+      assert.equal(await value("document.documentElement.scrollWidth<=innerWidth"),true);
+      assert.ok(await value("document.querySelector('#canvas').clientHeight")>120);
+      await screenshot(name,width,height);
+    }
+    accessibility.additionalViewportSmoke=true;
+  }
   assert.deepEqual(errors,[]);
-  const result={browser:version,node:process.version,scenarios:rows,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,
-    scope:"Chrome/SwiftShader, same task, virtual viewports, synthetic input"};
+  const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,
+    scope:"Chromium/SwiftShader, same task, virtual viewports, synthetic input"};
   await writeFile(new URL("browser.json",out),JSON.stringify(result,null,2)+"\n");
   console.log(JSON.stringify(result,null,2));
 }finally{
+  await writeFile(workerFile,originalWorker);
   socket?.close();
   browser.kill();
   await stop;

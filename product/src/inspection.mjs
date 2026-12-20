@@ -5,6 +5,8 @@
 const sum = points => points.slice(1).reduce((length,p,i)=>length+Math.hypot(...p.map((x,j)=>x-points[i][j])),0);
 /** @param {Compiled} compiled */
 export function inspection(compiled) {
+  if(!compiled.model.strands.length)return ["幾何","構造","材料","制作工程","完成後"].map(title=>
+    ({title,state:"未確認",detail:"水引を追加すると検査できます。"}));
   const r=compiled.report;
   const constraints=(compiled.model.attachments??[]).filter(a=>a.status!=="within-range");
   const low=r.bends.filter(b=>b.materialStatus==="below-limit");

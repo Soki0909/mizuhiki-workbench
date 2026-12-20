@@ -1,4 +1,5 @@
 import {cp,mkdir,readFile,readdir,writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
 import {buildBundle} from "../experiments/tokyo/bundle.mjs";
 import {makeWorkspace,validateWorkspace,palette,addPath} from "./src/domain.mjs";
 const root=new URL("./",import.meta.url), out=new URL("dist/",root);
@@ -23,7 +24,9 @@ export async function build(){
   const app=new URL("product/",out);
   await mkdir(app,{recursive:true});
   await cp(new URL("src/",root),new URL("src/",app),{recursive:true});
-  for(const f of ["index.html","style.css"]) await cp(new URL(f,root),new URL(f,app));
+  const shell=["index.html","style.css","manifest.webmanifest","icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png"];
+  await mkdir(new URL("icons/",app),{recursive:true});
+  for(const f of shell) await cp(new URL(f,root),new URL(f,app));
   const libs={
     "awaji":["geometry.mjs","renderer.mjs"],
     "scene":["design.mjs","design-sculpt.mjs","design-constraints.mjs","format.mjs","local-bundles.mjs","loop-passage.mjs"]
@@ -34,6 +37,20 @@ export async function build(){
     for(const f of files) await cp(new URL("../experiments/"+group+"/"+f,root),new URL(f,target));
   }
   await writeFile(new URL("library.json",app),JSON.stringify({awaji,local,structure}));
+  const modules=(await readdir(new URL("src/",root))).filter(file=>file.endsWith(".mjs")).sort();
+  const assets=[...shell,"library.json",...modules.map(file=>"src/"+file),
+    ...Object.entries(libs).flatMap(([group,files])=>files.map(file=>"../experiments/"+group+"/"+file))];
+  const serviceWorker=await readFile(new URL("sw.js",root),"utf8");
+  const hash=createHash("sha256").update(serviceWorker);
+  const verifiedAssets=[];
+  for(const url of assets){
+    const bytes=await readFile(new URL(url,app));
+    const integrity="sha256-"+createHash("sha256").update(bytes).digest("base64");
+    hash.update(url+"\0").update(integrity);
+    verifiedAssets.push([url,integrity]);
+  }
+  await writeFile(new URL("sw.js",app),
+    "const release="+JSON.stringify({id:hash.digest("hex").slice(0,20),assets:verifiedAssets})+";\n"+serviceWorker);
   const entries=await readdir(out,{recursive:true,withFileTypes:true});
   const stats={templates:3,modules:entries.filter(e=>e.isFile()&&e.name.endsWith(".mjs")).length};
   console.log(JSON.stringify(stats));

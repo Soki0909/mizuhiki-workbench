@@ -2,9 +2,12 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f8f4">
   <title>水引工房</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-180.png">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -15,6 +18,8 @@
       <button id="open">開く</button>
       <input id="import-file" type="file" accept="application/json,.json" hidden>
       <button id="export">書き出す</button>
+      <button id="app-install" hidden>アプリを追加</button>
+      <button id="app-update" hidden>更新を適用</button>
     </div>
   </header>
   <main>
@@ -30,6 +35,14 @@
       </div>
     </header>
     <div class="workbench">
+      <aside class="navigator" aria-label="作品の構成">
+        <div class="navigator-tools" role="group" aria-label="一覧の種類">
+          <button id="outline-parts" aria-pressed="true">部品一覧</button>
+          <button id="outline-cords" aria-pressed="false">水引一覧</button>
+        </div>
+        <input id="outline-filter" type="search" aria-label="一覧を絞り込む" placeholder="絞り込み">
+        <div id="outline-list"></div>
+      </aside>
       <section class="work-area" aria-label="作品ビュー">
         <div class="viewport-toolbar">
           <div class="segmented" aria-label="表示モード">
@@ -44,6 +57,7 @@
             <button id="zoom-out" aria-label="縮小">−</button>
             <output id="zoom" aria-label="倍率">100%</output>
             <button id="zoom-in" aria-label="拡大">＋</button>
+            <button id="focus-view" aria-label="作業面を広げる" aria-pressed="false" title="作業面を広げる">拡幅</button>
           </div>
         </div>
         <div class="surfaces" id="surfaces">
@@ -52,6 +66,11 @@
             <canvas id="canvas" aria-label="水引の3D表示"></canvas>
             <div id="path-preview" aria-hidden="true"></div>
             <span id="structure-marker" aria-hidden="true" hidden></span>
+            <span id="transform-marker" aria-hidden="true" hidden></span>
+            <div id="empty-stage" hidden>
+              <button id="start-empty" class="primary">経路を描く</button>
+              <button id="start-library">結び・部品を追加</button>
+            </div>
             <span class="axis" aria-hidden="true">Y ↑<br>　 └→ X</span>
           </div>
           <div class="stage" id="comparison-stage" hidden>
@@ -59,6 +78,15 @@
             <canvas id="comparison-canvas" aria-label="保存案の3D表示"></canvas>
           </div>
         </div>
+        <div id="canvas-actions" class="canvas-actions" aria-label="選択と変形">
+          <output id="selection-label">水引をタップして選ぶ</output>
+          <button id="tool-color">配色</button>
+          <button id="tool-move" aria-pressed="false">移動</button>
+          <button id="tool-rotate" aria-pressed="false">回転</button>
+          <button id="tool-bend" aria-pressed="false">曲げ</button>
+          <button id="tool-clear" aria-label="選択を解除">解除</button>
+        </div>
+        <div id="quick-palette" popover="auto" aria-label="選択した水引の配色"></div>
         <div class="view-foot">
           <output id="view-help">3D表示を準備しています。</output>
           <output id="view-angle" aria-label="視点角度"></output>
@@ -74,6 +102,7 @@
           <button data-panel="parts" aria-pressed="false">構成</button>
           <button data-panel="check" aria-pressed="false">検査</button>
           <button data-panel="make" aria-pressed="false">制作</button>
+          <button id="close-inspector" aria-label="操作パネルを閉じる" hidden>閉じる</button>
         </nav>
         <div id="variant-bar" hidden>
           <label for="variant">比較する案</label>
@@ -101,6 +130,13 @@
         <button value="cancel" formnovalidate>閉じる</button>
         <button value="apply" class="primary">適用</button>
       </div>
+    </form>
+  </dialog>
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <form method="dialog">
+      <h2 id="install-title">ホーム画面に追加</h2>
+      <p>Safariの共有メニューから「ホーム画面に追加」を選びます。「Webアプリとして開く」が表示されたらオンにします。</p>
+      <button value="close" autofocus>閉じる</button>
     </form>
   </dialog>
   <script type="module" src="./src/app.mjs"></script>

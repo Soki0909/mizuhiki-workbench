@@ -1,24 +1,25 @@
 {
   "browser": "Chrome/159.0.8154.110",
   "node": "v24.22.3",
+  "origin": "trusted loopback HTTP",
   "scenarios": [
     {
       "width": 1440,
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3164,
+      "taskWallMs": 3232,
       "validationMs": [
-        152,
-        49,
+        135,
+        68,
         9,
-        7
+        9
       ],
       "geometryUploadMs": [
-        40,
-        23,
+        34,
+        28,
         2,
-        2
+        3
       ],
       "paneScrollWidth": 1440
     },
@@ -26,19 +27,19 @@
       "width": 390,
       "height": 844,
       "input": "touch emulation",
-      "taskActions": 23,
-      "taskWallMs": 5470,
+      "taskActions": 24,
+      "taskWallMs": 5730,
       "validationMs": [
         154,
-        60,
-        9,
-        7
+        58,
+        10,
+        9
       ],
       "geometryUploadMs": [
-        42,
-        39,
-        3,
-        3
+        48,
+        31,
+        2,
+        5
       ],
       "paneScrollWidth": 390
     },
@@ -46,21 +47,43 @@
       "width": 320,
       "height": 740,
       "input": "touch emulation",
-      "taskActions": 23,
-      "taskWallMs": 5265,
+      "taskActions": 24,
+      "taskWallMs": 5521,
       "validationMs": [
-        155,
-        51,
-        9,
-        7
+        178,
+        91,
+        22,
+        8
       ],
       "geometryUploadMs": [
-        38,
-        22,
+        53,
+        32,
         2,
-        3
+        2
       ],
       "paneScrollWidth": 320
+    }
+  ],
+  "comparison": [
+    {
+      "width": 1440,
+      "panelActions": 1,
+      "directActions": 3,
+      "panelScroll": 483,
+      "panelCanvasHeight": 595,
+      "directCanvasHeight": 595,
+      "panelDistance": 5,
+      "directDistance": 4.997607169754652
+    },
+    {
+      "width": 390,
+      "panelActions": 1,
+      "directActions": 3,
+      "panelScroll": 628,
+      "panelCanvasHeight": 253,
+      "directCanvasHeight": 515,
+      "panelDistance": 5,
+      "directDistance": 4.999999659611632
     }
   ],
   "contrast": [
@@ -91,28 +114,37 @@
     }
   ],
   "accessibility": {
+    "webglRecovery": true,
     "keyboardFocus": true,
     "quotaError": true,
     "coordinateEntryAlternative": true,
     "desktopStructureAssetAndStock": true,
+    "desktopDirectManipulation": true,
+    "undoCancelsActiveTransform": true,
     "legacyDerivedBundle": true,
+    "offlineReloadAndWorkerEdit": true,
+    "safeUpdateAndDraftRetention": true,
+    "onlineRecoversEvictedCache": true,
     "mobileStructureAssetAndStock": true,
+    "mobileDirectManipulation": true,
     "touchMinCssPx": 44,
     "selectedMobileColors": [
       "rgb(37, 41, 37)",
       "rgb(233, 237, 229)"
     ],
-    "mobilePinchScale": 2
+    "mobilePinchScale": 2,
+    "mobileStartsFromBlank": true,
+    "landscapeAndReducedMotion": true
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 506,
-    "workerRoundTripMs": 706,
-    "mainThreadFrames": 43,
+    "syncMs": 725,
+    "workerRoundTripMs": 618,
+    "mainThreadFrames": 37,
     "sameStatus": true,
     "sameGeometry": true
   },
   "runtimeErrors": 0,
-  "scope": "Chrome/SwiftShader, same task, virtual viewports, synthetic input"
+  "scope": "Chromium/SwiftShader, same task, virtual viewports, synthetic input"
 }

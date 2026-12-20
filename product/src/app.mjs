@@ -1,6 +1,6 @@
 import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,changeMaterial,movePart,movable,
   addPath,addTemplate,duplicatePart,curveScopes,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
-  derivedBundleNotice,hasDerivedBundles} from "./domain.mjs";
+  derivedBundleNotice,hasDerivedBundles,emptyWorkspace} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
@@ -9,13 +9,16 @@ import {recordCrossing,recordPassage,removeRelation,reversePassage} from "./stru
 import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
 import {assignStock,procurement,stockExample} from "./stock.mjs";
+import {setupPwa} from "./pwa.mjs";
+import {captureSurface,dragTransform} from "./gestures.mjs";
 
 const $=id=>document.getElementById(id);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
 const pressed=(node,active)=>node.setAttribute("aria-pressed",String(active));
 const camera=createCamera();
 const checkModel=createModelWorker();
-const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,busy:false,points:null,comparison:"pair"};
+const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,busy:false,points:null,comparison:"pair",
+  inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false};
 let library, history, view, secondView, variants=[], secondary=null, bounds, pendingFrame=0;
 const selected=()=>[...state.selected];
 const current=()=>history.current.workspace;
@@ -27,6 +30,8 @@ const fmt=n=>formatNumber.format(n);
 const partName=id=>current().names[id]??id;
 const idPart=()=>state.part??current().design.scene.instances[0]?.id;
 const partChoices=()=>current().design.scene.instances.map(x=>[x.id,partName(x.id)]);
+const targetsFor=id=>current().design.scene.cords.filter(c=>c.route.some(ref=>ref.instance===id)).map(c=>c.id);
+const editablePart=()=>!derived()&&selected().some(id=>targetsFor(idPart()).includes(id))&&movable(current(),idPart());
 
 function el(tag,text="",className=""){
   const node=document.createElement(tag);
@@ -80,9 +85,11 @@ function say(message,error=false){
 function persist(){
   try {
     saveDraft(localStorage,current(),variants);
+    state.unsaved=false;
     $("save-state").textContent="下書きを端末に保存";
     return true;
   } catch {
+    state.unsaved=true;
     $("save-state").textContent="未保存";
     say("下書きを保存できません。作品を書き出して保管してください。",true);
     return false;
@@ -108,6 +115,7 @@ async function commit(build,message,{allowDerived=false}={}){
     const compiled=await checkModel("inspect",workspace);
     performance.measure("mizuhiki:validate",{start:started,end:performance.now()});
     history.commit({workspace,compiled});
+    state.preview=null;
     state.structurePoint=null;
     reconcile();
     const rendering=performance.now();
@@ -117,6 +125,7 @@ async function commit(build,message,{allowDerived=false}={}){
     persist();
     return true;
   }catch(error){
+    state.preview=null;
     say(error?.message??"変更を適用できません。",true);
     return false;
   }finally{
@@ -139,9 +148,37 @@ function applyColor(ids,color){
     persist();render();
   }catch(error){say(error.message,true);}
 }
+function openQuickPalette(){
+  clearTool();
+  renderChrome();drawSoon();
+  const popover=$("quick-palette"), trigger=$("tool-color");
+  if(typeof popover.showPopover!=="function"){openPanel("cord");return;}
+  if(popover.matches(":popover-open")){popover.hidePopover();return;}
+  const items=palette.map(([name,color])=>{
+    const entry=button(name+"を適用",()=>{
+      popover.hidePopover();
+      applyColor(selected(),color);
+      trigger.focus();
+    });
+    entry.textContent=name;
+    entry.setAttribute("aria-label",name+"を適用");
+    const mark=el("span","","swatch");mark.style.backgroundColor=color;
+    entry.prepend(mark);
+    return entry;
+  });
+  popover.replaceChildren(el("h2","配色"),el("div","","palette-grid"),
+    button("詳細配色",()=>{popover.hidePopover();openPanel("cord");panel.querySelector("button")?.focus();}));
+  popover.querySelector(".palette-grid").append(...items);
+  const box=trigger.getBoundingClientRect();
+  popover.style.setProperty("--palette-left",Math.max(8,Math.min(box.left,innerWidth-260))+"px");
+  popover.style.setProperty("--palette-bottom",(innerHeight-box.top+6)+"px");
+  popover.showPopover();
+  items[0].focus();
+}
 function restore(direction){
   if(state.busy||state.mode==="compare")return;
   if(direction==="undo"&&!history.canUndo||direction==="redo"&&!history.canRedo)return;
+  clearTool();
   history[direction]();
   state.structurePoint=null;
   reconcile();
@@ -151,13 +188,48 @@ function restore(direction){
 }
 function toggleId(id){
   if(state.selected.has(id))state.selected.delete(id);
-  else state.selected.add(id);
-  renderPanel(true);drawSoon();
+  else{
+    state.selected.add(id);
+    const route=current().design.scene.cords.find(c=>c.id===id)?.route;
+    if(route?.length&&!route.some(ref=>ref.instance===state.part))state.part=route[0].instance;
+  }
+  clearTool();
+  render();
+}
+function clearTool(){
+  state.tool=null;
+  state.preview=null;
+}
+function resetSelection(){
+  clearTool();
+  state.selected.clear();
+  state.part=current().design.scene.instances[0]?.id;
+  state.scope=null;
+}
+function chooseTool(tool){
+  if(state.busy)return;
+  if(tool===state.tool){clearTool();render();return;}
+  state.tool=tool;
+  state.preview=null;
+  if(tool==="rotate")camera.angles=[0,0];
+  renderChrome();drawSoon();
+}
+function openPanel(name){
+  if(state.busy)return;
+  const changed=state.panel!==name||!state.inspector;
+  state.inspector=true;
+  state.focused=false;
+  state.panel=name;
+  if(name==="make")clearTool();
+  if(name!=="check")state.structurePoint=null;
+  render();
+  if(changed)panel.scrollTop=0;
 }
 function renderCord(){
   const cords=model().strands;
   const selection=selected();
   panel.append(el("h2","水引を選ぶ"));
+  if(!cords.length){panel.append(el("p","構成から結びを追加するか、キャンバスに経路を描けます。"));return;}
   const list=section(panel,"物理的に連続する水引");
   const chosen=el("p",selection.length+" 本を選択");
   list.append(chosen);
@@ -171,8 +243,8 @@ function renderCord(){
     buttons.append(b);
   });
   list.append(buttons);
-  row(list,button("全選択",()=>{state.selected=new Set(cords.map(c=>c.id));renderPanel(true);drawSoon();},{key:"all"}),
-    button("選択解除",()=>{state.selected.clear();renderPanel(true);drawSoon();},{key:"none",disabled:selection.length===0}));
+  row(list,button("全選択",()=>{state.selected=new Set(cords.map(c=>c.id));render();},{key:"all"}),
+    button("選択解除",()=>{state.selected.clear();render();},{key:"none",disabled:selection.length===0}));
   const materialsPanel=section(panel,"配色");
   const colors=el("div","","button-row");
   for(const [name,color] of palette){
@@ -229,6 +301,8 @@ function renderCord(){
 async function newFromLibrary(key){
   if(await commit(()=>({...structuredClone(library[key]),assets:structuredClone(current().assets)}),
     "ライブラリを保持して、新しい下書きを開きました。元に戻すと前の作品へ戻れます。",{allowDerived:true})){
+    resetSelection();
+    if(key==="empty")state.inspector=false;
     cancelPath();render();
     camera.angles=key==="local"?[12,38]:[0,14];
     camera.zoom=1;
@@ -238,6 +312,7 @@ async function newFromLibrary(key){
 function renderParts(){
   panel.append(el("h2","部品と構成"));
   const libraryPanel=section(panel,"結びと作例");
+  row(libraryPanel,button("白紙から始める",()=>newFromLibrary("empty")));
   row(libraryPanel,button("あわじ結びを開く",()=>newFromLibrary("awaji")),button("分離・再合流を開く",()=>newFromLibrary("local")));
   row(libraryPanel,button("交差・通過の作例を開く",()=>newFromLibrary("structure")));
   if(derived())return;
@@ -283,6 +358,7 @@ function renderParts(){
     pointCount.id="point-count";
     f.append(pointCount);
   }
+  if(!partChoices().length)return;
   const b=section(panel,"配置");
   const options=partChoices(), part=select(options,idPart());
   part.addEventListener("change",()=>{state.part=part.value;renderPanel(true);});
@@ -376,7 +452,7 @@ function renderInspection(){
     for(const [id,counts] of byInstance)list.append(el("li",partName(id)+" · "+counts.join(" ＋ ")));
     relations.append(list);
   }
-  if(!derived())renderRelationControls();
+  if(!derived()&&model().strands.length)renderRelationControls();
 }
 function renderRelationControls(){
   const cords=current().design.scene.cords;
@@ -532,17 +608,48 @@ function renderPanel(restoreFocus=false){
   ({cord:renderCord,parts:renderParts,check:renderInspection,make:renderMaking})[state.panel]();
   if(key) [...panel.querySelectorAll("button")].find(b=>!b.disabled&&keyFor(b)===key)?.focus({preventScroll:true});
 }
+function renderOutline(){
+  const list=$("outline-list"), active=document.activeElement?.dataset?.key;
+  const query=$("outline-filter").value.trim().normalize("NFKC").toLowerCase();
+  const parts=state.outline==="parts";
+  const items=parts?partChoices():model().strands.map(({id},i)=>[id,"水引 "+(i+1)]);
+  pressed($("outline-parts"),parts);pressed($("outline-cords"),!parts);
+  list.replaceChildren(...items.filter(([id,label])=>(label+" "+id).normalize("NFKC").toLowerCase().includes(query))
+    .map(([id,label])=>button(label,()=>{
+      clearTool();
+      if(parts){
+        state.part=id;state.selected=new Set(targetsFor(id));openPanel("parts");
+      }else toggleId(id);
+    },{name:"一覧 "+label,key:"outline-"+id,active:parts?idPart()===id:state.selected.has(id)})));
+  if(!list.childElementCount)list.append(el("p",query?"一致する項目がありません。":"追加した部品や水引が表示されます。"));
+  if(active?.startsWith("outline-"))[...list.children].find(b=>b.dataset.key===active)?.focus({preventScroll:true});
+}
 function drawSoon(){
   if(pendingFrame)return;
   pendingFrame=requestAnimationFrame(()=>{
     pendingFrame=0;
     const editing=state.mode==="edit"&&state.panel!=="make";
-    view.draw(camera,{selected:selected(),observe:!editing});
+    view.draw(camera,{selected:selected(),observe:!editing,preview:state.preview});
+    if(state.points){
+      const markers=$("path-preview");
+      while(markers.childElementCount<state.points.length)markers.append(el("span"));
+      state.points.forEach((point,i)=>{
+        const [x,y]=view.screen(point), marker=markers.children[i];
+        marker.style.left=x+"px";marker.style.top=y+"px";
+      });
+    }
     const marker=$("structure-marker");
     marker.hidden=!state.structurePoint||state.panel!=="check"||state.mode==="compare";
     if(!marker.hidden){
       const [x,y]=view.screen(state.structurePoint);
       marker.style.left=x+"px";marker.style.top=y+"px";
+    }
+    const transformMarker=$("transform-marker");
+    transformMarker.hidden=!state.preview?.cursor&&!state.tool;
+    if(!transformMarker.hidden){
+      const anchor=state.preview?.cursor??view.screen(toolCenter());
+      transformMarker.style.left=anchor[0]+"px";
+      transformMarker.style.top=anchor[1]+"px";
     }
     if(secondary)secondView.draw(camera,{observe:true});
     $("view-angle").textContent=Math.round((camera.angles[0]+360)%360)+"° / "+Math.round(camera.angles[1])+"°";
@@ -559,7 +666,23 @@ function refreshGeometry(){
 function renderChrome(){
   $("title").textContent=current().title;
   for(const mode of ["edit","orbit","compare"])pressed($(mode),state.mode===mode);
-  for(const b of $("tabs").querySelectorAll("button"))pressed(b,b.dataset.panel===state.panel);
+  for(const b of $("tabs").querySelectorAll("[data-panel]"))pressed(b,b.dataset.panel===state.panel);
+  $("inspector").dataset.expanded=String(state.inspector||state.mode==="compare");
+  document.body.classList.toggle("focus-workspace",state.focused);
+  pressed($("focus-view"),state.focused);
+  $("focus-view").textContent=state.focused?"戻す":"拡幅";
+  $("close-inspector").hidden=!state.inspector;
+  $("canvas-actions").hidden=state.mode!=="edit"||state.panel==="make"||state.points!==null||!model().strands.length;
+  $("empty-stage").hidden=Boolean(model().strands.length||state.points||state.mode!=="edit");
+  $("selection-label").textContent=state.tool?{move:partName(idPart())+"をドラッグで移動",rotate:"中心から離れた位置をドラッグ",bend:"画面上をドラッグして曲げる"}[state.tool]:
+    selected().length?selected().length+"本を選択":"水引をタップして選ぶ";
+  for(const tool of ["move","rotate","bend"]){
+    const control=$("tool-"+tool);
+    pressed(control,state.tool===tool);
+    control.disabled=state.busy||(tool==="bend"?!curveScopes(current(),selected()).length:!editablePart());
+  }
+  $("tool-color").disabled=!selected().length||state.busy;
+  $("tool-clear").disabled=(!selected().length&&!state.tool)||state.busy;
   $("undo").disabled=state.busy||!history.canUndo||state.mode==="compare";
   $("redo").disabled=state.busy||!history.canRedo||state.mode==="compare";
   $("compare").disabled=state.busy||!variants.length;
@@ -580,13 +703,16 @@ function renderChrome(){
   $("view-help").textContent=state.points?"表示面を押して点を置く。2点以上で追加できます。":
     state.mode==="compare"?"同じ角度・倍率で比較。ドラッグで両方を回転。":
       state.mode==="orbit"||state.panel==="make"?"ドラッグで回転。方向キーでも操作できます。":
-        "水引を押すと選択。視点の変更は「観察」。";
-  stage.tabIndex=state.mode==="orbit"?0:-1;
+        "タップで選択。ドラッグで視点を回転。";
+  stage.tabIndex=0;
 }
-function render(){renderChrome();renderPanel(true);drawSoon();}
+function render(){renderChrome();renderPanel(true);renderOutline();drawSoon();}
 function setMode(mode){
   if(state.busy||mode===state.mode)return;
+  if(state.points){say("描画中の経路を追加するか取り消してから、表示を切り替えてください。");return;}
   state.mode=mode;
+  if(mode==="compare")state.focused=false;
+  clearTool();
   cancelPath();
   if(mode==="compare") {
     const s=$("variant");
@@ -610,82 +736,122 @@ function exportMaking(rows,estimate){
 }
 function startPath(){
   if(state.mode!=="edit")setMode("edit");
+  if(state.points)return;
+  clearTool();
   state.points=[];
   camera.angles=[0,0];camera.zoom=1;render();
 }
 function cancelPath(){state.points=null;$("path-preview").replaceChildren();}
-function drawPathMarker(x,y) {
-  const marker=el("span");marker.style.left=x+"px";marker.style.top=y+"px";$("path-preview").append(marker);
-}
 function appendPoint(point){
   if(state.points.length===128){say("この経路に置ける点は128個までです。",true);return;}
   state.points.push(point);
-  drawPathMarker(...view.screen(point));
-  $("point-count").textContent=state.points.length+" 点";
-  renderChrome();
+  if($("point-count"))$("point-count").textContent=state.points.length+" 点";
+  renderChrome();drawSoon();
 }
-function setupSurface(canvas, renderer, comparison){
-  let gesture;
-  const xy=e=>{const rect=canvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top];};
-  canvas.addEventListener("pointerdown",e=>{
-    if(state.busy||gesture||!e.isPrimary||e.button!==0)return;
-    gesture={id:e.pointerId,origin:xy(e),last:xy(e),moved:false};
-    canvas.setPointerCapture(e.pointerId);
+function toolCenter(){
+  const ids=new Set(state.tool==="bend"?selected():targetsFor(idPart()));
+  const target=model().strands.filter(cord=>ids.has(cord.id));
+  return target.length?combinedBounds({strands:target}).origin:bounds.origin;
+}
+function setupSurface(canvas, getRenderer, comparison){
+  captureSurface(canvas,{
+    available:()=>!state.busy,
+    start(){
+      const tool=!comparison&&state.mode==="edit"&&state.panel!=="make"&&!state.points?state.tool:null;
+      const pivot=tool?toolCenter():null;
+      return {tool,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part:idPart()};
+    },
+    drag({origin,last,context:{tool,pivot,anchor,workspace,part}},at){
+      if(tool&&(tool!==state.tool||workspace!==current()||part!==idPart()))return;
+      if(tool){
+        const delta=dragTransform(tool,origin,at,getRenderer().onViewPlane,anchor);
+        if(delta)state.preview={...delta,ids:new Set(tool==="bend"?[]:targetsFor(idPart())),pivot,cursor:at};
+      }else if(!state.points)turn(camera,at[0]-last[0],at[1]-last[1]);
+      drawSoon();
+    },
+    end({moved,type,context:{tool,pivot,workspace,part}},[x,y]){
+      if(moved&&tool&&state.preview&&tool===state.tool&&workspace===current()&&part===idPart()){
+        finishTransform(tool,pivot);return;
+      }
+      if(moved||comparison||state.mode!=="edit")return;
+      if(state.points){
+        const point=getRenderer().onViewPlane(x,y);
+        if(point)appendPoint(point);
+        return;
+      }
+      if(state.panel==="make")return;
+      const id=getRenderer().pick(x,y,type==="touch"?24:15);
+      if(id){
+        if(state.panel!=="check")state.panel="cord";
+        toggleId(id);
+      }
+    },
+    pinch(factor){zoomBy(camera,factor);drawSoon();},
+    cancel(){state.preview=null;drawSoon();}
   });
-  canvas.addEventListener("pointermove",e=>{
-    if(!gesture||gesture.id!==e.pointerId)return;
-    const p=xy(e);
-    if(!gesture.moved&&Math.hypot(p[0]-gesture.origin[0],p[1]-gesture.origin[1])<4)return;
-    gesture.moved=true;
-    if(comparison||state.mode!=="edit"||state.panel==="make"){turn(camera,p[0]-gesture.last[0],p[1]-gesture.last[1]);drawSoon();}
-    gesture.last=p;
-  });
-  canvas.addEventListener("pointerup",e=>{
-    if(!gesture||gesture.id!==e.pointerId)return;
-    const {moved}=gesture;gesture=null;
-    if(moved||comparison||state.mode!=="edit"||state.panel==="make")return;
-    const [x,y]=xy(e);
-    if(state.points){
-      const point=renderer.onViewPlane(x,y);
-      if(point)appendPoint(point);
-      return;
-    }
-    const id=renderer.pick(x,y,e.pointerType==="touch"?24:15);
-    if(id){state.panel="cord";renderChrome();toggleId(id);}
-  });
-  canvas.addEventListener("pointercancel",()=>{gesture=null;});
+  canvas.addEventListener("wheel",event=>{
+    if(event.ctrlKey||event.metaKey||state.tool||state.points)return;
+    event.preventDefault();
+    zoomBy(camera,Math.exp(Math.max(-1,Math.min(1,-event.deltaY*.003))));
+    drawSoon();
+  },{passive:false});
   canvas.addEventListener("keydown",e=>{
     const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
-    if(delta&&state.mode==="orbit"){e.preventDefault();turn(camera,...delta);drawSoon();}
+    if(delta&&!state.tool&&!state.points){e.preventDefault();turn(camera,...delta);drawSoon();}
   });
+}
+function finishTransform(tool,pivot){
+  const {offset,rotation}=state.preview;
+  const part=idPart();
+  state.tool=null;
+  if(tool==="bend"){
+    const scopes=curveScopes(current(),selected()), scope=scopes.find(s=>s.id===state.scope)??scopes[0];
+    if(scope){
+      commit(()=>checkModel("sculpt",current(),selected(),scope.id,offset,Number(state.position??48)/100),"曲げを反映しました。");
+      return;
+    }
+    clearTool();render();return;
+  }
+  const target=current().design.scene.instances.find(instance=>instance.id===part);
+  const displacement=tool==="rotate"?rotateOffset(target.translation,pivot,rotation):offset;
+  commit(()=>movePart(current(),part,displacement,rotation),tool==="rotate"?"部品を回転しました。":"部品を移動しました。");
+}
+function rotateOffset(origin,pivot,degrees){
+  const angle=degrees*Math.PI/180, [x,y]=origin.map((v,i)=>v-pivot[i]);
+  return [Math.cos(angle)*x-Math.sin(angle)*y-x,Math.sin(angle)*x+Math.cos(angle)*y-y,0];
 }
 
 async function start(){
   library=await fetch("./library.json").then(r=>{if(!r.ok)throw new Error("作例の読み込みに失敗しました。");return r.json();});
+  library.empty=emptyWorkspace();
   let restored;
   try{restored=loadDraft(localStorage);}catch{say("保存データを読み込めませんでした。作例を表示します。",true);}
   history=createHistory(restored?.draft??{workspace:library.awaji,compiled:validateWorkspace(library.awaji)});
   variants=restored?.variants??[];
   reconcile();
   view=createView(stage);secondView=createView(secondStage);
-  refreshGeometry();setupSurface(stage,view,false);setupSurface(secondStage,secondView,true);
+  refreshGeometry();setupSurface(stage,()=>view,false);setupSurface(secondStage,()=>secondView,true);
   new ResizeObserver(drawSoon).observe($("surfaces"));
   for(const mode of ["edit","orbit","compare"])$(mode).onclick=()=>setMode(mode);
-  for(const panelButton of $("tabs").querySelectorAll("button"))panelButton.onclick=()=>{
-    if(state.busy)return;
-    state.panel=panelButton.dataset.panel;
-    if(state.panel!=="check")state.structurePoint=null;
-    if(state.panel==="make")setMode("orbit");
-    if(state.panel!=="parts")cancelPath();
-    render();
+  for(const panelButton of $("tabs").querySelectorAll("[data-panel]"))panelButton.onclick=()=>openPanel(panelButton.dataset.panel);
+  $("close-inspector").onclick=()=>{state.inspector=false;render();$("tabs").querySelector("[aria-pressed=true]")?.focus();};
+  $("tool-color").onclick=openQuickPalette;
+  $("quick-palette").hidden=typeof $("quick-palette").showPopover!=="function";
+  $("outline-filter").oninput=renderOutline;
+  for(const group of ["parts","cords"])$("outline-"+group).onclick=()=>{
+    state.outline=group;$("outline-filter").value="";renderOutline();
   };
+  $("start-empty").onclick=()=>{openPanel("parts");startPath();};
+  $("start-library").onclick=()=>openPanel("parts");
+  $("tool-clear").onclick=()=>{clearTool();state.selected.clear();render();};
+  for(const tool of ["move","rotate","bend"])$("tool-"+tool).onclick=()=>chooseTool(tool);
   $("undo").onclick=()=>restore("undo");$("redo").onclick=()=>restore("redo");
   for(const [id,angle] of [["front",0],["side",90],["back",180]])$(id).onclick=()=>{
-    if(state.points)cancelPath();
     camera.angles=[angle,0];renderChrome();drawSoon();
   };
-  $("zoom-in").onclick=()=>{if(state.points){cancelPath();renderChrome();}zoomBy(camera,1.2);drawSoon();};
-  $("zoom-out").onclick=()=>{if(state.points){cancelPath();renderChrome();}zoomBy(camera,1/1.2);drawSoon();};
+  $("zoom-in").onclick=()=>{zoomBy(camera,1.2);drawSoon();};
+  $("zoom-out").onclick=()=>{zoomBy(camera,1/1.2);drawSoon();};
+  $("focus-view").onclick=()=>{state.focused=!state.focused;render();};
   $("open").onclick=()=>$("import-file").click();
   $("import-file").onchange=async()=>{
     const [file]=$("import-file").files;$("import-file").value="";
@@ -694,7 +860,9 @@ async function start(){
     try{
       const text=await file.text();
       if(state.mode==="compare")setMode("edit");
-      if(await commit(()=>readWorkspace(text),"作品を読み込みました。",{allowDerived:true})){cancelPath();render();}
+      if(await commit(()=>readWorkspace(text),"作品を読み込みました。",{allowDerived:true})){
+        resetSelection();cancelPath();render();
+      }
     }catch{say("作品ファイルを読み取れません。",true);}
   };
   $("export").onclick=()=>download("mizuhiki-workspace.json",serialize(current()));
@@ -722,14 +890,33 @@ async function start(){
   window.addEventListener("keydown",e=>{
     if(e.target.closest?.("input,textarea,select,dialog"))return;
     if(e.key==="Escape"&&state.points){cancelPath();render();return;}
+    if(e.key==="Escape"&&state.tool){clearTool();render();return;}
+    if(e.key==="Escape"&&state.focused){state.focused=false;render();$("focus-view").focus();return;}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();restore(e.shiftKey?"redo":"undo");}
   });
-  for(const canvas of [stage,secondStage]) canvas.addEventListener("webglcontextlost",e=>{
-    e.preventDefault();say("3D描画が停止しました。作品を書き出してからページを開き直してください。",true);
-  });
+  for(const canvas of [stage,secondStage]){
+    canvas.addEventListener("webglcontextlost",e=>{
+      e.preventDefault();clearTool();
+      say("3D表示を復旧しています。作品は書き出せます。",true);
+    });
+    canvas.addEventListener("webglcontextrestored",()=>{
+      try{
+        if(canvas===stage)view=createView(canvas);
+        else secondView=createView(canvas);
+        refreshGeometry();render();say("3D表示が復旧しました。");
+      }catch{say("3D表示を復旧できません。作品を書き出してから開き直してください。",true);}
+    });
+  }
   if($("status").textContent==="作品を開いています。")say(restored?.recovered?"破損前の下書きを復元しました。バージョンを確認してください。":
     restored?"下書きを復元しました。":"あわじ結びを開きました。");
   render();
   document.documentElement.dataset.ready="true";
 }
 start().catch(error=>say(error.message,true));
+setupPwa({install:$("app-install"),update:$("app-update"),dialog:$("install-dialog"),
+  beforeUpdate:()=>{
+    if(!history||state.busy){say("検査が終わってから更新できます。");return false;}
+    if(state.points||state.preview){say("現在の操作を確定するか取り消してから更新してください。");return false;}
+    if(state.unsaved){say("未保存の変更があります。作品を書き出してから、アプリを閉じて開き直してください。",true);return false;}
+    return true;
+  },message:text=>say(text,true)});

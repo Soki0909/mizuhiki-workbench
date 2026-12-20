@@ -1,0 +1,34 @@
+# 作業画面とPWAの設計・検証
+
+起点は追加指示18とコミット35d971c。保持する契約は REQUIREMENTS.md の R01〜R11、独立した物理水引ID、束・部品・固定・編集グループの境界、作品・比較案・履歴の区別。描画と編集可能性の検査は、既存研究モデルを使う。
+
+## UX-01 作業画面
+
+基準版を Chrome の1440・390・320 CSS pxで再実行。代表課題はマウス20操作、タッチ相当23操作。基準版の3Dではタップで選択し、移動・局所変形はパネルで数値と方向を指定する。スマホではフォームを開くたびに作業面が上へ外れやすい。
+
+- PCは常設操作と対象選択を組み合わせる。フレーム内にキャンバス、文脈アクション、精密操作を収める。Blenderの直接移動と軸の意味、Figmaの選択と設定・構成の境界を参照する。
+- 狭い縦画面は常設の作業面と短いツール列。操作欄を明示的に開くと割り当てられた高さの中でスクロールする。横向き小画面は右欄。Shapr3Dから選択依存操作、Canvaから素材を追加する入口の発見性を参照する。
+- タップを選択、通常ドラッグを回転、二本指を拡縮に割り当てる。移動・回転・曲げは明示したツールで開始する。移動は表示面に平行、回転は正面からZ軸周り、曲げは選択した共有区間を対象とする。拘束付きの別部品へ続く水引は単独移動を拒否する。
+- 移動と回転は描画だけを追従させ、指を離した後にWorkerで全体の整合を再確認する。曲げのドラッグは入力位置を表示し、検査後に3Dを更新する。プレビューでは作品・履歴・保存を変えない。失敗は以前の版へ戻る。2本指へ遷移、Escape、ポインターの取消でも未確定操作を破棄する。
+
+## PWA-01 提供形態
+
+現行ES modules、Node、WebGLを維持。Reactとheadless UIのセットは複雑なコンポーネントが必要な場合の代案。今回の選択、アプリ枠、ファイル操作、ダイアログは少数のブラウザ標準要素と分離したイベントで検証できる。実行時依存を増やさず、作業データの既存移行を維持する。作品は現行ストレージと書き出しを使用し、サービスワーカーのキャッシュは配布資産だけとする。容量不足は既存の書き出しで回復する。
+
+初回はオンラインの安全なコンテキストが必要。マニフェストは /product/ 配下の安定ID、standalone、192px・512px・マスカブル、Apple用アイコンを提供する。配布資産の内容からバージョンを算出する。更新版が全資産の取得に成功すると適用操作を出す。アクティブな編集・未保存・別ウィンドウの存在を確認してから更新する。インストール済みでは案内を隠す。外部参照はオフラインで利用できない。
+
+ローカルホストでサービスワーカーを検証する。スマホ実機のインストール確認には、実機で信頼される非公開HTTPSが必要。既存LANプレビューのHTTP IPでは同じ条件を満たさない。OSのインストール確認、保存領域の共有、バックグラウンド復帰は実機で照合する。
+
+## 参照と導入
+
+- Blender 5.3の操作原典。描画面の変形と独立した軸を採用し、操作部品と造形は独自に設計した。 https://docs.blender.org/manual/en/latest/editors/3dview/display/gizmo.html
+- Shapr3D の選択依存UI（基礎資料）とジェスチャー更新。ツールを起動してからドラッグする手順に反映。 https://support.shapr3d.com/hc/en-us/articles/7873882619548-Adaptive-user-interface https://support.shapr3d.com/hc/en-us/articles/7873906073884-Keyboard-shortcuts-gestures-and-hotkeys
+- Figmaのファイル構成の参照とCanvaの現在の編集画面。独立した構成一覧・コンテキスト操作・折りたたみの設計に反映した。 https://help.figma.com/hc/en-us/articles/15297425105303-Explore-design-files https://www.canva.com/help/glow-up/
+- Google Chrome Modern Web Guidance の2026年12月参照。アンカーとフォールバック、キーボード、タッチを評価。現段階では標準dialogと固定のコンテキスト列を使用。 https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/user-experience/natural-interactions.md
+- Emilの設計エンジニアリングSkillと既存 workbench-critique を、押下応答・ドラッグと追従・reduced motion の監査に活用。外部コードの導入なし。 https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/SKILL.md
+- MDNのインストール要件、Chrome DevToolsのオフライン検証指針。 https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable https://developer.chrome.com/docs/devtools/progressive-web-apps/
+- iPhoneの実機手順と、2026年12月の View Transition 対応原典。作業面を指で移動する間は描画を維持し、表示切替には短いCSS反応を使う。キャンバスを含む全画面スナップショット遷移は採用しなかった。 https://support.apple.com/en-ie/guide/iphone/iphea86e5236/27/ios/27 https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40view-transition
+
+## 検証状態
+
+保留はブラウザでの新操作の定量比較、更新時の別ウィンドウ保全、スタンドアロン起動、iOS・Android・別ブラウザ、主要状態の画面レビュー、HTTPSの非公開再現、明示した線・区間や構造関係のキャンバス選択、ゼロから作る入口、クリーン配布。独立レビューと現物・人間評価を区別する。

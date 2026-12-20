@@ -4,13 +4,19 @@ import {camera, modelBounds, projectPoint, viewFrame} from "../../experiments/aw
 const vertex=`
 attribute vec3 position, normal;
 uniform vec3 right, up, eye, origin;
+uniform vec3 offset, pivot;
+uniform vec2 rotation;
 uniform vec2 halfSize;
 uniform float depthRange;
 varying vec3 n;
 void main() {
-  vec3 p = position - origin;
+  mat2 rotate = mat2(rotation.x,rotation.y,-rotation.y,rotation.x);
+  vec3 p = position - pivot;
+  p.xy = rotate * p.xy;
+  p += pivot + offset - origin;
   gl_Position = vec4(dot(p,right)/halfSize.x,dot(p,up)/halfSize.y,-dot(p,eye)/depthRange,1.0);
-  n = vec3(dot(normal,right),dot(normal,up),dot(normal,eye));
+  vec3 rotatedNormal=vec3(rotate * normal.xy, normal.z);
+  n = vec3(dot(rotatedNormal,right),dot(rotatedNormal,up),dot(rotatedNormal,eye));
 }`;
 const fragment=`
 precision mediump float;
@@ -29,7 +35,10 @@ export function turn(view, dx,dy) {
   view.angles=[(view.angles[0]+dx*.65)%360,clamp(view.angles[1]+dy*.55,-88,88)];
 }
 export function zoomBy(view,factor){view.zoom=clamp(view.zoom*factor,.55,3.5);}
-export function combinedBounds(first,second) {return modelBounds({strands:[...first.strands,...(second?.strands??[])]});}
+export function combinedBounds(first,second) {
+  const strands=[...first.strands,...(second?.strands??[])];
+  return strands.length?modelBounds({strands}):{origin:[0,0,0],radius:70,halfExtents:[60,40,2]};
+}
 
 export function createView(canvas) {
   const gl=canvas.getContext("webgl",{alpha:true,antialias:true});
@@ -49,7 +58,7 @@ export function createView(canvas) {
   gl.enable(gl.DEPTH_TEST);
   const attrs=["position","normal"].map(name=>gl.getAttribLocation(program,name));
   attrs.forEach(index=>gl.enableVertexAttribArray(index));
-  const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color","offset","pivot","rotation"].map(name=>[name,gl.getUniformLocation(program,name)]));
   let frame, modelRef, angles, boundsRef;
   const buffers=new Map();
   function setGeometry(model,bounds){
@@ -70,7 +79,7 @@ export function createView(canvas) {
       buffers.set(id,{buffer,count:vertices.length/6,points,radius});
     }
   }
-  function draw(view,{selected=[],observe=false}={}){
+  function draw(view,{selected=[],observe=false,preview}={}){
     if(!modelRef||!canvas.clientWidth||!canvas.clientHeight) return;
     const ratio=Math.min(devicePixelRatio,2);
     const width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
@@ -88,6 +97,11 @@ export function createView(canvas) {
       const dim=!observe&&selected.length&&!selected.includes(cord.id);
       const rgb=[1,3,5].map(i=>parseInt(cord.color.slice(i,i+2),16)/255);
       gl.uniform3fv(u.color,dim?rgb.map(x=>x*.32+.54):rgb);
+      const transform=preview?.ids.has(cord.id)?preview:null;
+      const angle=(transform?.rotation??0)*Math.PI/180;
+      gl.uniform3fv(u.offset,transform?.offset??[0,0,0]);
+      gl.uniform3fv(u.pivot,transform?.pivot??[0,0,0]);
+      gl.uniform2f(u.rotation,Math.cos(angle),Math.sin(angle));
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       attrs.forEach((i,n)=>gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,n*12));
       gl.drawArrays(gl.TRIANGLES,0,count);

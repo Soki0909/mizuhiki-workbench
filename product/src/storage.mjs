@@ -1,4 +1,5 @@
 import {parseWorkspace,serialize,utf8Length} from "./domain.mjs";
+import {validViewportRevision} from "./viewport-storage.mjs";
 export const storageKey = "mizuhiki-product-v1";
 export const backupKey = storageKey+"-backup";
 const knownGood = new WeakMap();
@@ -6,7 +7,8 @@ function decode(raw) {
   const data = JSON.parse(raw);
   if (![1,2].includes(data?.version)||typeof data.draft!=="string"||!Array.isArray(data.variants)||data.variants.length>4)
     throw new Error("保存した下書きの形式を読み込めません。");
-  return {draft:parseWorkspace(data.draft),variants:data.variants.map(text=>parseWorkspace(text).workspace)};
+  return {draft:parseWorkspace(data.draft),variants:data.variants.map(text=>parseWorkspace(text).workspace),
+    ...(validViewportRevision(data.viewportRevision)&&{viewportRevision:data.viewportRevision})};
 }
 export function loadDraft(storage) {
   const raw=storage.getItem(storageKey);
@@ -21,8 +23,9 @@ export function loadDraft(storage) {
     return {...decode(backup),recovered:true};
   }
 }
-export function saveDraft(storage, workspace, variants, {expected}={}) {
-  const value=JSON.stringify({version:2,draft:serialize(workspace),variants:variants.map(serialize)});
+export function saveDraft(storage, workspace, variants, {expected,viewportRevision}={}) {
+  const value=JSON.stringify({version:2,draft:serialize(workspace),variants:variants.map(serialize),
+    ...(validViewportRevision(viewportRevision)&&{viewportRevision})});
   if(utf8Length(value)>4_500_000) throw new Error("保存できる容量を超えました。作品をファイルに書き出してください。");
   const previous=storage.getItem?.(storageKey);
   if(expected!==undefined&&previous!==expected)

@@ -5,6 +5,7 @@ import {emptyWorkspace,addPath,parseWorkspace,serialize,validateWorkspace} from 
 import {pickStrands} from "../src/picking.mjs";
 import {cameraFrame,createCamera,depthRangeFor,moveViewport} from "../src/view.mjs";
 import {projectPoint} from "../../experiments/awaji/renderer.mjs";
+import {readViewport,rememberViewport} from "../src/viewport-storage.mjs";
 
 test("ドラッグは描画面の座標差から移動量を求める",()=>{
   const plane=(x,y)=>[x/2,-y/2,12];
@@ -66,4 +67,19 @@ test("白紙を保存して読み戻し、最初の経路を追加できる",()=
   const invalid=structuredClone(empty);
   invalid.design.scene.crossings.push({id:"dangling"});
   assert.throws(()=>validateWorkspace(invalid),/未接続/);
+});
+
+test("表示位置は同じ下書き版にだけ復元し、壊れたデータを無視する",()=>{
+  const a="a".repeat(32), b="b".repeat(32);
+  let raw;
+  const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value;}};
+  const camera={angles:[90,0],zoom:2,pan:[5,-4]};
+  const bounds={origin:[8,2,0],halfExtents:[9,2,1],radius:10};
+  rememberViewport(storage,a,camera,bounds);
+  assert.deepEqual(readViewport(storage,a),{camera,bounds});
+  assert.equal(readViewport(storage,b),null);
+  raw=raw.replace('"zoom":2','"zoom":1000000');
+  assert.equal(readViewport(storage,a),null);
+  raw="{";
+  assert.equal(readViewport(storage,a),null);
 });

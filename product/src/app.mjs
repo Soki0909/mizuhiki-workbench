@@ -12,6 +12,7 @@ import {assignStock,procurement,stockExample} from "./stock.mjs";
 import {setupPwa} from "./pwa.mjs";
 import {captureSurface,dragTransform} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
+import {readViewport,rememberViewport} from "./viewport-storage.mjs";
 
 const $=id=>document.getElementById(id);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
@@ -22,7 +23,7 @@ const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,bus
   inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false,pickCandidates:[]};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0;
 const workspaceFrames=new WeakMap();
-let storageSnapshot, saveQueue=Promise.resolve(), saveGeneration=0;
+let storageSnapshot, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0;
 const selected=()=>[...state.selected];
 const current=()=>history.current.workspace;
 const model=()=>history.current.compiled.model;
@@ -92,12 +93,20 @@ function say(message,error=false){
   $("status").textContent=message;
   $("status").parentElement.dataset.error=String(error);
 }
+function flushViewport(){
+  clearTimeout(viewportTimer);viewportTimer=0;
+  if(state.mode==="compare"||state.unsaved||state.points||!viewportRevision)return;
+  try{rememberViewport(sessionStorage,viewportRevision,camera,editBounds);}
+  catch{/* An optional view may be unavailable even when the draft is saved. */}
+}
 function persist(){
   const workspace=current(), alternatives=[...variants], generation=++saveGeneration;
   state.unsaved=true;
   $("save-state").textContent="保存中…";
   const write=()=>{
-    storageSnapshot=saveDraft(localStorage,workspace,alternatives,{expected:storageSnapshot});
+    const revision=[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,"0")).join("");
+    storageSnapshot=saveDraft(localStorage,workspace,alternatives,{expected:storageSnapshot,viewportRevision:revision});
+    viewportRevision=revision;
   };
   saveQueue=saveQueue.then(async()=>{
     try {
@@ -106,6 +115,7 @@ function persist(){
       if(generation!==saveGeneration)return;
       state.unsaved=false;
       $("save-state").textContent="下書きを端末に保存";
+      flushViewport();
     } catch(error) {
       if(generation!==saveGeneration)return;
       $("save-state").textContent="未保存";
@@ -710,6 +720,8 @@ function drawSoon(){
     if(secondary)secondView.draw(camera,{observe:true});
     $("view-angle").textContent=Math.round((camera.angles[0]+360)%360)+"° / "+Math.round(camera.angles[1])+"°";
     $("zoom").textContent=Math.round(camera.zoom*100)+"%";
+    clearTimeout(viewportTimer);
+    viewportTimer=setTimeout(flushViewport,180);
   });
 }
 function refreshGeometry(reframe=false){
@@ -924,6 +936,13 @@ async function start(){
   }catch{say("保存データを読み込めませんでした。作例を表示します。",true);}
   history=createHistory(restored?.draft??{workspace:library.awaji,compiled:validateWorkspace(library.awaji)});
   variants=restored?.variants??[];
+  viewportRevision=restored?.recovered?undefined:restored?.viewportRevision;
+  try{
+    const viewport=readViewport(sessionStorage,viewportRevision);
+    if(viewport){Object.assign(camera,viewport.camera);editBounds=viewport.bounds;}
+  }catch{/* The default view remains usable if session storage is disabled. */}
+  addEventListener("pagehide",flushViewport);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)flushViewport();});
   reconcile();
   view=createView(stage);secondView=createView(secondStage);
   refreshGeometry();setupSurface(stage,()=>view,false);setupSurface(secondStage,()=>secondView,true);
@@ -960,7 +979,7 @@ async function start(){
       const text=await file.text();
       if(state.mode==="compare")setMode("edit");
       if(await commit(()=>readWorkspace(text),"作品を読み込みました。",{allowDerived:true,reframe:true})){
-        resetSelection();cancelPath();render();
+        camera.angles=[0,14];resetSelection();cancelPath();render();
       }
     }catch{say("作品ファイルを読み取れません。",true);}
   };

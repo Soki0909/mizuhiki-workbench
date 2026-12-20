@@ -175,6 +175,12 @@ try{
         assert.ok(Math.abs(afterPinch[1]-afterPan[1]-35)<2);
         assert.deepEqual(await saved(),draft);
         assert.equal(await value("visualViewport.scale"),1);
+        await call("Page.reload");
+        await until("document.documentElement.dataset.ready==='true' && document.getElementById('zoom').textContent==='200%'");
+        const restored=await handle();
+        assert.ok(restored.every((v,i)=>Math.abs(v-afterPinch[i])<2));
+        assert.deepEqual(await saved(),draft);
+        accessibility.mobileResumesViewportAfterReload=true;
         await click("zoom");
         await until("document.getElementById('zoom').textContent==='100%'");
         assert.ok(Math.abs(await handleX()-firstX)<1);

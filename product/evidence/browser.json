@@ -8,17 +8,17 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3849,
+      "taskWallMs": 4419,
       "validationMs": [
-        227,
-        114,
-        19,
+        422,
+        238,
+        12,
         15
       ],
       "geometryUploadMs": [
-        46,
-        36,
-        3,
+        66,
+        50,
+        2,
         4
       ],
       "paneScrollWidth": 1440
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6226,
+      "taskWallMs": 7151,
       "validationMs": [
-        236,
-        151,
-        11,
-        12
+        288,
+        154,
+        25,
+        31
       ],
       "geometryUploadMs": [
-        48,
-        40,
-        3,
-        4
+        64,
+        49,
+        6,
+        10
       ],
       "paneScrollWidth": 390
     },
@@ -48,17 +48,17 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6036,
+      "taskWallMs": 6136,
       "validationMs": [
-        245,
-        108,
-        10,
+        261,
+        182,
+        43,
         13
       ],
       "geometryUploadMs": [
+        41,
         42,
-        43,
-        4,
+        3,
         4
       ],
       "paneScrollWidth": 320
@@ -80,8 +80,8 @@
       "panelActions": 1,
       "directActions": 3,
       "panelScroll": 628,
-      "panelCanvasHeight": 261,
-      "directCanvasHeight": 523,
+      "panelCanvasHeight": 263,
+      "directCanvasHeight": 525,
       "panelDistance": 5,
       "directDistance": 4.999999659611632
     }
@@ -176,14 +176,15 @@
     "mobilePullsExistingKnotLocally": true,
     "mobilePullsTwoKnotStrandsTogether": true,
     "mobilePullsAFreeCordEnd": true,
-    "mobilePullsABentCordEnd": true
+    "mobilePullsABentCordEnd": true,
+    "mobilePullsAVisibleEndWithoutChoosingATool": true
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1352,
-    "workerRoundTripMs": 1313,
-    "mainThreadFrames": 79,
+    "syncMs": 1583,
+    "workerRoundTripMs": 1000,
+    "mainThreadFrames": 61,
     "sameStatus": true,
     "sameGeometry": true
   },

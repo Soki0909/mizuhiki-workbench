@@ -1077,6 +1077,8 @@ try{
     const curvedBefore=await saved();
     const curvedPath=curvedBefore.design.scene.parts[0].paths[0];
     assert.equal(curvedPath.segments[0].kind,"cubic");
+    await click("tool-bend");
+    assert.equal(await value("document.querySelector('#tool-bend').getAttribute('aria-pressed')"),"false");
     await until("!document.getElementById('free-end-grips').hasAttribute('hidden')");
     const [cx,cy]=await value(`(()=>{const r=document.querySelector('#free-end-grips circle').getBoundingClientRect();
       return [r.x+r.width/2,r.y+r.height/2];})()`);
@@ -1092,6 +1094,7 @@ try{
     assert.deepEqual(changedCurve.segments.slice(1),curvedPath.segments.slice(1));
     await click("undo");assert.deepEqual(await saved(),curvedBefore);
     accessibility.mobilePullsABentCordEnd=true;
+    accessibility.mobilePullsAVisibleEndWithoutChoosingATool=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

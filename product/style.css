@@ -108,11 +108,14 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
   border-radius:var(--rounded-control);pointer-events:none;transform:translate(-50%,-50%)}
 #bend-lock-marker svg {width:17px;height:17px}
 .canvas-actions {position:relative;display:flex;justify-content:center;padding:6px 4px;background:var(--color-surface)}
-.tool-palette {display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;padding:1px;
-  border:1px solid var(--color-rule);border-radius:8px;background:#fafaf6;box-shadow:0 2px 5px #25292510}
+.tool-palette {display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%}
+.tool-group {display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;
+  border:1px solid var(--color-rule);border-radius:7px;background:var(--color-surface)}
+.tool-group:not(:has(button:not([hidden]))) {display:none}
 .tool-palette button[data-icon] {flex-direction:column;min-width:54px;padding:4px 6px;gap:1px;line-height:1.2}
 .tool-palette .icon-label {font-size:.82em}
-#tool-path:not(:last-child) {border-inline-end:1px solid var(--color-rule)}
+#tool-bend[aria-pressed="false"]:not(:disabled) {background:#e9ede5;color:var(--color-secondary)}
+#tool-bend[aria-pressed="false"]:hover:not(:disabled) {background:#d8e1d5}
 .selection-summary {position:absolute;z-index:2;right:8px;bottom:calc(100% + 7px);display:flex;align-items:center;
   max-width:calc(100% - 16px);gap:4px;background:var(--color-surface);border-radius:var(--rounded-control)}
 .selection-summary:has(output:empty):not(:has(button:not([hidden]))) {display:none}

@@ -767,7 +767,8 @@ function drawPull(pull,offset){
   });
 }
 function activeFreeEnds(){
-  return canEditCanvas()&&state.tool==="bend"&&state.selected.size===1?freeEnds(current(),selected()[0]):[];
+  return canEditCanvas()&&(!state.tool||state.tool==="bend")&&!derived()&&state.selected.size===1?
+    freeEnds(current(),selected()[0]):[];
 }
 function drawFreeEnds(ends){
   const guides=$("free-end-grips"), bend=state.preview?.bend;
@@ -1037,10 +1038,11 @@ function setupSurface(canvas, getRenderer, comparison){
       const candidate=overHandle?handlePart:hit;
       const grip=editing?scaleGrip(getRenderer()):null;
       const scaleHit=grip&&Math.hypot(...grip.position.map((v,i)=>v-origin[i]))<22;
-      const direct=editing&&!state.tool&&(scaleHit||(!derived()&&candidate&&movable(current(),candidate)));
+      const directEnd=freeEnd&&!state.tool&&!scaleHit;
+      const direct=editing&&!state.tool&&(directEnd||scaleHit||(!derived()&&candidate&&movable(current(),candidate)));
       const blocked=editing&&!state.tool&&picked&&!direct;
-      const tool=editing?(state.tool||(scaleHit?"scale":direct?"move":null)):null;
-      const part=direct&&!scaleHit?candidate:idPart();
+      const tool=editing?(state.tool||(scaleHit?"scale":directEnd?"bend":direct?"move":null)):null;
+      const part=tool==="move"&&direct?candidate:idPart();
       const bend=tool==="bend"?freeEnd??pickCurve(curvePaths(current(),selected(),picked),renderer.screen,origin,tolerance):null;
       let lock=null;
       let pull=null;
@@ -1080,7 +1082,7 @@ function setupSurface(canvas, getRenderer, comparison){
       if(context.lock&&eligible(context)){showBendLock(context.lock);return;}
       if(moved&&context.tool&&state.preview&&eligible(context)){
         const {tool,pivot,part,direct,picked}=context;
-        if(direct&&tool!=="scale"){
+        if(direct&&tool==="move"){
           state.part=part;
           if(picked&&!state.selected.has(picked))state.selected=new Set([picked]);
         }

@@ -8,17 +8,17 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 3860,
+      "taskWallMs": 4244,
       "validationMs": [
-        255,
-        189,
-        19,
+        301,
+        286,
+        17,
         15
       ],
       "geometryUploadMs": [
-        43,
-        44,
-        4,
+        77,
+        57,
+        3,
         4
       ],
       "paneScrollWidth": 1440
@@ -28,16 +28,16 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6170,
+      "taskWallMs": 6200,
       "validationMs": [
-        220,
-        102,
-        25,
-        11
+        217,
+        101,
+        12,
+        13
       ],
       "geometryUploadMs": [
-        40,
-        41,
+        46,
+        37,
         3,
         4
       ],
@@ -48,16 +48,16 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6103,
+      "taskWallMs": 6190,
       "validationMs": [
-        250,
-        172,
-        36,
-        12
+        226,
+        177,
+        10,
+        13
       ],
       "geometryUploadMs": [
-        52,
-        39,
+        40,
+        40,
         3,
         4
       ],
@@ -145,6 +145,7 @@
     "mobilePinchScale": 2,
     "connectedDragExplainsWithoutRotation": true,
     "mobileSharedBendShowsBothTargets": true,
+    "mobileBendLockAllowsRetry": true,
     "drawingHistoryIsSeparateFromWorkspace": true,
     "mobileBendsAtTouch": {
       "fraction": 0.2502784131245914,
@@ -169,9 +170,9 @@
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1252,
-    "workerRoundTripMs": 1084,
-    "mainThreadFrames": 66,
+    "syncMs": 1966,
+    "workerRoundTripMs": 1288,
+    "mainThreadFrames": 77,
     "sameStatus": true,
     "sameGeometry": true
   },

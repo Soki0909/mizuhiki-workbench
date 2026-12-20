@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {makeWorkspace,validateWorkspace,parseWorkspace,serialize,sculpt,recolor,changeMaterial,
+import {makeWorkspace,validateWorkspace,parseWorkspace,serialize,sculpt,recolor,changeMaterial,nearbyBendLock,
   splitMembership,movePart,addPath,duplicatePart,addFixation,groupParts,moveGroup,calibrateUnits,joinOpenRoutes} from "../src/domain.mjs";
 import {createHistory} from "../src/history.mjs";
 import {saveDraft,loadDraft} from "../src/storage.mjs";
@@ -10,6 +10,14 @@ const fixture=JSON.parse(await readFile(new URL("../../experiments/scene/local-b
 const local=()=>makeWorkspace(fixture,"分離の試験");
 const makeLeaf=w=>addPath(w,[[2,30,0],[20,34,0],[28,40,1]],"別部品");
 const routes=w=>w.design.scene.cords.map(x=>x.route);
+test("曲げの拘束は同じ水引の実座標で探す",()=>{
+  const over={cord:"over",point:[0,0,1]}, under={cord:"under",point:[0,0,-1]};
+  const model={crossings:[{over,under}],attachments:[{cords:["over","other"],points:[[4,0,1],[4,2,1]]}]};
+  assert.deepEqual(nearbyBendLock(model,[{cord:"under",point:[.2,0,-1]}],.5),{kind:"交差点",point:under.point});
+  assert.deepEqual(nearbyBendLock(model,[{cord:"over",point:[4.2,0,1]}],.5),{kind:"固定点",point:[4,0,1]});
+  assert.equal(nearbyBendLock(model,[{cord:"over",point:under.point}],.5),undefined);
+  assert.equal(nearbyBendLock(model,[{cord:"other",point:over.point}],.5),undefined);
+});
 test("任意の二本の局所変形後も水引・他の経路・固定を維持する",()=>{
   const w=local(), before=validateWorkspace(w);
   const edited=sculpt(w,["c2","c4"],"split",[0,0,1]);

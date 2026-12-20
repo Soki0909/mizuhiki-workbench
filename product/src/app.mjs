@@ -1,5 +1,5 @@
 import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,changeMaterial,movePart,movable,
-  addPath,addTemplate,duplicatePart,curveScopes,curvePaths,bendAnchors,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
+  addPath,addTemplate,duplicatePart,curveScopes,curvePaths,bendAnchors,nearbyBendLock,addFixation,splitMembership,groupParts,moveGroup,calibrateUnits,joinOpenRoutes,
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
@@ -268,6 +268,7 @@ function clearTool(){
   gestureGeneration++;
   state.tool=null;
   state.preview=null;
+  state.bendLock=null;
 }
 function resetSelection(){
   clearTool();
@@ -281,6 +282,7 @@ function chooseTool(tool){
   if(tool===state.tool){clearTool();render();return;}
   state.tool=tool;
   state.preview=null;
+  state.bendLock=null;
   if(tool==="rotate")camera.angles=[0,0];
   renderChrome();drawSoon();
 }
@@ -715,6 +717,12 @@ function drawSoon(){
     }
     const transformMarker=$("transform-marker");
     const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend;
+    const lockMarker=$("bend-lock-marker");
+    lockMarker.hidden=state.tool!=="bend"||!state.bendLock;
+    if(!lockMarker.hidden){
+      const [x,y]=view.screen(state.bendLock.point);
+      lockMarker.style.left=x+"px";lockMarker.style.top=y+"px";
+    }
     bendGuide.toggleAttribute("hidden",!bend);
     bendTargets.toggleAttribute("hidden",!bend?.others.length);
     const label=state.tool?{move:partName(idPart()),rotate:"中心の周囲をドラッグ",
@@ -726,7 +734,7 @@ function drawSoon(){
       let anchor=state.preview?.cursor??view.screen(toolCenter());
       if(bend){
         const offset=state.preview.offset;
-        const tips=[bend.world,...bend.others].map(point=>({from:view.screen(point),
+        const tips=[bend.world,...bend.others.map(target=>target.point)].map(point=>({from:view.screen(point),
           to:view.screen(point.map((v,i)=>v+offset[i]))}));
         anchor=tips[0].to;
         bendGuide.setAttribute("d",tips.map(({from,to})=>`M${from.join(",")} L${to.join(",")}`).join(" "));
@@ -867,6 +875,12 @@ function toolCenter(part=idPart()){
   const target=model().strands.filter(cord=>ids.has(cord.id));
   return target.length?combinedBounds({strands:target}).origin:bounds.origin;
 }
+function showBendLock(lock){
+  if(state.bendLock===lock)return;
+  state.bendLock=lock;
+  say(lock.kind+"です。少しずらしてください。",true);
+  drawSoon();
+}
 function setupSurface(canvas, getRenderer, comparison){
   const eligible=context=>!comparison&&canEditCanvas()&&context.workspace===current()&&
     context.generation===gestureGeneration&&(context.direct?!state.tool:context.tool===state.tool&&context.part===idPart());
@@ -885,26 +899,35 @@ function setupSurface(canvas, getRenderer, comparison){
       const tool=editing?(state.tool||(direct?"move":null)):null;
       const part=direct?candidate:idPart();
       const bend=tool==="bend"?pickCurve(curvePaths(current(),selected(),picked),getRenderer().screen,origin,tolerance):null;
-      if(bend)bend.others=bendAnchors(current(),selected(),bend,picked);
+      let lock=null;
+      if(bend){
+        bend.others=bendAnchors(current(),selected(),bend,picked);
+        const onPlane=getRenderer().onViewPlane;
+        const a=onPlane(...origin), b=onPlane(origin[0]+(type==="touch"?10:6),origin[1]);
+        const lockRange=Math.hypot(...b.map((v,i)=>v-a[i]));
+        lock=nearbyBendLock(model(),[{cord:picked,point:bend.world},...bend.others],lockRange);
+      }
       const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part):null);
-      return {tool,bend,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,
+      return {tool,bend,lock,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,
         generation:gestureGeneration};
     },
     drag({origin,last,context},at){
-      const {tool,bend,pivot,anchor,part}=context;
+      const {tool,bend,lock,pivot,anchor,part}=context;
       if(tool&&!eligible(context))return;
+      if(lock){showBendLock(lock);return;}
       if(tool){
         if(tool==="bend"&&!bend)return;
         const delta=dragTransform(tool,origin,at,getRenderer().onViewPlane,anchor);
         const ids=new Set(tool==="bend"?[]:targetsFor(part));
         if(delta){
-          if(bend&&!state.preview)say("");
+          if(bend&&!state.preview){state.bendLock=null;say("");}
           state.preview={...delta,ids,pivot,cursor:at,bend};
         }
       }else if(!state.points&&!context.blocked)turn(camera,at[0]-last[0],at[1]-last[1]);
       drawSoon();
     },
     end({moved,type,context},[x,y]){
+      if(context.lock&&eligible(context)){showBendLock(context.lock);return;}
       if(moved&&context.tool&&state.preview&&eligible(context)){
         const {tool,pivot,part,direct,picked}=context;
         if(direct){

@@ -637,6 +637,38 @@ try{
       assert.deepEqual(changedPaths.map(path=>path.id),["c2","c4"]);
       await click("undo");assert.deepEqual(await saved(),linked);
       accessibility.mobileSharedBendShowsBothTargets=true;
+      await click("tool-clear");await click("水引");await click("水引 5");await click("close-inspector");
+      await click("tool-bend");
+      const {x:lockX,y:lockY,tie}=await value(`(async()=>{
+        const {validateWorkspace}=await import("./src/domain.mjs");
+        const {projectPoint}=await import("../experiments/awaji/renderer.mjs");
+        const {cameraFrame,combinedBounds}=await import("./src/view.mjs");
+        const draft=JSON.parse(JSON.parse(localStorage.getItem("mizuhiki-product-v1")).draft);
+        const {model}=validateWorkspace(draft);
+        const tie=model.attachments.find(item=>item.id==="tie");
+        const r=document.querySelector("#canvas").getBoundingClientRect(), angles=[0,0];
+        const frame=cameraFrame({angles,zoom:1,pan:[0,0]},combinedBounds(model),r.width,r.height);
+        const [x,y]=projectPoint(tie.points[0],angles,frame);
+        return {x:r.x+r.width*x,y:r.y+r.height*(1-y),tie};
+      })()`);
+      await input(lockX+4,lockY,0,-6);
+      await until("document.querySelector('#status').textContent.includes('固定点です')");
+      assert.equal(await value("document.getElementById('bend-lock-marker').hidden"),false);
+      assert.equal(await value("document.getElementById('bend-guide').hasAttribute('hidden')"),true);
+      assert.equal(await value("document.getElementById('tool-bend').getAttribute('aria-pressed')"),"true");
+      assert.deepEqual(await saved(),linked);
+      await screenshot("mobile-bend-lock",width,height);
+      await input(lockX+16,lockY,-6,0);
+      await until("document.querySelector('#status').textContent.includes('曲げを反映しました')");
+      assert.equal(await value("document.getElementById('bend-lock-marker').hidden"),true);
+      const tieAfterRetry=await value(`(async()=>{
+        const {validateWorkspace}=await import("./src/domain.mjs");
+        const draft=JSON.parse(JSON.parse(localStorage.getItem("mizuhiki-product-v1")).draft);
+        return validateWorkspace(draft).model.attachments[0];
+      })()`);
+      assert.deepEqual(tieAfterRetry,tie);
+      await click("undo");assert.deepEqual(await saved(),linked);
+      accessibility.mobileBendLockAllowsRetry=true;
       await click("構成");await click("白紙から始める");
       await until("document.querySelector('h1').textContent==='無題の作品'");
       assert.equal((await saved()).design.scene.cords.length,0);

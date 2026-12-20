@@ -281,7 +281,25 @@ function bendTargets(workspace,ids,instance,position) {
 
 export function bendAnchors(workspace,ids,{instance,position,parameter},grabbed) {
   return bendTargets(workspace,ids,instance,position).filter(target=>target.cord!==grabbed)
-    .map(({placement,start,segment})=>transformPoint(valueAt(start,segment,parameter),placement));
+    .map(({cord,placement,start,segment})=>({cord,point:transformPoint(valueAt(start,segment,parameter),placement)}));
+}
+
+export function nearbyBendLock(model,targets,tolerance) {
+  const points=new Map(targets.map(({cord,point})=>[cord,point]));
+  let nearest, distance=tolerance;
+  function consider(cord,point,kind) {
+    const target=points.get(cord);
+    if(!target)return;
+    const gap=Math.hypot(...point.map((v,i)=>v-target[i]));
+    if(gap>=distance)return;
+    nearest={point,kind};
+    distance=gap;
+  }
+  for(const crossing of model.crossings)for(const {cord,point} of [crossing.over,crossing.under])
+    consider(cord,point,"交差点");
+  for(const attachment of model.attachments??[])attachment.cords.forEach((cord,i)=>
+    consider(cord,attachment.points[i],"固定点"));
+  return nearest;
 }
 
 export function splitMembership(workspace, ids, instance, unite=false) {

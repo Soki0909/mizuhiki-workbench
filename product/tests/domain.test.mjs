@@ -6,11 +6,27 @@ import {makeWorkspace,emptyWorkspace,validateWorkspace,parseWorkspace,serialize,
 import {createHistory} from "../src/history.mjs";
 import {saveDraft,loadDraft} from "../src/storage.mjs";
 import {inspection,materials} from "../src/inspection.mjs";
-import {planPull,planPulls,pullPreview,applyPulls} from "../src/shape-pull.mjs";
+import {freeEnds,planPull,planPulls,pullPreview,applyPulls} from "../src/shape-pull.mjs";
 const fixture=JSON.parse(await readFile(new URL("../../experiments/scene/local-bundles-design.json",import.meta.url)));
 const local=()=>makeWorkspace(fixture,"分離の試験");
 const makeLeaf=w=>addPath(w,[[2,30,0],[20,34,0],[28,40,1]],"別部品");
 const routes=w=>w.design.scene.cords.map(x=>x.route);
+test("自由端だけをつかめて、反転した連続経路の継ぎ目は保つ",()=>{
+  const first=addPath(emptyWorkspace(),[[0,0,0],[10,0,0]]);
+  const second=addPath(first.workspace,[[20,0,0],[10,0,0]]);
+  const work=second.workspace, scene=work.design.scene;
+  const continued=scene.cords.pop();
+  scene.cords[0].route.push({...continued.route[0],reverse:true});
+  const tips=freeEnds(work,first.cord);
+  assert.deepEqual(tips.map(tip=>tip.world),[[0,0,0],[20,0,0]]);
+  const plan=planPull(work,first.cord,tips[1],20,16), after=applyPulls(work,[plan],[5,3,0]);
+  const beforeModel=validateWorkspace(work).model, afterModel=validateWorkspace(after).model;
+  assert.deepEqual(afterModel.strands[0].points,[[0,0,0],[10,0,0],[25,3,0]]);
+  assert.deepEqual(afterModel.strands[0].points,pullPreview(plan,[5,3,0],beforeModel.strands[0]));
+  scene.attachments=[{id:"bound",kind:"tie",gap:[0,30],a:{instance:second.instance,path:"route",segment:"s0",t:0},
+    b:{instance:first.instance,path:"route",segment:"s0",t:1}}];
+  assert.deepEqual(freeEnds(work,first.cord).map(tip=>tip.world),[]);
+});
 test("連続する区間を引いても固定の参照点と経路の両端を保つ",()=>{
   const {workspace,instance,cord}=addPath(emptyWorkspace(),Array.from({length:11},(_,i)=>[i*10,0,0]));
   const other=addPath(workspace,Array.from({length:11},(_,i)=>[i*10,6,0]));

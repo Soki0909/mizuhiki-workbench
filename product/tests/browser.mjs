@@ -1044,6 +1044,29 @@ try{
     await until("document.getElementById('selection-label').textContent==='2本 · 縁を引く'");
     await click("undo");assert.deepEqual(await saved(),originalKnot);
     accessibility.mobilePullsTwoKnotStrandsTogether=true;
+    await click("構成");await click("白紙から始める");await click("tool-path");
+    const [ex,ey,ew]=await value(`(()=>{const r=document.getElementById('canvas').getBoundingClientRect();
+      return [r.left,r.top+r.height*.48,r.width];})()`);
+    await input(ex+ew*.27,ey);await input(ex+ew*.67,ey);await click("finish-path");
+    await until("document.querySelector('#status').textContent.includes('独立した水引の経路')");
+    await click("水引");await click("水引 1");await click("close-inspector");await click("tool-bend");
+    const endBefore=await saved();
+    await until("!document.getElementById('free-end-grips').hasAttribute('hidden')");
+    const [tx,ty]=await value(`(()=>{const r=document.querySelector('#free-end-grips circle').getBoundingClientRect();
+      return [r.x+r.width/2,r.y+r.height/2];})()`);
+    await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:tx,y:ty}]});
+    await call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:tx-21,y:ty-14}]});
+    await until("!document.getElementById('pull-preview').hasAttribute('hidden')");
+    assert.deepEqual(await saved(),endBefore);
+    await screenshot("mobile-free-end-pull",390,844);
+    await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await until("document.querySelector('#status').textContent==='形を調整しました。'");
+    const endAfter=await saved();
+    const oldPath=endBefore.design.scene.parts[0].paths[0], newPath=endAfter.design.scene.parts[0].paths[0];
+    assert.notDeepEqual(newPath.start,oldPath.start);
+    assert.deepEqual(newPath.segments,oldPath.segments);
+    await click("undo");assert.deepEqual(await saved(),endBefore);
+    accessibility.mobilePullsAFreeCordEnd=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

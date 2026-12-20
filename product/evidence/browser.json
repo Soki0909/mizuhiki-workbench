@@ -8,16 +8,16 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 4103,
+      "taskWallMs": 3948,
       "validationMs": [
-        320,
-        177,
+        219,
+        112,
         11,
         13
       ],
       "geometryUploadMs": [
         56,
-        46,
+        43,
         3,
         4
       ],
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6254,
+      "taskWallMs": 6218,
       "validationMs": [
-        241,
-        160,
+        210,
+        100,
         10,
-        11
+        13
       ],
       "geometryUploadMs": [
         41,
-        46,
+        39,
         4,
-        7
+        4
       ],
       "paneScrollWidth": 390
     },
@@ -48,17 +48,17 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 5973,
+      "taskWallMs": 5975,
       "validationMs": [
-        219,
-        159,
+        215,
+        94,
         10,
-        12
+        14
       ],
       "geometryUploadMs": [
-        46,
-        37,
-        2,
+        48,
+        39,
+        3,
         4
       ],
       "paneScrollWidth": 320
@@ -174,14 +174,15 @@
     "mobileNoticesOtherTabDraft": true,
     "mobileLoopResizesOnCanvas": true,
     "mobilePullsExistingKnotLocally": true,
-    "mobilePullsTwoKnotStrandsTogether": true
+    "mobilePullsTwoKnotStrandsTogether": true,
+    "mobilePullsAFreeCordEnd": true
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1438,
-    "workerRoundTripMs": 1059,
-    "mainThreadFrames": 64,
+    "syncMs": 1448,
+    "workerRoundTripMs": 1125,
+    "mainThreadFrames": 68,
     "sameStatus": true,
     "sameGeometry": true
   },

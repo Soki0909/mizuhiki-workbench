@@ -1,5 +1,32 @@
 import {rotate,transformPoint} from "../../experiments/scene/format.mjs";
 
+function lockedSpans(scene,part,instance,path){
+  const crossingRefs=item=>[item.over,item.under];
+  const local=(part.crossings??[]).flatMap(crossingRefs);
+  const placed=[...(scene.crossings??[]).flatMap(crossingRefs),
+    ...(scene.attachments??[]).flatMap(item=>[item.a,item.b])].filter(ref=>ref.instance===instance);
+  return new Set([...local,...placed].filter(ref=>ref.path===path).map(ref=>ref.segment));
+}
+
+export function freeEnds(workspace,cordId){
+  const {scene,joins=[]}=workspace.design;
+  const cord=scene.cords.find(item=>item.id===cordId);
+  if(!cord||cord.closed||joins.some(join=>join.cord===cordId))return [];
+  return [cord.route[0],cord.route.at(-1)].flatMap((ref,end)=>{
+    const placement=scene.instances.find(item=>item.id===ref.instance);
+    const part=scene.parts.find(item=>item.id===placement?.part);
+    const path=part?.paths.find(item=>item.id===ref.path);
+    if(!path||path.segments.some(span=>span.kind!=="line")||
+      scene.instances.some(item=>item!==placement&&item.part===part.id))return [];
+    const last=Boolean(end)!==Boolean(ref.reverse), index=last?path.segments.length-1:0;
+    const segment=path.segments[index];
+    if(lockedSpans(scene,part,ref.instance,path.id).has(segment.id))return [];
+    return [{cord:cordId,endpoint:last?"end":"start",instance:ref.instance,path:path.id,segment:segment.id,
+      position:(index+.5)/path.segments.length,parameter:last?1:0,
+      world:transformPoint(last?segment.to:path.start,placement)}];
+  });
+}
+
 // An authored polyline can be pulled across consecutive spans while its joins
 // and spans carrying registered crossings or fixations stay in place.
 export function planPull(workspace,cordId,grab,reach,subdivisions){
@@ -10,8 +37,10 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
   const placement=scene.instances.find(item=>item.id===grab.instance);
   const part=scene.parts.find(item=>item.id===placement?.part);
   const path=part?.paths.find(item=>item.id===grab.path);
-  if(index<0||!path||path.segments.length<3||path.segments.some(span=>span.kind!=="line")||
+  if(index<0||!path||(!grab.endpoint&&path.segments.length<3)||path.segments.some(span=>span.kind!=="line")||
       scene.instances.some(item=>item!==placement&&item.part===part.id))return null;
+  if(grab.endpoint&&!freeEnds(workspace,cordId).some(end=>end.endpoint===grab.endpoint&&
+    end.instance===grab.instance&&end.path===grab.path&&end.segment===grab.segment&&end.parameter===grab.parameter))return null;
   const at=path.segments.findIndex(span=>span.id===grab.segment);
   if(at<0||!(reach>0))return null;
   const points=[path.start,...path.segments.map(span=>span.to)];
@@ -20,11 +49,7 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
     Math.hypot(...points[i].map((v,k)=>v-points[i-1][k])));
   const mid=distance[at]+(distance[at+1]-distance[at])*grab.parameter;
   let left=Math.max(0,mid-reach),right=Math.min(distance.at(-1),mid+reach);
-  const crossings=item=>[item.over,item.under];
-  const local=(part.crossings??[]).flatMap(crossings);
-  const external=[...(scene.crossings??[]).flatMap(crossings),
-    ...(scene.attachments??[]).flatMap(item=>[item.a,item.b])].filter(ref=>ref.instance===placement.id);
-  const locked=new Set([...local,...external].filter(ref=>ref.path===path.id).map(ref=>ref.segment));
+  const locked=lockedSpans(scene,part,placement.id,path.id);
   if(locked.has(grab.segment))return null;
   for(const [i,span] of path.segments.entries()){
     if(!locked.has(span.id))continue;
@@ -32,6 +57,7 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
     if(i>at)right=Math.min(right,distance[i]);
   }
   const weights=distance.map(v=>{
+    if(grab.endpoint&&v===mid)return 1;
     if(v<=left||v>=right)return 0;
     const t=v<mid?(v-left)/(mid-left):(right-v)/(right-mid);
     return t*t*(3-2*t);
@@ -79,6 +105,7 @@ function companionGrab(workspace,cordId,grab,reach){
 }
 
 export function planPulls(workspace,ids,held,grab,reach,subdivisions){
+  if(grab.endpoint&&ids.length!==1)return null;
   const plans=[];
   for(const cord of [held,...ids.filter(id=>id!==held)]){
     const target=cord===held?grab:companionGrab(workspace,cord,grab,reach);
@@ -103,6 +130,7 @@ export function applyPulls(workspace,plans,offset){
     const path=part.paths.find(item=>item.id===plan.path);
     const q=plan.placement.rotation;
     const delta=rotate(offset,[-q[0],-q[1],-q[2],q[3]]).map(v=>v/plan.placement.scale);
+    if(plan.weights[0])path.start=path.start.map((v,k)=>v+delta[k]*plan.weights[0]);
     for(const [i,span] of path.segments.entries()){
       if(plan.weights[i+1])span.to=span.to.map((v,k)=>v+delta[k]*plan.weights[i+1]);
     }

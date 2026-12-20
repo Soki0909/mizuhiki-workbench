@@ -14,7 +14,7 @@ import {captureSurface,dragTransform} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
 import {readViewport,rememberViewport} from "./viewport-storage.mjs";
 import {exportFilename} from "./export-name.mjs";
-import {planPulls,pullPreview,applyPulls} from "./shape-pull.mjs";
+import {freeEnds,planPulls,pullPreview,applyPulls} from "./shape-pull.mjs";
 
 const $=id=>document.getElementById(id);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
@@ -766,6 +766,22 @@ function drawPull(pull,offset){
     line.setAttribute("stroke-width",Math.max(1.5,strand.radius*2/pull.unitsPerPixel));
   });
 }
+function activeFreeEnds(){
+  return canEditCanvas()&&state.tool==="bend"&&state.selected.size===1?freeEnds(current(),selected()[0]):[];
+}
+function drawFreeEnds(ends){
+  const guides=$("free-end-grips"), bend=state.preview?.bend;
+  guides.toggleAttribute("hidden",!ends.length);
+  for(const [i,marker] of [...guides.children].entries()){
+    const end=ends[i];
+    marker.toggleAttribute("hidden",!end);
+    if(!end)continue;
+    const follows=bend?.endpoint===end.endpoint&&bend.instance===end.instance&&bend.path===end.path;
+    const point=follows?end.world.map((v,k)=>v+state.preview.offset[k]):end.world;
+    const [x,y]=view.screen(point);
+    marker.setAttribute("cx",x);marker.setAttribute("cy",y);
+  }
+}
 function drawSoon(){
   if(pendingFrame)return;
   pendingFrame=requestAnimationFrame(()=>{
@@ -793,6 +809,8 @@ function drawSoon(){
     const transformMarker=$("transform-marker");
     const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend, pull=state.preview?.pull;
     drawPull(pull,state.preview?.offset);
+    const ends=activeFreeEnds();
+    drawFreeEnds(ends);
     const lockMarker=$("bend-lock-marker");
     lockMarker.hidden=state.tool!=="bend"||!state.bendLock;
     if(!lockMarker.hidden){
@@ -803,10 +821,10 @@ function drawSoon(){
     bendTargets.toggleAttribute("hidden",!bend?.others.length||Boolean(pull));
     const count=state.selected.size;
     const label=state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
-      bend:count>1?count+"本 · "+(bend?partName(bend.instance):"縁を引く"):"変えたい箇所を引く"}[state.tool]:
+      bend:count>1?count+"本 · "+(bend?partName(bend.instance):"縁を引く"):ends.length?"縁や端を引く":"変えたい箇所を引く"}[state.tool]:
       count>1?count+"本":"";
     if($("selection-label").textContent!==label)$("selection-label").textContent=label;
-    transformMarker.hidden=state.tool==="scale"||Boolean(state.preview?.scale)||
+    transformMarker.hidden=state.tool==="scale"||Boolean(state.preview?.scale)||Boolean(bend?.endpoint)||
       (!state.preview?.cursor&&(!state.tool||state.tool==="bend"));
     if(!transformMarker.hidden){
       let anchor=state.preview?.cursor??view.screen(toolCenter());
@@ -1006,7 +1024,13 @@ function setupSurface(canvas, getRenderer, comparison){
     start(origin,type){
       const editing=!comparison&&canEditCanvas();
       const tolerance=type==="touch"?24:15;
-      const picked=editing?getRenderer().pick(...origin,tolerance,selected())[0]:null;
+      const renderer=getRenderer();
+      let freeEnd=null, endDistance=type==="touch"?22:11;
+      if(editing)for(const tip of activeFreeEnds()){
+        const gap=Math.hypot(...renderer.screen(tip.world).map((v,i)=>v-origin[i]));
+        if(gap<endDistance){freeEnd=tip;endDistance=gap;}
+      }
+      const picked=freeEnd?.cord??(editing?renderer.pick(...origin,tolerance,selected())[0]:null);
       const hit=current().design.scene.cords.find(cord=>cord.id===picked)?.route[0]?.instance;
       const handlePart=editing?moveHandlePart():null;
       const overHandle=handlePart&&Math.hypot(...getRenderer().screen(toolCenter(handlePart)).map((v,i)=>v-origin[i]))<23;
@@ -1017,7 +1041,7 @@ function setupSurface(canvas, getRenderer, comparison){
       const blocked=editing&&!state.tool&&picked&&!direct;
       const tool=editing?(state.tool||(scaleHit?"scale":direct?"move":null)):null;
       const part=direct&&!scaleHit?candidate:idPart();
-      const bend=tool==="bend"?pickCurve(curvePaths(current(),selected(),picked),getRenderer().screen,origin,tolerance):null;
+      const bend=tool==="bend"?freeEnd??pickCurve(curvePaths(current(),selected(),picked),renderer.screen,origin,tolerance):null;
       let lock=null;
       let pull=null;
       if(bend){
@@ -1025,7 +1049,7 @@ function setupSurface(canvas, getRenderer, comparison){
         const onPlane=getRenderer().onViewPlane;
         const a=onPlane(...origin), b=onPlane(origin[0]+(type==="touch"?10:6),origin[1]);
         const lockRange=Math.hypot(...b.map((v,i)=>v-a[i]));
-        lock=nearbyBendLock(model(),[{cord:picked,point:bend.world},...bend.others],lockRange);
+        if(!bend.endpoint)lock=nearbyBendLock(model(),[{cord:picked,point:bend.world},...bend.others],lockRange);
         if(!lock){
           const unitsPerPixel=lockRange/(type==="touch"?10:6);
           const plans=planPulls(current(),selected(),picked,bend,unitsPerPixel*76,history.current.compiled.report.subdivisions);
@@ -1041,7 +1065,7 @@ function setupSurface(canvas, getRenderer, comparison){
       if(tool&&!eligible(context))return;
       if(lock){showBendLock(lock);return;}
       if(tool){
-        if((tool==="bend"&&!bend)||(tool==="scale"&&!context.scaleHit&&(!context.picked||!targetsFor(part).includes(context.picked))))return;
+        if((tool==="bend"&&(!bend||(bend.endpoint&&!pull)))||(tool==="scale"&&!context.scaleHit&&(!context.picked||!targetsFor(part).includes(context.picked))))return;
         const delta=dragTransform(tool,origin,at,getRenderer().onViewPlane,anchor);
         const ids=new Set(tool==="bend"?[]:targetsFor(part));
         if(delta){
@@ -1052,7 +1076,7 @@ function setupSurface(canvas, getRenderer, comparison){
       drawSoon();
     },
     end({moved,type,context},[x,y]){
-      if(context.scaleHit&&!moved)return;
+      if((context.scaleHit||context.bend?.endpoint)&&!moved)return;
       if(context.lock&&eligible(context)){showBendLock(context.lock);return;}
       if(moved&&context.tool&&state.preview&&eligible(context)){
         const {tool,pivot,part,direct,picked}=context;

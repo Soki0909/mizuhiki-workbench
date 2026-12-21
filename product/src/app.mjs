@@ -390,44 +390,59 @@ function openPanel(name){
   render();
   if(changed)panel.scrollTop=0;
 }
-async function startCrossingPick(){
+const flippedCrossingMessage="局所の形を変更し、上下を反転しました。";
+function flipCrossing(id){
+  return commit(()=>checkModel("flip",current(),id),flippedCrossingMessage);
+}
+async function startCrossingPick(keepId){
   if(state.busy||!canEditCanvas()||derived()||state.selected.size!==2)return;
   const ids=selected(), workspace=current();
   clearTool();
-  const selection={workspace,ids,index:-1};
+  const selection={workspace,index:-1};
   state.crossing=selection;
   state.inspector=false;
   state.structurePoint=null;
   camera.angles=[0,0];
-  say("交差を探しています…");
+  if(!keepId)say("交差を探しています…");
   render();
+  const sceneIds=new Set((workspace.design.scene.crossings??[]).map(crossing=>crossing.id));
+  const entries=model().crossings.filter(crossing=>sceneIds.has(crossing.id)&&crossing.axis[2]===1&&
+    crossing.over.cord!==crossing.under.cord&&ids.includes(crossing.over.cord)&&ids.includes(crossing.under.cord))
+    .map(crossing=>({id:crossing.id,point:crossing.over.point,overCord:crossing.over.cord}));
+  let problem;
   try{
     const hits=await checkModel("crossings",workspace,...ids,"z");
-    if(state.crossing!==selection||current()!==workspace)return;
-    selection.hits=hits.filter(hit=>!registeredCrossing(workspace,hit));
-    if(!selection.hits.length){
-      closeCrossingPick();
-      say("正面から登録できる新しい交差が見つかりません。");
-      return;
+    for(const hit of hits){
+      if(!registeredCrossing(workspace,hit))entries.push({hit,point:hit.point,overCord:ids[hit.firstOver?0:1]});
     }
-    const layer=$("crossing-grips");
-    layer.replaceChildren(...selection.hits.map((hit,index)=>button("",()=>{
+  }catch(error){
+    problem=error.message;
+  }
+  if(state.crossing!==selection||current()!==workspace)return;
+  if(!entries.length){
+    closeCrossingPick();
+    say(problem??"正面から登録できる交差が見つかりません。",Boolean(problem));
+    return;
+  }
+  selection.hits=entries;
+  if(keepId)selection.index=entries.findIndex(entry=>entry.id===keepId);
+  const layer=$("crossing-grips");
+  layer.replaceChildren(...entries.map((entry,index)=>{
+    const grip=button("",()=>{
       if(state.busy||state.crossing!==selection)return;
       selection.index=index;
       say("");
       renderChrome();drawSoon();
-    },{name:"交差候補 "+(index+1)+"、"+crossingOverName(selection,hit),active:false})));
-    say("作品上の交差を選んでください。");
-    drawSoon();
-  }catch(error){
-    if(state.crossing!==selection)return;
-    closeCrossingPick();
-    say(error.message,true);
-  }
+    },{name:(entry.id?"登録済みの交差 ":"交差候補 ")+(index+1)+"、"+crossingOverName(entry),active:false});
+    grip.toggleAttribute("data-registered",Boolean(entry.id));
+    return grip;
+  }));
+  if(problem)say(problem,true);
+  else if(!keepId)say("作品上の交差を選んでください。");
+  renderChrome();drawSoon();
 }
-function crossingOverName(selection,hit){
-  const id=selection.ids[hit.firstOver?0:1];
-  return "水引 "+(model().strands.findIndex(cord=>cord.id===id)+1)+" が上";
+function crossingOverName(entry){
+  return "水引 "+(model().strands.findIndex(cord=>cord.id===entry.overCord)+1)+" が上";
 }
 function closeCrossingPick(){
   clearTool();
@@ -729,8 +744,7 @@ function renderRelationControls(){
     const r=kind==="crossings"?crossings:passage;
     const observed=kind==="crossings"?model().crossings.find(c=>c.id===id)?.over.point:
       history.current.compiled.report.passages.find(p=>p.id===id)?.hits?.find(h=>h.state==="through")?.point;
-    const reverse=kind==="crossings"?button("上下を反転",()=>commit(()=>checkModel("flip",current(),id),
-      "局所の形を変更し、上下を反転しました。"),{name:label+" の上下を反転"}):
+    const reverse=kind==="crossings"?button("上下を反転",()=>flipCrossing(id),{name:label+" の上下を反転"}):
       button("方向を反転",()=>commit(()=>reversePassage(current(),id),"指定方向を反転し、通過を再検査しました。"),{name:label+" の方向を反転"});
     const locate=button("箇所を見る",()=>{
       state.structurePoint=observed;
@@ -924,7 +938,7 @@ function drawSoon(){
     bendTargets.toggleAttribute("hidden",!bend?.others.length||Boolean(pull));
     const count=state.selected.size;
     const activeCrossing=crossing?.hits?.[crossing.index];
-    const label=crossing?(activeCrossing?crossingOverName(crossing,activeCrossing):""):state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
+    const label=crossing?(activeCrossing?crossingOverName(activeCrossing):""):state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
       bend:count>1?count+"本 · "+(bend?partName(bend.instance):"縁を引く"):ends.length?"縁や端を引く":"変えたい箇所を引く"}[state.tool]:
       count>1?count+"本":"";
     if($("selection-label").textContent!==label)$("selection-label").textContent=label;
@@ -1003,7 +1017,9 @@ function renderChrome(){
   $("tool-clear").hidden=Boolean(state.crossing)||!selected().length&&!state.tool;
   $("pick-crossing").hidden=Boolean(state.crossing)||state.selected.size!==2||derived();
   $("pick-crossing").disabled=state.busy;
-  $("confirm-crossing").hidden=!state.crossing?.hits?.[state.crossing.index];
+  const activeCrossing=state.crossing?.hits?.[state.crossing.index];
+  $("confirm-crossing").hidden=!activeCrossing;
+  $("confirm-crossing").textContent=activeCrossing?.id?"上下を反転":"交差を登録";
   $("confirm-crossing").disabled=state.busy;
   $("cancel-crossing").hidden=!state.crossing;
   $("cancel-crossing").disabled=state.busy;
@@ -1301,13 +1317,14 @@ async function start(){
   $("close-inspector").onclick=()=>{state.inspector=false;render();$("tabs").querySelector("[aria-pressed=true]")?.focus();};
   $("tool-color").onclick=openQuickPalette;
   $("tool-picks").onclick=openPickList;
-  $("pick-crossing").onclick=startCrossingPick;
+  $("pick-crossing").onclick=()=>startCrossingPick();
   $("cancel-crossing").onclick=closeCrossingPick;
-  $("confirm-crossing").onclick=()=>{
-    const choice=state.crossing, hit=choice?.hits?.[choice.index];
-    if(hit&&choice.workspace===current()){
-      commit(()=>recordCrossing(current(),hit),"交差を登録しました。");
-    }
+  $("confirm-crossing").onclick=async()=>{
+    const choice=state.crossing, entry=choice?.hits?.[choice.index];
+    if(!entry||choice.workspace!==current())return;
+    if(entry.id){
+      if(await flipCrossing(entry.id))await startCrossingPick(entry.id);
+    }else await commit(()=>recordCrossing(current(),entry.hit),"交差を登録しました。");
   };
   $("quick-palette").hidden=typeof $("quick-palette").showPopover!=="function";
   $("quick-picks").hidden=typeof $("quick-picks").showPopover!=="function";

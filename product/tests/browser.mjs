@@ -432,8 +432,22 @@ try{
         const registered=await saved();
         assert.equal(registered.design.scene.crossings.length,1);
         assert.deepEqual(registered.design.scene.cords,draft.design.scene.cords);
+        await click("pick-crossing");
+        await until("!document.querySelector('#crossing-grips').hidden");
+        await click("登録済みの交差 1、水引 3 が上");
+        assert.deepEqual(await saved(),registered);
+        await click("confirm-crossing");
+        await until("document.querySelector('#selection-label').textContent==='水引 4 が上'");
+        const flipped=await saved();
+        assert.equal(flipped.design.scene.crossings.length,1);
+        assert.equal(flipped.design.scene.crossings[0].id,registered.design.scene.crossings[0].id);
+        assert.equal(flipped.design.scene.crossings[0].over.instance,registered.design.scene.crossings[0].under.instance);
+        assert.deepEqual(flipped.design.scene.cords,registered.design.scene.cords);
+        await screenshot("mobile-flip-crossing",width,height);
+        await click("undo");assert.deepEqual(await saved(),registered);
         await click("undo");assert.deepEqual(await saved(),draft);
         accessibility.mobileSelectsAndRegistersCrossingOnCanvas=true;
+        accessibility.mobileFlipsRegisteredCrossingOnCanvas=true;
       }
       await click("検査");
       await value("(()=>{const find=text=>[...document.querySelectorAll('label')].find(l=>l.textContent.startsWith(text)).querySelector('select');find('先に指定する水引').selectedIndex=2;find('もう一方の水引').selectedIndex=3})()");

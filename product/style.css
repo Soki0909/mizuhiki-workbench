@@ -130,8 +130,11 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
   -webkit-tap-highlight-color:transparent;
 }
 #crossing-grips button::before {content:"";width:12px;height:12px;border:2px solid currentColor;
-  background:var(--color-surface);transform:rotate(45deg)}
+  background:var(--color-surface);transform:rotate(45deg);grid-area:1/1}
 #crossing-grips button[aria-pressed=true]::before {background:var(--color-focus);border-color:var(--color-surface)}
+#crossing-grips button[data-registered]::after {content:"";width:5px;height:5px;border-radius:50%;
+  background:currentColor;grid-area:1/1;z-index:1}
+#crossing-grips button[data-registered][aria-pressed=true]::after {background:var(--color-surface)}
 #transform-marker {border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 #bend-lock-marker {position:absolute;display:grid;place-items:center;width:24px;height:24px;
   background:var(--color-surface);color:var(--color-attention);border:1px solid currentColor;

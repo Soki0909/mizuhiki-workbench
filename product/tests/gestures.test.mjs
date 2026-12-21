@@ -1,11 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {dragTransform,twoFingerMotion} from "../src/gestures.mjs";
+import {dragTransform,nearestHandle,twoFingerMotion} from "../src/gestures.mjs";
 import {emptyWorkspace,addPath,parseWorkspace,serialize,validateWorkspace} from "../src/domain.mjs";
 import {pickStrands} from "../src/picking.mjs";
 import {cameraFrame,createCamera,depthRangeFor,keepVisibleOffset,groupCrossingPoints,moveViewport} from "../src/view.mjs";
 import {projectPoint} from "../../experiments/awaji/renderer.mjs";
 import {readViewport,rememberViewport} from "../src/viewport-storage.mjs";
+
+test("操作点のタッチ領域が重なってもつかんだ位置に近い操作を選ぶ",()=>{
+  const move={position:[0,0],radius:23}, pull={position:[0,37],radius:22}, scale={position:[37,0],radius:22};
+  const handles=[move,scale,pull];
+  assert.equal(nearestHandle([0,17],handles),move);
+  assert.equal(nearestHandle([0,20],handles),pull);
+  assert.equal(nearestHandle([17,0],handles),move);
+  assert.equal(nearestHandle([20,0],handles),scale);
+  assert.equal(nearestHandle([80,60],handles),null);
+});
 
 test("交差の操作域が重なるとまとめ、選択した交差を実際の位置に表示する",()=>{
   const points=[[10,10],[40,30],null,[100,32]];

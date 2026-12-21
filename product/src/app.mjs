@@ -10,7 +10,7 @@ import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
 import {assignStock,procurement,stockExample} from "./stock.mjs";
 import {setupPwa} from "./pwa.mjs";
-import {captureSurface,dragTransform} from "./gestures.mjs";
+import {captureSurface,dragTransform,nearestHandle} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
 import {readViewport,rememberViewport} from "./viewport-storage.mjs";
 import {exportFilename} from "./export-name.mjs";
@@ -1200,29 +1200,24 @@ function setupSurface(canvas, getRenderer, comparison){
       const tolerance=type==="touch"?24:15;
       const renderer=getRenderer();
       const grip=editing?scaleGrip(renderer):null;
-      const scaleHit=grip&&Math.hypot(...grip.position.map((v,i)=>v-origin[i]))<22;
-      function nearestGrip(grips){
-        let nearest=null, distance=type==="touch"?22:11;
-        for(const tip of grips){
-          const gap=Math.hypot(...renderer.screen(tip.world).map((v,i)=>v-origin[i]));
-          if(gap<distance){nearest=tip;distance=gap;}
-        }
-        return nearest;
-      }
-      let pullGrip=editing?nearestGrip(activePullGrips(renderer,grip).flat()):null;
+      const handlePart=editing&&!state.tool?moveHandlePart():null;
+      const pullHandles=grips=>grips.map(tip=>({tool:"bend",tip,position:renderer.screen(tip.world),radius:type==="touch"?22:11}));
+      const handles=editing?pullHandles(activePullGrips(renderer,grip).flat()):[];
+      if(grip)handles.unshift({tool:"scale",position:grip.position,radius:22});
+      if(handlePart)handles.unshift({tool:"move",position:renderer.screen(toolCenter(handlePart)),radius:23});
+      const handle=nearestHandle(origin,handles);
+      const scaleHit=handle?.tool==="scale";
+      let pullGrip=handle?.tip;
       const picked=pullGrip?.cord??(editing?renderer.pick(...origin,tolerance,selected())[0]:null);
       const hit=current().design.scene.cords.find(cord=>cord.id===picked)?.route[0]?.instance;
-      const handlePart=editing?moveHandlePart():null;
-      const overHandle=handlePart&&Math.hypot(...getRenderer().screen(toolCenter(handlePart)).map((v,i)=>v-origin[i]))<23;
-      const candidate=overHandle?handlePart:hit;
-      const directPull=pullGrip&&!state.tool&&!scaleHit;
-      const direct=editing&&!state.tool&&(directPull||scaleHit||(!derived()&&candidate&&movable(current(),candidate)));
+      const candidate=handle?.tool==="move"?handlePart:hit;
+      const direct=editing&&!state.tool&&(handle||(!derived()&&candidate&&movable(current(),candidate)));
       const blocked=editing&&!state.tool&&picked&&!direct;
-      const tool=editing?(state.tool||(scaleHit?"scale":directPull?"bend":direct?"move":null)):null;
+      const tool=editing?(state.tool||handle?.tool||(direct?"move":null)):null;
       const part=tool==="move"&&direct?candidate:idPart();
       const selectOnPull=tool==="bend"&&!state.selected.size&&picked;
       const bendIds=selectOnPull?[picked]:selected();
-      if(selectOnPull)pullGrip=nearestGrip(freeEnds(current(),picked));
+      if(selectOnPull)pullGrip=nearestHandle(origin,pullHandles(freeEnds(current(),picked)))?.tip;
       const bend=tool==="bend"?pullGrip??pickCurve(curvePaths(current(),bendIds,picked),renderer.screen,origin,tolerance):null;
       let lock=null;
       let pull=null;

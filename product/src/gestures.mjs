@@ -1,3 +1,13 @@
+export function nearestHandle(origin,handles){
+  let nearest=null, distance=Infinity;
+  for(const handle of handles){
+    const [x,y]=handle.position;
+    const gap=Math.hypot(x-origin[0],y-origin[1]);
+    if(gap<handle.radius&&gap<distance){nearest=handle;distance=gap;}
+  }
+  return nearest;
+}
+
 export function dragTransform(kind, from, to, toPlane, anchor){
   const example={offset:[0,0,0],rotation:0};
   if(kind==="scale"){

@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 4591,
+      "taskWallMs": 4381,
       "validationMs": [
-        423,
-        203,
-        17,
-        22
+        408,
+        274,
+        18,
+        18
       ],
       "geometryUploadMs": [
-        89,
-        38,
+        43,
+        69,
         4,
-        7
+        4
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 25,
-      "taskWallMs": 6916,
+      "taskWallMs": 7405,
       "validationMs": [
-        399,
-        175,
-        17,
-        19
+        429,
+        358,
+        20,
+        20
       ],
       "geometryUploadMs": [
-        25,
-        90,
+        85,
+        46,
         3,
-        3
+        5
       ],
       "paneScrollWidth": 390
     },
@@ -48,18 +48,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 25,
-      "taskWallMs": 6963,
+      "taskWallMs": 6803,
       "validationMs": [
-        413,
-        205,
-        19,
-        20
+        406,
+        183,
+        18,
+        21
       ],
       "geometryUploadMs": [
-        28,
-        62,
+        32,
+        67,
         4,
-        6
+        7
       ],
       "paneScrollWidth": 320
     }
@@ -190,9 +190,9 @@
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 2682,
-    "workerRoundTripMs": 1985,
-    "mainThreadFrames": 120,
+    "syncMs": 2830,
+    "workerRoundTripMs": 1919,
+    "mainThreadFrames": 116,
     "sameStatus": true,
     "sameGeometry": true
   },

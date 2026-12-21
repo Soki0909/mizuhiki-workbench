@@ -136,9 +136,9 @@ try{
     await call("Emulation.setTouchEmulationEnabled",{enabled:touch,maxTouchPoints:touch?1:undefined});
     const navigation=await call("Page.navigate",{url:app});
     assert.equal(navigation.errorText,undefined);
-    await until("document.documentElement.dataset.ready==='true'");
+    await until("document.documentElement?.dataset.ready==='true'");
     await value("localStorage.clear()");
-    await call("Page.reload");await delay(90);await until("document.documentElement.dataset.ready==='true'");
+    await call("Page.reload");await delay(90);await until("document.documentElement?.dataset.ready==='true'");
     if(touch){
       const target=await value(`(async()=>{
         const {validateWorkspace}=await import("./src/domain.mjs");
@@ -215,7 +215,7 @@ try{
         assert.deepEqual(await saved(),draft);
         assert.equal(await value("visualViewport.scale"),1);
         await call("Page.reload");
-        await until("document.documentElement.dataset.ready==='true' && document.getElementById('zoom').textContent==='200%'");
+        await until("document.documentElement?.dataset.ready==='true' && document.getElementById('zoom').textContent==='200%'");
         const restored=await handle();
         assert.ok(restored.every((v,i)=>Math.abs(v-afterPinch[i])<2));
         assert.deepEqual(await saved(),draft);
@@ -269,7 +269,7 @@ try{
         accessibility.mobileMovedPartStaysVisibleFromSide=true;
       }
       await value("localStorage.clear()");
-      await call("Page.reload");await delay(90);await until("document.documentElement.dataset.ready==='true'");
+      await call("Page.reload");await delay(90);await until("document.documentElement?.dataset.ready==='true'");
       count=0;
       accessibility["firstTouchMovesShape"+width]=true;
     }
@@ -333,7 +333,7 @@ try{
     if(width===390) await screenshot("mobile-making",width,height);
     const historyCount=count;
     const timing=await value("({taskMs:performance.now(),validation:performance.getEntriesByName('mizuhiki:validate').map(x=>x.duration),geometry:performance.getEntriesByName('mizuhiki:geometry').map(x=>x.duration)})");
-    await call("Page.reload");await delay(80);await until("document.documentElement.dataset.ready==='true'");
+    await call("Page.reload");await delay(80);await until("document.documentElement?.dataset.ready==='true'");
     assert.deepEqual(await saved(),bent);
     rows.push({width,height,input:touch?"touch emulation":"mouse",taskActions:historyCount,
       taskWallMs:Math.round(timing.taskMs-start),validationMs:timing.validation.map(Math.round),
@@ -606,7 +606,7 @@ try{
       await call("Network.enable");
       await call("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
       const offlineWork=await saved();
-      await call("Page.reload");await delay(120);await until("document.documentElement.dataset.ready==='true'");
+      await call("Page.reload");await delay(120);await until("document.documentElement?.dataset.ready==='true'");
       assert.deepEqual(await saved(),offlineWork);
       await click("構成");await click("交差・通過の作例を開く");
       await until("document.querySelector('h1').textContent==='交差と通過'");
@@ -647,7 +647,7 @@ try{
         await value("document.getElementById('app-update').click()");
         await delay(300);
       }
-      await until("document.documentElement.dataset.ready==='true' && document.getElementById('app-update').hidden");
+      await until("document.documentElement?.dataset.ready==='true' && document.getElementById('app-update').hidden");
       assert.deepEqual(await saved(),{...currentDraft,title:concurrentTitle});
       assert.equal(await value("document.querySelector('h1').textContent"),concurrentTitle);
       const swAfter=await value("caches.keys()");
@@ -657,7 +657,7 @@ try{
       accessibility.safeUpdateAndDraftRetention=true;
       assert.equal(await value("caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('mizuhiki-shell:')).map(key=>caches.delete(key)))).then(results=>results.every(Boolean))"),true);
       await call("Page.reload");await delay(120);
-      await until("document.documentElement.dataset.ready==='true'");
+      await until("document.documentElement?.dataset.ready==='true'");
       assert.equal(await value("document.querySelector('h1').textContent"),concurrentTitle);
       assert.equal((await value("caches.keys()")).filter(name=>name.startsWith("mizuhiki-shell:")).length,1);
       accessibility.onlineRecoversEvictedCache=true;
@@ -1059,7 +1059,7 @@ try{
     await click("cancel-path");
     await screenshot("mobile-newer-draft",390,844);
     await click("reload-draft");
-    await until("document.documentElement.dataset.ready==='true' && document.querySelector('h1').textContent==='別画面の新しい下書き'");
+    await until("document.documentElement?.dataset.ready==='true' && document.querySelector('h1').textContent==='別画面の新しい下書き'");
     assert.equal(await value("document.getElementById('reload-draft').hidden"),true);
     assert.equal((await saved()).title,"別画面の新しい下書き");
     assert.equal((await call("Target.closeTarget",{targetId:remoteTab.targetId})).success,true);
@@ -1198,7 +1198,7 @@ try{
     accessibility.mobilePullsAVisibleEndWithoutChoosingATool=true;
     await value("localStorage.clear()");
     await call("Page.reload");
-    await until("document.documentElement.dataset.ready==='true' && document.querySelector('h1')?.textContent==='あわじ結び'");
+    await until("document.documentElement?.dataset.ready==='true' && document.querySelector('h1')?.textContent==='あわじ結び'");
     await click("tool-loop");
     await until("!document.querySelector('#scale-handle').hidden");
     const [edgeX,edgeY]=await value(`(()=>{const r=document.querySelector('#scale-handle').getBoundingClientRect();

@@ -54,6 +54,18 @@ export function moveViewport(view,bounds,width,height,{from,to,factor}){
   view.pan[0]+=x(from)*before.halfWidth-x(to)*after.halfWidth;
   view.pan[1]+=y(from)*before.halfHeight-y(to)*after.halfHeight;
 }
+export function keepVisibleOffset(points,width,height,margin){
+  if(!points.length)return [0,0];
+  return [width,height].map((size,axis)=>{
+    let low=Infinity, high=-Infinity;
+    for(const point of points){
+      low=Math.min(low,point[axis]);
+      high=Math.max(high,point[axis]);
+    }
+    if(high-low>size-2*margin)return 0;
+    return clamp(0,margin-low,size-margin-high);
+  });
+}
 export function combinedBounds(first,second) {
   const strands=[...first.strands,...(second?.strands??[])];
   return strands.length?modelBounds({strands}):{origin:[0,0,0],radius:70,halfExtents:[60,40,2]};

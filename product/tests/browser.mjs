@@ -255,7 +255,7 @@ try{
     assert.notEqual(await value("document.querySelector('#view-angle').textContent"),"0° / 14°");
     assert.deepEqual(await saved(),placed);
     await click("back");
-    assert.equal(await value("document.querySelector('#view-angle').textContent"),"180° / 0°");
+    await until("document.querySelector('#view-angle').textContent==='180° / 0°'");
     await click("compare");
     assert.equal(await value("document.querySelector('#comparison-stage').hidden"),false);
     assert.equal(await value("document.querySelector('#undo').disabled"),true);
@@ -832,7 +832,9 @@ try{
     await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,mobile:true,deviceScaleFactor:1,
       screenOrientation:{type:"portraitPrimary",angle:0}});
     await until("innerWidth===390");
-    await click("構成");await click("白紙から始める");await click("start-empty");
+    await click("構成");await click("白紙から始める");
+    await until("!document.querySelector('#empty-stage').hidden && !document.querySelector('#open').disabled");
+    await click("start-empty");
     const portraitPoint=await value(`(()=>{const r=document.getElementById('canvas').getBoundingClientRect();
       return [r.x+r.width*.4,r.y+r.height*.45]})()`);
     await input(...portraitPoint);
@@ -1112,6 +1114,20 @@ try{
     await click("undo");assert.deepEqual(await saved(),curvedBefore);
     accessibility.mobilePullsABentCordEnd=true;
     accessibility.mobilePullsAVisibleEndWithoutChoosingATool=true;
+    await value("localStorage.clear()");
+    await call("Page.reload");
+    await until("document.documentElement.dataset.ready==='true' && document.querySelector('h1')?.textContent==='あわじ結び'");
+    await click("tool-loop");
+    await until("!document.querySelector('#scale-handle').hidden");
+    const [edgeX,edgeY]=await value(`(()=>{const r=document.querySelector('#scale-handle').getBoundingClientRect();
+      return [r.x+r.width/2,r.y+r.height/2];})()`);
+    await input(edgeX,edgeY,28,0);
+    await until("document.querySelector('#status').textContent.includes('大きさを変更しました')");
+    await until(`(()=>{const bottom=document.querySelector('#canvas').getBoundingClientRect().bottom;
+      const grips=[...document.querySelectorAll('#loop-grips circle:not([hidden])')].map(node=>node.getBoundingClientRect());
+      return grips.length===3&&grips.every(r=>bottom-(r.y+r.height/2)>=27.5);})()`);
+    assert.equal(await value("document.querySelector('#zoom').textContent"),"100%");
+    accessibility.mobileResizeKeepsRimGripsReachable=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

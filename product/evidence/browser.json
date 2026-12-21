@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 7472,
+      "taskWallMs": 5433,
       "validationMs": [
-        605,
-        355,
-        44,
-        40
+        385,
+        204,
+        26,
+        27
       ],
       "geometryUploadMs": [
-        108,
-        107,
-        14,
-        10
+        52,
+        68,
+        8,
+        9
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 8552,
+      "taskWallMs": 7154,
       "validationMs": [
-        593,
-        351,
-        19,
-        20
+        383,
+        176,
+        21,
+        22
       ],
       "geometryUploadMs": [
-        95,
-        132,
-        5,
-        9
+        77,
+        86,
+        8,
+        12
       ],
       "paneScrollWidth": 390
     },
@@ -48,18 +48,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 7543,
+      "taskWallMs": 7345,
       "validationMs": [
-        495,
-        212,
-        39,
-        22
+        431,
+        222,
+        50,
+        19
       ],
       "geometryUploadMs": [
-        96,
-        91,
-        4,
-        5
+        105,
+        73,
+        6,
+        8
       ],
       "paneScrollWidth": 320
     }
@@ -178,14 +178,15 @@
     "mobilePullsTwoKnotStrandsTogether": true,
     "mobilePullsAFreeCordEnd": true,
     "mobilePullsABentCordEnd": true,
-    "mobilePullsAVisibleEndWithoutChoosingATool": true
+    "mobilePullsAVisibleEndWithoutChoosingATool": true,
+    "mobileResizeKeepsRimGripsReachable": true
   },
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 2653,
-    "workerRoundTripMs": 1584,
-    "mainThreadFrames": 96,
+    "syncMs": 2911,
+    "workerRoundTripMs": 1778,
+    "mainThreadFrames": 107,
     "sameStatus": true,
     "sameGeometry": true
   },

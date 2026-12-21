@@ -4,7 +4,7 @@ import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
-import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,pickCurve} from "./view.mjs";
+import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisibleOffset,pickCurve} from "./view.mjs";
 import {recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
 import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
@@ -1144,17 +1144,29 @@ async function finishTransform(tool,pivot){
   if(tool==="bend"){
     const build=pull?()=>applyPulls(current(),pull.plans,offset):
       ()=>checkModel("sculpt",current(),selected(),bend.instance,offset,bend.position,bend.parameter);
-    await commit(build,pull?"形を調整しました。":"曲げを反映しました。");
+    const applied=await commit(build,pull?"形を調整しました。":"曲げを反映しました。");
+    if(applied&&bend.loop)keepLoopInView(part);
     return;
   }
   state.tool=null;
   if(tool==="scale"){
-    await commit(()=>resizePart(current(),part,pivot,scale),"輪・部品の大きさを変更しました。");
+    const applied=await commit(()=>resizePart(current(),part,pivot,scale),"輪・部品の大きさを変更しました。");
+    if(applied)keepLoopInView(part);
     return;
   }
   const target=current().design.scene.instances.find(instance=>instance.id===part);
   const displacement=tool==="rotate"?rotateOffset(target.translation,pivot,rotation):offset;
   commit(()=>movePart(current(),part,displacement,rotation),tool==="rotate"?"部品を回転しました。":"部品を移動しました。");
+}
+function keepLoopInView(part){
+  const ids=new Set(targetsFor(part));
+  const loops=model().strands.filter(cord=>cord.closed&&ids.has(cord.id)&&state.selected.has(cord.id));
+  const width=stage.clientWidth, height=stage.clientHeight;
+  const offset=keepVisibleOffset(loops.flatMap(cord=>cord.points.map(view.screen)),width,height,28);
+  if(offset.some(Boolean)){
+    moveViewport(camera,bounds,width,height,{from:[0,0],to:offset,factor:1});
+    drawSoon();
+  }
 }
 function rotateOffset(origin,pivot,degrees){
   const angle=degrees*Math.PI/180, [x,y]=origin.map((v,i)=>v-pivot[i]);

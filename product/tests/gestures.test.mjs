@@ -3,9 +3,15 @@ import assert from "node:assert/strict";
 import {dragTransform,twoFingerMotion} from "../src/gestures.mjs";
 import {emptyWorkspace,addPath,parseWorkspace,serialize,validateWorkspace} from "../src/domain.mjs";
 import {pickStrands} from "../src/picking.mjs";
-import {cameraFrame,createCamera,depthRangeFor,moveViewport} from "../src/view.mjs";
+import {cameraFrame,createCamera,depthRangeFor,keepVisibleOffset,moveViewport} from "../src/view.mjs";
 import {projectPoint} from "../../experiments/awaji/renderer.mjs";
 import {readViewport,rememberViewport} from "../src/viewport-storage.mjs";
+
+test("輪が収まる軸だけ最小量でパンして指を置ける余白を残す",()=>{
+  assert.deepEqual(keepVisibleOffset([[95,336],[290,518]],390,523,28),[0,-23]);
+  assert.deepEqual(keepVisibleOffset([[12,30],[210,190]],390,523,28),[16,0]);
+  assert.deepEqual(keepVisibleOffset([[-20,32],[420,512]],390,523,28),[0,0]);
+});
 
 test("ドラッグは描画面の座標差から移動量を求める",()=>{
   const plane=(x,y)=>[x/2,-y/2,12];

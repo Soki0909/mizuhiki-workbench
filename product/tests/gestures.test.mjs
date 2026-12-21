@@ -3,10 +3,16 @@ import assert from "node:assert/strict";
 import {dragTransform,twoFingerMotion} from "../src/gestures.mjs";
 import {emptyWorkspace,addPath,parseWorkspace,serialize,validateWorkspace} from "../src/domain.mjs";
 import {pickStrands} from "../src/picking.mjs";
-import {cameraFrame,createCamera,depthRangeFor,keepVisibleOffset,moveViewport} from "../src/view.mjs";
+import {cameraFrame,createCamera,depthRangeFor,keepVisibleOffset,groupCrossingPoints,moveViewport} from "../src/view.mjs";
 import {projectPoint} from "../../experiments/awaji/renderer.mjs";
 import {readViewport,rememberViewport} from "../src/viewport-storage.mjs";
 
+test("交差の操作域が重なるとまとめ、選択した交差を実際の位置に表示する",()=>{
+  const points=[[10,10],[40,30],null,[100,32]];
+  assert.deepEqual(groupCrossingPoints(points,-1,44),[[0,1],[3]]);
+  assert.deepEqual(groupCrossingPoints(points,1,44),[[1,0],[3]]);
+  assert.deepEqual(groupCrossingPoints([[10,10],[54,10]],-1,44),[[0],[1]]);
+});
 test("輪が収まる軸だけ最小量でパンして指を置ける余白を残す",()=>{
   assert.deepEqual(keepVisibleOffset([[95,336],[290,518]],390,523,28),[0,-23]);
   assert.deepEqual(keepVisibleOffset([[12,30],[210,190]],390,523,28),[16,0]);

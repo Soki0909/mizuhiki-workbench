@@ -4,7 +4,7 @@ import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
-import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisibleOffset,pickCurve} from "./view.mjs";
+import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisibleOffset,groupCrossingPoints,pickCurve} from "./view.mjs";
 import {registeredCrossing,recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
 import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
@@ -428,18 +428,73 @@ async function startCrossingPick(keepId){
   if(keepId)selection.index=entries.findIndex(entry=>entry.id===keepId);
   const layer=$("crossing-grips");
   layer.replaceChildren(...entries.map((entry,index)=>{
-    const grip=button("",()=>{
+    const grip=button("",event=>{
       if(state.busy||state.crossing!==selection)return;
-      selection.index=index;
-      say("");
-      renderChrome();drawSoon();
-    },{name:(entry.id?"登録済みの交差 ":"交差候補 ")+(index+1)+"、"+crossingOverName(entry),active:false});
+      const group=selection.groups?.get(index);
+      if(group?.length>1)showNearbyCrossings(selection,group,event.detail===0);
+      else selectCrossing(selection,index);
+    },{name:crossingName(entry,index),active:false});
     grip.toggleAttribute("data-registered",Boolean(entry.id));
     return grip;
   }));
   if(problem)say(problem,true);
   else if(!keepId)say("作品上の交差を選んでください。");
   renderChrome();drawSoon();
+}
+function crossingName(entry,index){
+  return (entry.id?"登録済みの交差 ":"交差候補 ")+(index+1)+"、"+crossingOverName(entry);
+}
+function selectCrossing(selection,index,focus=false){
+  if(state.busy||state.crossing!==selection)return;
+  selection.index=index;
+  selection.nearby=null;
+  say("");
+  renderChrome();drawSoon();
+  if(focus)requestAnimationFrame(()=>$("crossing-grips").children[index]?.focus({preventScroll:true}));
+}
+function showNearbyCrossings(selection,group,focus){
+  const options=$("nearby-crossings");
+  selection.nearby=group[0];
+  const projected=group.map(index=>({index,point:view.screen(selection.hits[index].point)}));
+  const spreads=[0,1].map(axis=>{
+    const axisValues=projected.map(({point})=>point[axis]);
+    return Math.max(...axisValues)-Math.min(...axisValues);
+  });
+  const axis=Number(spreads[1]>spreads[0]);
+  projected.sort((a,b)=>a.point[axis]-b.point[axis]);
+  options.replaceChildren(...projected.map(({index},order)=>{
+    const entry=selection.hits[index];
+    const position=spreads[axis]<1?"候補 "+(index+1):
+      projected.length===2?[["左","右"],["上","下"]][axis][order]:
+        ["左","上"][axis]+"から"+(order+1)+"番目";
+    return button(position+" · "+crossingOverName(entry),event=>selectCrossing(selection,index,event.detail===0),
+      {name:crossingName(entry,index)+"、"+position,active:selection.index===index});
+  }));
+  renderChrome();
+  if(focus)options.firstElementChild?.focus({preventScroll:true});
+}
+function drawCrossingGrips(selection){
+  const layer=$("crossing-grips");
+  layer.hidden=!selection?.hits;
+  if(!selection?.hits)return;
+  const width=stage.clientWidth,height=stage.clientHeight;
+  const points=selection.hits.map(entry=>{
+    const [x,y]=view.screen(entry.point);
+    return x>=0&&x<=width&&y>=0&&y<=height?[x,y]:null;
+  });
+  const groups=groupCrossingPoints(points,selection.index,44);
+  selection.groups=new Map(groups.map(group=>[group[0],group]));
+  for(const [index,grip] of [...layer.children].entries()){
+    const group=selection.groups.get(index);
+    grip.hidden=!group;
+    if(!group)continue;
+    const [x,y]=points[index];
+    grip.style.left=x+"px";grip.style.top=y+"px";
+    if(group.length>1)grip.dataset.count=group.length;
+    else delete grip.dataset.count;
+    grip.setAttribute("aria-label",group.length>1?"交差 "+group.length+"箇所":crossingName(selection.hits[index],index));
+    pressed(grip,selection.index===index);
+  }
 }
 function crossingOverName(entry){
   return "水引 "+(model().strands.findIndex(cord=>cord.id===entry.overCord)+1)+" が上";
@@ -911,16 +966,8 @@ function drawSoon(){
       const [x,y]=view.screen(state.structurePoint);
       marker.style.left=x+"px";marker.style.top=y+"px";
     }
-    const crossingLayer=$("crossing-grips"), crossing=state.crossing;
-    crossingLayer.hidden=!crossing?.hits;
-    if(crossing?.hits){
-      for(const [i,grip] of [...crossingLayer.children].entries()){
-        const [x,y]=view.screen(crossing.hits[i].point);
-        grip.hidden=x<0||x>stage.clientWidth||y<0||y>stage.clientHeight;
-        grip.style.left=x+"px";grip.style.top=y+"px";
-        pressed(grip,crossing.index===i);
-      }
-    }
+    const crossing=state.crossing;
+    drawCrossingGrips(crossing);
     const transformMarker=$("transform-marker");
     const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend, pull=state.preview?.pull;
     drawPull(pull,state.preview?.offset);
@@ -1018,7 +1065,8 @@ function renderChrome(){
   $("pick-crossing").hidden=Boolean(state.crossing)||state.selected.size!==2||derived();
   $("pick-crossing").disabled=state.busy;
   const activeCrossing=state.crossing?.hits?.[state.crossing.index];
-  $("confirm-crossing").hidden=!activeCrossing;
+  $("nearby-crossings").hidden=state.crossing?.nearby==null;
+  $("confirm-crossing").hidden=!activeCrossing||state.crossing.nearby!=null;
   $("confirm-crossing").textContent=activeCrossing?.id?"上下を反転":"交差を登録";
   $("confirm-crossing").disabled=state.busy;
   $("cancel-crossing").hidden=!state.crossing;
@@ -1228,6 +1276,7 @@ function setupSurface(canvas, getRenderer, comparison){
         if(point)appendPoint(point);
         return;
       }
+      if(state.crossing?.nearby!=null){state.crossing.nearby=null;renderChrome();return;}
       if(state.panel==="make"||state.crossing)return;
       const ids=getRenderer().pick(x,y,type==="touch"?24:15);
       const [id]=ids;
@@ -1398,7 +1447,15 @@ async function start(){
   window.addEventListener("keydown",e=>{
     if(e.target.closest?.("input,textarea,select,dialog"))return;
     if(e.key==="Escape"&&!$("project-menu-trigger").hidden&&$("project-menu").matches(":popover-open"))return;
-    if(e.key==="Escape"&&state.crossing){closeCrossingPick();return;}
+    if(e.key==="Escape"&&state.crossing){
+      if(state.crossing.nearby!=null){
+        const anchor=state.crossing.nearby;
+        state.crossing.nearby=null;
+        renderChrome();
+        $("crossing-grips").children[anchor]?.focus({preventScroll:true});
+      }else closeCrossingPick();
+      return;
+    }
     if(e.key==="Escape"&&state.points){discardDrawing();return;}
     if(e.key==="Escape"&&(state.tool||state.preview)){clearTool();render();return;}
     if(e.key==="Escape"&&state.focused){state.focused=false;render();$("focus-view").focus();return;}

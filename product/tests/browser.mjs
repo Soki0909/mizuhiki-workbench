@@ -976,9 +976,10 @@ try{
     accessibility.mobileExportsUseWorkspaceTitle=true;
     await click("compare");await click("compare-saved");
     await call("Page.setInterceptFileChooserDialog",{enabled:true});
-    await call("DOM.enable");const {root}=await call("DOM.getDocument");
-    const {nodeId}=await call("DOM.querySelector",{nodeId:root.nodeId,selector:"#import-file"});
+    await call("DOM.enable");
     const openFile=async file=>{
+      const {root}=await call("DOM.getDocument");
+      const {nodeId}=await call("DOM.querySelector",{nodeId:root.nodeId,selector:"#import-file"});
       const previous=fileChoosers;
       await click("open");
       assert.equal(fileChoosers,previous+1);
@@ -1207,6 +1208,25 @@ try{
       return grips.length===3&&grips.every(r=>bottom-(r.y+r.height/2)>=27.5);})()`);
     assert.equal(await value("document.querySelector('#zoom').textContent"),"100%");
     accessibility.mobileResizeKeepsRimGripsReachable=true;
+    const closeCrossings=join(transferDir,"近接する交差.json");
+    await writeFile(closeCrossings,await value(`(async()=>{
+      const {emptyWorkspace,addPath,serialize}=await import("./src/domain.mjs");
+      const base=addPath(emptyWorkspace("近接する交差"),[[-50,0,0],[50,0,0]],"下側").workspace;
+      return serialize(addPath(base,[[-45,25,4],[-9,5,4],[0,-5,4],[9,5,4],[45,25,4]],"上側").workspace);
+    })()`));
+    await openFile(closeCrossings);
+    await until("document.querySelector('#status').textContent==='作品を読み込みました。'");
+    const beforeCloseCrossings=await saved();
+    await click("水引");await click("水引 1");await click("水引 2");await click("pick-crossing");
+    await until("document.querySelector('#crossing-grips button[data-count]:not([hidden])')?.dataset.count==='2'");
+    await click("交差 2箇所");
+    await click("交差候補 2、水引 2 が上、右");
+    assert.deepEqual(await saved(),beforeCloseCrossings);
+    await click("confirm-crossing");
+    await until("document.querySelector('#status').textContent==='交差を登録しました。'");
+    assert.equal((await saved()).design.scene.crossings[0].over.segment,"s2");
+    await click("undo");assert.deepEqual(await saved(),beforeCloseCrossings);
+    accessibility.mobileDisambiguatesNearbyCrossings=true;
   }
   assert.deepEqual(errors,[]);
   const result={browser:version,node:process.version,origin:tls?"private loopback HTTPS":"trusted loopback HTTP",scenarios:rows,comparison,contrast,accessibility,performanceSpike,runtimeErrors:errors.length,

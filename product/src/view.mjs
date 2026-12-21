@@ -66,6 +66,19 @@ export function keepVisibleOffset(points,width,height,margin){
     return clamp(0,margin-low,size-margin-high);
   });
 }
+export function groupCrossingPoints(points,selected,hitSize){
+  const groups=[];
+  const indices=points.map((_,i)=>i).filter(i=>i!==selected);
+  if(selected>=0)indices.unshift(selected);
+  for(const index of indices){
+    const point=points[index];
+    if(!point)continue;
+    const group=groups.find(([anchor])=>points[anchor].every((value,axis)=>Math.abs(value-point[axis])<hitSize));
+    if(group)group.push(index);
+    else groups.push([index]);
+  }
+  return groups;
+}
 export function combinedBounds(first,second) {
   const strands=[...first.strands,...(second?.strands??[])];
   return strands.length?modelBounds({strands}):{origin:[0,0,0],radius:70,halfExtents:[60,40,2]};

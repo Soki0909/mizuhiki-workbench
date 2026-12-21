@@ -135,6 +135,16 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 #crossing-grips button[data-registered]::after {content:"";width:5px;height:5px;border-radius:50%;
   background:currentColor;grid-area:1/1;z-index:1}
 #crossing-grips button[data-registered][aria-pressed=true]::after {background:var(--color-surface)}
+#crossing-grips button[data-count]::before {width:21px;height:21px;border-radius:6px;transform:none}
+#crossing-grips button[data-count]::after {content:attr(data-count);grid-area:1/1;z-index:1;
+  width:auto;height:auto;background:transparent;font-size:.79rem;line-height:1}
+#crossing-grips button[data-count][aria-pressed=true]::after {background:transparent;color:#fff}
+#nearby-crossings {
+  position:absolute;bottom:calc(100% + 4px);right:0;width:min(15rem,calc(100vw - 16px));
+  max-height:min(31dvh,230px);overflow:auto;padding:4px;border:1px solid var(--color-rule);
+  background:var(--color-surface);box-shadow:0 4px 12px #2529251a
+}
+#nearby-crossings button {display:block;width:100%;text-align:start}
 #transform-marker {border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 #bend-lock-marker {position:absolute;display:grid;place-items:center;width:24px;height:24px;
   background:var(--color-surface);color:var(--color-attention);border:1px solid currentColor;
@@ -151,7 +161,7 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 #tool-bend[aria-pressed="false"]:hover:not(:disabled) {background:#d8e1d5}
 .selection-summary {position:absolute;z-index:2;right:8px;bottom:calc(100% + 7px);display:flex;align-items:center;
   max-width:calc(100% - 16px);gap:4px;background:var(--color-surface);border-radius:var(--rounded-control)}
-.selection-summary:has(output:empty):not(:has(button:not([hidden]))) {display:none}
+.selection-summary:has(output:empty):not(:has(> button:not([hidden]))) {display:none}
 .canvas-actions output:not(:empty) {color:var(--color-muted-text);font-size:.857rem;padding:3px 7px;overflow-wrap:anywhere}
 #tool-picks {padding-inline:6px}
 #pick-list {display:grid;gap:3px}

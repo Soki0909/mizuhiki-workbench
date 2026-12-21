@@ -78,6 +78,7 @@
               <div id="path-points"></div>
             </div>
             <span id="structure-marker" aria-hidden="true" hidden></span>
+            <div id="crossing-grips" role="group" aria-label="交差候補" hidden></div>
             <span id="transform-marker" aria-hidden="true" hidden></span>
             <span id="bend-lock-marker" data-icon="lock" aria-hidden="true" hidden></span>
             <span id="move-handle" data-icon="move" aria-hidden="true" hidden></span>
@@ -97,6 +98,9 @@
           <div class="selection-summary">
             <output id="selection-label"></output>
             <button id="tool-picks" data-icon="layers" title="重なった水引を選ぶ" aria-controls="quick-picks" hidden>候補</button>
+            <button id="pick-crossing" data-icon="crossing" aria-label="交差候補を表示" title="交差候補を表示" hidden>交差</button>
+            <button id="confirm-crossing" class="primary" hidden>交差を登録</button>
+            <button id="cancel-crossing" data-icon="close" aria-label="交差の選択を中止" title="中止" hidden></button>
             <button id="tool-clear" data-icon="close" aria-label="選択を解除" title="選択を解除">解除</button>
           </div>
           <div class="tool-palette">

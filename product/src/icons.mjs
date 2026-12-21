@@ -9,6 +9,7 @@ const paths={
   bookmark:"M6 20V4h12v16l-6-4z",
   expand:"M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5",
   move:"M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3",
+  crossing:"M4 4l16 16M4 20l5-5m6-6 5-5",
   rotate:"M20 11a8 8 0 1 0-2 6m2-11v5h-5",
   bend:"M4 18V9a5 5 0 0 1 5-5h2m-3 3 3-3-3-3M4 18h15",
   loop:"M11 4a8 8 0 1 0 8 8m0-10v6m-3-3h6",

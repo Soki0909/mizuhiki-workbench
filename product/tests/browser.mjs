@@ -92,14 +92,20 @@ try{
   }
   async function click(label){
     const q=JSON.stringify(label);
-    if(["open","export","rename","save-variant","app-install","app-update"].includes(label)&&await value(
-      "(()=>{const menu=document.getElementById('project-menu');return menu.contains(document.getElementById("+q+"))&&!menu.matches(':popover-open')})()"
-    )){
-      await click("project-menu-trigger");
-      await until("document.querySelector('#project-menu').matches(':popover-open')");
+    if(["open","export","rename","save-variant","app-install","app-update"].includes(label)){
+      await until("typeof document.querySelector('#project-menu').showPopover!=='function'||"+
+        "document.body.classList.contains('compact-project')===matchMedia('(max-width: 600px)').matches");
+      if(await value("(()=>{const menu=document.getElementById('project-menu');return menu.contains(document.getElementById("+q+"))&&!menu.matches(':popover-open')})()")){
+        await click("project-menu-trigger");
+        await until("document.querySelector('#project-menu').matches(':popover-open')");
+      }
     }
-    const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>!el.disabled&&el.getClientRects().length&&(el.id===q||el.textContent===q||el.getAttribute('aria-label')===q));if(!n)throw Error('Unavailable: '+q);if(!n.closest('#project-menu'))n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
-    await delay(55);await input(...coord);
+    const target="(()=>{const q="+q+";return [...document.querySelectorAll('button')].find(el=>!el.disabled&&el.getClientRects().length&&(el.id===q||el.textContent===q||el.getAttribute('aria-label')===q));})()";
+    await value("(()=>{const n="+target+";if(!n)throw Error('Unavailable: '+"+q+");if(!n.closest('#project-menu'))n.scrollIntoView({block:'center'});})()");
+    await delay(55);
+    const anchor="(()=>{const n="+target+";if(!n)return null;const r=n.getBoundingClientRect();const point=[r.x+r.width/2,r.y+r.height/2];return n.contains(document.elementFromPoint(...point))?point:null;})()";
+    await until("Boolean("+anchor+")","Button can be tapped: "+label);
+    await input(...await value(anchor));
     if(label==="rename")await until("document.querySelector('#name-dialog').open");
   }
   async function saved(){
@@ -411,6 +417,23 @@ try{
         assert.equal(await value("document.querySelector('[data-key=cord-cord-2]').getAttribute('aria-pressed')"),"true");
         assert.equal(await value("document.querySelector('[data-key=cord-cord-1]').getAttribute('aria-pressed')"),"false");
         accessibility.mobileOverlapPicker=true;
+        await click("水引 3");await click("pick-crossing");
+        await until("!document.querySelector('#crossing-grips').hidden");
+        await click("交差候補 1、水引 3 が上");
+        assert.deepEqual(await saved(),draft);
+        await click("cancel-crossing");
+        await until("document.querySelector('#crossing-grips').hidden");
+        await click("pick-crossing");
+        await until("!document.querySelector('#crossing-grips').hidden");
+        await click("交差候補 1、水引 3 が上");
+        await screenshot("mobile-canvas-crossing",width,height);
+        await click("confirm-crossing");
+        await until("document.querySelector('#status').textContent==='交差を登録しました。'");
+        const registered=await saved();
+        assert.equal(registered.design.scene.crossings.length,1);
+        assert.deepEqual(registered.design.scene.cords,draft.design.scene.cords);
+        await click("undo");assert.deepEqual(await saved(),draft);
+        accessibility.mobileSelectsAndRegistersCrossingOnCanvas=true;
       }
       await click("検査");
       await value("(()=>{const find=text=>[...document.querySelectorAll('label')].find(l=>l.textContent.startsWith(text)).querySelector('select');find('先に指定する水引').selectedIndex=2;find('もう一方の水引').selectedIndex=3})()");

@@ -5,7 +5,7 @@ import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
 import {inspection,materials} from "./inspection.mjs";
 import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisibleOffset,pickCurve} from "./view.mjs";
-import {recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
+import {registeredCrossing,recordCrossing,recordPassage,removeRelation,reversePassage} from "./structure.mjs";
 import {extractAsset,extractionPreview,placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
 import {assignStock,procurement,stockExample} from "./stock.mjs";
@@ -22,7 +22,7 @@ const pressed=(node,active)=>node.setAttribute("aria-pressed",String(active));
 const camera=createCamera();
 const checkModel=createModelWorker();
 const state={panel:"cord",mode:"edit",selected:new Set(),part:null,variant:0,busy:false,points:null,comparison:"pair",
-  inspector:false,tool:null,preview:null,outline:"parts",unsaved:false,focused:false,pickCandidates:[],redoPoints:[]};
+  inspector:false,tool:null,preview:null,crossing:null,outline:"parts",unsaved:false,focused:false,pickCandidates:[],redoPoints:[]};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0;
 const workspaceFrames=new WeakMap();
 let storageSnapshot, draftChange=null, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0;
@@ -177,6 +177,7 @@ async function commit(build,message,{allowDerived=false,reframe=false,allowDrawi
       resetSelection();
     }
     state.preview=null;
+    state.crossing=null;
     state.structurePoint=null;
     reconcile();
     const rendering=performance.now();
@@ -233,6 +234,7 @@ function setupCompactProject(){
     return {action,slot};
   });
   function sync(){
+    if(narrow.matches===!trigger.hidden)return;
     if(menu.matches(":popover-open"))menu.hidePopover();
     document.body.classList.toggle("compact-project",narrow.matches);
     trigger.hidden=!narrow.matches;
@@ -242,7 +244,10 @@ function setupCompactProject(){
     }
   }
   menu.addEventListener("beforetoggle",event=>{
-    if(event.newState==="open")menu.style.setProperty("--project-menu-top",trigger.getBoundingClientRect().bottom+4+"px");
+    if(event.newState==="open"){
+      const top=Math.max(8,trigger.getBoundingClientRect().bottom+4);
+      menu.style.setProperty("--project-menu-top",top+"px");
+    }
   });
   menu.addEventListener("click",event=>{
     if(event.target.closest("button")&&menu.matches(":popover-open"))menu.hidePopover();
@@ -331,6 +336,7 @@ function clearTool(){
   state.tool=null;
   state.preview=null;
   state.bendLock=null;
+  state.crossing=null;
 }
 function resetSelection(){
   clearTool();
@@ -342,9 +348,8 @@ function resetSelection(){
 function chooseTool(tool){
   if(state.busy)return;
   if(tool===state.tool){clearTool();render();return;}
+  clearTool();
   state.tool=tool;
-  state.preview=null;
-  state.bendLock=null;
   if(tool==="rotate")camera.angles=[0,0];
   renderChrome();drawSoon();
 }
@@ -375,6 +380,7 @@ async function insertLoop(){
 }
 function openPanel(name){
   if(state.busy)return;
+  state.crossing=null;
   const changed=state.panel!==name||!state.inspector;
   state.inspector=true;
   state.focused=false;
@@ -383,6 +389,51 @@ function openPanel(name){
   if(name!=="check")state.structurePoint=null;
   render();
   if(changed)panel.scrollTop=0;
+}
+async function startCrossingPick(){
+  if(state.busy||!canEditCanvas()||derived()||state.selected.size!==2)return;
+  const ids=selected(), workspace=current();
+  clearTool();
+  const selection={workspace,ids,index:-1};
+  state.crossing=selection;
+  state.inspector=false;
+  state.structurePoint=null;
+  camera.angles=[0,0];
+  say("交差を探しています…");
+  render();
+  try{
+    const hits=await checkModel("crossings",workspace,...ids,"z");
+    if(state.crossing!==selection||current()!==workspace)return;
+    selection.hits=hits.filter(hit=>!registeredCrossing(workspace,hit));
+    if(!selection.hits.length){
+      closeCrossingPick();
+      say("正面から登録できる新しい交差が見つかりません。");
+      return;
+    }
+    const layer=$("crossing-grips");
+    layer.replaceChildren(...selection.hits.map((hit,index)=>button("",()=>{
+      if(state.busy||state.crossing!==selection)return;
+      selection.index=index;
+      say("");
+      renderChrome();drawSoon();
+    },{name:"交差候補 "+(index+1)+"、"+crossingOverName(selection,hit),active:false})));
+    say("作品上の交差を選んでください。");
+    drawSoon();
+  }catch(error){
+    if(state.crossing!==selection)return;
+    closeCrossingPick();
+    say(error.message,true);
+  }
+}
+function crossingOverName(selection,hit){
+  const id=selection.ids[hit.firstOver?0:1];
+  return "水引 "+(model().strands.findIndex(cord=>cord.id===id)+1)+" が上";
+}
+function closeCrossingPick(){
+  clearTool();
+  say("");
+  renderChrome();drawSoon();
+  $("pick-crossing").focus({preventScroll:true});
 }
 function renderCord(){
   const cords=model().strands;
@@ -799,7 +850,7 @@ function drawPull(pull,offset){
   });
 }
 function activePullGrips(renderer,scale){
-  if(!canEditCanvas()||(state.tool&&state.tool!=="bend")||derived()||state.selected.size!==1)return [[],[]];
+  if(!canEditCanvas()||state.crossing||(state.tool&&state.tool!=="bend")||derived()||state.selected.size!==1)return [[],[]];
   const [id]=selected(), center=renderer.screen(toolCenter());
   const rim=loopGrips(current(),id).filter(grip=>{
     const [x,y]=renderer.screen(grip.world);
@@ -846,6 +897,16 @@ function drawSoon(){
       const [x,y]=view.screen(state.structurePoint);
       marker.style.left=x+"px";marker.style.top=y+"px";
     }
+    const crossingLayer=$("crossing-grips"), crossing=state.crossing;
+    crossingLayer.hidden=!crossing?.hits;
+    if(crossing?.hits){
+      for(const [i,grip] of [...crossingLayer.children].entries()){
+        const [x,y]=view.screen(crossing.hits[i].point);
+        grip.hidden=x<0||x>stage.clientWidth||y<0||y>stage.clientHeight;
+        grip.style.left=x+"px";grip.style.top=y+"px";
+        pressed(grip,crossing.index===i);
+      }
+    }
     const transformMarker=$("transform-marker");
     const bendGuide=$("bend-guide"), bendTargets=$("bend-targets"), bend=state.preview?.bend, pull=state.preview?.pull;
     drawPull(pull,state.preview?.offset);
@@ -862,7 +923,8 @@ function drawSoon(){
     bendGuide.toggleAttribute("hidden",!bend||Boolean(pull));
     bendTargets.toggleAttribute("hidden",!bend?.others.length||Boolean(pull));
     const count=state.selected.size;
-    const label=state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
+    const activeCrossing=crossing?.hits?.[crossing.index];
+    const label=crossing?(activeCrossing?crossingOverName(crossing,activeCrossing):""):state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
       bend:count>1?count+"本 · "+(bend?partName(bend.instance):"縁を引く"):ends.length?"縁や端を引く":"変えたい箇所を引く"}[state.tool]:
       count>1?count+"本":"";
     if($("selection-label").textContent!==label)$("selection-label").textContent=label;
@@ -883,7 +945,7 @@ function drawSoon(){
     }
     const handle=$("move-handle");
     const handlePart=editing?moveHandlePart():null;
-    handle.hidden=!handlePart||Boolean(state.tool||state.preview||state.points);
+    handle.hidden=!handlePart||Boolean(state.tool||state.preview||state.points||crossing);
     if(!handle.hidden){
       const [x,y]=view.screen(toolCenter(handlePart));
       handle.style.left=x+"px";
@@ -938,11 +1000,17 @@ function renderChrome(){
   $("tool-color").disabled=!selected().length||state.busy;
   $("tool-color").hidden=!selected().length;
   $("tool-clear").disabled=(!selected().length&&!state.tool)||state.busy;
-  $("tool-clear").hidden=!selected().length&&!state.tool;
+  $("tool-clear").hidden=Boolean(state.crossing)||!selected().length&&!state.tool;
+  $("pick-crossing").hidden=Boolean(state.crossing)||state.selected.size!==2||derived();
+  $("pick-crossing").disabled=state.busy;
+  $("confirm-crossing").hidden=!state.crossing?.hits?.[state.crossing.index];
+  $("confirm-crossing").disabled=state.busy;
+  $("cancel-crossing").hidden=!state.crossing;
+  $("cancel-crossing").disabled=state.busy;
   $("tool-loop").disabled=state.busy||derived();
   $("tool-path").disabled=state.busy||derived();
   const picks=$("tool-picks");
-  picks.hidden=state.pickCandidates.length<2;
+  picks.hidden=Boolean(state.crossing)||state.pickCandidates.length<2;
   picks.disabled=state.busy;
   picks.querySelector(".icon-label").textContent=state.pickCandidates.length+"候補";
   picks.setAttribute("aria-label","重なった水引を選ぶ（"+state.pickCandidates.length+"候補）");
@@ -1039,7 +1107,7 @@ function toolCenter(part=idPart()){
   return target.length?combinedBounds({strands:target}).origin:bounds.origin;
 }
 function scaleGrip(renderer){
-  if(!canEditCanvas()||(state.tool&&state.tool!=="scale")||!editablePart()||!resizable(current(),idPart()))return null;
+  if(!canEditCanvas()||state.crossing||(state.tool&&state.tool!=="scale")||!editablePart()||!resizable(current(),idPart()))return null;
   const ids=new Set(targetsFor(idPart()));
   const strands=model().strands.filter(cord=>ids.has(cord.id));
   if(state.tool!=="scale"&&!strands.some(cord=>state.selected.has(cord.id)&&cord.closed))return null;
@@ -1064,7 +1132,7 @@ function setupSurface(canvas, getRenderer, comparison){
   captureSurface(canvas,{
     available:()=>!state.busy,
     start(origin,type){
-      const editing=!comparison&&canEditCanvas();
+      const editing=!comparison&&canEditCanvas()&&!state.crossing;
       const tolerance=type==="touch"?24:15;
       const renderer=getRenderer();
       const grip=editing?scaleGrip(renderer):null;
@@ -1115,7 +1183,7 @@ function setupSurface(canvas, getRenderer, comparison){
           if(bend&&!state.preview){state.bendLock=null;say("");}
           state.preview={...delta,ids,pivot,cursor:at,bend,pull};
         }
-      }else if(!state.points&&!context.blocked)turn(camera,at[0]-last[0],at[1]-last[1]);
+      }else if(!state.points&&!context.blocked&&!state.crossing)turn(camera,at[0]-last[0],at[1]-last[1]);
       drawSoon();
     },
     end({moved,type,context},[x,y]){
@@ -1144,7 +1212,7 @@ function setupSurface(canvas, getRenderer, comparison){
         if(point)appendPoint(point);
         return;
       }
-      if(state.panel==="make")return;
+      if(state.panel==="make"||state.crossing)return;
       const ids=getRenderer().pick(x,y,type==="touch"?24:15);
       const [id]=ids;
       if(id){
@@ -1167,7 +1235,7 @@ function setupSurface(canvas, getRenderer, comparison){
   },{passive:false});
   canvas.addEventListener("keydown",e=>{
     const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
-    if(delta&&!state.tool&&!state.points){e.preventDefault();turn(camera,...delta);drawSoon();}
+    if(delta&&!state.tool&&!state.points&&!state.crossing){e.preventDefault();turn(camera,...delta);drawSoon();}
   });
 }
 async function finishTransform(tool,pivot){
@@ -1233,6 +1301,14 @@ async function start(){
   $("close-inspector").onclick=()=>{state.inspector=false;render();$("tabs").querySelector("[aria-pressed=true]")?.focus();};
   $("tool-color").onclick=openQuickPalette;
   $("tool-picks").onclick=openPickList;
+  $("pick-crossing").onclick=startCrossingPick;
+  $("cancel-crossing").onclick=closeCrossingPick;
+  $("confirm-crossing").onclick=()=>{
+    const choice=state.crossing, hit=choice?.hits?.[choice.index];
+    if(hit&&choice.workspace===current()){
+      commit(()=>recordCrossing(current(),hit),"交差を登録しました。");
+    }
+  };
   $("quick-palette").hidden=typeof $("quick-palette").showPopover!=="function";
   $("quick-picks").hidden=typeof $("quick-picks").showPopover!=="function";
   $("outline-filter").oninput=renderOutline;
@@ -1247,6 +1323,7 @@ async function start(){
   $("undo").onclick=()=>restore("undo");$("redo").onclick=()=>restore("redo");
   $("path-undo").onclick=()=>restore("undo");$("path-redo").onclick=()=>restore("redo");
   for(const [id,angle] of [["front",0],["side",90],["back",180]])$(id).onclick=()=>{
+    if(state.crossing)closeCrossingPick();
     camera.angles=[angle,0];renderChrome();drawSoon();
   };
   $("zoom-in").onclick=()=>{zoomBy(camera,1.2);drawSoon();};
@@ -1304,6 +1381,7 @@ async function start(){
   window.addEventListener("keydown",e=>{
     if(e.target.closest?.("input,textarea,select,dialog"))return;
     if(e.key==="Escape"&&!$("project-menu-trigger").hidden&&$("project-menu").matches(":popover-open"))return;
+    if(e.key==="Escape"&&state.crossing){closeCrossingPick();return;}
     if(e.key==="Escape"&&state.points){discardDrawing();return;}
     if(e.key==="Escape"&&(state.tool||state.preview)){clearTool();render();return;}
     if(e.key==="Escape"&&state.focused){state.focused=false;render();$("focus-view").focus();return;}

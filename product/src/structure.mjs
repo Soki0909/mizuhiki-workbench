@@ -126,20 +126,24 @@ export function reversePassage(workspace,id){
   return next;
 }
 
+export function registeredCrossing(workspace,{over,under}){
+  const {scene}=workspace.design;
+  const same=(a,b)=>(near(a,over)&&near(b,under))||(near(a,under)&&near(b,over));
+  if(scene.crossings?.some(c=>same(c.over,c.under)))return "scene";
+  for(const placement of scene.instances){
+    const part=scene.parts.find(p=>p.id===placement.part);
+    if(part?.crossings?.some(c=>same({...c.over,instance:placement.id},{...c.under,instance:placement.id})))return "part";
+  }
+  return null;
+}
+
 export function recordCrossing(workspace, hit){
   requireExplicitRoutes(workspace);
+  const registered=registeredCrossing(workspace,hit);
+  if(registered)throw new Error(registered==="scene"?"この交差は記録済みです。":"この交差は資産の構造として記録済みです。");
   const next=structuredClone(workspace), scene=next.design.scene;
   const {over,under,axis}=hit;
   scene.crossings??=[];
-  if(scene.crossings.some(c=>(near(c.over,over)&&near(c.under,under))||(near(c.over,under)&&near(c.under,over))))
-    throw new Error("この交差は記録済みです。");
-  for(const placement of scene.instances){
-    const part=scene.parts.find(p=>p.id===placement.part);
-    if(part?.crossings?.some(c=>{
-      const a={...c.over,instance:placement.id},b={...c.under,instance:placement.id};
-      return (near(a,over)&&near(b,under))||(near(a,under)&&near(b,over));
-    }))throw new Error("この交差は資産の構造として記録済みです。");
-  }
   let seq=1;
   while(scene.crossings.some(x=>x.id==="cross-"+seq))seq++;
   scene.crossings.push({id:"cross-"+seq,axis,over,under});

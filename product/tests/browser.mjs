@@ -152,6 +152,16 @@ try{
       await click("undo");
       assert.deepEqual((await saved()).design.scene.instances[0].translation,target.origin);
       assert.ok(Math.abs(await handleX()-firstX)<1);
+      if(width===320){
+        const toolRows=await value(`[".camera-tools button",".tool-palette button"].map(selector=>{
+          const boxes=[...document.querySelectorAll(selector)].filter(button=>button.getClientRects().length)
+            .map(button=>button.getBoundingClientRect());
+          return {rows:new Set(boxes.map(box=>Math.round(box.y+box.height/2))).size,
+            minTarget:Math.min(...boxes.flatMap(box=>[box.width,box.height]))};
+        })`);
+        assert.ok(toolRows.every(group=>group.rows===1&&group.minTarget>=44));
+        accessibility.narrowToolbarsKeepTheirTouchTargets=true;
+      }
       if(width===390){
         const handle=()=>value("(()=>{const r=document.getElementById('move-handle').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()");
         const [x,y]=await handle();

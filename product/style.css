@@ -238,6 +238,11 @@ dialog .button-row {justify-content:end}
   #tabs button {padding-inline:3px}
   .status-bar {flex-wrap:wrap}
 }
+@media(max-width:340px){
+  .viewport-toolbar,.canvas-actions {padding-inline:2px}
+  .camera-tools button {padding-inline:4px}
+  .tool-palette {gap:3px}
+}
 @media(max-width:880px) and (orientation:landscape) and (max-height:550px),
       (max-width:1100px) and (max-height:550px) and (orientation:landscape) and (pointer:coarse){
   .workbench {display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,32vw)}

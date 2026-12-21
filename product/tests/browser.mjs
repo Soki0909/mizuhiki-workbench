@@ -92,8 +92,15 @@ try{
   }
   async function click(label){
     const q=JSON.stringify(label);
-    const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>!el.disabled&&el.getClientRects().length&&(el.id===q||el.textContent===q||el.getAttribute('aria-label')===q));if(!n)throw Error('Unavailable: '+q);n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
+    if(["open","export","rename","save-variant","app-install","app-update"].includes(label)&&await value(
+      "(()=>{const menu=document.getElementById('project-menu');return menu.contains(document.getElementById("+q+"))&&!menu.matches(':popover-open')})()"
+    )){
+      await click("project-menu-trigger");
+      await until("document.querySelector('#project-menu').matches(':popover-open')");
+    }
+    const coord=await value("(()=>{const q="+q+";const n=[...document.querySelectorAll('button')].find(el=>!el.disabled&&el.getClientRects().length&&(el.id===q||el.textContent===q||el.getAttribute('aria-label')===q));if(!n)throw Error('Unavailable: '+q);if(!n.closest('#project-menu'))n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");
     await delay(55);await input(...coord);
+    if(label==="rename")await until("document.querySelector('#name-dialog').open");
   }
   async function saved(){
     await until("document.getElementById('save-state').textContent!=='保存中…'");
@@ -161,6 +168,21 @@ try{
         })`);
         assert.ok(toolRows.every(group=>group.rows===1&&group.minTarget>=44));
         accessibility.narrowToolbarsKeepTheirTouchTargets=true;
+        await click("project-menu-trigger");
+        await until("document.querySelector('#project-menu').matches(':popover-open')");
+        assert.equal(await value(`(()=>{const menu=document.querySelector('#project-menu');
+          const targets=[...menu.querySelectorAll('button:not([hidden])')].map(b=>b.getBoundingClientRect());
+          return targets.length>=4&&targets.every(r=>r.height>=44&&r.left>=0&&r.right<=innerWidth)&&
+            document.querySelector('#undo').getBoundingClientRect().width>=44;})()`),true);
+        await call("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+        await call("Input.dispatchKeyEvent",{type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+        await until("!document.querySelector('#project-menu').matches(':popover-open')");
+        const beforeUpdateNotice=await value(`(()=>{const top=document.querySelector('#canvas').getBoundingClientRect().top;
+          const notice=document.querySelector('#app-update');globalThis.updateWasHidden=notice.hidden;notice.hidden=false;return top;})()`);
+        await until("document.querySelector('#project-menu-trigger').getAttribute('aria-label').includes('更新あり')");
+        assert.equal(await value("document.querySelector('#canvas').getBoundingClientRect().top"),beforeUpdateNotice);
+        await value("document.querySelector('#app-update').hidden=updateWasHidden");
+        accessibility.mobileProjectActionsKeepUndoVisible=true;
       }
       if(width===390){
         const handle=()=>value("(()=>{const r=document.getElementById('move-handle').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()");
@@ -576,8 +598,18 @@ try{
         JSON.stringify(concurrentTitle)+";stored.draft=JSON.stringify(draft);localStorage.setItem(key,JSON.stringify(stored));return true})()");
       assert.equal((await call("Target.closeTarget",{targetId:secondTab.targetId})).success,true);
       await call("Page.bringToFront");
-      await delay(250);
-      await value("document.getElementById('app-update').click()");
+      for(let attempt=0;attempt<12;attempt++){
+        const {targetInfos}=await call("Target.getTargets");
+        if(!targetInfos.some(target=>target.targetId===secondTab.targetId))break;
+        await delay(100);
+      }
+      // Closing a CDP target can precede removal of its WindowClient.
+      for(let attempt=0;attempt<3;attempt++){
+        const retry=await value("(()=>{const b=document.getElementById('app-update');return !!b&&!b.hidden&&!b.disabled;})()");
+        if(!retry)break;
+        await value("document.getElementById('app-update').click()");
+        await delay(300);
+      }
       await until("document.documentElement.dataset.ready==='true' && document.getElementById('app-update').hidden");
       assert.deepEqual(await saved(),{...currentDraft,title:concurrentTitle});
       assert.equal(await value("document.querySelector('h1').textContent"),concurrentTitle);

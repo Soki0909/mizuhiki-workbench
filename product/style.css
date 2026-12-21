@@ -57,6 +57,27 @@ main {max-width:1960px;margin:0 auto;padding:0 clamp(12px,3vw,44px)}
   padding:var(--space-medium) 0;flex-wrap:wrap;
 }
 .project-name {display:flex;align-items:center;gap:8px;min-width:0}
+.compact-project .masthead {display:none}
+.compact-project .project-band {min-height:50px;padding-block:0;flex-wrap:nowrap}
+.compact-project .project-name h1 {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compact-project .history {flex:none;flex-wrap:nowrap;gap:0}
+#project-menu {
+  position:fixed;inset:var(--project-menu-top) max(8px,env(safe-area-inset-right)) auto auto;
+  width:min(15rem,calc(100% - 16px));max-height:calc(100dvh - var(--project-menu-top) - 8px);
+  margin:0;padding:4px;overflow:auto;border:1px solid var(--color-rule);
+  border-radius:var(--rounded-control);background:var(--color-surface);color:var(--color-primary);
+  box-shadow:0 8px 20px #25292519;
+}
+#project-menu-trigger svg {stroke-width:3}
+.project-band:has(#project-menu:popover-open) #project-menu-trigger {background:#e9ede5}
+.project-band:has(#project-menu #app-update:not([hidden])) #project-menu-trigger::after {
+  content:"";position:absolute;inset:8px 8px auto auto;width:6px;height:6px;border-radius:50%;background:var(--color-secondary);
+}
+#project-menu-trigger {position:relative}
+#project-menu button {width:100%;justify-content:flex-start;text-align:start;gap:10px;padding-inline:10px;font-size:inherit;color:inherit}
+#project-menu :is(#app-install,#app-update) {border-top-color:var(--color-rule)}
+#project-menu button.primary {background:transparent;border-color:transparent;color:inherit}
+#project-menu button.primary:hover:not(:disabled) {background:#e6e8df}
 h1,h2,h3,p {margin:0}
 h1 {font-size:clamp(1.5rem,2.1vw,2.143rem);line-height:1.3;font-weight:700;overflow-wrap:anywhere}
 h2 {font-size:1.286rem;line-height:1.4}

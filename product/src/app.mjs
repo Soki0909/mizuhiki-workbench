@@ -222,6 +222,38 @@ function openCanvasPopover(popover,trigger,fill){
   popover.showPopover();
   focus.focus();
 }
+function setupCompactProject(){
+  const menu=$("project-menu"), trigger=$("project-menu-trigger");
+  if(typeof menu.showPopover!=="function")return;
+  menu.hidden=false;
+  const narrow=matchMedia("(max-width: 600px)");
+  const slots=["open","export","rename","save-variant","app-install","app-update"].map(id=>{
+    const action=$(id), slot=document.createComment(id);
+    action.before(slot);
+    return {action,slot};
+  });
+  function sync(){
+    if(menu.matches(":popover-open"))menu.hidePopover();
+    document.body.classList.toggle("compact-project",narrow.matches);
+    trigger.hidden=!narrow.matches;
+    for(const {action,slot} of slots){
+      if(narrow.matches)menu.append(action);
+      else slot.after(action);
+    }
+  }
+  menu.addEventListener("beforetoggle",event=>{
+    if(event.newState==="open")menu.style.setProperty("--project-menu-top",trigger.getBoundingClientRect().bottom+4+"px");
+  });
+  menu.addEventListener("click",event=>{
+    if(event.target.closest("button")&&menu.matches(":popover-open"))menu.hidePopover();
+  });
+  const update=$("app-update");
+  const nameTrigger=()=>trigger.setAttribute("aria-label",update.hidden?"作品メニュー":"作品メニュー、更新あり");
+  new MutationObserver(nameTrigger).observe(update,{attributeFilter:["hidden"]});
+  nameTrigger();
+  narrow.addEventListener("change",sync);
+  sync();
+}
 function openQuickPalette(){
   const popover=$("quick-palette"), trigger=$("tool-color");
   openCanvasPopover(popover,trigger,()=>{
@@ -1175,6 +1207,7 @@ function rotateOffset(origin,pivot,degrees){
 
 async function start(){
   applyIcons();
+  setupCompactProject();
   library=await fetch("./library.json").then(r=>{if(!r.ok)throw new Error("作例の読み込みに失敗しました。");return r.json();});
   library.empty=emptyWorkspace();
   let restored;
@@ -1270,6 +1303,7 @@ async function start(){
   $("cancel-path").onclick=discardDrawing;
   window.addEventListener("keydown",e=>{
     if(e.target.closest?.("input,textarea,select,dialog"))return;
+    if(e.key==="Escape"&&!$("project-menu-trigger").hidden&&$("project-menu").matches(":popover-open"))return;
     if(e.key==="Escape"&&state.points){discardDrawing();return;}
     if(e.key==="Escape"&&(state.tool||state.preview)){clearTool();render();return;}
     if(e.key==="Escape"&&state.focused){state.focused=false;render();$("focus-view").focus();return;}

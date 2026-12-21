@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 6960,
+      "taskWallMs": 5748,
       "validationMs": [
-        527,
-        370,
-        65,
+        600,
+        333,
+        18,
         25
       ],
       "geometryUploadMs": [
-        81,
-        93,
+        91,
+        44,
         8,
-        9
+        10
       ],
       "paneScrollWidth": 1440
     },
@@ -27,19 +27,19 @@
       "width": 390,
       "height": 844,
       "input": "touch emulation",
-      "taskActions": 24,
-      "taskWallMs": 8118,
+      "taskActions": 25,
+      "taskWallMs": 8218,
       "validationMs": [
-        498,
-        254,
-        28,
-        53
+        483,
+        240,
+        22,
+        22
       ],
       "geometryUploadMs": [
-        84,
-        97,
-        6,
-        7
+        96,
+        105,
+        8,
+        6
       ],
       "paneScrollWidth": 390
     },
@@ -47,19 +47,19 @@
       "width": 320,
       "height": 740,
       "input": "touch emulation",
-      "taskActions": 24,
-      "taskWallMs": 7522,
+      "taskActions": 25,
+      "taskWallMs": 7288,
       "validationMs": [
-        437,
-        342,
-        18,
-        27
+        421,
+        206,
+        25,
+        29
       ],
       "geometryUploadMs": [
-        80,
-        73,
-        5,
-        6
+        57,
+        78,
+        17,
+        8
       ],
       "paneScrollWidth": 320
     }
@@ -80,8 +80,8 @@
       "panelActions": 1,
       "directActions": 3,
       "panelScroll": 628,
-      "panelCanvasHeight": 263,
-      "directCanvasHeight": 525,
+      "panelCanvasHeight": 310,
+      "directCanvasHeight": 572,
       "panelDistance": 5,
       "directDistance": 4.999999659611632
     }
@@ -150,11 +150,12 @@
     "pinchHandoffPreservesDrawing": true,
     "drawingHistoryIsSeparateFromWorkspace": true,
     "mobileBendsAtTouch": {
-      "fraction": 0.25005931525607705,
+      "fraction": 0.2500856401850296,
       "cancelLeavesDraft": true
     },
     "mobileStartsFromBlank": true,
     "narrowToolbarsKeepTheirTouchTargets": true,
+    "mobileProjectActionsKeepUndoVisible": true,
     "firstTouchMovesShape320": true,
     "landscapeAndReducedMotion": true,
     "additionalViewportSmoke": true,
@@ -185,9 +186,9 @@
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 2611,
-    "workerRoundTripMs": 2110,
-    "mainThreadFrames": 127,
+    "syncMs": 2442,
+    "workerRoundTripMs": 2033,
+    "mainThreadFrames": 121,
     "sameStatus": true,
     "sameGeometry": true
   },

@@ -100,7 +100,7 @@ canvas {display:block;width:100%;height:clamp(340px,62vh,790px);touch-action:non
 #bend-guide {stroke-dasharray:3 4}
 #bend-targets {fill:var(--color-surface);stroke:var(--color-focus);stroke-width:1.5}
 #pull-preview {fill:none;stroke-linecap:round;stroke-linejoin:round}
-#free-end-grips {fill:var(--color-surface);stroke:var(--color-focus);stroke-width:2}
+#free-end-grips,#loop-grips {fill:var(--color-surface);stroke:var(--color-focus);stroke-width:2}
 #structure-marker,#transform-marker {position:absolute;width:19px;height:19px;border:2px solid var(--color-focus);outline:2px solid #f8f8f4;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%}
 #transform-marker {border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 #bend-lock-marker {position:absolute;display:grid;place-items:center;width:24px;height:24px;

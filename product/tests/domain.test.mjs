@@ -2,15 +2,38 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {makeWorkspace,emptyWorkspace,validateWorkspace,parseWorkspace,serialize,sculpt,recolor,changeMaterial,nearbyBendLock,
-  splitMembership,movePart,addPath,duplicatePart,addFixation,groupParts,moveGroup,calibrateUnits,joinOpenRoutes} from "../src/domain.mjs";
+  splitMembership,movePart,addPath,addLoop,duplicatePart,addFixation,groupParts,moveGroup,calibrateUnits,joinOpenRoutes} from "../src/domain.mjs";
 import {createHistory} from "../src/history.mjs";
 import {saveDraft,loadDraft} from "../src/storage.mjs";
 import {inspection,materials} from "../src/inspection.mjs";
-import {freeEnds,planPull,planPulls,pullPreview,applyPulls} from "../src/shape-pull.mjs";
+import {freeEnds,loopGrips,planPull,planPulls,pullPreview,applyPulls} from "../src/shape-pull.mjs";
 const fixture=JSON.parse(await readFile(new URL("../../experiments/scene/local-bundles-design.json",import.meta.url)));
 const local=()=>makeWorkspace(fixture,"分離の試験");
 const makeLeaf=w=>addPath(w,[[2,30,0],[20,34,0],[28,40,1]],"別部品");
 const routes=w=>w.design.scene.cords.map(x=>x.route);
+test("輪の縁を引いても両側の接線と閉じ目を保ち、固定側にハンドルを出さない",()=>{
+  const {workspace,instance,cord}=addLoop(emptyWorkspace(),[0,0,0],15);
+  const scene=workspace.design.scene, path=scene.parts[0].paths[0];
+  scene.cords[0].route[0].reverse=true;
+  const grip=loopGrips(workspace,cord)[0], offset=[0,8,0];
+  assert.deepEqual(grip.world,[0,15,0]);
+  const plan=planPull(workspace,cord,grip,20,16);
+  const next=applyPulls(workspace,[plan],offset), moved=next.design.scene.parts[0].paths[0];
+  const before=validateWorkspace(workspace).model.strands[0], after=validateWorkspace(next).model.strands[0];
+  assert.deepEqual(after.points,pullPreview(plan,offset,before));
+  assert.deepEqual(after.points[0],after.points.at(-1));
+  assert.deepEqual(moved.start,path.start);
+  assert.deepEqual(moved.segments.slice(2),path.segments.slice(2));
+  assert.deepEqual(moved.segments[0].to,[0,23,0]);
+  assert.deepEqual(moved.segments[0].controls[1],path.segments[0].controls[1].map((v,i)=>v+offset[i]));
+  assert.deepEqual(moved.segments[1].controls[0],path.segments[1].controls[0].map((v,i)=>v+offset[i]));
+  const fixed=addPath(workspace,[[0,20,0],[0,25,0]]);
+  fixed.workspace.design.scene.attachments=[{id:"tie",kind:"tie",gap:[0,20],
+    a:{instance,path:"route",segment:path.segments[0].id,t:.6},
+    b:{instance:fixed.instance,path:"route",segment:"s0",t:0}}];
+  assert.equal(loopGrips(fixed.workspace,cord).length,2);
+  assert.equal(planPull(fixed.workspace,cord,grip,20,16),null);
+});
 test("自由端だけをつかめて、反転した連続経路の継ぎ目は保つ",()=>{
   const first=addPath(emptyWorkspace(),[[0,0,0],[10,0,0]]);
   const second=addPath(first.workspace,[[20,0,0],[10,0,0]]);

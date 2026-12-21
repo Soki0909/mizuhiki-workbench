@@ -8,18 +8,18 @@
       "height": 960,
       "input": "mouse",
       "taskActions": 20,
-      "taskWallMs": 4419,
+      "taskWallMs": 7472,
       "validationMs": [
-        422,
-        238,
-        12,
-        15
+        605,
+        355,
+        44,
+        40
       ],
       "geometryUploadMs": [
-        66,
-        50,
-        2,
-        4
+        108,
+        107,
+        14,
+        10
       ],
       "paneScrollWidth": 1440
     },
@@ -28,18 +28,18 @@
       "height": 844,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 7151,
+      "taskWallMs": 8552,
       "validationMs": [
-        288,
-        154,
-        25,
-        31
+        593,
+        351,
+        19,
+        20
       ],
       "geometryUploadMs": [
-        64,
-        49,
-        6,
-        10
+        95,
+        132,
+        5,
+        9
       ],
       "paneScrollWidth": 390
     },
@@ -48,18 +48,18 @@
       "height": 740,
       "input": "touch emulation",
       "taskActions": 24,
-      "taskWallMs": 6136,
+      "taskWallMs": 7543,
       "validationMs": [
-        261,
-        182,
-        43,
-        13
+        495,
+        212,
+        39,
+        22
       ],
       "geometryUploadMs": [
-        41,
-        42,
-        3,
-        4
+        96,
+        91,
+        4,
+        5
       ],
       "paneScrollWidth": 320
     }
@@ -173,6 +173,7 @@
     "mobileSaveFailureOffersCurrentExport": true,
     "mobileNoticesOtherTabDraft": true,
     "mobileLoopResizesOnCanvas": true,
+    "mobileShapesLoopRimWithoutChangingScale": true,
     "mobilePullsExistingKnotLocally": true,
     "mobilePullsTwoKnotStrandsTogether": true,
     "mobilePullsAFreeCordEnd": true,
@@ -182,9 +183,9 @@
   "performanceSpike": {
     "cords": 12,
     "parts": 4,
-    "syncMs": 1583,
-    "workerRoundTripMs": 1000,
-    "mainThreadFrames": 61,
+    "syncMs": 2653,
+    "workerRoundTripMs": 1584,
+    "mainThreadFrames": 96,
     "sameStatus": true,
     "sameGeometry": true
   },

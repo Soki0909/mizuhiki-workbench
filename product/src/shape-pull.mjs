@@ -27,6 +27,25 @@ export function freeEnds(workspace,cordId){
   });
 }
 
+export function loopGrips(workspace,cordId){
+  const {scene}=workspace.design;
+  const cord=scene.cords.find(item=>item.id===cordId);
+  if(!cord?.closed||cord.route.length!==1)return [];
+  const ref=cord.route[0];
+  const placement=scene.instances.find(item=>item.id===ref.instance);
+  const part=scene.parts.find(item=>item.id===placement.part);
+  const path=part.paths.find(item=>item.id===ref.path);
+  if(path.segments.length!==4||path.segments.some(span=>span.kind!=="cubic")||
+    scene.instances.some(item=>item!==placement&&item.part===part.id))return [];
+  const locked=lockedSpans(scene,part,placement.id,path.id);
+  // The three interior joins of the four arcs leave the closing seam untouched.
+  return path.segments.slice(0,-1).flatMap((span,index)=>{
+    if(locked.has(span.id)||locked.has(path.segments[index+1].id))return [];
+    return [{cord:cordId,loop:true,instance:placement.id,path:path.id,segment:span.id,
+      world:transformPoint(span.to,placement)}];
+  });
+}
+
 function sampleCount(segments,subdivisions){
   return segments.reduce((count,span)=>count+(span.kind==="line"?1:subdivisions),0);
 }
@@ -48,7 +67,7 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
   const at=path.segments.findIndex(span=>span.id===grab.segment);
   if(at<0||!(reach>0))return null;
   const curved=path.segments.some(span=>span.kind!=="line");
-  if(!grab.endpoint&&(curved||path.segments.length<3))return null;
+  if(!grab.endpoint&&!grab.loop&&(curved||path.segments.length<3))return null;
   // Count the original samples before this placed path in the rendered cord.
   let first=0;
   for(const ref of cord.route.slice(0,index)){
@@ -57,12 +76,20 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
     first+=sampleCount(source.segments,subdivisions);
   }
   const base={cord:cordId,part:part.id,path:path.id,placement,first,reverse:cord.route[index].reverse};
+  if(grab.loop){
+    if(!loopGrips(workspace,cordId).some(grip=>grip.instance===grab.instance&&grip.path===grab.path&&grip.segment===grab.segment))return null;
+    const curves=[
+      {at,start:path.segments[at-1]?.to??path.start,span:path.segments[at],end:true,steps:subdivisions},
+      {at:at+1,start:path.segments[at].to,span:path.segments[at+1],end:false,steps:subdivisions}
+    ];
+    return {...base,first:(base.reverse?path.segments.length-at-2:at)*subdivisions,curves};
+  }
   if(curved){
     const span=path.segments[at];
     const preceding=base.reverse?path.segments.slice(at+1):path.segments.slice(0,at);
     return {...base,first:first+sampleCount(preceding,subdivisions),
-      terminal:{at,start:path.segments[at-1]?.to??path.start,span,end:grab.endpoint==="end",
-        steps:span.kind==="line"?1:subdivisions}};
+      curves:[{at,start:path.segments[at-1]?.to??path.start,span,end:grab.endpoint==="end",
+        steps:span.kind==="line"?1:subdivisions}]};
   }
   const points=[path.start,...path.segments.map(span=>span.to)];
   const distance=[0];
@@ -118,7 +145,7 @@ function companionGrab(workspace,cordId,grab,reach){
 }
 
 export function planPulls(workspace,ids,held,grab,reach,subdivisions){
-  if(grab.endpoint&&ids.length!==1)return null;
+  if((grab.endpoint||grab.loop)&&ids.length!==1)return null;
   const plans=[];
   for(const cord of [held,...ids.filter(id=>id!==held)]){
     const target=cord===held?grab:companionGrab(workspace,cord,grab,reach);
@@ -134,7 +161,7 @@ function localOffset(placement,offset){
   return rotate(offset,[-x,-y,-z,w]).map(v=>v/placement.scale);
 }
 
-function moveTerminal({start,span,end},delta){
+function moveSpanEnd({start,span,end},delta){
   const move=point=>point.map((v,k)=>v+delta[k]);
   const edited={...span,to:end?move(span.to):span.to};
   if(span.kind==="cubic"){
@@ -146,11 +173,14 @@ function moveTerminal({start,span,end},delta){
 
 export function pullPreview(plan,offset,strand){
   let touched;
-  if(plan.terminal){
-    const {start,span}=moveTerminal(plan.terminal,localOffset(plan.placement,offset));
-    const {steps}=plan.terminal;
-    touched=[transformPoint(start,plan.placement)];
-    for(let step=1;step<=steps;step++)touched.push(transformPoint(valueAt(start,span,step/steps),plan.placement));
+  if(plan.curves){
+    const delta=localOffset(plan.placement,offset);
+    touched=[];
+    for(const curve of plan.curves){
+      const {start,span}=moveSpanEnd(curve,delta), {steps}=curve;
+      if(!touched.length)touched.push(transformPoint(start,plan.placement));
+      for(let step=1;step<=steps;step++)touched.push(transformPoint(valueAt(start,span,step/steps),plan.placement));
+    }
   }else{
     touched=plan.points.map((point,i)=>transformPoint(point,plan.placement)
       .map((v,k)=>v+offset[k]*plan.weights[i]));
@@ -165,10 +195,12 @@ export function applyPulls(workspace,plans,offset){
     const part=next.design.scene.parts.find(item=>item.id===plan.part);
     const path=part.paths.find(item=>item.id===plan.path);
     const delta=localOffset(plan.placement,offset);
-    if(plan.terminal){
-      const {start,span}=moveTerminal(plan.terminal,delta);
-      if(!plan.terminal.end)path.start=start;
-      path.segments[plan.terminal.at]=structuredClone(span);
+    if(plan.curves){
+      for(const curve of plan.curves){
+        const {start,span}=moveSpanEnd(curve,delta);
+        if(curve.at===0&&!curve.end)path.start=start;
+        path.segments[curve.at]=structuredClone(span);
+      }
     }else{
       if(plan.weights[0])path.start=path.start.map((v,k)=>v+delta[k]*plan.weights[0]);
       for(const [i,span] of path.segments.entries()){

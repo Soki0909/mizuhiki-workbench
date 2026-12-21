@@ -986,7 +986,7 @@ function drawSoon(){
     const count=state.selected.size;
     const activeCrossing=crossing?.hits?.[crossing.index];
     const label=crossing?(activeCrossing?crossingOverName(activeCrossing):""):state.tool?{move:partName(idPart()),scale:"外側のハンドルを引く",rotate:"中心の周囲をドラッグ",
-      bend:count>1?count+"本 · "+(bend?partName(bend.instance):"縁を引く"):ends.length?"縁や端を引く":"変えたい箇所を引く"}[state.tool]:
+      bend:count>1?count+"本 · "+(bend?partName(bend.instance):"縁を引く"):ends.length?"縁や端を引く":"水引をつかんで引く"}[state.tool]:
       count>1?count+"本":"";
     if($("selection-label").textContent!==label)$("selection-label").textContent=label;
     transformMarker.hidden=state.tool==="scale"||Boolean(state.preview?.scale)||Boolean(bend?.endpoint||bend?.loop)||
@@ -1053,7 +1053,7 @@ function renderChrome(){
   for(const tool of shapeTools){
     const control=$("tool-"+tool);
     pressed(control,state.tool===tool);
-    const applies=tool==="bend"?!derived()&&curveScopes(current(),selected()).length:
+    const applies=tool==="bend"?!derived()&&(state.selected.size?curveScopes(current(),selected()).length:model().strands.length):
       editablePart()&&(tool!=="scale"||resizable(current(),idPart()));
     control.hidden=!applies;
     control.disabled=state.busy||!applies;
@@ -1201,11 +1201,15 @@ function setupSurface(canvas, getRenderer, comparison){
       const renderer=getRenderer();
       const grip=editing?scaleGrip(renderer):null;
       const scaleHit=grip&&Math.hypot(...grip.position.map((v,i)=>v-origin[i]))<22;
-      let pullGrip=null, gripDistance=type==="touch"?22:11;
-      if(editing)for(const tip of activePullGrips(renderer,grip).flat()){
-        const gap=Math.hypot(...renderer.screen(tip.world).map((v,i)=>v-origin[i]));
-        if(gap<gripDistance){pullGrip=tip;gripDistance=gap;}
+      function nearestGrip(grips){
+        let nearest=null, distance=type==="touch"?22:11;
+        for(const tip of grips){
+          const gap=Math.hypot(...renderer.screen(tip.world).map((v,i)=>v-origin[i]));
+          if(gap<distance){nearest=tip;distance=gap;}
+        }
+        return nearest;
       }
+      let pullGrip=editing?nearestGrip(activePullGrips(renderer,grip).flat()):null;
       const picked=pullGrip?.cord??(editing?renderer.pick(...origin,tolerance,selected())[0]:null);
       const hit=current().design.scene.cords.find(cord=>cord.id===picked)?.route[0]?.instance;
       const handlePart=editing?moveHandlePart():null;
@@ -1216,23 +1220,26 @@ function setupSurface(canvas, getRenderer, comparison){
       const blocked=editing&&!state.tool&&picked&&!direct;
       const tool=editing?(state.tool||(scaleHit?"scale":directPull?"bend":direct?"move":null)):null;
       const part=tool==="move"&&direct?candidate:idPart();
-      const bend=tool==="bend"?pullGrip??pickCurve(curvePaths(current(),selected(),picked),renderer.screen,origin,tolerance):null;
+      const selectOnPull=tool==="bend"&&!state.selected.size&&picked;
+      const bendIds=selectOnPull?[picked]:selected();
+      if(selectOnPull)pullGrip=nearestGrip(freeEnds(current(),picked));
+      const bend=tool==="bend"?pullGrip??pickCurve(curvePaths(current(),bendIds,picked),renderer.screen,origin,tolerance):null;
       let lock=null;
       let pull=null;
       if(bend){
-        bend.others=pullGrip?[]:bendAnchors(current(),selected(),bend,picked);
+        bend.others=pullGrip?[]:bendAnchors(current(),bendIds,bend,picked);
         const onPlane=getRenderer().onViewPlane;
         const a=onPlane(...origin), b=onPlane(origin[0]+(type==="touch"?10:6),origin[1]);
         const lockRange=Math.hypot(...b.map((v,i)=>v-a[i]));
         if(!pullGrip)lock=nearbyBendLock(model(),[{cord:picked,point:bend.world},...bend.others],lockRange);
         if(!lock){
           const unitsPerPixel=lockRange/(type==="touch"?10:6);
-          const plans=planPulls(current(),selected(),picked,bend,unitsPerPixel*76,history.current.compiled.report.subdivisions);
+          const plans=planPulls(current(),bendIds,picked,bend,unitsPerPixel*76,history.current.compiled.report.subdivisions);
           if(plans)pull={plans,unitsPerPixel};
         }
       }
       const pivot=bend?.world??(tool&&tool!=="bend"?toolCenter(part):null);
-      return {tool,bend,lock,pull,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,scaleHit,
+      return {tool,bend,lock,pull,pivot,anchor:pivot?getRenderer().screen(pivot):null,workspace:current(),part,direct,picked,blocked,scaleHit,selectOnPull,
         generation:gestureGeneration};
     },
     drag({origin,last,context},at){
@@ -1251,7 +1258,7 @@ function setupSurface(canvas, getRenderer, comparison){
       drawSoon();
     },
     end({moved,type,context},[x,y]){
-      if((context.scaleHit||context.bend?.endpoint||context.bend?.loop)&&!moved)return;
+      if((context.scaleHit||context.bend?.endpoint||context.bend?.loop)&&!moved&&!context.selectOnPull)return;
       if(context.lock&&eligible(context)){showBendLock(context.lock);return;}
       if(moved&&context.tool&&state.preview&&eligible(context)){
         const {tool,pivot,part,direct,picked}=context;
@@ -1259,10 +1266,11 @@ function setupSurface(canvas, getRenderer, comparison){
           state.part=part;
           if(picked&&!state.selected.has(picked))state.selected=new Set([picked]);
         }
+        if(context.selectOnPull)selectId(picked);
         finishTransform(tool,pivot);return;
       }
       if(moved&&context.tool==="bend"&&!context.bend&&eligible(context)){
-        say("選んだ水引に触れてから曲げてください。");
+        say(state.selected.size?"選んだ水引に触れてから引いてください。":"水引に触れてから引いてください。");
         return;
       }
       if(moved&&context.blocked&&eligible(context)){
@@ -1278,6 +1286,7 @@ function setupSurface(canvas, getRenderer, comparison){
       }
       if(state.crossing?.nearby!=null){state.crossing.nearby=null;renderChrome();return;}
       if(state.panel==="make"||state.crossing)return;
+      if(context.selectOnPull&&eligible(context)){selectId(context.picked);render();return;}
       const ids=getRenderer().pick(x,y,type==="touch"?24:15);
       const [id]=ids;
       if(id){

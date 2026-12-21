@@ -1111,7 +1111,8 @@ try{
     })()`);
     const [pullX,pullY]=await value(`(()=>{const r=document.getElementById('canvas').getBoundingClientRect();
       return [r.left+r.width*(136/390),r.top+r.height*.428];})()`);
-    await input(pullX,pullY);await click("tool-bend");
+    await click("tool-bend");
+    assert.equal(await value("document.querySelector('#free-end-grips').hasAttribute('hidden')"),true);
     await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:pullX,y:pullY}]});
     await call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:pullX-3,y:pullY-27}]});
     await until("!document.getElementById('pull-preview').hasAttribute('hidden')");
@@ -1125,6 +1126,7 @@ try{
     assert.equal(await value("document.getElementById('tool-bend').getAttribute('aria-pressed')"),"true");
     await click("undo");assert.deepEqual(await saved(),originalKnot);
     accessibility.mobilePullsExistingKnotLocally=true;
+    accessibility.mobilePullsOnFirstDragAfterChoosingTool=true;
     await click("tool-clear");await click("水引");await click("水引 1");await click("水引 2");
     await click("close-inspector");await click("tool-bend");
     await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:pullX,y:pullY}]});

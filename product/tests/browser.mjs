@@ -134,9 +134,9 @@ try{
     touch=isMobile;count=0;
     await call("Emulation.setDeviceMetricsOverride",{width,height,mobile:touch,deviceScaleFactor:1});
     await call("Emulation.setTouchEmulationEnabled",{enabled:touch,maxTouchPoints:touch?1:undefined});
-    const navigation=await call("Page.navigate",{url:app});
+    const navigation=await call("Page.navigate",{url:app.slice(0,-1)});
     assert.equal(navigation.errorText,undefined);
-    await until("document.documentElement?.dataset.ready==='true'");
+    await until("document.documentElement?.dataset.ready==='true' && location.pathname==='/product/'");
     await value("localStorage.clear()");
     await call("Page.reload");await delay(90);await until("document.documentElement?.dataset.ready==='true'");
     if(touch){

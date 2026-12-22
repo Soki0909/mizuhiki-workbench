@@ -9,9 +9,13 @@ const types={".html":"text/html",".css":"text/css",".mjs":"text/javascript",".js
 export async function serve(port=4180,{tls}={}){
   const handler=async (req,res)=>{
     if(!["GET","HEAD"].includes(req.method)){res.writeHead(405).end();return;}
-    let path;
-    try{path=new URL(req.url,"http://localhost").pathname;}catch{res.writeHead(400).end();return;}
-    if(path==="/"||path==="/product")path="/product/";
+    let url;
+    try{url=new URL(req.url,"http://localhost");}catch{res.writeHead(400).end();return;}
+    let path=url.pathname;
+    if(path==="/"||path==="/product"){
+      res.writeHead(307,{Location:"/product/"+url.search,"Cache-Control":"no-cache"}).end();
+      return;
+    }
     if(path.endsWith("/"))path+="index.html";
     const type=types[extname(path)];
     if(!type||!/^\/(product|experiments)\/[a-zA-Z0-9_./-]+$/.test(path)||path.includes("..")){

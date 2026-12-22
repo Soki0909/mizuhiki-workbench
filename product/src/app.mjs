@@ -29,7 +29,7 @@ const state={panel:"design",mode:"edit",clean:false,selected:new Set(),variant:0
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0, gizmo, sheet;
 const workspaceFrames=new WeakMap();
 let storageSnapshot, draftChange=null, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0, toastTimer=0;
-let gestureGeneration=0;
+let gestureGeneration=0, sheetShift=null;
 const selected=()=>[...state.selected];
 const current=()=>history.current.workspace;
 const compiled=()=>history.current.compiled;
@@ -68,9 +68,10 @@ function moveHandlePart(){
 /** Canvas area not covered by the compact sheet or the bottom dock. */
 function visibleArea(){
   const {bottom,right}=sheet?.visible()??{bottom:0,right:0};
-  const canvasBox=stage.getBoundingClientRect(), dock=document.querySelector(".dock").getBoundingClientRect();
-  const dockTop=dock.height?dock.top-canvasBox.top-8:canvasBox.height;
-  return {width:canvasBox.width-right,height:Math.max(120,Math.min(canvasBox.height-bottom,dockTop))};
+  // Measure the dock by size, not position: it may still be sliding with the sheet.
+  const canvasBox=stage.getBoundingClientRect(), dock=document.querySelector(".dock");
+  const dockSpace=dock.offsetHeight?dock.offsetHeight+24:0;
+  return {width:canvasBox.width-right,height:Math.max(120,canvasBox.height-bottom-dockSpace)};
 }
 
 /* ---------------- feedback ---------------- */
@@ -872,7 +873,14 @@ function keepClearOfSheet(){
     const values=points.map(p=>p[axis]), low=Math.min(...values), high=Math.max(...values), size=axis?height:width;
     return high-low>size-48?size/2-(low+high)/2:v;
   });
-  if(offset.some(Boolean)){moveViewport(camera,bounds,stage.clientWidth,stage.clientHeight,{from:[0,0],to:offset,factor:1});drawSoon();}
+  if(offset.some(Boolean)){
+    const before=[...camera.pan];
+    moveViewport(camera,bounds,stage.clientWidth,stage.clientHeight,{from:[0,0],to:offset,factor:1});
+    // Remember the shift so closing the sheet can return the view, unless the user moves it.
+    sheetShift??={pan:before};
+    sheetShift.after=[...camera.pan];
+    drawSoon();
+  }
 }
 
 /* ---------------- canvas interaction ---------------- */
@@ -1148,7 +1156,11 @@ async function start(){
   sheet=createSheet($("inspector"),$("sheet-handle"),{onChange(detent,{bottom,right}){
     $("workarea").style.setProperty("--dock-lift",bottom?bottom+"px":"0px");
     $("workarea").style.setProperty("--dock-shift",right?right/2+"px":"0px");
-    if(detent==="closed")state.sheetView=null;
+    if(detent==="closed"){
+      state.sheetView=null;
+      if(sheetShift&&sheetShift.after.every((v,i)=>Math.abs(v-camera.pan[i])<1e-6)){camera.pan=[...sheetShift.pan];drawSoon();}
+      sheetShift=null;
+    }
     renderChrome();
     keepClearOfSheet();
   }});

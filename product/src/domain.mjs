@@ -271,6 +271,45 @@ export function duplicatePart(workspace, instance, offset) {
   return next;
 }
 
+export function removePart(workspace, instance) {
+  if(!movable(workspace,instance)) failure("同じ水引が別の部品へ続いています。続く部品と一緒に扱ってください。");
+  const next=copy(workspace), design=next.design, {scene}=design;
+  const placement=scene.instances.find(i=>i.id===instance);
+  const cords=new Set(scene.cords.filter(c=>c.route.some(r=>r.instance===instance)).map(c=>c.id));
+  const gone=id=>cords.has(id)||id===instance;
+  const mentions=item=>[...cords,instance].some(id=>JSON.stringify(item).includes(JSON.stringify(id)));
+  scene.instances=scene.instances.filter(i=>i.id!==instance);
+  if(!scene.instances.some(i=>i.part===placement.part)) scene.parts=scene.parts.filter(p=>p.id!==placement.part);
+  scene.cords=scene.cords.filter(c=>!cords.has(c.id));
+  scene.crossings=(scene.crossings??[]).filter(c=>!gone(c.over?.instance)&&!gone(c.under?.instance)&&!gone(c.over?.cord)&&!gone(c.under?.cord));
+  if(scene.attachments)scene.attachments=scene.attachments.filter(a=>a.a.instance!==instance&&a.b.instance!==instance);
+  for(const key of ["joins","bundles","materialByCord"])if(design[key])design[key]=design[key].filter(x=>!gone(x.cord));
+  if(design.passages)design.passages=design.passages.filter(p=>!gone(p.rim)&&!gone(p.traveler));
+  if(design.localBundles)design.localBundles=design.localBundles
+    .map(rule=>({...rule,members:rule.members.filter(m=>!gone(m.cord))})).filter(rule=>rule.members.length>=2);
+  for(const key of ["crossingWindows","attachmentLanes"])if(design[key])design[key]=design[key].filter(x=>!mentions(x));
+  delete next.names[instance];
+  for(const [id,members] of Object.entries(next.groups)){
+    const kept=members.filter(m=>m!==instance);
+    if(kept.length>=2) next.groups[id]=kept; else delete next.groups[id];
+  }
+  for(const id of cords){delete next.allowance[id];delete next.stock[id];}
+  if(!scene.cords.length){
+    // An empty work keeps its title, library and scale but no dangling structure.
+    const clean=emptyWorkspace(next.title);
+    clean.design.scene.units=scene.units;
+    return {...clean,assets:next.assets,...(next.calibration&&{calibration:next.calibration})};
+  }
+  return next;
+}
+
+export function placementOf(workspace, instance) {
+  const found=workspace.design.scene.instances.find(i=>i.id===instance);
+  if(!found) return null;
+  const [,,z,w]=found.rotation;
+  return {translation:[...found.translation],scale:found.scale,angle:Math.round(2*Math.atan2(z,w)*180/Math.PI*10)/10};
+}
+
 export function curveScopes(workspace, ids) {
   const cords=selectedCords(workspace,ids);
   if(!cords.length) return [];

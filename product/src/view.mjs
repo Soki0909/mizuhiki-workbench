@@ -8,13 +8,13 @@ attribute vec3 position, normal;
 uniform vec3 right, up, eye, origin;
 uniform vec3 offset, pivot;
 uniform vec2 rotation;
-uniform float scale, radius;
+uniform float scale, radius, inflate;
 uniform vec2 halfSize;
 uniform float depthRange;
 varying vec3 n;
 void main() {
   mat2 rotate = mat2(rotation.x,rotation.y,-rotation.y,rotation.x);
-  vec3 p = (position - pivot) * scale + normal * radius * (1.0 - scale);
+  vec3 p = (position - pivot) * scale + normal * (radius * (1.0 - scale) + inflate);
   p.xy = rotate * p.xy;
   p += pivot + offset - origin;
   gl_Position = vec4(dot(p,right)/halfSize.x,dot(p,up)/halfSize.y,-dot(p,eye)/depthRange,1.0);
@@ -24,13 +24,20 @@ void main() {
 const fragment=`
 precision mediump float;
 uniform vec3 color;
+uniform float solid;
 varying vec3 n;
 void main() {
+  if (solid > 0.5) { gl_FragColor = vec4(color,1.0); return; }
   vec3 norm = normalize(n);
-  vec3 light = normalize(vec3(-0.45,0.7,0.8));
-  float diffuse = max(dot(norm,light),0.0);
-  float glint = pow(max(dot(norm,normalize(light+vec3(0,0,1))),0.0),26.0);
-  gl_FragColor = vec4(color*(0.60+0.40*diffuse)+0.13*glint,1.0);
+  vec3 key = normalize(vec3(-0.45,0.72,0.75));
+  vec3 fill = normalize(vec3(0.6,-0.25,0.7));
+  float diffuse = max(dot(norm,key),0.0);
+  float soft = max(dot(norm,fill),0.0);
+  float sky = 0.5 + 0.5 * norm.y;
+  float edge = 0.80 + 0.20 * clamp(norm.z,0.0,1.0);
+  float glint = pow(max(dot(norm,normalize(key+vec3(0,0,1))),0.0),32.0);
+  vec3 lit = color * (0.42 + 0.12*sky + 0.40*diffuse + 0.10*soft) * edge + 0.11*glint;
+  gl_FragColor = vec4(lit,1.0);
 }`;
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function createCamera(){return {angles:[0,14],zoom:1,pan:[0,0]};}
@@ -124,6 +131,7 @@ export function depthRangeFor(bounds,origin,eye,preview){
   return Math.max(depth*1.14,.001);
 }
 
+const outlineColor=[0x1f/255,0x5f/255,0xbf/255];
 export function createView(canvas) {
   const gl=canvas.getContext("webgl",{alpha:true,antialias:true});
   if(!gl) throw new Error("この環境では3D表示に必要なWebGLを利用できません。");
@@ -142,7 +150,7 @@ export function createView(canvas) {
   gl.enable(gl.DEPTH_TEST);
   const attrs=["position","normal"].map(name=>gl.getAttribLocation(program,name));
   attrs.forEach(index=>gl.enableVertexAttribArray(index));
-  const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color","offset","pivot","rotation","scale","radius"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color","offset","pivot","rotation","scale","radius","inflate","solid"].map(name=>[name,gl.getUniformLocation(program,name)]));
   let frame, modelRef, angles, boundsRef, geometryBounds;
   const buffers=new Map();
   function setGeometry(model,bounds){
@@ -178,12 +186,12 @@ export function createView(canvas) {
     gl.uniform3fv(u.origin,frame.origin);
     gl.uniform2f(u.halfSize,frame.halfWidth,frame.halfHeight);
     gl.uniform1f(u.depthRange,depthRangeFor(geometryBounds,frame.origin,axes.eye,preview));
-    for(const cord of modelRef.strands){
-      if(preview?.pull?.plans.some(plan=>plan.cord===cord.id))continue;
+    const unitsPerPixel=frame.halfWidth*2/canvas.clientWidth;
+    const drawCord=(cord,{color,inflate=0,flat=false})=>{
       const {buffer,count}=buffers.get(cord.id);
-      const dim=!observe&&selected.length&&!selected.includes(cord.id);
-      const rgb=[1,3,5].map(i=>parseInt(cord.color.slice(i,i+2),16)/255);
-      gl.uniform3fv(u.color,dim?rgb.map(x=>x*.32+.54):rgb);
+      gl.uniform3fv(u.color,color);
+      gl.uniform1f(u.inflate,inflate);
+      gl.uniform1f(u.solid,flat?1:0);
       const transform=preview?.ids.has(cord.id)?preview:null;
       const angle=(transform?.rotation??0)*Math.PI/180;
       gl.uniform3fv(u.offset,transform?.offset??[0,0,0]);
@@ -194,6 +202,22 @@ export function createView(canvas) {
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       attrs.forEach((i,n)=>gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,n*12));
       gl.drawArrays(gl.TRIANGLES,0,count);
+    };
+    const hidden=cord=>preview?.pull?.plans.some(plan=>plan.cord===cord.id);
+    if(!observe&&selected.length){
+      // Inverted-hull outline: back faces of slightly inflated tubes, so the
+      // selection reads on any cord colour without altering the colour itself.
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.FRONT);
+      for(const cord of modelRef.strands)if(selected.includes(cord.id)&&!hidden(cord)){
+        drawCord(cord,{color:outlineColor,inflate:unitsPerPixel*3.4,flat:true});
+        drawCord(cord,{color:[1,1,1],inflate:unitsPerPixel*1.5,flat:true});
+      }
+      gl.disable(gl.CULL_FACE);
+    }
+    for(const cord of modelRef.strands){
+      if(hidden(cord))continue;
+      drawCord(cord,{color:[1,3,5].map(i=>parseInt(cord.color.slice(i,i+2),16)/255)});
     }
   }
   function screen(point){

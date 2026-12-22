@@ -35,7 +35,7 @@ export function twoFingerMotion(before, after){
   return {from:center(before),to:center(after),factor:span(after)/Math.max(1,span(before))};
 }
 
-export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
+export function captureSurface(canvas,{available,start,drag,end,pinch,pan,cancel}){
   const touches=new Map();
   let gesture, navigating=false;
   const xy=event=>{
@@ -52,9 +52,17 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
     gesture=null;
     cancel();
   };
+  canvas.addEventListener("contextmenu",event=>event.preventDefault());
   canvas.addEventListener("pointerdown",event=>{
-    if(!available()||event.button!==0)return;
+    if(!available())return;
     const origin=xy(event);
+    if((event.button===1||event.button===2)&&pan&&!gesture){
+      event.preventDefault();
+      gesture={id:event.pointerId,origin,last:origin,moved:false,panning:true,type:event.pointerType};
+      canvas.setPointerCapture(event.pointerId);
+      return;
+    }
+    if(event.button!==0)return;
     if(event.pointerType==="touch")touches.set(event.pointerId,origin);
     if(touches.size>1){
       navigating=true;
@@ -64,7 +72,8 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
       return;
     }
     if(gesture)return;
-    gesture={id:event.pointerId,origin,last:origin,moved:false,context:start(origin,event.pointerType),type:event.pointerType};
+    gesture={id:event.pointerId,origin,last:origin,moved:false,type:event.pointerType,
+      additive:event.shiftKey||event.ctrlKey||event.metaKey,context:start(origin,event.pointerType,event)};
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove",event=>{
@@ -81,7 +90,8 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
     if(!gesture||gesture.id!==event.pointerId)return;
     if(!gesture.moved&&Math.hypot(at[0]-gesture.origin[0],at[1]-gesture.origin[1])<4)return;
     gesture.moved=true;
-    drag(gesture,at);
+    if(gesture.panning)pan(gesture.last,at);
+    else drag(gesture,at);
     gesture.last=at;
   });
   canvas.addEventListener("pointerup",event=>{
@@ -89,7 +99,7 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
     if(!gesture||gesture.id!==event.pointerId)return;
     const completed=gesture;
     gesture=null;
-    end(completed,xy(event));
+    if(!completed.panning)end(completed,xy(event));
   });
   canvas.addEventListener("pointercancel",stop);
   canvas.addEventListener("lostpointercapture",stop);

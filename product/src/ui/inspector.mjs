@@ -151,7 +151,9 @@ function renderShape(ctx,panel,ids){
   s.append(el("p","作業面では「引く」で縁や端を直接動かせます。","note"));
   const bundle=section(panel,"区間の束",{collapsible:true,open:false,key:"bundle"});
   bundle.append(el("p","選んだ水引だけを、この区間で残りの束から分けたり、戻したりします。","note"));
-  row(bundle,button("分離",()=>ctx.commit(()=>splitMembership(ctx.current(),ids,scopes.value),"指定区間の束を分離しました。"),{name:"選んだ本を分離"}),
+  const bundled=(ctx.current().design.localBundles??[]).some(rule=>rule.members.some(m=>ids.includes(m.cord)));
+  if(!bundled)bundle.append(el("p","選んだ水引は束になっていません。2本以上を選んで「再合流」で束にできます。","note"));
+  row(bundle,button("分離",()=>ctx.commit(()=>splitMembership(ctx.current(),ids,scopes.value),"指定区間の束を分離しました。"),{name:"選んだ本を分離",disabled:!bundled}),
     button("再合流",()=>ctx.commit(()=>splitMembership(ctx.current(),ids,scopes.value,true),"指定区間で水引を再合流させました。"),
       {disabled:ids.length<2,name:"選んだ本を再合流"}));
 }
@@ -435,27 +437,28 @@ export function renderTree(ctx,container){
     ctx.state.outlineQuery=filter.value;
     list.replaceChildren();
     const scene=ctx.current().design.scene, strands=ctx.model().strands, chosen=new Set(ctx.selected());
+    // A scene cord may yield several strands (legacy generated bundles: id, id.1, id.2 …).
+    const strandsOf=cord=>strands.map((s,index)=>({s,index})).filter(({s})=>s.id===cord.id||s.id.startsWith(cord.id+"."));
     for(const placement of scene.instances){
       const name=ctx.partName(placement.id);
-      const cords=scene.cords.filter(c=>c.route.some(r=>r.instance===placement.id));
-      const visible=cords.filter(c=>(name+" 水引 "+(strands.findIndex(s=>s.id===c.id)+1)).normalize("NFKC").toLowerCase().includes(q));
+      const rows=scene.cords.filter(c=>c.route.some(r=>r.instance===placement.id))
+        .flatMap(c=>strandsOf(c).map(item=>({...item,cord:c})));
+      const visible=rows.filter(({index})=>(name+" 水引 "+(index+1)).normalize("NFKC").toLowerCase().includes(q));
       if(q&&!visible.length)continue;
       const li=el("li");
-      const all=cords.length&&cords.every(c=>chosen.has(c.id));
+      const all=rows.length&&rows.every(({s})=>chosen.has(s.id));
       const b=button(name,e=>ctx.selectPart(placement.id,{additive:e.shiftKey||e.ctrlKey||e.metaKey}),
         {active:all,key:"outline-"+placement.id,className:"part-row",name:"部品 "+name});
       b.prepend(icon("layers"));
-      b.append(el("span",cords.length+"本","meta"));
+      b.append(el("span",rows.length+"本","meta"));
       li.append(b);
       const sub=el("ul");
-      for(const c of visible){
-        const index=strands.findIndex(s=>s.id===c.id);
-        const strand=strands[index];
+      for(const {s:strand,index,cord} of visible){
         const item=el("li");
-        const cb=button("水引 "+(index+1),e=>ctx.select([c.id],{additive:e.shiftKey||e.ctrlKey||e.metaKey}),
-          {active:chosen.has(c.id),key:"outline-"+c.id,name:"水引 "+(index+1)+"（"+name+"）"});
-        cb.prepend(swatch(strand?.color??c.color));
-        if(c.route.length>1)cb.append(el("span","→ "+new Set(c.route.map(r=>r.instance)).size+"部品","meta"));
+        const cb=button("水引 "+(index+1),e=>ctx.select([strand.id],{additive:e.shiftKey||e.ctrlKey||e.metaKey}),
+          {active:chosen.has(strand.id),key:"outline-"+strand.id,name:"水引 "+(index+1)+"（"+name+"）"});
+        cb.prepend(swatch(strand.color));
+        if(cord.route.length>1)cb.append(el("span","→ "+new Set(cord.route.map(r=>r.instance)).size+"部品","meta"));
         item.append(cb);sub.append(item);
       }
       li.append(sub);

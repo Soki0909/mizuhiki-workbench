@@ -27,3 +27,17 @@
 同じ代表課題で11の旧試作（あわじの配色、2本だけの局所、葉、観察、比較、制作）を起動。旧案2方式×3幅は到達した。新候補では同じ作業を実際の経路・固定の識別、検査、作品の保存へつないだ。旧試作の手数と新候補の手数は含む操作が異なる。見た目だけの条件を変えた対照実験、複数生成モデルによる統計比較、実機の人間評価は未実施。
 
 独立した画面レビューをPC比較・スマホ制作の初稿で実施。選択中タブに残るタッチhoverの低コントラストを修正し、240px前後の狭幅を見る時も44pxの視点ボタンを維持。比較の編集タブを隠し、案選択を右欄へ移動。狭幅では同じ尺度・角度を保った単独表示の切替を追加。作例の切替時に局所の奥行きが伝わる角度へ戻す。検査欄は区間名＋束の本数を表示し、工程・保持の未確認を区別。前後画像と負例のテスト結果は evidence/。
+
+## 2026-12-22 UX-2 の調査（Claude Code）
+
+調査日 2026-12-22 JST。rc.2 の実画面監査（PC 1440、スマホ 390／320、横向き 844×390）で見つけた詰まりから問いを立て、一次資料と現行の製品を確認した。採否は [ADR UX-2](adr-ux2.md)。
+
+| 資料（確認した版・日付） | 採用した箇所 | 採用しない点 |
+| --- | --- | --- |
+| web.dev「New to the web platform in January 2026」 https://web.dev/blog/web-platform-01-2026 ／ caniuse「CSS Anchor Positioning」 https://caniuse.com/css-anchor-positioning （Baseline 新規 2026-01、Safari 26・Firefox 147 は一部） | メニュー配置の考え方。現行では JS で位置を計算し、画面端で反転する。 | 一部対応の環境が残るため、アンカー配置への全面依存はしない。 |
+| Figma Help「UI3」 https://help.figma.com/hc/articles/23954856027159 （2026 年の左ナビ変更を含む） | 下中央の道具バー、左の構成、右の選択連動プロパティ、メニューへの集約。 | プラグイン・開発モードなど本製品にない層。 |
+| Shapr3D Changelog https://support.shapr3d.com/hc/en-us/articles/7536511116188-Changelog （2026 年の選択表示の改善） | 選択は対象の上に重ねて示し、作品の色は変えない。選択に応じて出る操作。 | 端末固有のジェスチャー（Apple Pencil 前提の操作）。 |
+| Material 3 Expressive「Bottom sheet」 https://matraic.github.io/m3e/components/bottom-sheet.html ／ pure-web-bottom-sheet README ／ eBay Playbook「Bottom sheet」 https://playbook.ebay.com/design-system/components/bottom-sheet | 段（閉・半・全）、取っ手を操作可能なボタンにする、非モーダルで背後の作業を続けられる。 | 一般的なモーダルの dialog 型（作業面を見ながら調整できないため）。 |
+| Blender Manual「Navigation Gizmo」 https://docs.blender.org/manual/en/latest/editors/3dview/display/gizmo.html | 軸ギズモのクリックで軸方向、ドラッグで回転。テンキー 1・3・7 の視点。 | Ctrl＋数字（ブラウザーのタブ切替と衝突するため、同じキーの再押しで反対側にした）。 |
+
+比較試作：同じ代表課題で rc.2 と UX-2 を CDP で操作し、操作の場所の数（4→2）、スマホの上部の高さ（約140px→52px）、シートを開いたときの作業面（約310px→選択対象をシートの上へ寄せる）を確認した。人の被験者による比較、統計的な比較は未実施。

@@ -248,7 +248,12 @@ function select(ids,{additive=false,candidates=[]}={}){
   if(!state.selected.size)state.multi=false;
   render();
 }
-function selectPart(id,options){select(targetsFor(id),{...options,additive:options?.additive});}
+/** Strand ids drawn for a part (legacy generated bundles expand id → id.1, id.2 …). */
+function strandsForPart(id){
+  const ids=targetsFor(id);
+  return model().strands.filter(s=>ids.some(c=>s.id===c||s.id.startsWith(c+"."))).map(s=>s.id);
+}
+function selectPart(id,options){select(strandsForPart(id),options);}
 function clearSelection(){
   resetSelection();
   render();
@@ -1097,8 +1102,11 @@ function onKey(e){
   if((e.ctrlKey||e.metaKey)&&key.toLowerCase()==="y"){e.preventDefault();restore("redo");return;}
   if((e.ctrlKey||e.metaKey)&&key.toLowerCase()==="s"){e.preventDefault();exportWorkspace();return;}
   if(["1","3","7"].includes(key)&&!e.altKey&&!e.metaKey){
-    const flip=e.ctrlKey;
-    camera.angles={"1":flip?[180,0]:[0,0],"3":flip?[270,0]:[90,0],"7":flip?[0,-88]:[0,88]}[key];
+    // Ctrl+number is taken by the browser, so pressing the key again shows the opposite side.
+    const views={"1":[[0,0],[180,0]],"3":[[90,0],[270,0]],"7":[[0,88],[0,-88]]}[key];
+    const same=(a,b)=>Math.abs(((a[0]-b[0])%360+360)%360)<.5&&Math.abs(a[1]-b[1])<.5;
+    const flip=e.ctrlKey||same(camera.angles,views[0]);
+    camera.angles=[...views[flip?1:0]];
     if(state.crossing)closeCrossingPick();
     drawSoon();return;
   }

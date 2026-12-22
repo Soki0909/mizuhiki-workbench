@@ -25,7 +25,7 @@ node product/build.mjs
 node product/serve.mjs
 ```
 
-Chromeで [http://127.0.0.1:4180/product/](http://127.0.0.1:4180/product/) を開く。サーバーはループバックで待機する。終わったら起動した端末で Ctrl+C。ポートや配信元が変わると下書きの保存領域も変わるため、作品を引き継ぐときは先に書き出す。
+Chromeで [http://127.0.0.1:4180/product/](http://127.0.0.1:4180/product/) を開く。サーバーはループバックで待機する。同じ無線LANのスマホで表示を確かめるときは `node product/serve.mjs --lan` で起動し、表示された `LAN:` のアドレス（Wi-Fiのもの）を開く。LANのHTTPではホーム画面への追加・オフラインは働かない。終わったら起動した端末で Ctrl+C。ポートや配信元が変わると下書きの保存領域も変わるため、作品を引き継ぐときは先に書き出す。
 
 ```powershell
 node --test tests/*.test.mjs product/tests/*.test.mjs

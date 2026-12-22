@@ -100,6 +100,12 @@ try{
   await page.key("z",{modifiers:2});
   await page.until(`JSON.parse(JSON.parse(localStorage.getItem('${key}')).draft).design.scene.instances[0].translation[0]===0`);
   ok("undoRestoresPlacement");
+  // Character keys and Delete act only on the focused canvas.
+  await page.tap(cx,cy);
+  await S("[...document.querySelectorAll('#panel button')].find(b=>b.textContent.includes('複製')).focus();true");
+  await page.key("Delete");await page.key("Backspace");await page.key("o");await delay(200);
+  assert.equal((await saved())?.design.scene.instances.length??1,1);
+  ok("shortcutsScopedToCanvas");
   // Delete then undo restores the part.
   await page.eval("document.getElementById('canvas').focus()");
   await page.tap(cx,cy);
@@ -141,6 +147,10 @@ try{
   const c=await page.box("#canvas");
   for(const [fx,fy] of [[.25,.3],[.4,.22],[.55,.3]])await page.tap(c.left+c.width*fx,c.top+c.height*fy);
   assert.equal(await S("document.getElementById('point-count').textContent"),"3点");
+  const lockedAngle=await S("document.getElementById('view-angle').textContent");
+  await page.key("3");await delay(100);
+  assert.equal(await S("document.getElementById('view-angle').textContent"),lockedAngle);
+  ok("viewLockedWhileDrawing");
   await page.key("z",{modifiers:2});
   assert.equal(await S("document.getElementById('point-count').textContent"),"2点");
   await press("#finish-path");
@@ -161,6 +171,10 @@ try{
   await page.tap(...axis);
   await page.until("document.getElementById('status').textContent.includes('右側面')");
   ok("viewKeysAndGizmo");
+  await S("document.querySelectorAll('#gizmo .axis')[1].focus();true");
+  await page.key("Enter");await delay(150);
+  assert.equal(await S("document.activeElement.classList.contains('axis')"),true);
+  ok("gizmoKeepsFocus");
   // Check and make views.
   await S("document.querySelector('[data-panel=check]').click()");
   assert.equal(await S("document.querySelectorAll('#panel .status-list li').length"),5);
@@ -180,6 +194,18 @@ try{
   await page.key("Escape");
   await page.until("document.getElementById('compare-bar').hidden");
   ok("variantCompare");
+  // Removing a variant while comparing refreshes the choices.
+  await press("#variants-trigger");await press("#save-variant");
+  await press("#variants-trigger");
+  await S("[...document.querySelectorAll('#variant-menu button')].filter(b=>b.textContent==='比較')[1].click()");
+  await page.until("!document.getElementById('compare-bar').hidden&&document.querySelectorAll('#variant option').length===2");
+  await press("#variants-trigger");
+  await S("document.querySelector('#variant-menu [aria-label=\"案 1 を外す\"]').click()");
+  await page.until("document.querySelectorAll('#variant option').length===1");
+  assert.equal(await S("document.getElementById('comparison-caption').textContent"),"保存案 1");
+  await page.key("Escape");await page.key("Escape");
+  await page.until("document.getElementById('compare-bar').hidden");
+  ok("removeVariantWhileComparing");
   // Export equals the stored draft.
   await page.call("Browser.setDownloadBehavior",{behavior:"allow",downloadPath:downloads});
   const title=(await saved()).title;

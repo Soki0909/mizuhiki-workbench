@@ -281,13 +281,17 @@ export function removePart(workspace, instance) {
   scene.instances=scene.instances.filter(i=>i.id!==instance);
   if(!scene.instances.some(i=>i.part===placement.part)) scene.parts=scene.parts.filter(p=>p.id!==placement.part);
   scene.cords=scene.cords.filter(c=>!cords.has(c.id));
-  scene.crossings=(scene.crossings??[]).filter(c=>!gone(c.over?.instance)&&!gone(c.under?.instance)&&!gone(c.over?.cord)&&!gone(c.under?.cord));
-  if(scene.attachments)scene.attachments=scene.attachments.filter(a=>a.a.instance!==instance&&a.b.instance!==instance);
+  const keptCrossing=c=>!gone(c.over?.instance)&&!gone(c.under?.instance)&&!gone(c.over?.cord)&&!gone(c.under?.cord);
+  const keptAttachment=a=>a.a.instance!==instance&&a.b.instance!==instance;
+  // Windows and lanes name the crossing or attachment they widen, so they go with it.
+  const removed=new Set([...(scene.crossings??[]).filter(c=>!keptCrossing(c)),...(scene.attachments??[]).filter(a=>!keptAttachment(a))].map(x=>x.id));
+  scene.crossings=(scene.crossings??[]).filter(keptCrossing);
+  if(scene.attachments)scene.attachments=scene.attachments.filter(keptAttachment);
   for(const key of ["joins","bundles","materialByCord"])if(design[key])design[key]=design[key].filter(x=>!gone(x.cord));
   if(design.passages)design.passages=design.passages.filter(p=>!gone(p.rim)&&!gone(p.traveler));
   if(design.localBundles)design.localBundles=design.localBundles
     .map(rule=>({...rule,members:rule.members.filter(m=>!gone(m.cord))})).filter(rule=>rule.members.length>=2);
-  for(const key of ["crossingWindows","attachmentLanes"])if(design[key])design[key]=design[key].filter(x=>!mentions(x));
+  for(const key of ["crossingWindows","attachmentLanes"])if(design[key])design[key]=design[key].filter(x=>!removed.has(x.id)&&!mentions(x));
   delete next.names[instance];
   for(const [id,members] of Object.entries(next.groups)){
     const kept=members.filter(m=>m!==instance);
@@ -307,7 +311,11 @@ export function placementOf(workspace, instance) {
   const found=workspace.design.scene.instances.find(i=>i.id===instance);
   if(!found) return null;
   const [,,z,w]=found.rotation;
-  return {translation:[...found.translation],scale:found.scale,angle:Math.round(2*Math.atan2(z,w)*180/Math.PI*10)/10};
+  // Report the angle in (−180, 180] so a typed angle never needs a turn beyond ±360.
+  let angle=2*Math.atan2(z,w)*180/Math.PI;
+  angle=((angle+180)%360+360)%360-180;
+  if(angle===-180)angle=180;
+  return {translation:[...found.translation],scale:found.scale,angle:Math.round(angle*10)/10};
 }
 
 export function curveScopes(workspace, ids) {

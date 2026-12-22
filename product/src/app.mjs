@@ -553,12 +553,21 @@ function setMode(mode){
   cancelPath();
   if(mode==="compare"){
     if(compact())sheet.close();
-    const s=$("variant");
-    s.replaceChildren(...variants.map((v,i)=>{const o=el("option","案 "+(i+1)+" · "+v.title);o.value=i;return o;}));
-    s.value=String(state.variant);
-    $("comparison-caption").textContent="保存案 "+(state.variant+1);
+    fillVariantSelect();
   }
   refreshGeometry();render();
+}
+/** Views that drawing or the rotate tool rely on stay fixed until the operation ends. */
+function viewLocked(){
+  if(state.points){say("描画中は視点を固定しています。経路を追加するか中止してから回してください。");return true;}
+  if(state.tool==="rotate"){say("「回す」の間は正面に固定しています。ツールを終えてから視点を変えてください。");return true;}
+  return false;
+}
+function fillVariantSelect(){
+  const s=$("variant");
+  s.replaceChildren(...variants.map((v,i)=>{const o=el("option","案 "+(i+1)+" · "+v.title);o.value=i;return o;}));
+  s.value=String(state.variant);
+  $("comparison-caption").textContent="保存案 "+(state.variant+1);
 }
 function locate(point){
   state.structurePoint=point;
@@ -1075,7 +1084,9 @@ function renderVariantMenu(){
         button("比較",()=>{menu.hidePopover();state.variant=i;if(state.mode==="compare"){$("variant").value=String(i);refreshGeometry();render();}else setMode("compare");},
           {name:"案 "+(i+1)+" と比較",disabled:Boolean(state.points)}),
         button("",()=>{variants.splice(i,1);if(state.variant>=variants.length)state.variant=Math.max(0,variants.length-1);
-          if(!variants.length&&state.mode==="compare")setMode("edit");persist();renderVariantMenu();render();say("案 "+(i+1)+" を外しました。");},
+          if(!variants.length&&state.mode==="compare")setMode("edit");
+          else if(state.mode==="compare"){fillVariantSelect();refreshGeometry();}
+          persist();renderVariantMenu();render();say("案 "+(i+1)+" を外しました。");},
           {icon:"close",className:"icon-button",name:"案 "+(i+1)+" を外す"}));
       menu.append(r);
     });
@@ -1109,7 +1120,10 @@ function onKey(e){
   if((e.ctrlKey||e.metaKey)&&key.toLowerCase()==="z"){e.preventDefault();restore(e.shiftKey?"redo":"undo");return;}
   if((e.ctrlKey||e.metaKey)&&key.toLowerCase()==="y"){e.preventDefault();restore("redo");return;}
   if((e.ctrlKey||e.metaKey)&&key.toLowerCase()==="s"){e.preventDefault();exportWorkspace();return;}
+  // Character-key shortcuts act only while the canvas has focus (WCAG 2.1.4).
+  if(e.target!==stage)return;
   if(["1","3","7"].includes(key)&&!e.altKey&&!e.metaKey){
+    if(viewLocked())return;
     // Ctrl+number is taken by the browser, so pressing the key again shows the opposite side.
     const views={"1":[[0,0],[180,0]],"3":[[90,0],[270,0]],"7":[[0,88],[0,-88]]}[key];
     const same=(a,b)=>Math.abs(((a[0]-b[0])%360+360)%360)<.5&&Math.abs(a[1]-b[1])<.5;
@@ -1127,7 +1141,7 @@ function onKey(e){
   if(!canEditCanvas()&&!state.points)return;
   if(lower==="o"&&!state.points){insertLoop();return;}
   if(lower==="p"&&!state.points){startPath();return;}
-  if((key==="Delete"||key==="Backspace")&&editablePart()){e.preventDefault();partActions.remove();return;}
+  if(key==="Delete"&&editablePart()){e.preventDefault();partActions.remove();return;}
   const tool={b:"bend",r:"rotate",s:"scale"}[lower];
   if(tool&&!$("tool-"+tool).hidden)chooseTool(tool);
 }
@@ -1164,8 +1178,9 @@ async function start(){
     renderChrome();
     keepClearOfSheet();
   }});
-  gizmo=createGizmo($("gizmo"),{angles:()=>camera.angles,turn:(dx,dy)=>{turn(camera,dx,dy);drawSoon();},
-    snap:(angles,name)=>{camera.angles=angles;if(state.crossing)closeCrossingPick();say(name+"から表示しています。");drawSoon();}});
+  gizmo=createGizmo($("gizmo"),{angles:()=>camera.angles,turn:(dx,dy)=>{if(state.points||state.tool==="rotate")return;turn(camera,dx,dy);drawSoon();},
+    snap:(angles,name)=>{if(viewLocked())return;camera.angles=angles;if(state.crossing)closeCrossingPick();say(name+"から表示しています。");drawSoon();}});
+  stage.addEventListener("pointerdown",()=>{if(document.activeElement!==stage)stage.focus({preventScroll:true});});
   refreshGeometry();setupSurface(stage,()=>view,false);setupSurface(secondStage,()=>secondView,true);
   new ResizeObserver(()=>{drawSoon();}).observe($("surfaces"));
   matchMedia("(max-width:999px)").addEventListener("change",()=>{state.sheetView=null;render();});

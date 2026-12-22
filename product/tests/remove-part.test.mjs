@@ -51,3 +51,28 @@ test("配置の数値は移動と回転を反映する",()=>{
   assert.deepEqual(placementOf(moved,instance),{translation:[3,-4,2],scale:1,angle:30});
   assert.equal(placementOf(moved,"none"),null);
 });
+
+test("削除した部品の交差と固定に付く窓・レーンも除き、作品は検証を通る",async()=>{
+  const {findCrossings}=await import("../src/structure.mjs");
+  const a=addPath(emptyWorkspace(),[[-30,0,0],[30,0,0]],"横");
+  const b=addPath(a.workspace,[[0,-30,4],[0,30,4]],"縦");
+  const c=addPath(b.workspace,[[50,40,0],[70,40,0]],"離れた経路");
+  const [hit]=findCrossings(c.workspace,a.cord,b.cord,"z");
+  let work=recordCrossing(c.workspace,hit);
+  work=addFixation(work,b.instance,c.instance,5);
+  const crossing=work.design.scene.crossings[0].id, attachment=work.design.scene.attachments[0].id;
+  work.design.crossingWindows=[{id:crossing,radius:20}];
+  work.design.attachmentLanes=[{id:attachment,lanes:[1,1]}];
+  validateWorkspace(work);
+  const next=removePart(work,b.instance);
+  assert.deepEqual(next.design.crossingWindows,[]);
+  assert.deepEqual(next.design.attachmentLanes,[]);
+  assert.doesNotThrow(()=>validateWorkspace(next));
+});
+
+test("配置の角度は −180〜180° で返す",()=>{
+  const a=addLoop(emptyWorkspace(),[0,0,0],10);
+  let work=movePart(a.workspace,a.instance,[0,0,0],200);
+  work=movePart(work,a.instance,[0,0,0],200);
+  assert.equal(placementOf(work,a.instance).angle,40);
+});

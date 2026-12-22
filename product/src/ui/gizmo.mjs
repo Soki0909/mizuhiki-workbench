@@ -78,10 +78,12 @@ export function createGizmo(svg,{angles,turn,snap,changed}){
     const {right,up,eye}=camera(...angles());
     const placed=nodes.map(({a,g})=>({g,x:dot(a.dir,right)*R,y:-dot(a.dir,up)*R,z:dot(a.dir,eye),a}));
     placed.slice(0,3).forEach((p,i)=>{lines[i].setAttribute("x2",p.x);lines[i].setAttribute("y2",p.y);lines[i].setAttribute("x1",0);lines[i].setAttribute("y1",0);});
+    // Moving a focused node blurs it, so keep the depth order only while no axis has focus.
+    const keepOrder=nodes.some(({g})=>g===document.activeElement);
     for(const p of placed.sort((m,n)=>m.z-n.z)){
       p.g.setAttribute("transform",`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
       p.g.style.opacity=String(.55+.45*(p.z+1)/2);
-      svg.append(p.g);
+      if(!keepOrder)svg.append(p.g);
     }
     changed?.();
   }

@@ -123,8 +123,8 @@ function renderPlacement(ctx,panel,part){
   const second=el("div","","grid2");
   second.append(numberField({label:"角度",axis:"∠",value:place.angle,unit:"°",step:5,min:-360,max:360,disabled:!movable,
     name:"Z軸の角度",onCommit:v=>ctx.rotateActive(v-place.angle)}));
-  if(ctx.isResizable(part))second.append(numberField({label:"倍率",axis:"×",value:100,unit:"%",step:5,min:25,max:400,digits:0,
-    name:"大きさの倍率（%）",onCommit:v=>ctx.scaleActive(v/100)}));
+  if(ctx.isResizable(part))second.append(numberField({label:"倍率",axis:"×",value:1,step:.05,min:.25,max:4,digits:2,
+    name:"大きさの倍率（1で現在の大きさ）",onCommit:v=>ctx.scaleActive(v)}));
   s.append(second);
   row(s,button("複製",()=>ctx.duplicateActive(),{icon:"copy",disabled:!movable}),
     button("削除",()=>ctx.removeActive(),{icon:"trash",className:"danger",disabled:!movable,title:"部品を削除（Delete）"}));

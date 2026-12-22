@@ -133,6 +133,11 @@ input[type=search]{padding-left:var(--s3)}
 .add-grid>button{flex-direction:column;height:auto;min-height:76px;padding:var(--s2);gap:var(--s1);font-weight:600;align-items:center}
 .add-grid>button .glyph{width:44px;height:30px;color:var(--ink-muted)}
 .add-grid>button small{color:var(--ink-faint);font-weight:400;font-size:var(--text-xs);white-space:normal;text-align:center;line-height:1.3}
+.add-count{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2)}
+.stepper{display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap}
+.stepper-value{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;font-size:var(--text-md)}
+.stepper-value .unit{margin-left:2px;font-weight:400;font-size:var(--text-xs);color:var(--ink-muted)}
+.stepper-note{flex-basis:100%;font-size:var(--text-xs);color:var(--ink-muted)}
 
 /* ---------- work area ---------- */
 .workarea{grid-area:work;position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--stage)}

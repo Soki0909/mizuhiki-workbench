@@ -1,7 +1,7 @@
 // 水引工房 controller: one selection model, one commit pipeline, and the
 // canvas interaction contract. Panels live in ui/inspector.mjs.
 import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,movePart,movable,resizePart,resizable,
-  addPath,addLoop,addTemplate,duplicatePart,removePart,placementOf,curveScopes,curvePaths,bendAnchors,nearbyBendLock,
+  addPath,addLoop,duplicatePart,removePart,placementOf,curveScopes,curvePaths,bendAnchors,nearbyBendLock,
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
@@ -9,6 +9,8 @@ import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisi
 import {registeredCrossing,recordCrossing} from "./structure.mjs";
 import {placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
+import {strandState,offsetStrands} from "./strands.mjs";
+import {knotLabel} from "./knots.mjs";
 import {setupPwa} from "./pwa.mjs";
 import {captureSurface,dragTransform,nearestHandle} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
@@ -25,7 +27,7 @@ const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
 const camera=createCamera();
 const checkModel=createModelWorker();
 const state={panel:"design",mode:"edit",clean:false,selected:new Set(),variant:0,busy:false,points:null,redoPoints:[],comparison:"pair",
-  tool:null,preview:null,crossing:null,unsaved:false,pickCandidates:[],multi:false,structurePoint:null,sheetView:null,outline:"tree"};
+  tool:null,preview:null,crossing:null,unsaved:false,pickCandidates:[],multi:false,structurePoint:null,sheetView:null,outline:"tree",addCount:3};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0, gizmo, sheet;
 const workspaceFrames=new WeakMap();
 let storageSnapshot, draftChange=null, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0, toastTimer=0;
@@ -286,7 +288,7 @@ function chooseTool(tool){
   if(tool==="rotate")camera.angles=[0,0];
   renderChrome();drawSoon();
 }
-async function insertLoop(){
+async function insertLoop(count=1){
   if(!canEditCanvas()||state.busy||derived())return;
   const {width,height}=visibleArea();
   const diameter=Math.min(width,height)*.42;
@@ -306,8 +308,11 @@ async function insertLoop(){
   if(!center||!edge||!diameter)return;
   const radius=Math.hypot(...edge.map((v,i)=>v-center[i]));
   let created;
-  if(await commit(()=>{created=addLoop(current(),center,radius);return created.workspace;},"輪を置きました。四角で大きさ、白い丸で縁の形を変えられます。")){
-    state.selected=new Set([created.cord]);
+  if(await commit(()=>{
+    created=addLoop(current(),center,radius);
+    return count>1?offsetStrands(created.workspace,created.instance,count):created.workspace;
+  },count>1?count+"本の輪を置きました。四角で大きさ、白い丸で縁の形を変えられます。":"輪を置きました。四角で大きさ、白い丸で縁の形を変えられます。")){
+    state.selected=new Set(count>1?strandsForPart(created.instance):[created.cord]);
     clearTool();render();
     if(compact()&&state.sheetView==="add")sheet.close();
   }
@@ -326,26 +331,61 @@ function revealCords(ids){
 }
 async function addAndSelect(build,message){
   let created;
-  if(await commit(()=>{created=build();return created.workspace;},message)){
-    if(created.instance){state.selected=new Set(targetsFor(created.instance));render();revealCords(selected());}
+  if(await commit(async()=>{created=await build();return created.workspace;},message)){
+    if(created.instance){state.selected=new Set(strandsForPart(created.instance));render();revealCords(selected());}
+    return created;
   }
 }
-function addLeaf(){
+function addLeaf(count=1){
   return addAndSelect(()=>{
     const [x,y,z]=bounds.origin;
     const pts=Array.from({length:24},(_,i)=>{
       const angle=i*Math.PI/12;
       return [x+28+18*Math.cos(angle),y-24+7*Math.sin(angle)+8*Math.cos(angle),z+9+3*Math.sin(angle)];
     });
-    return addPath(current(),pts,"葉",palette[4][1],true);
-  },"葉を追加しました。");
+    const leaf=addPath(current(),pts,"葉",palette[4][1],true);
+    return count>1?{...leaf,workspace:offsetStrands(leaf.workspace,leaf.instance,count)}:leaf;
+  },count>1?count+"本の葉を追加しました。":"葉を追加しました。");
 }
-function addLibraryTemplate(key){
+/** Place a knot type with `count` strands per bundle (generated in the worker). */
+async function addKnot(key,count=state.addCount){
+  if(!library.knots?.[key])return;
   const empty=!model().strands.length;
-  return addAndSelect(()=>{
-    const distance=empty?0:Math.min(170,Math.max(20,bounds.halfExtents[0]*.72));
-    return addTemplate(current(),library[key].design,"あわじ結び",empty?[0,0,0]:[bounds.origin[0]+distance,bounds.origin[1]-38,5]);
-  },"あわじ結びを独立した部品として追加しました。");
+  // Right of the existing work with a clear gap, so nothing is hidden under the new knot.
+  let beside=null;
+  if(!empty){
+    const points=model().strands.flatMap(strand=>strand.points);
+    const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+    const right=Math.max(...xs), width=right-Math.min(...xs);
+    beside=[right+Math.max(8,width*.12),(Math.min(...ys)+Math.max(...ys))/2,0];
+  }
+  const label=knotLabel(key);
+  const placed=await addAndSelect(()=>checkModel("knot",current(),{trace:library.knots[key],template:key,count,
+    offset:[0,0,0],beside,name:label}),
+    label+"を"+count+"本で置きました。本数は「設計」で変えられます。");
+  if(placed&&empty)refreshGeometry(true);
+}
+/** After a stepper re-renders, keep focus on the button that was pressed (or its partner at the limit). */
+function refocusStepper(container,label,pressed){
+  if(!pressed?.startsWith(label+"を1"))return;
+  const more=pressed.endsWith("増やす");
+  const pick=word=>document.querySelector(`#${container} [aria-label="${label}を1${word}"]:not(:disabled)`);
+  (pick(more?"増やす":"減らす")??pick(more?"減らす":"増やす"))?.focus();
+}
+/** Change the number of strands of a placed part, keeping the cords that remain. */
+async function setStrands(part,count){
+  const info=strandState(current(),part);
+  if(!info||info.reason||count===info.count)return;
+  const build=info.kind==="knot"?
+    ()=>checkModel("knot",current(),{trace:library.knots[info.template],template:info.template,count,instance:part}).then(r=>r.workspace):
+    ()=>offsetStrands(current(),part,count);
+  const total=info.groups>1?"各束"+count+"本（計"+count*info.groups+"本）":count+"本";
+  if(await commit(build,"本数を"+total+"にしました。"+(info.kind==="knot"?"型から作り直しています。":""))){
+    const pressed=document.activeElement?.getAttribute("aria-label");
+    state.selected=new Set(strandsForPart(part));
+    render();revealCords(selected());
+    refocusStepper("panel","本数",pressed);
+  }
 }
 function placeLibraryAsset(id){
   const before=new Set(model().strands.map(c=>c.id));
@@ -579,7 +619,15 @@ function locate(point){
 const ctx={state,current,compiled,model,selected,derived,units,fmt,partName,partChoices,activePart,targetsFor,checkModel,
   isMovable:id=>movable(current(),id),isResizable:id=>resizable(current(),id),placement:id=>placementOf(current(),id),
   variants:()=>variants,secondary:()=>secondary,
-  commit,applyColor,select,selectPart,startPath,insertLoop,addLeaf,addTemplate:addLibraryTemplate,placeAsset:placeLibraryAsset,
+  commit,applyColor,select,selectPart,startPath,insertLoop,addLeaf,addKnot,setStrands,placeAsset:placeLibraryAsset,
+  setAddCount:count=>{
+    const pressed=document.activeElement?.getAttribute("aria-label");
+    state.addCount=count;
+    renderOutline();if(compact()&&state.sheetView==="add")renderPanel(true);
+    // Re-rendering replaces the stepper, so the new value is announced through the status line.
+    say("置く本数を"+count+"本にしました。");
+    refocusStepper(compact()?"panel":"outline-body","置く本数",pressed);
+  },
   moveActive:partActions.move,rotateActive:partActions.rotate,scaleActive:partActions.scale,duplicateActive:partActions.duplicate,
   removeActive:partActions.remove,startCrossingPick:()=>startCrossingPick(),flipCrossing,locate,
   exportMaking};

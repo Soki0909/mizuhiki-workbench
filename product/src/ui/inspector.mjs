@@ -7,6 +7,8 @@ import {recordCrossing,recordPassage,removeRelation,reversePassage} from "../str
 import {extractAsset,extractionPreview} from "../assets.mjs";
 import {assignStock,procurement,stockExample} from "../stock.mjs";
 import {el,button,field,input,select,section,row,swatch,numberField,stateBadge} from "./dom.mjs";
+import {strandState,maxStrands} from "../strands.mjs";
+import {knotTypes} from "../knots.mjs";
 import {icon} from "../icons.mjs";
 
 const tones={"条件内":"ok","要確認":"warn","要調整":"warn","未確認":"none","不成立":"danger"};
@@ -38,6 +40,7 @@ export function renderDesign(ctx,panel){
   head(panel,ids.length===1?cordLabel(ctx,ids[0]):ids.length+"本の水引",
     {sub:part?ctx.partName(part):ids.length>1?"複数の部品":"",mark:cords.slice(0,5).map(c=>swatch(c.color))});
   renderColor(ctx,panel,ids,cords);
+  if(part)renderStrands(ctx,panel,part);
   if(part)renderPlacement(ctx,panel,part);
   if(!ctx.derived()){
     renderShape(ctx,panel,ids);
@@ -109,6 +112,32 @@ function renderColor(ctx,panel,ids,cords){
   names.append(el("span","任意"));
   s.append(names);
   s.append(el("p","選んだ水引の全経路に同じ色が入ります。","note"));
+}
+
+/** − n + stepper. Buttons, not a slider: each press is one physical cord, and it works by keyboard. */
+export function stepper({value,min=1,max=maxStrands,label,unit="本",disabled=false,onChange,describe}){
+  const box=el("div","","stepper");
+  box.setAttribute("role","group");
+  box.setAttribute("aria-label",label);
+  const out=el("output",String(value),"stepper-value");
+  const minus=button("",()=>onChange(value-1),{icon:"dash",className:"icon-button",name:label+"を1減らす",disabled:disabled||value<=min});
+  const plus=button("",()=>onChange(value+1),{icon:"plus",className:"icon-button",name:label+"を1増やす",disabled:disabled||value>=max});
+  out.append(el("span",unit,"unit"));
+  box.append(minus,out,plus);
+  if(describe)box.append(el("span",describe,"stepper-note"));
+  return box;
+}
+
+function renderStrands(ctx,panel,part){
+  const state=strandState(ctx.current(),part);
+  if(!state)return;
+  const s=section(panel,"本数");
+  const total=state.groups>1?"各束 "+state.count+" 本・計 "+state.count*state.groups+" 本":"";
+  s.append(stepper({value:state.count,label:"本数",disabled:Boolean(state.reason)||ctx.state.busy,
+    describe:total,onChange:n=>ctx.setStrands(part,n)}));
+  s.append(el("p",state.reason??(state.kind==="knot"?
+    "型から作り直します。引いて変えた形は元に戻り、残る水引のIDと色は保ちます。":
+    "中心の線に沿って平行に並べます。残る水引のIDと色は保ちます。"),"note"));
 }
 
 function renderPlacement(ctx,panel,part){
@@ -473,19 +502,28 @@ export function renderTree(ctx,container){
 
 /* ---------------- 追加 ---------------- */
 export function renderAdd(ctx,container){
-  const grid=el("div","","add-grid");
   const disabled=ctx.derived()||ctx.state.mode==="compare";
-  const item=(label,detail,glyph,action,opts={})=>{
-    const b=button("",action,{disabled:disabled||opts.disabled,key:"add-"+label});
+  const count=ctx.state.addCount;
+  const top=el("div","","add-count");
+  top.append(el("span","置く本数","menu-label"),stepper({value:count,label:"置く本数",disabled,
+    onChange:n=>ctx.setAddCount(n)}));
+  container.append(top);
+  const item=(grid,label,detail,glyph,action,opts={})=>{
+    const b=button("",action,{disabled:disabled||opts.disabled,key:"add-"+(opts.key??label),name:opts.name});
     const g=icon(glyph);g.classList.add("glyph");
     b.append(g,el("span",label),el("small",detail));
     grid.append(b);
   };
-  item("輪","閉じた輪を置く","loop",()=>ctx.insertLoop());
-  item("経路","点を置いて描く","pen",()=>ctx.startPath());
-  item("葉","閉じた葉の形","color",()=>ctx.addLeaf());
-  item("あわじ結び","3本の結び","mark",()=>ctx.addTemplate("awaji"));
-  container.append(grid);
+  const basic=el("div","","add-grid");
+  item(basic,"輪",count+"本の閉じた輪","loop",()=>ctx.insertLoop(count),{name:"輪を"+count+"本で置く"});
+  item(basic,"葉",count+"本の閉じた葉","color",()=>ctx.addLeaf(count),{name:"葉を"+count+"本で置く"});
+  item(basic,"経路","1本を描き、あとで本数を変える","pen",()=>ctx.startPath());
+  container.append(basic);
+  container.append(el("h3","結びの型","menu-label"));
+  const knots=el("div","","add-grid");
+  for(const type of knotTypes)item(knots,type.label,type.note,"mark",()=>ctx.addKnot(type.key,count),
+    {key:type.key,name:type.label+"を"+count+"本"+(type.bundles?"ずつ"+type.bundles+"束":"")+"で置く"});
+  container.append(knots);
   const assets=ctx.current().assets;
   if(assets.length){
     container.append(el("h3","マイライブラリ","menu-label"));
@@ -498,7 +536,15 @@ export function renderAdd(ctx,container){
     }
     container.append(g);
   }
-  const ref=el("a","あわじ結びの参照資料");ref.href="https://mizuhiki.jp/mizuhikiasobi/";ref.target="_blank";ref.rel="noreferrer";
-  container.append(ref);
+  // Sources of the knot types: each shape follows the crossing order read from these figures.
+  const sources=el("details","","sources");
+  sources.append(el("summary","結びの型の出典"));
+  const list=el("ul");
+  for(const type of knotTypes){
+    const a=el("a",type.label+" — "+type.by);a.href=type.source;a.target="_blank";a.rel="noreferrer";
+    const li=el("li");li.append(a);list.append(li);
+  }
+  sources.append(list,el("p","図の交差順を写した形です。実際に結べるか、締めた形は制作で確かめてください。","note"));
+  container.append(sources);
   if(disabled)container.append(el("p",derivedBundleNotice,"note"));
 }

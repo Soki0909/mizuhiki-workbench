@@ -51,12 +51,18 @@ export function createGizmo(svg,{angles,turn,snap,changed}){
     const activate=()=>snap(anglesFacing(a.dir),a.name);
     g.activate=activate;
     g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});
+    // Screen readers and switch access activate role=button with a click and no pointer events.
+    g.addEventListener("click",e=>{
+      const fromPointer=pressed&&e.detail>0;
+      pressed=false;
+      if(!fromPointer)activate();
+    });
     svg.append(g);
     return {a,g};
   });
-  let start=null, moved=false;
+  let start=null, moved=false, pressed=false;
   svg.addEventListener("pointerdown",e=>{
-    start=[e.clientX,e.clientY];moved=false;
+    start=[e.clientX,e.clientY];moved=false;pressed=true;
     svg.setPointerCapture(e.pointerId);
   });
   svg.addEventListener("pointermove",e=>{
@@ -68,9 +74,13 @@ export function createGizmo(svg,{angles,turn,snap,changed}){
     start=[e.clientX,e.clientY];
   });
   const end=()=>{start=null;moved=false;};
+  // With capture the pointer's click lands on the svg, not an axis; it only clears the press.
+  svg.addEventListener("click",e=>{if(!e.target.closest?.(".axis"))pressed=false;});
   svg.addEventListener("pointerup",e=>{
     // Pointer capture retargets the click to the svg; resolve the axis by position.
-    if(start&&!moved)document.elementFromPoint(e.clientX,e.clientY)?.closest?.(".axis")?.activate?.();
+    if(start&&!moved){
+      document.elementFromPoint(e.clientX,e.clientY)?.closest?.(".axis")?.activate?.();
+    }
     end();
   });
   svg.addEventListener("pointercancel",end);

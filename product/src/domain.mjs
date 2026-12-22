@@ -88,7 +88,7 @@ export function parseWorkspace(text) {
   return {workspace, compiled:validateWorkspace(workspace)};
 }
 
-function freshId(scene, stem) {
+export function freshId(scene, stem) {
   const used = new Set([...scene.parts,...scene.instances,...scene.cords,...(scene.attachments??[])].map(x=>x.id));
   for(let n=1;;n++){
     const id=stem+"-"+n;
@@ -271,18 +271,17 @@ export function duplicatePart(workspace, instance, offset) {
   return next;
 }
 
-export function removePart(workspace, instance) {
-  if(!movable(workspace,instance)) failure("同じ水引が別の部品へ続いています。続く部品と一緒に扱ってください。");
-  const next=copy(workspace), design=next.design, {scene}=design;
-  const placement=scene.instances.find(i=>i.id===instance);
-  const cords=new Set(scene.cords.filter(c=>c.route.some(r=>r.instance===instance)).map(c=>c.id));
-  const gone=id=>cords.has(id)||id===instance;
-  const mentions=item=>[...cords,instance].some(id=>JSON.stringify(item).includes(JSON.stringify(id)));
-  scene.instances=scene.instances.filter(i=>i.id!==instance);
-  if(!scene.instances.some(i=>i.part===placement.part)) scene.parts=scene.parts.filter(p=>p.id!==placement.part);
+/**
+ * Remove cords (and, when given, one placement) from a copied workspace together
+ * with every record that refers to them. Mutates `next`.
+ */
+export function forgetCords(next, cords, instance=null) {
+  const design=next.design, {scene}=design;
+  const gone=id=>cords.has(id)||(instance!==null&&id===instance);
+  const mentions=item=>[...cords,...(instance===null?[]:[instance])].some(id=>JSON.stringify(item).includes(JSON.stringify(id)));
   scene.cords=scene.cords.filter(c=>!cords.has(c.id));
   const keptCrossing=c=>!gone(c.over?.instance)&&!gone(c.under?.instance)&&!gone(c.over?.cord)&&!gone(c.under?.cord);
-  const keptAttachment=a=>a.a.instance!==instance&&a.b.instance!==instance;
+  const keptAttachment=a=>instance===null||(a.a.instance!==instance&&a.b.instance!==instance);
   // Windows and lanes name the crossing or attachment they widen, so they go with it.
   const removed=new Set([...(scene.crossings??[]).filter(c=>!keptCrossing(c)),...(scene.attachments??[]).filter(a=>!keptAttachment(a))].map(x=>x.id));
   scene.crossings=(scene.crossings??[]).filter(keptCrossing);
@@ -292,12 +291,23 @@ export function removePart(workspace, instance) {
   if(design.localBundles)design.localBundles=design.localBundles
     .map(rule=>({...rule,members:rule.members.filter(m=>!gone(m.cord))})).filter(rule=>rule.members.length>=2);
   for(const key of ["crossingWindows","attachmentLanes"])if(design[key])design[key]=design[key].filter(x=>!removed.has(x.id)&&!mentions(x));
+  for(const id of cords){delete next.allowance[id];delete next.stock[id];}
+  return next;
+}
+
+export function removePart(workspace, instance) {
+  if(!movable(workspace,instance)) failure("同じ水引が別の部品へ続いています。続く部品と一緒に扱ってください。");
+  const next=copy(workspace), {scene}=next.design;
+  const placement=scene.instances.find(i=>i.id===instance);
+  const cords=new Set(scene.cords.filter(c=>c.route.some(r=>r.instance===instance)).map(c=>c.id));
+  scene.instances=scene.instances.filter(i=>i.id!==instance);
+  if(!scene.instances.some(i=>i.part===placement.part)) scene.parts=scene.parts.filter(p=>p.id!==placement.part);
+  forgetCords(next,cords,instance);
   delete next.names[instance];
   for(const [id,members] of Object.entries(next.groups)){
     const kept=members.filter(m=>m!==instance);
     if(kept.length>=2) next.groups[id]=kept; else delete next.groups[id];
   }
-  for(const id of cords){delete next.allowance[id];delete next.stock[id];}
   if(!scene.cords.length){
     // An empty work keeps its title, library and scale but no dangling structure.
     const clean=emptyWorkspace(next.title);

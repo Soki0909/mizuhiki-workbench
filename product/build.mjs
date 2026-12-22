@@ -9,6 +9,11 @@ export async function build(){
   const colors=palette.map(p=>p[1]);
   const bundle=buildBundle(trace,{format:"mizuhiki-bundle",version:1,template:trace.id,count:3,diameter:.8,gap:.25,fit:"grow",colors});
   const awaji=makeWorkspace({format:"mizuhiki-design",version:1,scene:bundle.scene},"あわじ結び");
+  // The opening knot records its type and count so 本数 can regenerate it.
+  awaji.design.scene.parts[0].provenance={...awaji.design.scene.parts[0].provenance,template:"awaji",count:3};
+  // Traces for 結びの型 (generated per count in the worker; see src/knots.mjs).
+  const knots={awaji:trace,hugging:await read("../experiments/catalog/traces/hugging-awaji.json"),
+    eight:await read("../experiments/awaji/trace-eight.json"),reef:await read("../experiments/catalog/traces/reef.json")};
   awaji.names.main="あわじ結び";
   const local=makeWorkspace(await read("../experiments/scene/local-bundles-design.json"),"分離と再合流");
   local.names={entry:"合流前",split:"分岐の区間",return:"再合流",exchange:"並び替えの区間",exit:"終端側"};
@@ -28,7 +33,9 @@ export async function build(){
   await mkdir(new URL("icons/",app),{recursive:true});
   for(const f of shell) await cp(new URL(f,root),new URL(f,app));
   const libs={
-    "awaji":["geometry.mjs","renderer.mjs"],
+    "awaji":["geometry.mjs","renderer.mjs","model.mjs"],
+    "catalog":["observations.mjs"],
+    "tokyo":["bundle.mjs"],
     "scene":["design.mjs","design-sculpt.mjs","design-constraints.mjs","format.mjs","local-bundles.mjs","loop-passage.mjs"]
   };
   for(const [group,files] of Object.entries(libs)){
@@ -36,7 +43,7 @@ export async function build(){
     await mkdir(target,{recursive:true});
     for(const f of files) await cp(new URL("../experiments/"+group+"/"+f,root),new URL(f,target));
   }
-  await writeFile(new URL("library.json",app),JSON.stringify({awaji,local,structure}));
+  await writeFile(new URL("library.json",app),JSON.stringify({awaji,local,structure,knots}));
   const modules=(await readdir(new URL("src/",root),{recursive:true})).map(file=>file.replaceAll("\\","/")).filter(file=>file.endsWith(".mjs")).sort();
   const assets=[...shell,"library.json",...modules.map(file=>"src/"+file),
     ...Object.entries(libs).flatMap(([group,files])=>files.map(file=>"../experiments/"+group+"/"+file))];

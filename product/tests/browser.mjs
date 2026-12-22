@@ -36,6 +36,7 @@ const saved=async()=>{
   await page.until("document.getElementById('save-state').textContent!=='保存中…'");
   return S(`(()=>{const s=localStorage.getItem('${key}');return s&&JSON.parse(JSON.parse(s).draft)})()`);
 };
+const draftExpr=`JSON.parse(JSON.parse(localStorage.getItem('${key}')).draft)`;
 const status=()=>S("document.getElementById('status').textContent");
 const visible=selector=>S(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});return !!n&&!n.closest('[hidden]')&&n.getClientRects().length>0})()`);
 const shot=name=>page.shot(fileURLToPath(new URL(name+".png",out)));
@@ -158,10 +159,28 @@ try{
   ok("drawPathWithPointUndo");
   // Add the awaji template from the add panel; view refits when it leaves the canvas.
   await press("#outline-add");
-  await S("[...document.querySelectorAll('#outline-body button')].find(b=>b.textContent.includes('あわじ')).click()");
-  await page.until("document.getElementById('selection-label').textContent.includes('あわじ結び')");
+  await S("document.querySelector('#outline-body [data-key=\"add-awaji\"]').click()");
+  await page.until("document.getElementById('selection-label').textContent.includes('あわじ結び')",15000);
   assert.equal((await saved()).design.scene.instances.length,3);
   ok("addTemplate");
+  // 本数: the placed knot (3 strands) becomes 4, keeping the middle cords' IDs; Undo returns to 3.
+  const knotPart=async()=>{await saved();return S(`(()=>{const s=${draftExpr}.design.scene;const i=s.instances.at(-1).id;return s.cords.filter(c=>c.route[0].instance===i).map(c=>c.id);})()`);};
+  const three=await knotPart();
+  assert.equal(three.length,3);
+  await page.until("!!document.querySelector('#panel [aria-label=\"本数を1増やす\"]:not(:disabled)')");
+  await S("document.querySelector('#panel [aria-label=\"本数を1増やす\"]').focus()");
+  await page.key("Enter",{text:"\r"});
+  await page.until("document.getElementById('status').textContent.includes('本数を4本')",15000);
+  // Keyboard users stay on the control they pressed after the panel re-renders.
+  assert.equal(await S("document.activeElement.getAttribute('aria-label')"),"本数を1増やす");
+  const four=await knotPart();
+  assert.equal(four.length,4);
+  // Lanes stay symmetric: going 3→4 keeps the old cords as lanes 1–3 and adds one at the edge.
+  assert.deepEqual(four.slice(0,3),three);
+  await press("#undo");
+  await page.until("document.getElementById('status').textContent.includes('取り消しました')");
+  assert.deepEqual(await knotPart(),three);
+  ok("knotStrandCount");
   // Views: keys and gizmo.
   await page.eval("document.getElementById('canvas').focus()");
   await page.key("7");
@@ -174,6 +193,9 @@ try{
   await S("document.querySelectorAll('#gizmo .axis')[1].focus();true");
   await page.key("Enter");await delay(150);
   assert.equal(await S("document.activeElement.classList.contains('axis')"),true);
+  // Assistive technology activates role=button with a bare click (no pointer events).
+  await S("[...document.querySelectorAll('#gizmo .axis')].find(n=>n.getAttribute('aria-label').startsWith('上面')).dispatchEvent(new MouseEvent('click',{bubbles:true}))");
+  await page.until("document.getElementById('status').textContent.includes('上面')");
   ok("gizmoKeepsFocus");
   // Check and make views.
   await S("document.querySelector('[data-panel=check]').click()");
@@ -297,6 +319,16 @@ try{
   assert.equal(await S("document.getElementById('inspector').dataset.detent"),"full");
   await page.key("ArrowDown");await page.key("ArrowDown");
   assert.equal(await S("document.getElementById('inspector').dataset.detent"),"closed");
+  // Enter (and a screen reader's double-tap, which sends only a click) cycles the detent.
+  await page.key("Enter",{text:"\r"});
+  await page.until("document.getElementById('inspector').dataset.detent==='half'");
+  await S("document.getElementById('sheet-handle').click()");
+  await page.until("document.getElementById('inspector').dataset.detent==='full'");
+  // A pointer press cycles once, not twice (pointerup and the click that follows).
+  await delay(400); // let the sheet finish moving so the tap lands on the grip
+  await page.tap("#sheet-handle");await delay(200);
+  assert.equal(await S("document.getElementById('inspector').dataset.detent"),"half");
+  await page.key("ArrowDown");
   ok("sheetDetentsByKeyboard");
   const small=await S(`[...document.querySelectorAll('#toolbar button,#selection-chip button,.topbar button,.navigator button')]
     .filter(n=>n.getClientRects().length&&!n.closest('[hidden]')).map(n=>{const r=n.getBoundingClientRect();return [n.id||n.textContent,Math.round(r.width),Math.round(r.height)]}).filter(([,w,h])=>w<44||h<44)`);

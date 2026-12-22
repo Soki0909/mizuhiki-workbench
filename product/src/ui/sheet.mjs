@@ -27,8 +27,17 @@ export function createSheet(sheet,handle,{onChange}){
     if(e.key==="ArrowUp"&&i<2){e.preventDefault();apply(order[i+1]);}
     if(e.key==="ArrowDown"&&i>0){e.preventDefault();apply(order[i-1]);}
   });
-  let drag=null;
+  let drag=null, pressed=false;
+  const cycle=()=>apply(detent==="half"?"full":"half");
+  // Enter, Space (detail 0) and assistive-technology activation without a pointer press arrive
+  // only as a click. A click after a pointer press was already handled on pointerup.
+  handle.addEventListener("click",e=>{
+    const fromPointer=pressed&&e.detail>0;
+    pressed=false;
+    if(!fromPointer)cycle();
+  });
   handle.addEventListener("pointerdown",e=>{
+    pressed=true;
     drag={y:e.clientY,start:heightFor(detent),moved:false};
     handle.setPointerCapture(e.pointerId);
   });
@@ -44,7 +53,7 @@ export function createSheet(sheet,handle,{onChange}){
     if(!drag)return;
     const was=drag;drag=null;
     sheet.dataset.dragging="false";
-    if(!was.moved){apply(detent==="half"?"full":"half");return;}
+    if(!was.moved){cycle();return;}
     const now=was.start-(e.clientY-was.y);
     const nearest=order.map(name=>[name,Math.abs(heightFor(name)-now)]).sort((a,b)=>a[1]-b[1])[0][0];
     apply(nearest);

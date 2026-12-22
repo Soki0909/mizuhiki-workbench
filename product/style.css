@@ -206,6 +206,7 @@ canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
 .chip output{font-weight:600;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-right:var(--s1);display:flex;align-items:center;gap:var(--s2)}
 .chip .icon-button{width:36px;min-width:36px;min-height:36px}
 .chip .primary{min-height:36px}
+@media (pointer:coarse){.chip .icon-button{width:var(--target);min-width:var(--target);min-height:var(--target)}.chip .primary,.chip .text-button{min-height:var(--target)}}
 .swatch{display:inline-block;width:14px;height:14px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(22 24 22/.22)}
 @keyframes chip-in{from{opacity:0;transform:translateY(6px)}}
 

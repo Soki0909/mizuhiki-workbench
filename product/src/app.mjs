@@ -1246,6 +1246,14 @@ async function start(){
   if($("status").textContent==="作品を開いています。")say(restored?.recovered?"破損前の下書きを復元しました。内容を確認してください。":
     restored?"下書きを復元しました。":"あわじ結びを開きました。水引を押して選び、色や形を変えられます。");
   render();
+  // A view restored from another window size may leave the work off screen.
+  const points=model().strands.flatMap(c=>c.points.filter((_,i)=>i%4===0));
+  if(points.length){
+    view.draw(camera,{selected:selected()});
+    const {width,height}=visibleArea();
+    const inside=points.filter(p=>{const [x,y]=view.screen(p);return x>=0&&y>=0&&x<=width&&y<=height;}).length;
+    if(inside<points.length*.5)refreshGeometry(true);
+  }
   document.documentElement.dataset.ready="true";
 }
 

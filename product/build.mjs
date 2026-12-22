@@ -37,7 +37,7 @@ export async function build(){
     for(const f of files) await cp(new URL("../experiments/"+group+"/"+f,root),new URL(f,target));
   }
   await writeFile(new URL("library.json",app),JSON.stringify({awaji,local,structure}));
-  const modules=(await readdir(new URL("src/",root))).filter(file=>file.endsWith(".mjs")).sort();
+  const modules=(await readdir(new URL("src/",root),{recursive:true})).map(file=>file.replaceAll("\\","/")).filter(file=>file.endsWith(".mjs")).sort();
   const assets=[...shell,"library.json",...modules.map(file=>"src/"+file),
     ...Object.entries(libs).flatMap(([group,files])=>files.map(file=>"../experiments/"+group+"/"+file))];
   const serviceWorker=await readFile(new URL("sw.js",root),"utf8");

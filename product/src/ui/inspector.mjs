@@ -74,7 +74,7 @@ function renderWork(ctx,panel){
     pills.append(b);
   });
   pick.append(pills);
-  pick.append(el("p","作業面で水引を押しても選べます。Shift または「＋」で追加選択。","note"));
+  pick.append(el("p","作業面で押すと束ごと選びます。1本だけは「1本ずつ」、追加は Shift または「＋」。","note"));
 }
 
 function renderCompare(ctx,panel){
@@ -514,16 +514,18 @@ export function renderAdd(ctx,container){
     b.append(g,el("span",label),el("small",detail));
     grid.append(b);
   };
-  const basic=el("div","","add-grid");
-  item(basic,"輪",count+"本の閉じた輪","loop",()=>ctx.insertLoop(count),{name:"輪を"+count+"本で置く"});
-  item(basic,"葉",count+"本の閉じた葉","color",()=>ctx.addLeaf(count),{name:"葉を"+count+"本で置く"});
-  item(basic,"経路","1本を描き、あとで本数を変える","pen",()=>ctx.startPath());
-  container.append(basic);
+  // Knots come first: placing a known knot is how most works begin.
   container.append(el("h3","結びの型","menu-label"));
   const knots=el("div","","add-grid");
   for(const type of knotTypes)item(knots,type.label,type.note,"mark",()=>ctx.addKnot(type.key,count),
     {key:type.key,name:type.label+"を"+count+"本"+(type.bundles?"ずつ"+type.bundles+"束":"")+"で置く"});
   container.append(knots);
+  container.append(el("h3","形","menu-label"));
+  const basic=el("div","","add-grid");
+  item(basic,"輪",count+"本の閉じた輪","loop",()=>ctx.insertLoop(count),{name:"輪を"+count+"本で置く"});
+  item(basic,"葉",count+"本の閉じた葉","color",()=>ctx.addLeaf(count),{name:"葉を"+count+"本で置く"});
+  item(basic,"経路",count+"本で描く","pen",()=>ctx.startPath(),{name:"経路を"+count+"本で描く"});
+  container.append(basic);
   const assets=ctx.current().assets;
   if(assets.length){
     container.append(el("h3","マイライブラリ","menu-label"));

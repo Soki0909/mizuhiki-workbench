@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {emptyWorkspace,validateWorkspace,addPath,addLoop,addFixation,calibrateUnits,resizePart,makeWorkspace} from "../src/domain.mjs";
-import {strandState,offsetStrands,placeKnot,knotStrands,knotSizing,laneShift} from "../src/strands.mjs";
+import {strandState,offsetStrands,placeKnot,knotStrands,knotSizing,laneShift,bundleOf} from "../src/strands.mjs";
+import {freeEnds,loopGrips,planPulls,applyPulls} from "../src/shape-pull.mjs";
 import {knotScene,knotTypes} from "../src/knots.mjs";
 
 const read=path=>readFile(new URL(path,import.meta.url),"utf8").then(JSON.parse);
@@ -124,4 +125,64 @@ test("型の記録がない旧版の結びは、交差を壊さないよう本�
   const old=makeWorkspace({format:"mizuhiki-design",version:1,scene:knotScene(trace,3)},"旧版");
   const instance=old.design.scene.instances[0].id;
   assert.match(strandState(old,instance).reason,/結びの型から置き直/);
+});
+
+test("束は同じ部品で並ぶ水引をまとめ、別の部品や単独の経路は1本の束になる",async()=>{
+  const loop=addLoop(emptyWorkspace(),[0,0,0],20);
+  const three=offsetStrands(loop.workspace,loop.instance,3);
+  const ids=cordsOf(three,loop.instance).map(c=>c.id);
+  for(const id of ids)assert.deepEqual(bundleOf(three,id),ids);
+  const path=addPath(three,[[40,0,0],[60,8,0],[80,0,0]]);
+  assert.deepEqual(bundleOf(path.workspace,path.cord),[path.cord]);
+  assert.deepEqual(bundleOf(path.workspace,ids[0]),ids,"別の部品は混ざらない");
+  // A two-bundle knot keeps each bundle apart.
+  const seed=knotScene(await read(traces.hugging),2);
+  const placed=placeKnot(emptyWorkspace(),seed,"hugging",2,"抱きあわじ結び",[0,0,0]);
+  const knotIds=cordsOf(placed.workspace,placed.instance).map(c=>c.id);
+  assert.equal(knotIds.length,4);
+  const first=bundleOf(placed.workspace,knotIds[0]);
+  assert.equal(first.length,2);
+  assert.deepEqual(bundleOf(placed.workspace,knotIds.find(id=>!first.includes(id))).length,2);
+});
+
+test("束の輪の縁と束の端は、同じ位置の取っ手を全ての水引で同時に引く",()=>{
+  const loop=addLoop(emptyWorkspace(),[0,0,0],20);
+  const work=offsetStrands(loop.workspace,loop.instance,3);
+  const ids=cordsOf(work,loop.instance).map(c=>c.id);
+  const lead=ids[1], grip=loopGrips(work,lead)[0];
+  const plans=planPulls(work,ids,lead,grip,30,16);
+  assert.equal(plans.length,3);
+  assert.deepEqual(plans.map(p=>p.cord),[lead,ids[0],ids[2]]);
+  const offset=[0,5,0], edited=applyPulls(work,plans,offset);
+  const before=validateWorkspace(work).model, after=validateWorkspace(edited).model;
+  for(const id of ids){
+    const a=before.strands.find(s=>s.id===id), b=after.strands.find(s=>s.id===id);
+    assert.notDeepEqual(a.points,b.points,id+" の縁が動く");
+  }
+  const line=addPath(emptyWorkspace(),[[-20,0,0],[0,8,0],[20,0,0]]);
+  const bundle=offsetStrands(line.workspace,line.instance,3);
+  const lanes=cordsOf(bundle,line.instance).map(c=>c.id);
+  const end=freeEnds(bundle,lanes[1]).find(e=>e.endpoint==="end");
+  const pulls=planPulls(bundle,lanes,lanes[1],end,30,16);
+  assert.equal(pulls.length,3);
+  const moved=validateWorkspace(applyPulls(bundle,pulls,[4,0,0])).model;
+  for(const id of lanes){
+    const a=validateWorkspace(bundle).model.strands.find(s=>s.id===id).points.at(-1);
+    const b=moved.strands.find(s=>s.id===id).points.at(-1);
+    assert.ok(Math.abs(b[0]-a[0]-4)<1e-6,id+" の端が同じだけ動く");
+  }
+});
+
+test("引いて形を変えた結びも型を覚えていて、本数を変えられる",async()=>{
+  const seed=knotScene(await read(traces.awaji),3);
+  const placed=placeKnot(emptyWorkspace(),seed,"awaji",3,"あわじ結び",[0,0,0]);
+  const ids=cordsOf(placed.workspace,placed.instance).map(c=>c.id);
+  const end=freeEnds(placed.workspace,ids[1])[0];
+  const plans=planPulls(placed.workspace,ids,ids[1],end,30,16);
+  assert.equal(plans.length,3);
+  const pulled=applyPulls(placed.workspace,plans,[0,3,0]);
+  const state=strandState(pulled,placed.instance);
+  assert.equal(state.kind,"knot");
+  assert.equal(state.reason,undefined);
+  validateWorkspace(pulled);
 });

@@ -83,9 +83,10 @@
           <div id="empty-stage" hidden>
             <p class="empty-title">白紙</p>
             <div class="empty-actions">
+              <button id="start-knot" data-icon="mark">あわじ結び</button>
               <button id="start-loop" data-icon="loop">輪を置く</button>
               <button id="start-empty" data-icon="pen">経路を描く</button>
-              <button id="start-library" data-icon="plus">結びを追加</button>
+              <button id="start-library" data-icon="plus">ほかの結び</button>
             </div>
           </div>
         </div>
@@ -120,6 +121,7 @@
           <output id="selection-label"></output>
           <button id="pick-next" class="icon-button" data-icon="next" title="重なった次の水引">次の水引</button>
           <button id="pick-all" class="text-button" hidden>束ごと</button>
+          <button id="single-select" class="text-button" aria-pressed="false" title="押した水引だけを選ぶ" hidden>1本ずつ</button>
           <button id="multi-select" class="icon-button" data-icon="plus" aria-pressed="false" title="タップで選択に加える">追加選択</button>
           <button id="tool-clear" class="icon-button" data-icon="close" title="選択を解除（Esc）">選択を解除</button>
         </div>
@@ -139,13 +141,14 @@
         <div class="toolbar" id="toolbar" role="toolbar" aria-label="造形ツール" aria-orientation="horizontal">
           <button id="tool-add" class="tool phone-only" data-icon="plus">追加</button>
           <span class="tool-sep phone-only" aria-hidden="true"></span>
+          <button id="tool-count" class="tool" data-icon="cords" title="これから置く本数">3本</button>
           <button id="tool-loop" class="tool" data-icon="loop" title="輪を置く（O）">輪</button>
           <button id="tool-path" class="tool" data-icon="pen" title="経路を描く（P）">描く</button>
           <span class="tool-sep" aria-hidden="true"></span>
+          <button id="tool-color" class="tool" data-icon="color" title="配色">色</button>
           <button id="tool-bend" class="tool" data-icon="bend" aria-pressed="false" title="形を引く（B）">引く</button>
           <button id="tool-rotate" class="tool" data-icon="rotate" aria-pressed="false" title="部品を回す（R）">回す</button>
           <button id="tool-scale" class="tool" data-icon="scale" aria-pressed="false" title="部品の大きさ（S）">拡縮</button>
-          <button id="tool-color" class="tool" data-icon="color" title="配色">色</button>
           <button id="pick-crossing" class="tool" data-icon="crossing" title="2本の交差を作品上で選ぶ">交差</button>
           <span class="tool-sep phone-only" aria-hidden="true"></span>
           <button id="tool-outline" class="tool phone-only" data-icon="layers">一覧</button>
@@ -153,8 +156,9 @@
         </div>
       </div>
       <div id="quick-palette" class="popover-panel" popover aria-label="選択した水引の配色"></div>
+      <div id="count-popover" class="popover-panel" popover aria-label="本数"></div>
       <output id="status" class="toast" role="status" aria-live="polite">作品を開いています。</output>
-      <p id="canvas-help" class="visually-hidden">水引を押して選択、ドラッグで部品を移動、空白のドラッグで視点を回します。方向キーで選んだ部品を動かし、選択がないときは視点を回します。</p>
+      <p id="canvas-help" class="visually-hidden">水引を押すと束ごと選択（「1本ずつ」で1本）、ドラッグで部品を移動、空白のドラッグで視点を回します。方向キーで選んだ部品を動かし、選択がないときは視点を回します。</p>
       <span id="view-angle" class="visually-hidden" aria-live="off"></span>
     </main>
 

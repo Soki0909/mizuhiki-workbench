@@ -9,7 +9,7 @@ import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisi
 import {registeredCrossing,recordCrossing} from "./structure.mjs";
 import {placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
-import {strandState,offsetStrands} from "./strands.mjs";
+import {strandState,offsetStrands,bundleOf} from "./strands.mjs";
 import {knotLabel} from "./knots.mjs";
 import {setupPwa} from "./pwa.mjs";
 import {captureSurface,dragTransform,nearestHandle} from "./gestures.mjs";
@@ -18,7 +18,7 @@ import {readViewport,rememberViewport} from "./viewport-storage.mjs";
 import {exportFilename} from "./export-name.mjs";
 import {freeEnds,loopGrips,planPulls,pullPreview,applyPulls} from "./shape-pull.mjs";
 import {$,el,button,pressed,swatch} from "./ui/dom.mjs";
-import {renderDesign,renderCheck,renderMake,renderTree,renderAdd,cordLabel} from "./ui/inspector.mjs";
+import {renderDesign,renderCheck,renderMake,renderTree,renderAdd,cordLabel,stepper} from "./ui/inspector.mjs";
 import {createGizmo} from "./ui/gizmo.mjs";
 import {createSheet} from "./ui/sheet.mjs";
 import {anchorPopover,place} from "./ui/menus.mjs";
@@ -27,7 +27,7 @@ const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
 const camera=createCamera();
 const checkModel=createModelWorker();
 const state={panel:"design",mode:"edit",clean:false,selected:new Set(),variant:0,busy:false,points:null,redoPoints:[],comparison:"pair",
-  tool:null,preview:null,crossing:null,unsaved:false,pickCandidates:[],multi:false,structurePoint:null,sheetView:null,outline:"tree",addCount:3};
+  tool:null,preview:null,crossing:null,unsaved:false,pickCandidates:[],multi:false,structurePoint:null,sheetView:null,outline:"tree",addCount:3,single:false,lastPick:null};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0, gizmo, sheet;
 const workspaceFrames=new WeakMap();
 let storageSnapshot, draftChange=null, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0, toastTimer=0;
@@ -240,16 +240,41 @@ function resetSelection(){
   state.multi=false;
 }
 /** Replace the selection; with `additive` (Shift/Ctrl or the + toggle) a single id toggles. */
-function select(ids,{additive=false,candidates=[]}={}){
+function select(ids,{additive=false,candidates=[],lead}={}){
   clearTool();
   state.structurePoint=null;
   const adding=additive||state.multi;
   if(!adding)state.selected=new Set(ids);
-  else if(ids.length===1&&state.selected.has(ids[0]))state.selected.delete(ids[0]);
+  else if(ids.every(id=>state.selected.has(id)))for(const id of ids)state.selected.delete(id);
   else for(const id of ids)state.selected.add(id);
+  state.lastPick=(lead&&state.selected.has(lead)?lead:ids.find(id=>state.selected.has(id)))??state.lastPick;
   state.pickCandidates=candidates.length>1?candidates:[];
   if(!state.selected.size)state.multi=false;
   render();
+}
+/** What a tap on a cord selects: its whole bundle, or the one cord with 「1本ずつ」. */
+function expand(id){return state.single?[id]:bundleOf(current(),id);}
+/** Overlapping hits reduced to one entry per selectable unit, in pick order. */
+function distinctPicks(ids){
+  const seen=new Set();
+  return ids.filter(id=>{const unit=expand(id);if(unit.some(x=>seen.has(x)))return false;unit.forEach(x=>seen.add(x));return true;});
+}
+/** The one cord whose handles stand for the selection: the cord itself, or the middle lane of one bundle. */
+function selectionLead(){
+  const ids=selected();
+  if(ids.length===1)return ids[0];
+  const bundle=bundleOf(current(),ids[0]);
+  if(bundle.length!==ids.length||!bundle.every(id=>state.selected.has(id)))return null;
+  return bundle[Math.floor((bundle.length-1)/2)];
+}
+function setSingle(single){
+  state.single=single;
+  const ids=selected();
+  if(ids.length){
+    const keep=single?(state.selected.has(state.lastPick)?state.lastPick:selectionLead()??ids[0]):null;
+    select(single?[keep]:[...new Set(ids.flatMap(id=>bundleOf(current(),id)))]);
+  }else render();
+  say(single?"水引を1本ずつ選びます。":"水引を束ごと選びます。");
 }
 /** Strand ids drawn for a part (legacy generated bundles expand id → id.1, id.2 …). */
 function strandsForPart(id){
@@ -266,16 +291,20 @@ function cyclePick(step){
   if(list.length<2)return;
   const at=list.findIndex(id=>state.selected.has(id));
   const next=list[((at<0?0:at)+step+list.length)%list.length];
-  for(const id of list)state.selected.delete(id);
-  state.selected.add(next);
+  for(const id of list)for(const x of expand(id))state.selected.delete(x);
+  for(const x of expand(next))state.selected.add(x);
+  state.lastPick=next;
   clearTool();render();
 }
 function cycleCord(step){
   const strands=model().strands;
   if(!strands.length||!canEditCanvas())return;
   const at=strands.findIndex(c=>state.selected.has(c.id));
-  const next=strands[(at+step+strands.length+(at<0&&step<0?1:0))%strands.length];
-  select([next.id]);
+  // Step past the rest of the selected bundle to the next unit.
+  let next=strands[(at+step+strands.length+(at<0&&step<0?1:0))%strands.length];
+  for(let i=0;i<strands.length&&state.selected.has(next.id)&&state.selected.size<strands.length;i++)
+    next=strands[(strands.indexOf(next)+step+strands.length)%strands.length];
+  select(expand(next.id));
   say(cordLabel(ctx,next.id)+" · "+partName(current().design.scene.cords.find(c=>c.id===next.id)?.route[0]?.instance)+"を選択しました。");
 }
 
@@ -288,7 +317,7 @@ function chooseTool(tool){
   if(tool==="rotate")camera.angles=[0,0];
   renderChrome();drawSoon();
 }
-async function insertLoop(count=1){
+async function insertLoop(count=state.addCount){
   if(!canEditCanvas()||state.busy||derived())return;
   const {width,height}=visibleArea();
   const diameter=Math.min(width,height)*.42;
@@ -329,10 +358,10 @@ function revealCords(ids){
   }));
   if(outside){refreshGeometry(true);say("作品全体が入るように表示を合わせました。");}
 }
-async function addAndSelect(build,message){
+async function addAndSelect(build,message,{reveal=true}={}){
   let created;
   if(await commit(async()=>{created=await build();return created.workspace;},message)){
-    if(created.instance){state.selected=new Set(strandsForPart(created.instance));render();revealCords(selected());}
+    if(created.instance){state.selected=new Set(strandsForPart(created.instance));render();if(reveal)revealCords(selected());}
     return created;
   }
 }
@@ -362,8 +391,9 @@ async function addKnot(key,count=state.addCount){
   const label=knotLabel(key);
   const placed=await addAndSelect(()=>checkModel("knot",current(),{trace:library.knots[key],template:key,count,
     offset:[0,0,0],beside,name:label}),
-    label+"を"+count+"本で置きました。本数は「設計」で変えられます。");
-  if(placed&&empty)refreshGeometry(true);
+    label+"を"+count+"本で置きました。",{reveal:!empty});
+  // The first part of a blank work is framed without a second message.
+  if(placed&&empty){if(compact()&&state.sheetView==="add")sheet.close();refreshGeometry(true);}
 }
 /** After a stepper re-renders, keep focus on the button that was pressed (or its partner at the limit). */
 function refocusStepper(container,label,pressed){
@@ -623,7 +653,7 @@ const ctx={state,current,compiled,model,selected,derived,units,fmt,partName,part
   setAddCount:count=>{
     const pressed=document.activeElement?.getAttribute("aria-label");
     state.addCount=count;
-    renderOutline();if(compact()&&state.sheetView==="add")renderPanel(true);
+    renderChrome();renderOutline();if(compact()&&state.sheetView==="add")renderPanel(true);
     // Re-rendering replaces the stepper, so the new value is announced through the status line.
     say("置く本数を"+count+"本にしました。");
     refocusStepper(compact()?"panel":"outline-body","置く本数",pressed);
@@ -661,11 +691,10 @@ function selectionText(){
   const ids=selected();
   if(!ids.length)return "";
   const part=activePart();
-  if(ids.length===1){
-    const at=state.pickCandidates.indexOf(ids[0]);
-    return cordLabel(ctx,ids[0])+(part?" · "+partName(part):"")+(at>=0?"（重なり "+(at+1)+"/"+state.pickCandidates.length+"）":"");
-  }
-  return ids.length+"本"+(part?" · "+partName(part):"");
+  const at=state.pickCandidates.findIndex(id=>state.selected.has(id));
+  const overlap=at>=0?"（重なり "+(at+1)+"/"+state.pickCandidates.length+"）":"";
+  if(ids.length===1)return cordLabel(ctx,ids[0])+(part?" · "+partName(part):"")+overlap;
+  return ids.length+"本"+(part?" · "+partName(part):"")+overlap;
 }
 function toolHint(ends){
   const count=state.selected.size, bend=state.preview?.bend;
@@ -707,6 +736,7 @@ function renderChrome(){
     control.hidden=!applies;
     control.disabled=state.busy||!applies;
   }
+  renderCountTool(hasSelection);
   $("tool-color").hidden=!hasSelection;
   $("tool-color").disabled=state.busy;
   $("pick-crossing").hidden=state.selected.size!==2||derived();
@@ -732,7 +762,10 @@ function renderChrome(){
   }
   const cycling=state.pickCandidates.length>1&&!state.tool;
   $("pick-prev").hidden=$("pick-next").hidden=!cycling;
-  $("pick-all").hidden=!cycling||state.pickCandidates.every(id=>state.selected.has(id));
+  $("pick-all").hidden=!cycling||!state.single||state.pickCandidates.every(id=>state.selected.has(id));
+  const lead=hasSelection?selectionLead():null;
+  $("single-select").hidden=!hasSelection||Boolean(state.tool)||(!state.single&&!(lead&&bundleOf(current(),lead).length>1));
+  pressed($("single-select"),state.single);
   $("multi-select").hidden=!hasSelection||Boolean(state.tool);
   pressed($("multi-select"),state.multi);
   $("tool-clear").disabled=state.busy;
@@ -790,8 +823,9 @@ function drawPull(pull,offset){
   });
 }
 function activePullGrips(renderer,scale){
-  if(!canEditCanvas()||state.clean||state.crossing||(state.tool&&state.tool!=="bend")||derived()||state.selected.size!==1)return [[],[]];
-  const [id]=selected(), center=renderer.screen(toolCenter());
+  const id=state.selected.size?selectionLead():null;
+  if(!canEditCanvas()||state.clean||state.crossing||(state.tool&&state.tool!=="bend")||derived()||!id)return [[],[]];
+  const center=renderer.screen(toolCenter());
   const rim=loopGrips(current(),id).filter(grip=>{
     const [x,y]=renderer.screen(grip.world);
     return Math.hypot(x-center[0],y-center[1])>=30&&(!scale||Math.hypot(x-scale.position[0],y-scale.position[1])>=32);
@@ -912,8 +946,27 @@ function refreshGeometry(reframe=false){
   bounds=secondary?combinedBounds(model(),secondary):editBounds;
   view.setGeometry(model(),bounds);
   if(secondary)secondView.setGeometry(secondary,bounds);
-  if(reframe)keepClearOfSheet();
+  if(reframe){fitClearOfOverlays();keepClearOfSheet();}
   drawSoon();
+}
+
+/* A refit frames the whole work; keep it out from under the view controls (top right) and the dock. */
+function fitClearOfOverlays(){
+  if(!model().strands.length||!stage.clientWidth)return;
+  view.draw(camera,{selected:selected()}); // screen() projects with the latest frame
+  const points=model().strands.flatMap(c=>c.points.filter((_,i)=>i%4===0).map(view.screen));
+  const box=stage.getBoundingClientRect(), nav=$("navigator").getBoundingClientRect();
+  const {width,height}=visibleArea(), margin=12;
+  const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+  const [left,right,upper,lower]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+  // Reserve the controls' band only when the work reaches under them (narrow screens).
+  const top=right>nav.left-box.left-margin?Math.max(margin,nav.bottom-box.top+8):margin;
+  const room=[width-2*margin,height-top-margin];
+  if(room.some(v=>v<=0))return;
+  const factor=Math.min(1,room[0]/Math.max(1,right-left),room[1]/Math.max(1,lower-upper));
+  const from=[(left+right)/2,(upper+lower)/2], to=[width/2,top+room[1]/2];
+  if(factor<1||Math.hypot(from[0]-to[0],from[1]-to[1])>1)
+    moveViewport(camera,bounds,stage.clientWidth,stage.clientHeight,{from,to,factor});
 }
 
 /* Keep the selection (or the work) above the compact sheet. */
@@ -973,7 +1026,7 @@ function setupSurface(canvas,getRenderer,comparison){
       const tool=editing?(state.tool||handle?.tool||(direct?"move":null)):null;
       const part=tool==="move"&&direct?candidate:idPart();
       const selectOnPull=tool==="bend"&&!state.selected.size&&picked;
-      const bendIds=selectOnPull?[picked]:selected();
+      const bendIds=selectOnPull?expand(picked):selected();
       if(selectOnPull)pullGrip=nearestHandle(origin,pullHandles(freeEnds(current(),picked)))?.tip;
       const bend=tool==="bend"?pullGrip??pickCurve(curvePaths(current(),bendIds,picked),renderer.screen,origin,tolerance):null;
       let lock=null, pull=null;
@@ -1013,8 +1066,9 @@ function setupSurface(canvas,getRenderer,comparison){
       if(context.lock&&eligible(context)){showBendLock(context.lock);return;}
       if(moved&&context.tool&&state.preview&&eligible(context)){
         const {tool,pivot,part,direct,picked}=context;
-        if(direct&&tool==="move"&&picked&&!state.selected.has(picked))state.selected=new Set([picked]);
-        if(context.selectOnPull)state.selected=new Set([picked]);
+        if(direct&&tool==="move"&&picked&&!state.selected.has(picked))state.selected=new Set(expand(picked));
+        if(context.selectOnPull)state.selected=new Set(expand(picked));
+        if(picked)state.lastPick=picked;
         finishTransform(tool,pivot,part);return;
       }
       if(moved&&context.tool==="bend"&&!context.bend&&eligible(context)){
@@ -1022,7 +1076,7 @@ function setupSurface(canvas,getRenderer,comparison){
         return;
       }
       if(moved&&context.blocked&&eligible(context)){
-        if(!state.selected.has(context.picked))select([context.picked]);
+        if(!state.selected.has(context.picked))select(expand(context.picked));
         say(derived()?"この生成束は移動できません。":"この水引は複数の部品に続くため、単独では移動できません。",true);
         return;
       }
@@ -1034,9 +1088,9 @@ function setupSurface(canvas,getRenderer,comparison){
       }
       if(state.crossing?.nearby!=null){state.crossing.nearby=null;renderChrome();return;}
       if(state.panel==="make"||state.crossing||state.clean)return;
-      if(context.selectOnPull&&eligible(context)){select([context.picked]);return;}
+      if(context.selectOnPull&&eligible(context)){select(expand(context.picked));return;}
       const ids=getRenderer().pick(x,y,type==="touch"?24:15);
-      if(ids.length)select([ids[0]],{additive,candidates:ids});
+      if(ids.length)select(expand(ids[0]),{additive,candidates:distinctPicks(ids),lead:ids[0]});
       else if(state.selected.size&&!state.multi&&!additive&&!state.tool)clearSelection();
       else if(state.pickCandidates.length){state.pickCandidates=[];renderChrome();}
     },
@@ -1263,7 +1317,10 @@ async function start(){
     if(entry.id){if(await flipCrossing(entry.id))await startCrossingPick(entry.id);}
     else await commit(()=>recordCrossing(current(),entry.hit),"交差を登録しました。");
   };
-  $("tool-loop").onclick=$("start-loop").onclick=insertLoop;
+  $("tool-loop").onclick=$("start-loop").onclick=()=>insertLoop();
+  $("tool-count").onclick=openCountPopover;
+  $("start-knot").onclick=()=>addKnot("awaji");
+  $("single-select").onclick=()=>setSingle(!state.single);
   $("tool-path").onclick=$("start-empty").onclick=startPath;
   $("start-library").onclick=()=>{if(compact())openSheetView("add");else{state.outline="add";renderOutline();$("outline-body").querySelector("button")?.focus();}};
   for(const tool of shapeTools)$("tool-"+tool).onclick=()=>chooseTool(tool);
@@ -1279,8 +1336,12 @@ async function start(){
   $("finish-path").onclick=async()=>{
     const points=state.points;
     let created;
-    if(points&&await commit(()=>{created=addPath(current(),points);return created.workspace;},"水引の経路を追加しました。",{allowDrawing:true})){
-      cancelPath();state.selected=new Set([created.cord]);render();
+    const count=state.addCount;
+    if(points&&await commit(()=>{
+      created=addPath(current(),points);
+      return count>1?offsetStrands(created.workspace,created.instance,count):created.workspace;
+    },count>1?count+"本の経路を追加しました。":"水引の経路を追加しました。",{allowDrawing:true})){
+      cancelPath();state.selected=new Set(count>1?strandsForPart(created.instance):[created.cord]);render();
     }
   };
   $("cancel-path").onclick=discardDrawing;
@@ -1338,6 +1399,48 @@ async function start(){
     if(inside<points.length*.5)refreshGeometry(true);
   }
   document.documentElement.dataset.ready="true";
+}
+
+/* ---------------- 本数 on the toolbar ---------------- */
+/** The part whose count the toolbar shows: the selected part, or null for the count of new parts. */
+function countTarget(){return state.selected.size?activePart():null;}
+function renderCountTool(hasSelection){
+  const control=$("tool-count"), part=countTarget();
+  const info=part?strandState(current(),part):null;
+  control.hidden=hasSelection&&!info;
+  control.disabled=state.busy||derived();
+  const value=info?info.count:state.addCount;
+  const label=control.querySelector(".icon-label");
+  if(label)label.textContent=value+"本";
+  control.setAttribute("aria-label",(info?"本数 ":"置く本数 ")+value+"本");
+  control.title=info?"選んだ部品の本数":"これから置く本数";
+}
+function openCountPopover(){
+  const popover=$("count-popover"), trigger=$("tool-count");
+  if(typeof popover.showPopover!=="function"){if(state.selected.size)openPanel("design");else openSheetView("add");return;}
+  if(popover.matches(":popover-open")){popover.hidePopover();return;}
+  clearTool();renderChrome();drawSoon();
+  fillCountPopover();
+  popover.showPopover();
+  place(popover,trigger,{align:"start",above:true,gap:10});
+  popover.querySelector("button:not(:disabled)")?.focus();
+}
+function fillCountPopover(){
+  const popover=$("count-popover"), part=countTarget();
+  const info=part?strandState(current(),part):null;
+  const label=info?"本数":"置く本数";
+  const box=stepper({value:info?info.count:state.addCount,label,disabled:state.busy||Boolean(info?.reason),
+    onChange:async n=>{
+      const pressedLabel=document.activeElement?.getAttribute("aria-label");
+      if(info)await setStrands(part,n);
+      else ctx.setAddCount(n);
+      if(!popover.matches(":popover-open"))return;
+      fillCountPopover();
+      refocusStepper("count-popover",label,pressedLabel);
+    }});
+  popover.replaceChildren(el("h2",info?partName(part):"これから置く本数"),box,
+    el("p",info?.reason??(!info?"輪・描く・結びの型に使います。":info.kind==="knot"?"型から作り直します。引いた形は元に戻ります。":"束の本数を変えます。"),"note"));
+  applyIcons(popover);
 }
 
 function openQuickPalette(){

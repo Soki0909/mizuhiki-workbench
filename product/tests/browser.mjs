@@ -54,7 +54,7 @@ async function cordPoint(){
     if(!hit)continue;
     // Probe without changing state: tap, check, undo the selection if needed.
     await page.tap(x,y);
-    if(await visible("#selection-chip")&&await S("document.getElementById('selection-label').textContent.includes('水引')"))return [x,y];
+    if(await visible("#selection-chip")&&await S("/水引|\\d本/.test(document.getElementById('selection-label').textContent)"))return [x,y];
   }
   throw new Error("No cord found on canvas");
 }
@@ -70,19 +70,26 @@ try{
   assert.match(await status(),/あわじ結び/);
   await shot("desktop-open");
   const [cx,cy]=await cordPoint();
-  ok("tapSelectsCord",await S("document.getElementById('selection-label').textContent"));
+  // A tap selects the whole bundle: the awaji example is one bundle of three cords.
+  assert.match(await S("document.getElementById('selection-label').textContent"),/^3本/);
+  ok("tapSelectsBundle",await S("document.getElementById('selection-label').textContent"));
   assert.equal(await S("document.querySelectorAll('#panel .swatches button').length>0"),true);
   // The selection does not darken colours: inspector shows the cord's colour.
   await page.tap(...await emptyPoint());
   assert.equal(await visible("#selection-chip"),false);
   ok("emptyTapClearsSelection");
   await page.tap(cx,cy);
-  // Shift+click adds another cord; toggle keeps the selection model single.
+  // 「1本ずつ」 narrows the bundle to the tapped cord; ] then steps cord by cord.
+  await press("#single-select");
+  assert.match(await S("document.getElementById('selection-label').textContent"),/水引 \d/);
   await page.eval("document.getElementById('canvas').focus()");
   await page.key("]");
   const one=await S("document.getElementById('selection-label').textContent");
   assert.match(one,/水引 \d/);
   ok("bracketCyclesCords",one);
+  await press("#single-select");
+  assert.match(await S("document.getElementById('selection-label').textContent"),/^3本/);
+  ok("singleToggleReturnsToBundle");
   // Colour from the quick palette changes every segment of the selected cord.
   await press("#tool-color");
   assert.equal(await S("document.getElementById('quick-palette').matches(':popover-open')"),true);
@@ -127,15 +134,19 @@ try{
   await page.until("!document.getElementById('empty-stage').hidden");
   await shot("desktop-blank");
   await press("#start-loop");
-  await page.until("document.getElementById('status').textContent.includes('輪を置きました')");
+  await page.until("document.getElementById('status').textContent.includes('3本の輪を置きました')");
   const loopBefore=(await saved()).design;
+  const loopIds=loopBefore.scene.cords.map(c=>c.id);
+  assert.equal(loopIds.length,3);
   await page.until("[...document.querySelectorAll('#loop-grips circle')].some(n=>!n.hasAttribute('hidden'))&&!document.getElementById('scale-handle').hidden");
   await delay(100);
   const grip=await S(`(()=>{const g=[...document.querySelectorAll('#loop-grips circle')].find(n=>!n.hasAttribute('hidden'));const r=g.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
   await page.drag(grip,[grip[0]+40,grip[1]-50],{steps:14});
   await page.until("document.getElementById('status').textContent.includes('形を調整')");
-  assert.notDeepEqual((await saved()).design,loopBefore);
-  ok("pullLoopRim");
+  // Pulling the rim of a bundle reshapes every lane, not just one.
+  const pulled=(await saved()).design;
+  for(const [i,path] of pulled.scene.parts[0].paths.entries())assert.notDeepEqual(path,loopBefore.scene.parts[0].paths[i]);
+  ok("pullBundleLoopRim");
   await page.until("!document.getElementById('scale-handle').hidden");
   await delay(100);
   const handle=await page.box("#scale-handle");
@@ -155,8 +166,18 @@ try{
   await page.key("z",{modifiers:2});
   assert.equal(await S("document.getElementById('point-count').textContent"),"2点");
   await press("#finish-path");
-  await page.until("document.getElementById('status').textContent.includes('経路を追加')");
+  await page.until("document.getElementById('status').textContent.includes('3本の経路を追加')");
   ok("drawPathWithPointUndo");
+  // The toolbar count sets how many cords new parts get.
+  await page.tap(...await emptyPoint());
+  await press("#tool-count");
+  await page.until("document.getElementById('count-popover').matches(':popover-open')");
+  await S("document.querySelector('#count-popover [aria-label=\"置く本数を1増やす\"]').click()");
+  await page.until("document.querySelector('#tool-count .icon-label').textContent==='4本'");
+  await S("document.querySelector('#count-popover [aria-label=\"置く本数を1減らす\"]').click()");
+  await page.until("document.querySelector('#tool-count .icon-label').textContent==='3本'");
+  await page.key("Escape");
+  ok("toolbarCount");
   // Add the awaji template from the add panel; view refits when it leaves the canvas.
   await press("#outline-add");
   await S("document.querySelector('#outline-body [data-key=\"add-awaji\"]').click()");
@@ -340,6 +361,14 @@ try{
   await page.until("document.getElementById('inspector').dataset.detent==='closed'&&document.getElementById('status').textContent.includes('輪を置きました')");
   ok("phoneAddClosesSheet");
   await shot("phone-loop");
+  // A blank work starts from the most common knot in one tap, as a bundle of three.
+  await press("#menu-trigger");await press("#new-work");
+  await page.until("!document.getElementById('empty-stage').hidden");
+  await press("#start-knot");
+  await page.until("document.getElementById('status').textContent.includes('あわじ結びを3本で置きました')",15000);
+  assert.match(await S("document.getElementById('selection-label').textContent"),/^3本/);
+  await shot("phone-knot");
+  ok("blankStartsWithKnot");
 
   /* ---------- reflow, landscape, preferences ---------- */
   for(const name of ["small","landscape"]){

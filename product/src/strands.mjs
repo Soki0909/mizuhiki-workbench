@@ -18,6 +18,19 @@ function laneOf(id){
   return match?{group:match[1]??"",lane:Number(match[2])-1}:null;
 }
 
+/**
+ * 束: the parallel lanes of one placement that run side by side (same lane group).
+ * A cord that crosses parts, or a path that is not a lane, is a bundle of one.
+ */
+export function bundleOf(workspace,cordId){
+  const {cords}=workspace.design.scene;
+  const cord=cords.find(c=>c.id===cordId);
+  const lane=cord?.route.length===1?laneOf(cord.route[0].path):null;
+  if(!lane)return [cordId];
+  const {instance}=cord.route[0];
+  return cords.filter(c=>c.route.length===1&&c.route[0].instance===instance&&laneOf(c.route[0].path)?.group===lane.group).map(c=>c.id);
+}
+
 function placementParts(workspace,instance){
   const {scene}=workspace.design;
   const placement=scene.instances.find(i=>i.id===instance);

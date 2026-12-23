@@ -144,11 +144,16 @@ function companionGrab(workspace,cordId,grab,reach){
   return matched;
 }
 
+// The same handle on a parallel lane: the same end, or the same rim join of the loop.
+function matchingGrip(workspace,cordId,grab){
+  if(grab.endpoint)return freeEnds(workspace,cordId).find(end=>end.endpoint===grab.endpoint)??null;
+  return loopGrips(workspace,cordId).find(grip=>grip.segment===grab.segment)??null;
+}
+
 export function planPulls(workspace,ids,held,grab,reach,subdivisions){
-  if((grab.endpoint||grab.loop)&&ids.length!==1)return null;
   const plans=[];
   for(const cord of [held,...ids.filter(id=>id!==held)]){
-    const target=cord===held?grab:companionGrab(workspace,cord,grab,reach);
+    const target=cord===held?grab:grab.endpoint||grab.loop?matchingGrip(workspace,cord,grab):companionGrab(workspace,cord,grab,reach);
     const plan=target&&planPull(workspace,cord,target,reach,subdivisions);
     if(!plan)return null;
     plans.push(plan);
@@ -207,7 +212,9 @@ export function applyPulls(workspace,plans,offset){
         if(plan.weights[i+1])span.to=span.to.map((v,k)=>v+delta[k]*plan.weights[i+1]);
       }
     }
-    part.provenance={kind:"authored",...(part.provenance?.source&&{source:part.provenance.source}),note:"連続区間の引き調整"};
+    // A pulled knot keeps its type, so its count can still be changed (rebuilt from the type).
+    const {source,template,count}=part.provenance??{};
+    part.provenance={kind:"authored",...(source&&{source}),...(template&&{template,count}),note:"連続区間の引き調整"};
   }
   return next;
 }

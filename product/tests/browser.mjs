@@ -454,6 +454,12 @@ try{
   assert.equal(tied,true,"輪を結びにくっつけられる");
   const tiedWork=await saved();
   assert.equal(tiedWork.design.scene.attachments.length,1);
+  // くっつけ方 can be changed right after, without another undo step.
+  assert.equal(await visible('#attach-style [data-style="along"]'),true);
+  await press('#attach-style [data-style="along"]');
+  await page.until("document.getElementById('status').textContent.includes('くっつけ方を「沿わせる」')");
+  assert.equal((await saved()).design.scene.attachments.length,1);
+  assert.notDeepEqual((await saved()).design.scene.instances,tiedWork.design.scene.instances,"沿わせると置き方が変わる");
   const spots=()=>saved().then(w=>w.design.scene.instances.map(i=>i.translation));
   const beforeMove=await spots();
   await S("document.getElementById('canvas').focus()");
@@ -489,6 +495,53 @@ try{
   await page.until("document.getElementById('status').textContent.includes('取り消しました')");
   assert.equal((await saved()).design.scene.parts.at(-1).provenance.corners.amount,.5,"スライダーの一連の変更は1回で戻る");
   ok("cornerRoundingSlider");
+  // 点を編集: the drawn path's points and Bézier handles, edited on the canvas.
+  await page.key("ContextMenu");
+  await page.until("document.getElementById('item-menu').matches(':popover-open')");
+  await press('#item-menu [data-key="nodes"]');
+  await page.until("!document.getElementById('node-chip').hidden");
+  assert.equal(await visible("#toolbar"),false,"点の編集中は道具バーを隠す");
+  const anchors=async()=>{
+    const frame=await page.box("#canvas");
+    return S(`[...document.querySelectorAll('#node-guide .node-anchor')].map(n=>n.tagName==='rect'?[+n.getAttribute('x')+6.5,+n.getAttribute('y')+6.5]:[+n.getAttribute('cx'),+n.getAttribute('cy')])`)
+      .then(list=>list.map(([x,y])=>[frame.left+x,frame.top+y]));
+  };
+  const nodePoints=await anchors();
+  assert.equal(nodePoints.length,4,"始点・丸みの両端・終点");
+  await page.tap(...nodePoints[1]);
+  await page.until("document.getElementById('node-label').textContent==='点 2/4'");
+  assert.equal(await S(`document.querySelector('#node-kind [data-kind="smooth"]').getAttribute('aria-pressed')`),"true");
+  const arm=await S(`(()=>{const h=document.querySelector('#node-guide .node-handle');return h&&[+h.getAttribute('cx'),+h.getAttribute('cy')]})()`);
+  assert.ok(arm,"選んだ点の取っ手が出る");
+  const frame=await page.box("#canvas");
+  const nodesBefore=JSON.stringify((await saved()).design.scene.parts.at(-1).paths);
+  await page.drag([frame.left+arm[0],frame.top+arm[1]],[frame.left+arm[0]+30,frame.top+arm[1]+40],{steps:12});
+  await page.until("document.getElementById('status').textContent.includes('取っ手を動かしました')");
+  const edited=(await saved()).design.scene.parts.at(-1);
+  assert.notEqual(JSON.stringify(edited.paths),nodesBefore);
+  assert.equal(edited.provenance.curve.nodes.length,4);
+  assert.equal(edited.paths.length,3,"3本とも形が変わる");
+  await shot("phone-nodes");
+  // A tap on the line between points adds one there.
+  const [p2,p3]=(await anchors()).slice(2);
+  await page.tap((p2[0]+(p3[0]-p2[0])*.5),(p2[1]+(p3[1]-p2[1])*.5));
+  await page.until("document.getElementById('status').textContent.includes('点を追加しました')");
+  assert.equal((await saved()).design.scene.parts.at(-1).provenance.curve.nodes.length,5);
+  await press("#node-remove");
+  await page.until("document.getElementById('status').textContent.includes('点を削除しました')");
+  assert.equal((await saved()).design.scene.parts.at(-1).provenance.curve.nodes.length,4);
+  // Keyboard: [ ] choose a point, arrows move it, Delete removes it, Escape ends.
+  await S("document.getElementById('canvas').focus()");
+  await page.key("]");
+  await page.until("document.getElementById('node-label').textContent.startsWith('点 ')&&document.getElementById('node-label').textContent.endsWith('/4')");
+  await page.key("ArrowUp");
+  await page.until("document.getElementById('status').textContent.includes('点を動かしました')");
+  await press('#node-kind [data-kind="corner"]');
+  await page.until("document.getElementById('status').textContent.includes('点を角にしました')");
+  await page.key("Escape");
+  await page.until("document.getElementById('node-chip').hidden");
+  assert.equal(await visible("#toolbar"),true);
+  ok("nodeEditBezier");
 
   /* ---------- reflow, landscape, preferences ---------- */
   for(const name of ["small","landscape"]){

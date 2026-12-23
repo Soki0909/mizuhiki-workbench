@@ -71,6 +71,8 @@
               <g id="pull-preview" hidden></g>
               <g id="free-end-grips" hidden><circle r="7"></circle><circle r="7"></circle></g>
               <g id="loop-grips" hidden><circle r="7"></circle><circle r="7"></circle><circle r="7"></circle></g>
+              <g id="node-preview" hidden></g>
+              <g id="node-guide" hidden></g>
             </svg>
             <div id="path-points"></div>
           </div>
@@ -126,7 +128,22 @@
         </div>
         <div class="chip" id="attach-chip" hidden>
           <output id="attach-label">くっつける相手を押す</output>
+          <div class="seg" id="attach-style" role="group" aria-label="くっつけ方">
+            <button type="button" data-style="touch" aria-pressed="true">接する</button>
+            <button type="button" data-style="along" aria-pressed="false">沿わせる</button>
+          </div>
           <button id="cancel-attach" class="icon-button" data-icon="close" title="くっつけるのをやめる（Esc）">くっつけるのをやめる</button>
+        </div>
+        <div class="chip" id="node-chip" hidden>
+          <button id="node-prev" class="icon-button" data-icon="prev" title="前の点">前の点</button>
+          <output id="node-label"></output>
+          <button id="node-next" class="icon-button" data-icon="next" title="次の点">次の点</button>
+          <div class="seg" id="node-kind" role="group" aria-label="点の種類">
+            <button type="button" data-kind="corner" aria-pressed="false">角</button>
+            <button type="button" data-kind="smooth" aria-pressed="false">なめらか</button>
+          </div>
+          <button id="node-remove" class="icon-button" data-icon="trash" title="点を削除（Delete）">点を削除</button>
+          <button id="node-done" class="text-button">完了</button>
         </div>
         <div class="chip" id="selection-chip" hidden>
           <button id="pick-prev" class="icon-button" data-icon="prev" title="重なった前の水引">前の水引</button>
@@ -159,6 +176,7 @@
           <span class="tool-sep" aria-hidden="true"></span>
           <button id="tool-color" class="tool" data-icon="color" title="配色">色</button>
           <button id="tool-bend" class="tool" data-icon="bend" aria-pressed="false" title="形を引く（B）">引く</button>
+          <button id="tool-nodes" class="tool" data-icon="nodes" aria-pressed="false" title="点と取っ手で形を編集（N）">点</button>
           <button id="tool-rotate" class="tool" data-icon="rotate" aria-pressed="false" title="部品を回す（R）">回す</button>
           <button id="tool-scale" class="tool" data-icon="scale" aria-pressed="false" title="部品の大きさ（S）">拡縮</button>
           <button id="pick-crossing" class="tool" data-icon="crossing" title="2本の交差を作品上で選ぶ">交差</button>

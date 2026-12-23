@@ -2,7 +2,7 @@
 // canvas interaction contract. Panels live in ui/inspector.mjs.
 import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,movable,resizePart,resizable,
   addPath,addLoop,duplicatePart,removePart,placementOf,curveScopes,curvePaths,bendAnchors,nearbyBendLock,
-  derivedBundleNotice,hasDerivedBundles,emptyWorkspace,attachedParts,attachParts,detachPart,moveParts} from "./domain.mjs";
+  derivedBundleNotice,hasDerivedBundles,emptyWorkspace,attachedParts,attachParts,attachStyles,detachPart,moveParts} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
 import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisibleOffset,groupCrossingPoints,pickCurve} from "./view.mjs";
@@ -10,6 +10,7 @@ import {registeredCrossing,recordCrossing} from "./structure.mjs";
 import {placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
 import {strandState,offsetStrands,bundleOf,cornerState,roundCorners} from "./strands.mjs";
+import {curveState,setCurve,setHandle,setSmooth,insertNode,removeNode,moveNode,toLocal,curveGuide,nearestOnCurve,previewLanes} from "./curve.mjs";
 import {knotLabel} from "./knots.mjs";
 import {setupPwa} from "./pwa.mjs";
 import {captureSurface,dragTransform,nearestHandle} from "./gestures.mjs";
@@ -28,7 +29,7 @@ const camera=createCamera();
 const checkModel=createModelWorker();
 const state={panel:"design",mode:"edit",clean:false,selected:new Set(),variant:0,busy:false,points:null,redoPoints:[],comparison:"pair",
   tool:null,preview:null,crossing:null,unsaved:false,pickCandidates:[],multi:false,structurePoint:null,sheetView:null,outline:"tree",addCount:3,single:false,lastPick:null,
-  bendShape:"standard",lastPull:null,attachFrom:null,lastRound:null};
+  bendShape:"standard",lastPull:null,attachFrom:null,lastRound:null,nodeEdit:null,attachStyle:"touch",lastAttach:null};
 let library, history, view, secondView, variants=[], secondary=null, bounds, editBounds, pendingFrame=0, gizmo, sheet;
 const workspaceFrames=new WeakMap();
 let storageSnapshot, draftChange=null, saveQueue=Promise.resolve(), saveGeneration=0, viewportRevision, viewportTimer=0, toastTimer=0;
@@ -168,7 +169,7 @@ async function commit(build,message,{allowDerived=false,reframe=false,allowDrawi
     performance.measure("mizuhiki:validate",{start:started,end:performance.now()});
     if(replace)history.replace({workspace,compiled:result});
     else history.commit({workspace,compiled:result});
-    if(!replace)state.lastPull=null;
+    if(!replace){state.lastPull=null;state.lastAttach=null;}
     if(openingFile){
       state.mode="edit";
       if(state.panel==="make")state.panel="design";
@@ -722,7 +723,8 @@ function renderChrome(){
   $("empty-stage").hidden=Boolean(model().strands.length||state.points||state.mode!=="edit"||state.panel==="make");
   const hasSelection=state.selected.size>0;
   // toolbar
-  $("toolbar").hidden=!editing||Boolean(state.crossing);
+  if(state.nodeEdit&&!nodeInfo())state.nodeEdit=null;
+  $("toolbar").hidden=!editing||Boolean(state.crossing||state.nodeEdit);
   const showCreate=!compact()||!hasSelection;
   for(const id of ["tool-loop","tool-path"]){$(id).hidden=!showCreate;$(id).disabled=state.busy||derived();}
   $("tool-add").hidden=!compact()||hasSelection;
@@ -736,6 +738,10 @@ function renderChrome(){
     control.hidden=!applies;
     control.disabled=state.busy||!applies;
   }
+  const curveTarget=hasSelection&&!derived()&&activePart()?curveState(current(),activePart()):null;
+  $("tool-nodes").hidden=!curveTarget;
+  $("tool-nodes").disabled=state.busy;
+  pressed($("tool-nodes"),Boolean(state.nodeEdit));
   renderCountTool(hasSelection);
   $("tool-color").hidden=!hasSelection;
   $("tool-color").disabled=state.busy;
@@ -750,13 +756,18 @@ function renderChrome(){
     seen=true;
   }
   // 曲がり: while pulling, and right after a pull so that pull can be re-shaped
-  $("bend-chip").hidden=!editing||Boolean(state.crossing||state.attachFrom)||!(state.tool==="bend"||lastPullAdjustable());
+  $("bend-chip").hidden=!editing||Boolean(state.crossing||state.attachFrom||state.nodeEdit)||!(state.tool==="bend"||lastPullAdjustable());
   for(const b of $("bend-shape").querySelectorAll("[data-shape]")){pressed(b,b.dataset.shape===state.bendShape);b.disabled=state.busy;}
-  $("attach-chip").hidden=!editing||!state.attachFrom;
-  if(state.attachFrom)$("attach-label").textContent="「"+partName(state.attachFrom)+"」をくっつける相手を押す";
+  const reattach=lastAttachAdjustable();
+  $("attach-chip").hidden=!editing||!(state.attachFrom||reattach);
+  $("attach-label").textContent=state.attachFrom?"相手を押す":"くっつけ方";
+  for(const b of $("attach-style").querySelectorAll("[data-style]")){pressed(b,b.dataset.style===state.attachStyle);b.disabled=state.busy;}
+  $("cancel-attach").title=state.attachFrom?"くっつけるのをやめる（Esc）":"閉じる";
+  $("cancel-attach").setAttribute("aria-label",state.attachFrom?"くっつけるのをやめる":"くっつけ方を閉じる");
+  renderNodeChip(editing);
   // selection chip
   const chip=$("selection-chip");
-  chip.hidden=!editing||Boolean(state.crossing||state.attachFrom)||(!hasSelection&&!state.tool);
+  chip.hidden=!editing||Boolean(state.crossing||state.attachFrom||state.nodeEdit)||(!hasSelection&&!state.tool);
   const ends=state.tool==="bend"&&state.selected.size===1&&freeEnds(current(),selected()[0]).length>0;
   const label=$("selection-label");
   const text=state.tool?toolHint(ends):selectionText();
@@ -829,7 +840,7 @@ function drawPull(pull,offset){
 }
 function activePullGrips(renderer,scale){
   const id=state.selected.size?selectionLead():null;
-  if(!canEditCanvas()||state.clean||state.crossing||(state.tool&&state.tool!=="bend")||derived()||!id)return [[],[]];
+  if(!canEditCanvas()||state.clean||state.crossing||state.nodeEdit||(state.tool&&state.tool!=="bend")||derived()||!id)return [[],[]];
   const center=renderer.screen(toolCenter());
   const rim=loopGrips(current(),id).filter(grip=>{
     const [x,y]=renderer.screen(grip.world);
@@ -852,7 +863,7 @@ function drawPullGrips(id,grips){
   }
 }
 function scaleGrip(renderer){
-  if(!canEditCanvas()||state.clean||state.crossing||(state.tool&&state.tool!=="scale")||!editablePart()||!resizable(current(),activePart()))return null;
+  if(!canEditCanvas()||state.clean||state.crossing||state.nodeEdit||(state.tool&&state.tool!=="scale")||!editablePart()||!resizable(current(),activePart()))return null;
   const part=activePart(), ids=new Set(targetsFor(part));
   const strands=model().strands.filter(cord=>ids.has(cord.id));
   if(state.tool!=="scale"&&!strands.some(cord=>state.selected.has(cord.id)&&cord.closed))return null;
@@ -870,7 +881,9 @@ function drawSoon(){
   pendingFrame=requestAnimationFrame(()=>{
     pendingFrame=0;
     const editing=canEditCanvas()&&!state.clean;
-    view.draw(camera,{selected:selected(),observe:!editing&&!state.points,preview:state.preview});
+    const dragging=state.nodeEdit?.draft?new Set(targetsFor(state.nodeEdit.part)):undefined;
+    view.draw(camera,{selected:selected(),observe:!editing&&!state.points,preview:state.preview,hide:dragging});
+    drawNodes();
     if(state.points){
       const markers=$("path-points");
       while(markers.childElementCount<state.points.length)markers.append(el("span"));
@@ -923,7 +936,7 @@ function drawSoon(){
     }
     const handle=$("move-handle");
     const handlePart=editing?moveHandlePart():null;
-    handle.hidden=!handlePart||Boolean(state.tool||state.preview||state.points||crossing);
+    handle.hidden=!handlePart||Boolean(state.tool||state.preview||state.points||crossing||state.nodeEdit);
     if(!handle.hidden){
       const [x,y]=view.screen(toolCenter(handlePart));
       handle.style.left=x+"px";handle.style.top=y+"px";
@@ -1042,6 +1055,7 @@ function setupSurface(canvas,getRenderer,comparison){
   captureSurface(canvas,{
     available:()=>!state.busy,
     start(origin,type){
+      if(state.nodeEdit&&!comparison)return nodeGestureStart(origin,type,getRenderer());
       const editing=!comparison&&canEditCanvas()&&!state.crossing&&!state.clean&&!state.attachFrom;
       const tolerance=type==="touch"?24:15;
       const renderer=getRenderer();
@@ -1083,6 +1097,10 @@ function setupSurface(canvas,getRenderer,comparison){
         generation:gestureGeneration};
     },
     drag({origin,last,context},at){
+      if(context.nodeMode){
+        if(!nodeGestureDrag(context,at,getRenderer()))turn(camera,at[0]-last[0],at[1]-last[1]);
+        drawSoon();return;
+      }
       const {tool,bend,lock,pull,pivot,anchor,part}=context;
       if(tool&&!eligible(context))return;
       if(lock){showBendLock(lock);return;}
@@ -1099,6 +1117,7 @@ function setupSurface(canvas,getRenderer,comparison){
       drawSoon();
     },
     end({moved,type,context,additive},[x,y]){
+      if(context.nodeMode){nodeGestureEnd(context,moved,[x,y],type,getRenderer());return;}
       if((context.scaleHit||context.bend?.endpoint||context.bend?.loop)&&!moved&&!context.selectOnPull)return;
       if(context.lock&&eligible(context)){showBendLock(context.lock);return;}
       if(moved&&context.tool&&state.preview&&eligible(context)){
@@ -1126,7 +1145,7 @@ function setupSurface(canvas,getRenderer,comparison){
       if(state.attachFrom){
         const hit=getRenderer().pick(x,y,type==="touch"?24:15)[0];
         const target=current().design.scene.cords.find(cord=>cord.id===hit)?.route[0]?.instance;
-        if(target)attachTo(target);
+        if(target)attachTo(target,undefined,pressedPoint(target,[x,y],getRenderer()));
         else say("くっつける相手の水引を押してください。");
         return;
       }
@@ -1139,7 +1158,7 @@ function setupSurface(canvas,getRenderer,comparison){
       else if(state.pickCandidates.length){state.pickCandidates=[];renderChrome();}
     },
     hold(origin,type){
-      if(comparison||!canEditCanvas()||state.crossing||state.attachFrom||state.busy)return false;
+      if(comparison||state.nodeEdit||!canEditCanvas()||state.crossing||state.attachFrom||state.busy)return false;
       const ids=getRenderer().pick(...origin,type==="touch"?24:15);
       if(!ids.length)return false;
       if(!state.selected.has(ids[0]))select(expand(ids[0]),{candidates:distinctPicks(ids),lead:ids[0]});
@@ -1150,7 +1169,7 @@ function setupSurface(canvas,getRenderer,comparison){
     },
     pinch(motion){moveViewport(camera,bounds,canvas.clientWidth,canvas.clientHeight,motion);drawSoon();},
     pan(from,to){moveViewport(camera,bounds,canvas.clientWidth,canvas.clientHeight,{from,to,factor:1});drawSoon();},
-    cancel(){state.preview=null;drawSoon();}
+    cancel(){state.preview=null;if(state.nodeEdit)state.nodeEdit.draft=null;drawSoon();}
   });
   canvas.addEventListener("wheel",event=>{
     if(state.tool||state.points)return;
@@ -1165,8 +1184,9 @@ function setupSurface(canvas,getRenderer,comparison){
     const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
     if(!arrows||state.points||state.crossing||e.altKey||e.ctrlKey||e.metaKey)return;
     e.preventDefault();
-    if(editablePart()&&!state.tool&&canEditCanvas()){
-      const step=e.shiftKey?10:1;
+    const step=e.shiftKey?10:1;
+    if(state.nodeEdit?.active!=null){nudgeNode([arrows[0]*step,arrows[1]*step,0]);return;}
+    if(editablePart()&&!state.tool&&canEditCanvas()&&!state.nodeEdit){
       partActions.move([arrows[0]*step,arrows[1]*step,0]);
     }else{turn(camera,arrows[0]*12,-arrows[1]*12);drawSoon();}
   });
@@ -1262,6 +1282,11 @@ function onKey(e){
   if(itemMenuOpen()&&e.key==="Escape"){closeItemMenu(true);return;}
   if(document.querySelector(":popover-open")&&e.key==="Escape")return;
   const key=e.key, plain=!e.ctrlKey&&!e.metaKey&&!e.altKey;
+  if(state.nodeEdit&&plain){
+    if(key==="Escape"||(key==="Enter"&&e.target===stage)){e.preventDefault();finishNodeEdit();return;}
+    if((key==="Delete"||key==="Backspace")&&e.target===stage&&state.nodeEdit.active!=null){e.preventDefault();removeActiveNode();return;}
+    if((key==="["||key==="]")&&e.target===stage){cycleNode(key==="]"?1:-1);return;}
+  }
   if(key==="ContextMenu"||(key==="F10"&&e.shiftKey)){
     if(state.selected.size&&canEditCanvas()){e.preventDefault();openItemMenu(null);}
     return;
@@ -1305,6 +1330,7 @@ function onKey(e){
   if(!canEditCanvas()&&!state.points)return;
   if(lower==="o"&&!state.points){insertLoop();return;}
   if(lower==="p"&&!state.points){startPath();return;}
+  if(lower==="n"&&(state.nodeEdit||!$("tool-nodes").hidden)){state.nodeEdit?finishNodeEdit():startNodeEdit();return;}
   if(key==="Delete"&&editablePart()){e.preventDefault();partActions.remove();return;}
   const tool={b:"bend",r:"rotate",s:"scale"}[lower];
   if(tool&&!$("tool-"+tool).hidden)chooseTool(tool);
@@ -1384,7 +1410,14 @@ async function start(){
   $("start-knot").onclick=()=>addKnot("awaji");
   $("single-select").onclick=()=>setSingle(!state.single);
   for(const b of $("bend-shape").querySelectorAll("[data-shape]"))b.onclick=()=>setBendShape(b.dataset.shape);
-  $("cancel-attach").onclick=cancelAttach;
+  $("cancel-attach").onclick=()=>{if(state.attachFrom)cancelAttach();else{state.lastAttach=null;renderChrome();}};
+  for(const b of $("attach-style").querySelectorAll("[data-style]"))b.onclick=()=>setAttachStyle(b.dataset.style);
+  $("tool-nodes").onclick=()=>state.nodeEdit?finishNodeEdit():startNodeEdit();
+  $("node-prev").onclick=()=>cycleNode(-1);
+  $("node-next").onclick=()=>cycleNode(1);
+  for(const b of $("node-kind").querySelectorAll("[data-kind]"))b.onclick=()=>setNodeKind(b.dataset.kind);
+  $("node-remove").onclick=removeActiveNode;
+  $("node-done").onclick=finishNodeEdit;
   // A press outside the item menu only closes it, as with any menu: it does not also act on the work.
   document.addEventListener("pointerdown",event=>{
     if(!itemMenuOpen()||$("item-menu").contains(event.target))return;
@@ -1602,8 +1635,9 @@ function fillItemMenu(){
     if(info.reason)blocks.push(el("p",info.reason,"note"));
   }
   const corners=part&&!derived()?cornerState(current(),part):null;
-  if(corners)blocks.push(cornerControl(part,corners));
+  if(corners)blocks.push(cornerControl(part,corners,info?.reason));
   const list=el("div","","menu-list");
+  if(part&&!derived()&&curveState(current(),part))list.append(button("点を編集",after(()=>startNodeEdit(part)),{icon:"nodes",key:"nodes"}));
   const lead=selectionLead();
   if(state.single||(lead&&bundleOf(current(),lead).length>1))
     list.append(button(state.single?"束ごと選ぶ":"1本ずつ選ぶ",after(()=>setSingle(!state.single)),{icon:"cords",key:"single"}));
@@ -1627,7 +1661,7 @@ function fillItemMenu(){
 const defaultCorner=.5;
 let cornerTimer=0;
 /** A slider that re-shapes the corners while it moves; one undo step per series of moves. */
-function cornerControl(part,info){
+function cornerControl(part,info,shown){
   const box=el("div","","corner-control");
   const id="corner-amount";
   const label=el("label","角の丸み");
@@ -1658,7 +1692,7 @@ function cornerControl(part,info){
   const head=el("div","","corner-head");
   head.append(label,value);
   box.append(head,range);
-  if(info.reason)box.append(el("p",info.reason,"note"));
+  if(info.reason&&info.reason!==shown)box.append(el("p",info.reason,"note"));
   return box;
 }
 
@@ -1677,15 +1711,209 @@ function cancelAttach(){
   say("くっつけるのをやめました。");
   render();
 }
-async function attachTo(target,from=state.attachFrom){
+async function attachTo(target,from=state.attachFrom,at){
   if(!from)return;
   // Pressing the part itself keeps the choice open: the person is still looking for the other one.
   if(target===from){say("「"+partName(from)+"」以外の部品を押してください。",true);return;}
   state.attachFrom=null;
-  const label="「"+partName(from)+"」を「"+partName(target)+"」にくっつけました。一緒に動きます。";
-  if(await commit(()=>attachParts(current(),from,target),label)){
+  const base=current(), style=state.attachStyle;
+  const label="「"+partName(from)+"」を「"+partName(target)+"」に"+(style==="along"?"沿わせて":"")+"くっつけました。一緒に動きます。";
+  if(await commit(()=>attachParts(base,from,target,{at,style}),label)){
+    state.lastAttach={base,from,target,at,result:current()};
     select(targetsFor(from));
   }else render();
+}
+const lastAttachAdjustable=()=>Boolean(state.lastAttach&&state.lastAttach.result===current());
+/** くっつけ方: chosen before pressing the other part, or changed right after (one undo step). */
+async function setAttachStyle(style){
+  if(state.busy)return;
+  state.attachStyle=style;
+  const label=attachStyles.find(x=>x.key===style).label;
+  if(state.attachFrom||!lastAttachAdjustable()){renderChrome();say("くっつけ方を「"+label+"」にしました。");return;}
+  const {base,from,target,at}=state.lastAttach;
+  if(await commit(()=>attachParts(base,from,target,{at,style}),"くっつけ方を「"+label+"」にしました。",{replace:true}))
+    state.lastAttach={...state.lastAttach,result:current()};
+  renderChrome();
+}
+/** Where on a part a press landed: the nearest point of its cords on screen. */
+function pressedPoint(part,at,renderer){
+  const ids=new Set(targetsFor(part));
+  let best=null;
+  for(const cord of model().strands)if(ids.has(cord.id))for(const point of cord.points){
+    const [x,y]=renderer.screen(point), d=Math.hypot(x-at[0],y-at[1]);
+    if(!best||d<best.d)best={d,point};
+  }
+  return best?.point;
+}
+
+/* ---------------- 点を編集 (Bézier points and handles) ---------------- */
+const svgNS="http://www.w3.org/2000/svg";
+function nodeInfo(){
+  if(!state.nodeEdit)return null;
+  const info=curveState(current(),state.nodeEdit.part);
+  return info&&!info.reason?info:null;
+}
+const placementFor=part=>current().design.scene.instances.find(i=>i.id===part);
+function startNodeEdit(part=activePart()){
+  if(!part||state.busy)return;
+  const info=curveState(current(),part);
+  if(!info){say("点を編集できるのは、描いた経路や輪の部品です。",true);return;}
+  if(info.reason){say(info.reason,true);return;}
+  closeItemMenu(false);
+  clearTool();
+  state.lastPull=null;
+  state.nodeEdit={part,active:null,draft:null,lastTap:null};
+  state.selected=new Set(strandsForPart(part));
+  say("点を押して選び、点や取っ手を引いて形を整えます。線の上を押すと点が増えます。");
+  render();
+  stage.focus({preventScroll:true});
+}
+function finishNodeEdit(){
+  if(!state.nodeEdit)return;
+  state.nodeEdit=null;
+  say("点の編集を終えました。");
+  render();
+}
+function nodeKindLabel(item){return item.smooth?"なめらか":"角";}
+function renderNodeChip(editing){
+  const chip=$("node-chip"), info=editing?nodeInfo():null;
+  chip.hidden=!info;
+  if(!info)return;
+  const {active}=state.nodeEdit, n=info.nodes.length, item=active!=null?info.nodes[active]:null;
+  $("node-label").textContent=item?"点 "+(active+1)+"/"+n:n+"点";
+  for(const b of $("node-kind").querySelectorAll("[data-kind]")){
+    pressed(b,Boolean(item)&&(b.dataset.kind==="smooth")===item.smooth);
+    b.disabled=state.busy||!item;
+  }
+  $("node-remove").disabled=state.busy||!item||n<=(info.closed?3:2);
+  for(const id of ["node-prev","node-next","node-done"])$(id).disabled=state.busy;
+}
+function drawNodes(){
+  const guide=$("node-guide"), lanes=$("node-preview");
+  const info=state.nodeEdit&&!state.clean?nodeInfo():null;
+  const draft=info?state.nodeEdit.draft:null;
+  guide.toggleAttribute("hidden",!info);
+  lanes.toggleAttribute("hidden",!draft);
+  if(!info)return;
+  const placement=placementFor(state.nodeEdit.part), nodes=draft??info.nodes, active=state.nodeEdit.active;
+  let shape;
+  try{shape=curveGuide(placement,nodes,info.closed);}catch{return;}
+  const at=point=>view.screen(point);
+  const make=(tag,attrs)=>{const node=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node;};
+  const parts=[make("polyline",{class:"node-line",points:shape.line.map(p=>at(p).join(",")).join(" ")})];
+  if(active!=null&&shape.anchors[active]){
+    const [x,y]=at(shape.anchors[active]);
+    for(const side of ["in","out"]){
+      const tip=shape.handles[active][side];
+      if(!tip)continue;
+      const [hx,hy]=at(tip);
+      parts.push(make("line",{class:"node-arm",x1:x,y1:y,x2:hx,y2:hy}),make("circle",{class:"node-handle",cx:hx,cy:hy,r:6}));
+    }
+  }
+  shape.anchors.forEach((point,i)=>{
+    const [x,y]=at(point), cls="node-anchor"+(i===active?" active":"");
+    // Smooth points are round, corner points square, as in drawing tools.
+    parts.push(nodes[i].smooth?make("circle",{class:cls,cx:x,cy:y,r:7}):make("rect",{class:cls,x:x-6.5,y:y-6.5,width:13,height:13,rx:2}));
+  });
+  guide.replaceChildren(...parts);
+  if(draft){
+    let shapes=[];
+    try{shapes=previewLanes(current(),state.nodeEdit.part,draft,info.closed);}catch{}
+    const unitsPerPixel=(()=>{const a=view.onViewPlane(0,0),b=view.onViewPlane(10,0);return a&&b?Math.hypot(...b.map((v,i)=>v-a[i]))/10:1;})();
+    lanes.replaceChildren(...shapes.map(lane=>make("polyline",{points:lane.points.map(p=>at(p).join(",")).join(" "),
+      stroke:lane.color,"stroke-width":Math.max(1.5,lane.radius*2/unitsPerPixel)})));
+  }
+}
+function nodeGestureStart(origin,type,renderer){
+  const info=nodeInfo(), base={nodeMode:true,workspace:current(),generation:gestureGeneration};
+  if(!info||state.busy)return base;
+  const placement=placementFor(state.nodeEdit.part), radius=type==="touch"?22:10;
+  const shape=curveGuide(placement,info.nodes,info.closed), {active}=state.nodeEdit, targets=[];
+  // The handles of the chosen point come first: they sit close to it.
+  if(active!=null)for(const side of ["in","out"]){
+    const tip=shape.handles[active]?.[side];
+    if(tip)targets.push({kind:"handle",index:active,side,position:renderer.screen(tip),radius});
+  }
+  shape.anchors.forEach((point,index)=>targets.push({kind:"anchor",index,position:renderer.screen(point),radius}));
+  return {...base,info,placement,hit:nearestHandle(origin,targets),from:renderer.onViewPlane(...origin),tolerance:type==="touch"?24:12};
+}
+function nodeGestureDrag(context,at,renderer){
+  const {hit,info,placement,from}=context;
+  if(!hit||context.workspace!==current()||context.generation!==gestureGeneration)return false;
+  const to=renderer.onViewPlane(...at);
+  if(!to||!from)return true;
+  const delta=toLocal(placement,to.map((v,i)=>v-from[i]));
+  const nodes=info.nodes;
+  state.nodeEdit.draft=hit.kind==="anchor"?moveNode(nodes,hit.index,delta):
+    setHandle(nodes,hit.index,hit.side,nodes[hit.index][hit.side].map((v,i)=>v+delta[i]));
+  if(hit.kind==="anchor")state.nodeEdit.active=hit.index;
+  return true;
+}
+async function nodeGestureEnd(context,moved,at,type,renderer){
+  const {hit,info,placement}=context;
+  if(!info||!state.nodeEdit||context.workspace!==current())return;
+  if(moved){
+    const draft=state.nodeEdit.draft;
+    if(hit&&draft)await commitNodes(draft,hit.kind==="anchor"?"点を動かしました。":"取っ手を動かしました。",hit.index);
+    return;
+  }
+  if(hit?.kind==="anchor"){
+    const now=performance.now(), last=state.nodeEdit.lastTap;
+    state.nodeEdit.lastTap={index:hit.index,at:now};
+    // A second tap on the same point switches it between 角 and なめらか.
+    if(last?.index===hit.index&&now-last.at<400){
+      state.nodeEdit.lastTap=null;
+      setNodeKind(info.nodes[hit.index].smooth?"corner":"smooth");
+      return;
+    }
+    state.nodeEdit.active=hit.index;
+    say("点 "+(hit.index+1)+"/"+info.nodes.length+"（"+nodeKindLabel(info.nodes[hit.index])+"）。もう一度押すと角となめらかを切り替えます。");
+    renderChrome();drawSoon();return;
+  }
+  if(hit)return;
+  const near=nearestOnCurve(placement,info.nodes,info.closed,renderer.screen,at);
+  if(near&&near.d<=context.tolerance){
+    if(info.nodes.length>=64){say("点は64個までです。",true);return;}
+    await commitNodes(insertNode(info.nodes,info.closed,near.segment,near.t),"点を追加しました。",near.segment+1);
+    return;
+  }
+  if(state.nodeEdit.active!=null){state.nodeEdit.active=null;renderChrome();drawSoon();}
+}
+async function commitNodes(nodes,message,active){
+  if(!state.nodeEdit)return false;
+  const {part}=state.nodeEdit;
+  const ok=await commit(()=>setCurve(current(),part,nodes),message);
+  if(state.nodeEdit){
+    state.nodeEdit.draft=null;
+    if(ok&&active!==undefined)state.nodeEdit.active=active;
+  }
+  render();
+  return ok;
+}
+function setNodeKind(kind){
+  const info=nodeInfo(), i=state.nodeEdit?.active;
+  if(!info||i==null)return;
+  return commitNodes(setSmooth(info.nodes,info.closed,i,kind==="smooth"),kind==="smooth"?"点をなめらかにしました。取っ手で曲がり方を変えられます。":"点を角にしました。",i);
+}
+async function removeActiveNode(){
+  const info=nodeInfo(), i=state.nodeEdit?.active;
+  if(!info||i==null)return;
+  let nodes;
+  try{nodes=removeNode(info.nodes,info.closed,i);}catch(error){say(error.message,true);return;}
+  await commitNodes(nodes,"点を削除しました。",Math.min(i,nodes.length-1));
+}
+function cycleNode(step){
+  const info=nodeInfo();
+  if(!info)return;
+  const n=info.nodes.length, i=((state.nodeEdit.active??(step>0?-1:0))+step+n)%n;
+  state.nodeEdit.active=i;
+  say("点 "+(i+1)+"/"+n+"（"+nodeKindLabel(info.nodes[i])+"）");
+  renderChrome();drawSoon();
+}
+function nudgeNode(offset){
+  const info=nodeInfo(), i=state.nodeEdit?.active;
+  if(!info||i==null||state.busy)return;
+  commitNodes(moveNode(info.nodes,i,toLocal(placementFor(state.nodeEdit.part),offset)),"点を動かしました。",i);
 }
 
 start().catch(error=>say(error.message,true));

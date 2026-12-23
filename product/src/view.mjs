@@ -172,7 +172,7 @@ export function createView(canvas) {
       buffers.set(id,{buffer,count:vertices.length/6,points,radius});
     }
   }
-  function draw(view,{selected=[],observe=false,preview}={}){
+  function draw(view,{selected=[],observe=false,preview,hide}={}){
     if(!modelRef||!canvas.clientWidth||!canvas.clientHeight) return;
     const ratio=Math.min(devicePixelRatio,2);
     const width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
@@ -203,7 +203,7 @@ export function createView(canvas) {
       attrs.forEach((i,n)=>gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,n*12));
       gl.drawArrays(gl.TRIANGLES,0,count);
     };
-    const hidden=cord=>preview?.pull?.plans.some(plan=>plan.cord===cord.id);
+    const hidden=cord=>hide?.has(cord.id)||preview?.pull?.plans.some(plan=>plan.cord===cord.id);
     if(!observe&&selected.length){
       // Inverted-hull outline: back faces of slightly inflated tubes, so the
       // selection reads on any cord colour without altering the colour itself.

@@ -481,7 +481,7 @@ export function moveParts(workspace, ids, offset, rotation=0, pivot=[0,0,0]) {
   return next;
 }
 
-/** World samples of every path of a placed part, with the anchor that names each one. */
+/** World samples of every path of a placed part, with the anchor that names each one and its direction. */
 function partSamples(scene, instance) {
   const placement=scene.instances.find(i=>i.id===instance);
   const part=scene.parts.find(p=>p.id===placement?.part);
@@ -489,9 +489,10 @@ function partSamples(scene, instance) {
   const radius=new Map(scene.cords.flatMap(c=>c.route.filter(r=>r.instance===instance).map(r=>[r.path,c.radius])));
   const samples=[];
   for(const path of part.paths){
+    const first=samples.length;
     let start=path.start;
     for(const segment of path.segments){
-      const steps=segment.kind==="line"?1:8;
+      const steps=segment.kind==="line"?4:12;
       for(let k=segment===path.segments[0]?0:1;k<=steps;k++){
         const t=k/steps;
         samples.push({anchor:{instance,path:path.id,segment:segment.id,t},radius:radius.get(path.id)??.4,
@@ -499,33 +500,89 @@ function partSamples(scene, instance) {
       }
       start=segment.to;
     }
+    for(let i=first;i<samples.length;i++){
+      const a=samples[Math.max(first,i-1)].world, b=samples[Math.min(samples.length-1,i+1)].world;
+      samples[i].tangent=b.map((v,k)=>v-a[k]);
+    }
   }
   return samples;
 }
 
+/** くっつけ方: 接する moves straight until the cords touch; 沿わせる also turns the part so they run side by side. */
+export const attachStyles=[{key:"touch",label:"接する"},{key:"along",label:"沿わせる"}];
+const distance=(a,b)=>Math.hypot(...a.map((v,k)=>v-b[k]));
+const nearestTo=(samples,point)=>samples.reduce((best,s)=>!best||distance(s.world,point)<distance(best.world,point)?s:best,null);
+
 /**
- * くっつける: move part `a` (with whatever is already fixed to it) until its nearest point touches
- * part `b`, then record a physical tie there. Routes and shapes do not change.
+ * くっつける: move part `a` (with whatever is already fixed to it) until it touches part `b`, then
+ * record a physical tie there. `at` is the point pressed on `b` (else the nearest pair is used).
+ * Routes and shapes do not change.
  */
-export function attachParts(workspace, a, b) {
+export function attachParts(workspace, a, b, {at, style="touch"}={}) {
   if(a===b) failure("別の部品を選んでください。");
+  if(!attachStyles.some(x=>x.key===style)) failure("くっつけ方を選んでください。");
   const {scene}=workspace.design;
   const group=attachedParts(workspace,a);
   if(group.includes(b)) failure("この2つの部品はすでにくっついています。");
-  let best=null;
-  const near=partSamples(scene,b);
-  for(const p of group.flatMap(id=>partSamples(scene,id)))for(const q of near){
-    const d=Math.hypot(...p.world.map((v,k)=>v-q.world[k]));
-    if(!best||d<best.d)best={p,q,d};
+  const near=partSamples(scene,b), mine=group.flatMap(id=>partSamples(scene,id));
+  let q, p;
+  if(at){q=nearestTo(near,at);p=nearestTo(mine,q.world);}
+  else{
+    let best=null;
+    for(const x of mine)for(const y of near){const d=distance(x.world,y.world);if(!best||d<best.d)best={x,y,d};}
+    if(best)({x:p,y:q}=best);
   }
-  if(!best) failure("くっつける位置が見つかりません。");
-  const contact=best.p.radius+best.q.radius;
-  // Close the gap along the line between the two nearest points; overlapping parts stay where they are.
-  const pull=best.d>contact?best.q.world.map((v,k)=>(v-best.p.world[k])*(1-contact/best.d)):[0,0,0];
-  const next=moveParts(workspace,group,pull);
+  if(!p||!q) failure("くっつける位置が見つかりません。");
+  const contact=p.radius+q.radius;
+  let rotation=0, pull;
+  const heading=v=>Math.hypot(v[0],v[1])>1e-9?Math.atan2(v[1],v[0]):null;
+  const qHeading=heading(q.tangent);
+  if(style==="along"&&qHeading!==null){
+    // Try the pressed-near point and the free ends, either way round and on either side; keep the
+    // placement that lies clear of the target (then the smaller turn), so the parts meet neatly.
+    const ends=group.flatMap(id=>{
+      const list=mine.filter(x=>x.anchor.instance===id);
+      const paths=[...new Set(list.map(x=>x.anchor.path))];
+      return paths.flatMap(path=>{const own=list.filter(x=>x.anchor.path===path);return [own[0],own.at(-1)];});
+    });
+    const sources=[p,...ends.filter(x=>x!==p)];
+    const target=near.filter((_,i)=>i%2===0), probe=mine.filter((_,i)=>i%2===0);
+    let best=null;
+    for(const source of sources){
+      const own=heading(source.tangent);
+      if(own===null)continue;
+      for(const flip of [0,180]){
+        let turn=(qHeading-own)*180/Math.PI+flip;
+        turn=((turn%360)+540)%360-180;
+        const angle=turn*Math.PI/180, [c,s]=[Math.cos(angle),Math.sin(angle)];
+        const place=w=>{const r=w.map((v,k)=>v-source.world[k]);return [source.world[0]+c*r[0]-s*r[1],source.world[1]+s*r[0]+c*r[1],w[2]];};
+        const t=Math.hypot(q.tangent[0],q.tangent[1]);
+        for(const side of [1,-1]){
+          const normal=[-q.tangent[1]/t*side,q.tangent[0]/t*side,0];
+          const shift=q.world.map((v,k)=>v+normal[k]*contact-source.world[k]);
+          let overlap=0;
+          for(const x of probe){
+            const w=place(x.world).map((v,k)=>v+shift[k]);
+            let closest=Infinity;
+            for(const y of target){const d=distance(w,y.world);if(d<closest)closest=d;}
+            overlap+=Math.max(0,(x.radius+q.radius)*.95-closest);
+          }
+          const score=overlap+Math.abs(turn)/1800+(source===p?0:.01);
+          if(!best||score<best.score)best={score,source,turn,shift};
+        }
+      }
+    }
+    if(best){p=best.source;rotation=best.turn;pull=best.shift;}
+  }
+  if(!pull){
+    // Close the gap along the line between the two points; overlapping parts stay where they are.
+    const d=distance(p.world,q.world);
+    pull=d>contact?q.world.map((v,k)=>(v-p.world[k])*(1-contact/d)):[0,0,0];
+  }
+  const next=moveParts(workspace,group,pull,rotation,p.world);
   const tied=next.design.scene;
   tied.attachments??=[];
-  tied.attachments.push({id:freshId(tied,"tie"),kind:"tie",a:best.p.anchor,b:best.q.anchor,gap:[-contact,contact]});
+  tied.attachments.push({id:freshId(tied,"tie"),kind:"tie",a:p.anchor,b:q.anchor,gap:[-contact,contact]});
   return next;
 }
 

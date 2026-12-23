@@ -13,7 +13,7 @@ const unit=a=>{const l=len(a);return l>1e-12?mul(a,1/l):null;};
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 
 /** Lane key of a path id: "M3" → {group:"",lane:2}, "a.M1" → {group:"a",lane:0}, "L2" → {group:"",lane:1}. */
-function laneOf(id){
+export function laneOf(id){
   const match=/^(?:(.+)\.)?[ML](\d+)$/.exec(id);
   return match?{group:match[1]??"",lane:Number(match[2])-1}:null;
 }
@@ -31,7 +31,7 @@ export function bundleOf(workspace,cordId){
   return cords.filter(c=>c.route.length===1&&c.route[0].instance===instance&&laneOf(c.route[0].path)?.group===lane.group).map(c=>c.id);
 }
 
-function placementParts(workspace,instance){
+export function placementParts(workspace,instance){
   const {scene}=workspace.design;
   const placement=scene.instances.find(i=>i.id===instance);
   const part=placement&&scene.parts.find(p=>p.id===placement.part);
@@ -75,7 +75,7 @@ function sameShape(paths){
 }
 
 /** Lane-by-lane mean of parallel paths: the shared centre line. */
-function centrePath(paths){
+export function centrePath(paths){
   const mean=pick=>mul(paths.map(pick).reduce(add),1/paths.length);
   const [first]=paths;
   return {start:mean(p=>p.start),segments:first.segments.map((s,i)=>({id:s.id,kind:s.kind,to:mean(p=>p.segments[i].to),
@@ -83,7 +83,7 @@ function centrePath(paths){
 }
 
 /** Newell normal of the anchors and controls; a straight line falls back to the view plane (Z). */
-function planeNormal(path){
+export function planeNormal(path){
   const points=[path.start,...path.segments.flatMap(s=>[...(s.controls??[]),s.to])];
   const n=[0,0,0];
   points.forEach((p,i)=>{const q=points[(i+1)%points.length];
@@ -92,7 +92,7 @@ function planeNormal(path){
   return len(n)>1e-6*scale*scale?unit(n):[0,0,1];
 }
 
-function offsetPath(centre,offset,normal,closed,id){
+export function offsetPath(centre,offset,normal,closed,id){
   const anchors=[centre.start,...centre.segments.map(s=>s.to)];
   const incoming=i=>{const s=centre.segments[i-1];return unit(sub(anchors[i],s.kind==="cubic"?s.controls[1]:anchors[i-1]));};
   const outgoing=i=>{const s=centre.segments[i];return unit(sub(s.kind==="cubic"?s.controls[0]:anchors[i+1],anchors[i]));};
@@ -122,7 +122,7 @@ function offsetPath(centre,offset,normal,closed,id){
  * Put new lanes into a placement. `map` gives, for each old path id, the new path id
  * whose cord it becomes (or none, removing that cord). Cords keep ID, colour and radius.
  */
-function replaceLanes(next,instance,paths,crossings,provenance,map,{radius,closed}){
+export function replaceLanes(next,instance,paths,crossings,provenance,map,{radius,closed}){
   const {scene}=next.design;
   const placement=scene.instances.find(i=>i.id===instance);
   const part=scene.parts.find(p=>p.id===placement.part);
@@ -254,7 +254,8 @@ export function cornerState(workspace,instance){
   const state=strandState(workspace,instance);
   if(!state||state.kind!=="path")return null;
   const {part}=placementParts(workspace,instance);
-  if(part.paths.some(p=>p.segments.some(s=>s.kind!=="line")))return null;
+  // A path edited point by point is reshaped there (点を編集), not by the corner amount.
+  if(part.provenance?.curve||part.paths.some(p=>p.segments.some(s=>s.kind!=="line")))return null;
   const corners=part.provenance?.corners;
   const closed=workspace.design.scene.cords.find(c=>c.route[0]?.instance===instance)?.closed;
   // A corner needs a point with a side on each hand: three points, open or closed.

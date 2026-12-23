@@ -58,6 +58,20 @@ async function cordPoint(){
   }
   throw new Error("No cord found on canvas");
 }
+/** A still press that outlasts the long-press delay. */
+async function longPress(x,y,ms=700){
+  await page.call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+  await delay(ms);
+  await page.call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await delay(80);
+}
+async function rightClick(x,y){
+  await page.call("Input.dispatchMouseEvent",{type:"mouseMoved",x,y});
+  await page.call("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"right",buttons:2,clickCount:1});
+  await page.call("Input.dispatchMouseEvent",{type:"mouseReleased",x,y,button:"right",buttons:0,clickCount:1});
+  await delay(80);
+}
+const menuOpen=()=>S("document.getElementById('item-menu').matches(':popover-open')");
 async function emptyPoint(){
   const c=await page.box("#canvas");
   return [c.left+c.width*.5,c.top+c.height*.25];
@@ -328,6 +342,17 @@ try{
   assert.equal(await S("fetch('./style.css').then(r=>r.status)"),200);
   ok("rejectsMixedReleaseAssets");
 
+  /* ---------- desktop: right click opens the item's menu ---------- */
+  await page.emulate("desktop");
+  await open();
+  await rightClick(...await cordPoint());
+  await page.until("document.getElementById('item-menu').matches(':popover-open')");
+  assert.equal(await S(`!!document.querySelector('#item-menu [data-key="duplicate"]')`),true);
+  assert.equal(await S("document.activeElement.closest('#item-menu')!==null"),true,"右クリックでは先頭の操作にフォーカス");
+  await page.key("Escape");
+  await page.until("!document.getElementById('item-menu').matches(':popover-open')");
+  ok("rightClickItemMenu");
+
   /* ---------- phone: sheet, touch targets, flow ---------- */
   await page.emulate("phone");
   await open();
@@ -369,6 +394,101 @@ try{
   assert.match(await S("document.getElementById('selection-label').textContent"),/^3本/);
   await shot("phone-knot");
   ok("blankStartsWithKnot");
+  // 曲がり: a pull spreads with how far it goes, and the last pull can be re-shaped without a new undo step.
+  const knotBefore=(await saved()).design.scene.parts[0].paths;
+  await page.until("[...document.querySelectorAll('#free-end-grips circle')].some(n=>!n.hasAttribute('hidden'))");
+  const knotEnd=await S(`(()=>{const g=[...document.querySelectorAll('#free-end-grips circle')].filter(n=>!n.hasAttribute('hidden')).at(-1);const r=g.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+  await page.drag(knotEnd,[knotEnd[0]-20,knotEnd[1]-110],{steps:16});
+  await page.until("document.getElementById('status').textContent.includes('形を調整')");
+  assert.equal(await visible("#bend-chip"),true);
+  const standardPull=(await saved()).design.scene.parts[0].paths;
+  await press('#bend-shape [data-shape="smooth"]');
+  await page.until("document.getElementById('status').textContent.includes('曲がりを「なめらか」')");
+  assert.notDeepEqual((await saved()).design.scene.parts[0].paths,standardPull);
+  assert.equal(await S(`document.querySelector('#bend-shape [data-shape="smooth"]').getAttribute('aria-pressed')`),"true");
+  await shot("phone-bend-smooth");
+  await press("#undo");
+  await page.until("document.getElementById('status').textContent.includes('取り消しました')");
+  assert.deepEqual((await saved()).design.scene.parts[0].paths,knotBefore);
+  ok("bendShapeReshapesLastPull");
+  // 長押し: the item's own menu holds colour, count and actions, and a tap elsewhere closes it.
+  const knotAt=await cordPoint();
+  await page.tap(...await emptyPoint());
+  await longPress(...knotAt);
+  await page.until("document.getElementById('item-menu').matches(':popover-open')");
+  assert.match(await S("document.querySelector('#item-menu h2').textContent"),/^3本/);
+  assert.equal(await S(`!!document.querySelector('#item-menu [aria-label="本数を1増やす"]')`),true);
+  await shot("phone-item-menu");
+  await press('#item-menu .swatches button[aria-label="藍を適用"]');
+  await page.until("document.getElementById('status').textContent.includes('色を適用')");
+  assert.deepEqual([...new Set((await saved()).design.scene.cords.map(c=>c.color))],["#355467"]);
+  assert.equal(await menuOpen(),true,"色を変えてもメニューは開いたまま");
+  // A point on the canvas away from the menu.
+  const outside=await S(`(()=>{const m=document.getElementById('item-menu').getBoundingClientRect(),c=document.getElementById('canvas').getBoundingClientRect();
+    const points=[];for(let y=c.top+16;y<c.bottom;y+=24)for(let x=c.left+16;x<c.right;x+=24)points.push([x,y]);
+    return points.find(([x,y])=>(x<m.left-8||x>m.right+8||y<m.top-8||y>m.bottom+8)&&document.elementFromPoint(x,y)?.id==='canvas')})()`);
+  await page.tap(...outside);
+  await page.until("!document.getElementById('item-menu').matches(':popover-open')");
+  assert.match(await S("document.getElementById('selection-label').textContent"),/^3本/,"外を押すと閉じるだけ");
+  assert.equal((await saved()).design.scene.instances.length,1,"メニューの外を押しても部品は増えない");
+  await press("#tool-clear");
+  ok("longPressItemMenu");
+  // くっつける: a loop is drawn to the knot and tied there; then the two move as one.
+  await press("#tool-loop");
+  await page.until("document.getElementById('status').textContent.includes('3本の輪を置きました')");
+  await page.key("ContextMenu");
+  await page.until("document.getElementById('item-menu').matches(':popover-open')");
+  await press('#item-menu [data-key="attach"]');
+  await page.until("!document.getElementById('attach-chip').hidden");
+  await shot("phone-attach-pick");
+  let tied=false;
+  const area=await page.box("#canvas");
+  for(let fy=.15;fy<=.85&&!tied;fy+=.04)for(let fx=.1;fx<=.9&&!tied;fx+=.04){
+    const x=area.left+area.width*fx,y=area.top+area.height*fy;
+    if(!await S(`(()=>{const e=document.elementFromPoint(${x},${y});return e&&e.id==='canvas'})()`))continue;
+    await page.tap(x,y);
+    await page.until("!document.documentElement.dataset.busy",15000);
+    if(await S("document.getElementById('status').textContent.includes('くっつけました')"))tied=true;
+    else assert.equal(await visible("#attach-chip"),true,"相手を押すまで続く: "+await status());
+  }
+  assert.equal(tied,true,"輪を結びにくっつけられる");
+  const tiedWork=await saved();
+  assert.equal(tiedWork.design.scene.attachments.length,1);
+  const spots=()=>saved().then(w=>w.design.scene.instances.map(i=>i.translation));
+  const beforeMove=await spots();
+  await S("document.getElementById('canvas').focus()");
+  await page.key("ArrowRight",{modifiers:8});
+  await page.until("document.getElementById('status').textContent.includes('移動しました')");
+  const afterMove=await spots();
+  for(const [i,p] of afterMove.entries())assert.ok(Math.abs(p[0]-beforeMove[i][0]-10)<1e-6,"くっついた部品も一緒に動く");
+  await page.key("ContextMenu");
+  await press('#item-menu [data-key="detach"]');
+  await page.until("document.getElementById('status').textContent.includes('外しました')");
+  assert.equal((await saved()).design.scene.attachments.length,0);
+  ok("attachMovesTogether");
+  // 角の丸み: a drawn corner starts rounded and its menu slider takes it back to sharp, in one undo step.
+  await press("#tool-clear");
+  await press("#tool-path");
+  const pad=await page.box("#canvas");
+  for(const [fx,fy] of [[.2,.35],[.5,.2],[.8,.35]])await page.tap(pad.left+pad.width*fx,pad.top+pad.height*fy);
+  await press("#finish-path");
+  await page.until("document.getElementById('status').textContent.includes('角の丸みは長押しで変えられます')");
+  const drawnPart=(await saved()).design.scene.parts.at(-1);
+  assert.equal(drawnPart.provenance.corners.amount,.5);
+  await page.key("ContextMenu");
+  await page.until("document.getElementById('item-menu').matches(':popover-open')");
+  assert.equal(await S("document.getElementById('corner-amount').value"),"50");
+  await shot("phone-corner");
+  await S("(()=>{const r=document.getElementById('corner-amount');r.value='0';r.dispatchEvent(new Event('input',{bubbles:true}))})()");
+  await page.until("document.getElementById('status').textContent.includes('角の丸みを0%')");
+  await S("(()=>{const r=document.getElementById('corner-amount');r.value='100';r.dispatchEvent(new Event('input',{bubbles:true}))})()");
+  await page.until("document.getElementById('status').textContent.includes('角の丸みを100%')");
+  assert.equal((await saved()).design.scene.parts.at(-1).provenance.corners.amount,1);
+  await page.key("Escape");
+  await press("#undo");
+  await page.until("document.getElementById('status').textContent.includes('取り消しました')");
+  assert.equal((await saved()).design.scene.parts.at(-1).provenance.corners.amount,.5,"スライダーの一連の変更は1回で戻る");
+  ok("cornerRoundingSlider");
 
   /* ---------- reflow, landscape, preferences ---------- */
   for(const name of ["small","landscape"]){

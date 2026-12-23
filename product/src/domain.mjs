@@ -448,6 +448,99 @@ export function addFixation(workspace,a,b,gap) {
   return next;
 }
 
+/** Parts held together by physical fixings with `instance`, itself included (they move as one). */
+export function attachedParts(workspace, instance) {
+  const links=workspace.design.scene.attachments??[];
+  const found=new Set([instance]);
+  for(let grew=true;grew;){
+    grew=false;
+    for(const {a,b} of links){
+      const [x,y]=[a.instance,b.instance];
+      if(found.has(x)!==found.has(y)){found.add(found.has(x)?y:x);grew=true;}
+    }
+  }
+  return [...found];
+}
+
+/** Translate several parts, and turn them about `pivot` by `rotation` degrees (z axis), as one rigid set. */
+export function moveParts(workspace, ids, offset, rotation=0, pivot=[0,0,0]) {
+  const set=new Set(ids), next=copy(workspace);
+  if(!ids.length||ids.some(id=>!movable(workspace,id))) failure("同じ水引が別の部品へ続いています。この部品だけは移動できません。");
+  if(offset.length!==3||!offset.every(x=>number(x))||!number(rotation,360)) failure("位置・角度を確認してください。");
+  const angle=rotation*Math.PI/180, [,,s,c]=axisRotation([0,0,1],angle);
+  for(const target of next.design.scene.instances){
+    if(!set.has(target.id))continue;
+    const [x,y]=[target.translation[0]-pivot[0],target.translation[1]-pivot[1]];
+    const turned=[Math.cos(angle)*x-Math.sin(angle)*y-x,Math.sin(angle)*x+Math.cos(angle)*y-y,0];
+    target.translation=target.translation.map((v,i)=>v+offset[i]+turned[i]);
+    if(rotation!==0){
+      const [qx,qy,qz,qw]=target.rotation;
+      target.rotation=[c*qx-s*qy,c*qy+s*qx,c*qz+s*qw,c*qw-s*qz];
+    }
+  }
+  return next;
+}
+
+/** World samples of every path of a placed part, with the anchor that names each one. */
+function partSamples(scene, instance) {
+  const placement=scene.instances.find(i=>i.id===instance);
+  const part=scene.parts.find(p=>p.id===placement?.part);
+  if(!part) failure("くっつける部品を選んでください。");
+  const radius=new Map(scene.cords.flatMap(c=>c.route.filter(r=>r.instance===instance).map(r=>[r.path,c.radius])));
+  const samples=[];
+  for(const path of part.paths){
+    let start=path.start;
+    for(const segment of path.segments){
+      const steps=segment.kind==="line"?1:8;
+      for(let k=segment===path.segments[0]?0:1;k<=steps;k++){
+        const t=k/steps;
+        samples.push({anchor:{instance,path:path.id,segment:segment.id,t},radius:radius.get(path.id)??.4,
+          world:transformPoint(valueAt(start,segment,t),placement)});
+      }
+      start=segment.to;
+    }
+  }
+  return samples;
+}
+
+/**
+ * くっつける: move part `a` (with whatever is already fixed to it) until its nearest point touches
+ * part `b`, then record a physical tie there. Routes and shapes do not change.
+ */
+export function attachParts(workspace, a, b) {
+  if(a===b) failure("別の部品を選んでください。");
+  const {scene}=workspace.design;
+  const group=attachedParts(workspace,a);
+  if(group.includes(b)) failure("この2つの部品はすでにくっついています。");
+  let best=null;
+  const near=partSamples(scene,b);
+  for(const p of group.flatMap(id=>partSamples(scene,id)))for(const q of near){
+    const d=Math.hypot(...p.world.map((v,k)=>v-q.world[k]));
+    if(!best||d<best.d)best={p,q,d};
+  }
+  if(!best) failure("くっつける位置が見つかりません。");
+  const contact=best.p.radius+best.q.radius;
+  // Close the gap along the line between the two nearest points; overlapping parts stay where they are.
+  const pull=best.d>contact?best.q.world.map((v,k)=>(v-best.p.world[k])*(1-contact/best.d)):[0,0,0];
+  const next=moveParts(workspace,group,pull);
+  const tied=next.design.scene;
+  tied.attachments??=[];
+  tied.attachments.push({id:freshId(tied,"tie"),kind:"tie",a:best.p.anchor,b:best.q.anchor,gap:[-contact,contact]});
+  return next;
+}
+
+/** 外す: remove every physical tie between `instance` and other parts. */
+export function detachPart(workspace, instance) {
+  const next=copy(workspace), design=next.design, {scene}=design;
+  const leaving=(scene.attachments??[]).filter(({a,b})=>(a.instance===instance)!==(b.instance===instance));
+  if(!leaving.length) failure("この部品はほかの部品にくっついていません。");
+  const removed=new Set(leaving.map(x=>x.id));
+  scene.attachments=scene.attachments.filter(x=>!removed.has(x.id));
+  for(const key of ["crossingWindows","attachmentLanes"])if(design[key])
+    design[key]=design[key].filter(x=>!removed.has(x.id)&&![...removed].some(id=>JSON.stringify(x).includes(JSON.stringify(id))));
+  return next;
+}
+
 export function joinOpenRoutes(workspace, firstId, secondId, reverseSecond=false) {
   if(firstId===secondId)failure("別々の水引を選んでください。");
   const next=copy(workspace), design=next.design, {scene}=design;

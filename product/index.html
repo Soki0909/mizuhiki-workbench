@@ -116,6 +116,18 @@
       </div>
 
       <div class="dock" id="dock">
+        <div class="chip" id="bend-chip" hidden>
+          <span class="chip-label" id="bend-label">曲がり</span>
+          <div class="seg" id="bend-shape" role="group" aria-labelledby="bend-label">
+            <button type="button" data-shape="sharp" aria-pressed="false">鋭く</button>
+            <button type="button" data-shape="standard" aria-pressed="true">標準</button>
+            <button type="button" data-shape="smooth" aria-pressed="false">なめらか</button>
+          </div>
+        </div>
+        <div class="chip" id="attach-chip" hidden>
+          <output id="attach-label">くっつける相手を押す</output>
+          <button id="cancel-attach" class="icon-button" data-icon="close" title="くっつけるのをやめる（Esc）">くっつけるのをやめる</button>
+        </div>
         <div class="chip" id="selection-chip" hidden>
           <button id="pick-prev" class="icon-button" data-icon="prev" title="重なった前の水引">前の水引</button>
           <output id="selection-label"></output>
@@ -157,8 +169,9 @@
       </div>
       <div id="quick-palette" class="popover-panel" popover aria-label="選択した水引の配色"></div>
       <div id="count-popover" class="popover-panel" popover aria-label="本数"></div>
+      <div id="item-menu" class="popover-panel item-menu" popover="manual" aria-label="選んだ部品の操作"></div>
       <output id="status" class="toast" role="status" aria-live="polite">作品を開いています。</output>
-      <p id="canvas-help" class="visually-hidden">水引を押すと束ごと選択（「1本ずつ」で1本）、ドラッグで部品を移動、空白のドラッグで視点を回します。方向キーで選んだ部品を動かし、選択がないときは視点を回します。</p>
+      <p id="canvas-help" class="visually-hidden">水引を押すと束ごと選択（「1本ずつ」で1本）、長押し・右クリック・メニューキーで色や本数などの操作を開きます。ドラッグで部品を移動、空白のドラッグで視点を回します。方向キーで選んだ部品を動かし、選択がないときは視点を回します。</p>
       <span id="view-angle" class="visually-hidden" aria-live="off"></span>
     </main>
 

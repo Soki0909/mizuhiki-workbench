@@ -235,6 +235,25 @@ canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
 .popover-panel .swatches,.popover-panel .swatch-names{width:calc(var(--n) * 40px)}
 .popover-panel h2{font-size:var(--text-xs);font-weight:600;color:var(--ink-muted);margin-bottom:var(--s2)}
 #count-popover{min-width:200px}
+.chip-label{font-size:var(--text-xs);font-weight:600;color:var(--ink-muted);white-space:nowrap}
+#bend-chip .seg{margin:0}
+.item-menu{width:min(300px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+.item-menu:focus-visible{outline:none}
+.item-menu.peeking{background:transparent;border-color:transparent;box-shadow:none}
+.item-menu.peeking>:not(.corner-control){visibility:hidden}
+.item-menu.peeking .corner-control{background:var(--raised);border-radius:var(--r-md);box-shadow:var(--shadow-float);padding:var(--s2) var(--s3)}
+.item-menu .swatches{width:100%;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.item-menu .stepper{margin:var(--s2) 0}
+.corner-control{margin:var(--s2) 0 0}
+.corner-head{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--text-sm);font-weight:600}
+.corner-head output{font-variant-numeric:tabular-nums;color:var(--ink-muted);font-weight:500}
+.corner-control input[type=range]{width:100%;min-height:var(--target,44px);accent-color:var(--accent);margin:0;padding:0;border:0;background:transparent}
+.item-menu .menu-list{display:grid;gap:2px;margin-top:var(--s2);border-top:var(--hairline);padding-top:var(--s2)}
+.item-menu .menu-list>button{width:100%;justify-content:flex-start;border-color:transparent;background:transparent;min-height:var(--control);font-weight:500}
+.item-menu .menu-list>button:hover:not(:disabled),.item-menu .menu-list>button:focus-visible{background:var(--washi-200)}
+.item-menu .menu-list>button .icon{color:var(--ink-muted)}
+.item-menu .menu-list>button.danger{color:var(--danger)}
+.item-menu .menu-list>button.danger .icon{color:var(--danger)}
 #count-popover .note{margin-top:var(--s2);max-width:240px}
 
 /* ---------- inspector ---------- */

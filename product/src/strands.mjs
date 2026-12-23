@@ -206,6 +206,89 @@ export function offsetStrands(workspace,instance,count){
     {...(part.provenance??{kind:"authored"}),kind:part.provenance?.kind??"authored"},map,{radius,closed});
 }
 
+/**
+ * 角の丸み: replace each corner of a polyline by a circular arc. `amount` (0–1) is the share of
+ * the shorter neighbouring side the arc may take, so every corner stays within its sides, as with
+ * the corner radius of a shape in a drawing tool. The arc is kept as short lines so the path can
+ * still be pulled anywhere.
+ */
+export function roundPolyline(points,amount,closed=false){
+  const n=points.length;
+  if(!(amount>0)||n<3)return closed?[...points,points[0]]:points.map(p=>[...p]);
+  const out=[];
+  const corner=i=>{
+    const p=points[i], a=points[(i-1+n)%n], b=points[(i+1)%n];
+    const inDir=unit(sub(p,a)), outDir=unit(sub(b,p));
+    if(!inDir||!outDir)return [p];
+    const turn=Math.acos(Math.max(-1,Math.min(1,dot(inDir,outDir))));
+    if(turn<1e-3)return [p];
+    // Tangent length along each side, capped at half of the shorter side.
+    const t=amount*Math.min(len(sub(p,a)),len(sub(b,p)))/2;
+    const from=sub(p,mul(inDir,t)), to=add(p,mul(outDir,t));
+    const axis=unit(cross(inDir,outDir));
+    if(!axis)return [p];
+    // A circular arc tangent to both sides, in equal angular steps (at most 7.5° each).
+    const centre=add(from,mul(cross(axis,inDir),t/Math.tan(turn/2)));
+    const r=sub(from,centre), side=cross(axis,r);
+    const steps=Math.max(2,Math.ceil(turn/(Math.PI/24)));
+    return Array.from({length:steps+1},(_,k)=>{
+      if(k===steps)return to;
+      const a=turn*k/steps;
+      return add(centre,add(mul(r,Math.cos(a)),mul(side,Math.sin(a))));
+    });
+  };
+  if(closed){
+    for(let i=0;i<n;i++)out.push(...corner(i));
+    out.push(out[0]);
+  }else{
+    out.push(points[0]);
+    for(let i=1;i<n-1;i++)out.push(...corner(i));
+    out.push(points[n-1]);
+  }
+  // Drop repeats (an arc may meet the next one exactly at a side's midpoint).
+  return out.filter((p,i)=>i===0||len(sub(p,out[i-1]))>1e-9);
+}
+
+/** What the 角の丸み control may do for a placement: its current amount, or a reason it cannot. */
+export function cornerState(workspace,instance){
+  const state=strandState(workspace,instance);
+  if(!state||state.kind!=="path")return null;
+  const {part}=placementParts(workspace,instance);
+  if(part.paths.some(p=>p.segments.some(s=>s.kind!=="line")))return null;
+  const corners=part.provenance?.corners;
+  const closed=workspace.design.scene.cords.find(c=>c.route[0]?.instance===instance)?.closed;
+  // A corner needs a point with a side on each hand: three points, open or closed.
+  if((corners?.points.length??part.paths[0].segments.length+(closed?0:1))<3)return null;
+  const reason=state.reason??((part.crossings??[]).length||(workspace.design.scene.attachments??[]).some(a=>[a.a,a.b].some(r=>r.instance===instance))?
+    "交差や固定を登録した部品は、角の形を変えられません。":undefined);
+  return {amount:corners?.amount??0,...(reason&&{reason})};
+}
+
+/** Set the 角の丸み of a drawn path (all its lanes), from the corners it was drawn with. */
+export function roundCorners(workspace,instance,amount){
+  if(!Number.isFinite(amount)||amount<0||amount>1)fail("角の丸みは0〜100%で指定してください。");
+  const state=cornerState(workspace,instance);
+  if(!state)fail("角を丸められるのは、描いた経路や線の部品です。");
+  if(state.reason)fail(state.reason);
+  const next=copy(workspace);
+  const {scene,part,placement}=placementParts(next,instance);
+  const cords=scene.cords.filter(c=>c.route[0]?.instance===instance);
+  const closed=cords[0].closed, radius=Math.max(...cords.map(c=>c.radius));
+  const centre=centrePath(part.paths);
+  const anchors=[centre.start,...centre.segments.map(s=>s.to)];
+  // The corners as drawn are kept, so the amount can be changed again (or set back to 0).
+  const corners=part.provenance?.corners??{points:closed?anchors.slice(0,-1):anchors,closed};
+  const line=roundPolyline(corners.points,amount,closed);
+  const rounded={start:line[0],segments:line.slice(1).map((to,i)=>({id:"s"+i,kind:"line",to}))};
+  const lanes=[...part.paths].sort((a,b)=>(laneOf(a.id)?.lane??0)-(laneOf(b.id)?.lane??0));
+  const pitch=radius*2*1.3/placement.scale, normal=planeNormal(rounded), count=lanes.length;
+  const paths=lanes.map((path,k)=>offsetPath(rounded,(k-(count-1)/2)*pitch,normal,closed,path.id));
+  const {note,...kept}=part.provenance??{kind:"authored"};
+  return replaceLanes(next,instance,paths,part.crossings??[],
+    {...kept,kind:kept.kind??"authored",...(amount>0?{corners:{...corners,amount}}:{}),note:"角の丸み "+Math.round(amount*100)+"%"},
+    new Map(lanes.map(p=>[p.id,p.id])),{radius,closed});
+}
+
 /** Diameter and gap for regenerating a knot so that the cords keep their material size. */
 export function knotSizing(workspace,instance){
   const {scene}=workspace.design;

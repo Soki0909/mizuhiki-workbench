@@ -52,7 +52,7 @@ function sampleCount(segments,subdivisions){
 
 // An authored polyline can be pulled across consecutive spans while its joins
 // and spans carrying registered crossings or fixations stay in place.
-export function planPull(workspace,cordId,grab,reach,subdivisions){
+export function planPull(workspace,cordId,grab,reach,subdivisions,shape="standard"){
   const {scene,joins=[]}=workspace.design;
   const cord=scene.cords.find(c=>c.id===cordId);
   if(!cord||joins.some(join=>join.cord===cordId))return null;
@@ -104,11 +104,11 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
     if(i<at)left=Math.max(left,distance[i+1]);
     if(i>at)right=Math.min(right,distance[i]);
   }
+  const ease=bendEase(shape,Boolean(grab.endpoint));
   const weights=distance.map(v=>{
     if(grab.endpoint&&v===mid)return 1;
     if(v<=left||v>=right)return 0;
-    const t=v<mid?(v-left)/(mid-left):(right-v)/(right-mid);
-    return t*t*(3-2*t);
+    return ease(v<mid?(v-left)/(mid-left):(right-v)/(right-mid));
   });
   const influence=weights[at]*(1-grab.parameter)+weights[at+1]*grab.parameter;
   if(influence<.7)return null;
@@ -150,11 +150,36 @@ function matchingGrip(workspace,cordId,grab){
   return loopGrips(workspace,cordId).find(grip=>grip.segment===grab.segment)??null;
 }
 
-export function planPulls(workspace,ids,held,grab,reach,subdivisions){
+/**
+ * 曲がり: how far along the cord a pull spreads, as a multiple of how far it was pulled.
+ * A short spread bends sharply where the moved part meets the rest; a long one bends gently.
+ */
+export const bendShapes=[
+  {key:"sharp",label:"鋭く",spread:.6},
+  {key:"standard",label:"標準",spread:1.4},
+  {key:"smooth",label:"なめらか",spread:2.6}
+];
+/**
+ * The profile of a pull from where the cord stays (t=0) to where it is held (t=1). Every profile
+ * leaves the fixed side along its tangent. 鋭く bends close to that side and carries the rest
+ * rigidly; なめらか on a free end bends evenly all the way (a parabola) and lets the end turn.
+ */
+export function bendEase(shape,end){
+  const smoothstep=t=>t*t*(3-2*t);
+  if(shape==="smooth"&&end)return t=>t*t;
+  if(shape==="sharp")return t=>smoothstep(Math.min(1,t/.5));
+  return smoothstep;
+}
+export function bendReach(shape,distance,minimum){
+  const spread=(bendShapes.find(item=>item.key===shape)??bendShapes[1]).spread;
+  return Math.max(minimum,spread*distance);
+}
+
+export function planPulls(workspace,ids,held,grab,reach,subdivisions,shape="standard"){
   const plans=[];
   for(const cord of [held,...ids.filter(id=>id!==held)]){
     const target=cord===held?grab:grab.endpoint||grab.loop?matchingGrip(workspace,cord,grab):companionGrab(workspace,cord,grab,reach);
-    const plan=target&&planPull(workspace,cord,target,reach,subdivisions);
+    const plan=target&&planPull(workspace,cord,target,reach,subdivisions,shape);
     if(!plan)return null;
     plans.push(plan);
   }

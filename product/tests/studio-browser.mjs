@@ -71,6 +71,18 @@ try{
   await page.tap("#view-zoom");await page.wait(400);assert.equal(await S("document.getElementById('knots').classList.contains('clipped')"),true);
   ok("viewControls");
 
+  /* ---------- アイコンの名前 ---------- */
+  const tip=()=>S("(()=>{const t=document.querySelector('.tip');return t.matches(':popover-open')?t.textContent:null})()");
+  const [gx,gy]=await at("#grade");
+  await page.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:gx,y:gy});await page.wait(600);
+  assert.equal(await tip(),"ぼかす");
+  await page.key("Escape");await page.wait(50);assert.equal(await tip(),null);
+  await page.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:700,y:60});
+  await S("document.getElementById('view-turn').focus()");await page.key("Tab");await page.wait(600);
+  assert.equal(await tip(),"裏返す");
+  await page.tap("#view-flip");assert.equal(await tip(),null);await page.tap("#view-flip");
+  ok("iconNames");
+
   /* ---------- キーボードだけ ---------- */
   const steps=(await state(),await S("document.getElementById('undo').disabled"));
   assert.equal(steps,false);
@@ -174,6 +186,13 @@ try{
   assert.equal(await S("document.getElementById('knots').classList.contains('clipped')"),true);
   await page.shot(join(out,"studio-phone.png"));
   ok("touchStrokeAndPinch");
+  const [kx,ky]=await at("#count-down"), cords=(await dye()).length;
+  await touch("touchStart",[{x:kx,y:ky}]);await page.wait(650);
+  assert.equal(await tip(),"1本減らす");
+  await touch("touchEnd",[]);await page.wait(80);
+  assert.equal((await dye()).length,cords,"長押しは名前を見るだけ");
+  await page.tap("#count-down");assert.equal((await dye()).length,cords-1);
+  ok("longPressNames");
 
   /* ---------- 収まり・押せる大きさ・名前 ---------- */
   for(const [device,extra] of [["desktop",{}],["laptop",{}],["phone",{}],["small",{}],["landscape",{}],[{width:768,height:1024,scale:1,mobile:true,touch:true},{}]]){

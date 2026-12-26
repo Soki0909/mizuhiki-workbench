@@ -20,6 +20,7 @@ import {knotLabel} from "./knots.mjs";
 import {setupPwa} from "./pwa.mjs";
 import {captureSurface,dragTransform,nearestHandle} from "./gestures.mjs";
 import {applyIcons} from "./icons.mjs";
+import {setupTips} from "./ui/tips.mjs";
 import {readViewport,rememberViewport} from "./viewport-storage.mjs";
 import {exportFilename} from "./export-name.mjs";
 import {freeEnds,loopGrips,planPulls,pullPreview,applyPulls,bendShapes,bendReach} from "./shape-pull.mjs";
@@ -1362,7 +1363,7 @@ function onKey(e){
 
 /* ---------------- start ---------------- */
 async function start(){
-  applyIcons();
+  applyIcons();setupTips();
   $("back-to-colour").addEventListener("click",async event=>{
     event.preventDefault();
     await saveQueue;
@@ -1531,7 +1532,7 @@ async function start(){
     });
   }
   if($("status").textContent==="作品を開いています。")say(restored?.recovered?"破損前の下書きを復元しました。内容を確認してください。":
-    restored?"下書きを復元しました。":"あわじ結びを開きました。水引を押して選び、色や形を変えられます。");
+    restored?"下書きを復元しました。":"あわじ結びを開きました。水引を押して選べます。");
   render();
   // A view restored from another window size may leave the work off screen.
   const points=model().strands.flatMap(c=>c.points.filter((_,i)=>i%4===0));

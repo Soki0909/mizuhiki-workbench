@@ -20,13 +20,13 @@
   <div class="studio" id="studio">
     <header class="top">
       <div class="brand"><h1>水引工房</h1><span class="seal" aria-hidden="true">結</span><span id="term" class="term"></span></div>
-      <div class="top-actions">
-        <button id="open-notes" class="quiet" aria-haspopup="dialog"><span data-icon="notes"></span><span>控え</span><span id="note-count" class="count" aria-live="off"></span></button>
-        <button id="open-menu" class="quiet round" aria-haspopup="dialog" aria-label="メニュー"><span data-icon="more"></span></button>
+      <div class="top-actions glass">
+        <button id="open-notes" class="icon-button" aria-haspopup="dialog" data-tip="控え"><span data-icon="notes">控え</span><span id="note-count" class="count" aria-live="off"></span></button>
+        <button id="open-menu" class="icon-button" data-icon="more" aria-haspopup="dialog">メニュー</button>
       </div>
     </header>
 
-    <nav class="knot-names" id="knot-names" aria-label="結びの種類"><button id="all-knots" class="all-knots" aria-haspopup="dialog">結び一覧</button></nav>
+    <nav class="knot-names" id="knot-names" aria-label="結びの種類"><button id="all-knots" class="icon-button glass" data-icon="knot" aria-haspopup="dialog">結び一覧</button></nav>
 
     <main class="stage-area">
       <div id="stage" class="stage" tabindex="0" role="img" aria-describedby="stage-help"></div>
@@ -36,54 +36,56 @@
     </main>
 
     <div class="stage-tools">
-      <div class="stepper" id="count" role="group" aria-label="本数">
-        <button id="count-down" class="quiet round" aria-label="1本減らす"><span data-icon="minus"></span></button>
-        <output id="count-value"></output>
-        <button id="count-up" class="quiet round" aria-label="1本増やす"><span data-icon="plus"></span></button>
-      </div>
       <p id="work-title" class="work-title" hidden></p>
-      <div class="views" role="group" aria-label="見る向き">
-        <button id="view-turn" class="quiet" aria-pressed="false"><span data-icon="turn"></span><span>回す</span></button>
-        <button id="view-flip" class="quiet"><span data-icon="flip"></span><span>裏返す</span></button>
-        <button id="view-zoom" class="quiet"><span data-icon="zoom"></span><span>拡大</span></button>
+      <div class="bar glass">
+        <div class="stepper" id="count" role="group" aria-label="本数">
+          <button id="count-down" class="icon-button" data-icon="dash">1本減らす</button>
+          <output id="count-value"></output>
+          <button id="count-up" class="icon-button" data-icon="plus">1本増やす</button>
+        </div>
+        <div class="views" role="group" aria-label="見る向き">
+          <button id="view-turn" class="icon-button" data-icon="turn" aria-pressed="false">回す</button>
+          <button id="view-flip" class="icon-button" data-icon="flip">裏返す</button>
+          <button id="view-zoom" class="icon-button" data-icon="zoom">拡大</button>
+        </div>
       </div>
     </div>
 
-    <section class="instrument" aria-label="配色">
+    <section class="instrument washi" aria-label="配色">
       <div class="readout">
         <output id="readout" aria-live="polite"></output>
-        <label class="free"><span>自由な色</span><input type="color" id="free-color"></label>
+        <label class="free" data-tip="自由な色"><span class="visually-hidden">自由な色</span><input type="color" id="free-color"></label>
       </div>
       <div class="skein" id="skein" role="group" aria-label="水引の束。1本を選んで色を変える" tabindex="-1"></div>
       <div class="tones" id="tones" role="radiogroup" aria-label="色見本"></div>
       <div class="pairings" id="pairings" role="group" aria-label="四季の取り合わせ"></div>
       <div class="actions">
         <div class="group" role="group" aria-label="選んだ水引">
-          <button id="select-all" class="tool" aria-pressed="false"><span data-icon="all"></span><span>全部</span></button>
-          <button id="move-left" class="tool" aria-label="左へ入れ替え"><span data-icon="left"></span><span>左へ</span></button>
-          <button id="move-right" class="tool" aria-label="右へ入れ替え"><span data-icon="right"></span><span>右へ</span></button>
-          <button id="grade" class="tool" aria-label="両端の色のあいだをぼかす"><span data-icon="grade"></span><span>ぼかす</span></button>
+          <button id="select-all" class="icon-button" data-icon="all" aria-pressed="false">全部を選ぶ</button>
+          <button id="move-left" class="icon-button" data-icon="left">左へ入れ替え</button>
+          <button id="move-right" class="icon-button" data-icon="right">右へ入れ替え</button>
+          <button id="grade" class="icon-button" data-icon="grade" data-tip="ぼかす">両端の色のあいだをぼかす</button>
         </div>
         <div class="group" role="group" aria-label="履歴">
-          <button id="undo" class="tool"><span data-icon="undo"></span><span>戻す</span></button>
-          <button id="redo" class="tool"><span data-icon="redo"></span><span>進める</span></button>
+          <button id="undo" class="icon-button" data-icon="undo" data-tip="戻す（Ctrl+Z）">戻す</button>
+          <button id="redo" class="icon-button" data-icon="redo" data-tip="進める（Ctrl+Y）">進める</button>
         </div>
         <button id="keep" class="primary">控える</button>
       </div>
     </section>
 
     <footer class="deeper">
-      <button id="open-editor" class="quiet"><span data-icon="shape"></span><span>形を編集</span><span class="beta">ベータ</span></button>
+      <button id="open-editor" class="icon-button glass" data-icon="shape" data-tip="形を編集（ベータ）">形を編集</button>
     </footer>
   </div>
 
   <dialog id="notes" class="notes" aria-labelledby="notes-title">
     <header class="top">
       <h2 id="notes-title">控え</h2>
-      <div class="top-actions">
-        <button id="notes-turn" class="quiet" aria-pressed="false"><span data-icon="turn"></span><span>回す</span></button>
-        <button id="notes-flip" class="quiet"><span data-icon="flip"></span><span>裏返す</span></button>
-        <button id="close-notes" class="quiet round" aria-label="閉じる"><span data-icon="close"></span></button>
+      <div class="top-actions glass">
+        <button id="notes-turn" class="icon-button" data-icon="turn" aria-pressed="false">回す</button>
+        <button id="notes-flip" class="icon-button" data-icon="flip">裏返す</button>
+        <button id="close-notes" class="icon-button" data-icon="close">閉じる</button>
       </div>
     </header>
     <ul id="note-grid" class="note-grid"></ul>
@@ -92,13 +94,13 @@
   <dialog id="knot-list" class="notes knot-list" aria-labelledby="knot-list-title">
     <header class="top">
       <h2 id="knot-list-title">結び一覧</h2>
-      <button id="close-knots" class="quiet round" aria-label="閉じる"><span data-icon="close"></span></button>
+      <button id="close-knots" class="icon-button glass" data-icon="close">閉じる</button>
     </header>
     <div id="knot-families" class="knot-families"></div>
   </dialog>
 
   <dialog id="menu" class="sheet" aria-labelledby="menu-title">
-    <header><h2 id="menu-title">メニュー</h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
+    <header><h2 id="menu-title">メニュー</h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
     <fieldset class="grounds"><legend>背景</legend>
       <label><input type="radio" name="ground" value="mist"><span class="ground-chip" data-ground="mist"></span><span>染め</span></label>
       <label><input type="radio" name="ground" value="plain"><span class="ground-chip" data-ground="plain"></span><span>白</span></label>
@@ -106,7 +108,7 @@
     </fieldset>
     <div class="menu-list">
       <button id="save-image"><span data-icon="image"></span><span>画像にする</span></button>
-      <button id="show-materials"><span data-icon="list"></span><span>使う色と本数</span></button>
+      <button id="show-materials"><span data-icon="swatches"></span><span>使う色と本数</span></button>
       <button id="menu-editor"><span data-icon="shape"></span><span>形を編集</span><span class="beta">ベータ</span></button>
       <button id="export-file"><span data-icon="download"></span><span>作品ファイルを書き出す</span></button>
       <button id="import-file"><span data-icon="folder"></span><span>作品ファイルを開く</span></button>
@@ -119,34 +121,39 @@
   </dialog>
 
   <dialog id="materials" class="sheet" aria-labelledby="materials-title">
-    <header><h2 id="materials-title">使う色と本数</h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
+    <header><h2 id="materials-title">使う色と本数</h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
     <ul id="material-list" class="material-list"></ul>
     <p class="note">色は画面用の目安です。買う前に、実物の色見本と見比べてください。</p>
-    <div class="dialog-actions"><button id="copy-materials" class="primary">コピー</button></div>
+    <div class="dialog-actions"><button id="copy-materials" class="primary" data-icon="copy">コピー</button></div>
   </dialog>
 
   <dialog id="about" class="sheet" aria-labelledby="about-title">
-    <header><h2 id="about-title"></h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
+    <header><h2 id="about-title"></h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
     <p id="about-aka"></p>
     <p id="about-scope"></p>
     <p class="note">参考にした資料は <a id="about-source" target="_blank" rel="noreferrer"></a> です。束の太さと輪の形は計算で整えたもので、実物で結んで確かめたものではありません。</p>
   </dialog>
 
   <dialog id="kasane" class="sheet" aria-labelledby="kasane-title">
-    <header><h2 id="kasane-title">四季の取り合わせ</h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
+    <header><h2 id="kasane-title">四季の取り合わせ</h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
     <p>春から通年までは、平安装束の「襲の色目」です。何枚も重ねた衣の、表から単までの色の順を、水引の並びに置いています。</p>
     <p class="note">名前・順・季節は <a href="https://ja.wikipedia.org/wiki/%E8%A5%B2%E3%81%AE%E8%89%B2%E7%9B%AE" target="_blank" rel="noreferrer">ウィキペディア「襲の色目」</a> によります。襲の色目には諸説があり、画面の色はこのアプリで当てた目安です。本数に合わせて一部の色を省いたり重ねたりします。「水引」の組は、このアプリで作った取り合わせです。</p>
   </dialog>
 
   <dialog id="editor-intro" class="sheet" aria-labelledby="editor-title">
-    <header><h2 id="editor-title">形を編集 <span class="beta">ベータ</span></h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
-    <p>結びの線を引いたり、部品を足したりできます。いまの配色を写した作品を作るので、元の結びはそのまま残ります。</p>
-    <p class="note">開発中の機能です。操作や見た目が変わることがあります。</p>
-    <div class="dialog-actions"><button id="enter-editor" class="primary">写して編集する</button></div>
+    <header><h2 id="editor-title">形を編集 <span class="beta">ベータ</span></h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
+    <svg class="pull-figure" viewBox="0 0 320 120" aria-hidden="true">
+      <path class="figure-was" d="M20 92C90 92 110 60 160 60S230 92 300 92"/>
+      <path class="figure-line" d="M20 92C90 92 110 60 160 60S230 92 300 92"/>
+      <g class="figure-hand"><circle cx="160" cy="60" r="7"/><path d="M160 44V30M153 36l7-7 7 7"/></g>
+    </svg>
+    <p>線を引いて、形を変えられます。写しを作るので、元の結びは残ります。</p>
+    <p class="note">開発中のため、操作や見た目が変わることがあります。</p>
+    <div class="dialog-actions"><button id="enter-editor" class="primary">写して編集</button></div>
   </dialog>
 
   <dialog id="install-dialog" class="sheet" aria-labelledby="install-title">
-    <header><h2 id="install-title">ホーム画面に追加</h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
+    <header><h2 id="install-title">ホーム画面に追加</h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
     <p>Safariの共有メニューから「ホーム画面に追加」を選びます。</p>
   </dialog>
 

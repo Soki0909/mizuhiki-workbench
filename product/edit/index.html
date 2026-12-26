@@ -17,7 +17,7 @@
   <canvas id="atmosphere" aria-hidden="true"></canvas>
   <div class="app" id="app" data-view="design">
     <header class="topbar">
-      <a id="back-to-colour" class="back" href="../"><span data-icon="prev" aria-hidden="true"></span><span>色へ</span></a>
+      <a id="back-to-colour" class="icon-button" href="../" data-icon="prev">色の画面へ戻る</a>
       <div class="doc">
         <span class="brand">水引工房</span><span class="seal" aria-hidden="true">結</span>
         <span id="save-state" class="save-state">この端末の下書き</span>
@@ -93,7 +93,7 @@
           <div id="empty-stage" hidden>
             <p class="empty-title">白紙</p>
             <div class="empty-actions">
-              <button id="start-knot" data-icon="mark">あわじ結び</button>
+              <button id="start-knot" data-icon="knot">あわじ結び</button>
               <button id="start-loop" data-icon="loop">輪を置く</button>
               <button id="start-empty" data-icon="pen">経路を描く</button>
               <button id="start-library" data-icon="plus">ほかの結び</button>
@@ -117,10 +117,10 @@
       <div class="compare-bar" id="compare-bar" hidden>
         <label for="variant">比較する案</label>
         <select id="variant"></select>
-        <div class="seg" role="group" aria-label="比較の並べ方">
-          <button id="compare-pair" aria-pressed="true">並べる</button>
-          <button id="compare-current" aria-pressed="false">現在案</button>
-          <button id="compare-saved" aria-pressed="false">保存案</button>
+        <div class="seg icons" role="group" aria-label="比較の並べ方">
+          <button id="compare-pair" data-icon="pair" aria-pressed="true">並べる</button>
+          <button id="compare-current" data-icon="first" aria-pressed="false">現在案</button>
+          <button id="compare-saved" data-icon="second" aria-pressed="false">保存案</button>
         </div>
         <button id="compare-close" class="icon-button" data-icon="close" title="比較を終える">比較を終える</button>
       </div>
@@ -128,17 +128,17 @@
       <div class="dock" id="dock">
         <div class="chip" id="bend-chip" hidden>
           <span class="chip-label" id="bend-label">曲がり</span>
-          <div class="seg" id="bend-shape" role="group" aria-labelledby="bend-label">
-            <button type="button" data-shape="sharp" aria-pressed="false">鋭く</button>
-            <button type="button" data-shape="standard" aria-pressed="true">標準</button>
-            <button type="button" data-shape="smooth" aria-pressed="false">なめらか</button>
+          <div class="seg icons" id="bend-shape" role="group" aria-labelledby="bend-label">
+            <button type="button" data-shape="sharp" data-icon="sharp" aria-pressed="false">鋭く</button>
+            <button type="button" data-shape="standard" data-icon="standard" aria-pressed="true">標準</button>
+            <button type="button" data-shape="smooth" data-icon="smooth" aria-pressed="false">なめらか</button>
           </div>
         </div>
         <div class="chip" id="attach-chip" hidden>
           <output id="attach-label">くっつける相手を押す</output>
-          <div class="seg" id="attach-style" role="group" aria-label="くっつけ方">
-            <button type="button" data-style="touch" aria-pressed="true">接する</button>
-            <button type="button" data-style="along" aria-pressed="false">沿わせる</button>
+          <div class="seg icons" id="attach-style" role="group" aria-label="くっつけ方">
+            <button type="button" data-style="touch" data-icon="touch" aria-pressed="true">接する</button>
+            <button type="button" data-style="along" data-icon="along" aria-pressed="false">沿わせる</button>
           </div>
           <button id="cancel-attach" class="icon-button" data-icon="close" title="くっつけるのをやめる（Esc）">くっつけるのをやめる</button>
         </div>
@@ -146,19 +146,19 @@
           <button id="node-prev" class="icon-button" data-icon="prev" title="前の点">前の点</button>
           <output id="node-label"></output>
           <button id="node-next" class="icon-button" data-icon="next" title="次の点">次の点</button>
-          <div class="seg" id="node-kind" role="group" aria-label="点の種類">
-            <button type="button" data-kind="corner" aria-pressed="false">角</button>
-            <button type="button" data-kind="smooth" aria-pressed="false">なめらか</button>
+          <div class="seg icons" id="node-kind" role="group" aria-label="点の種類">
+            <button type="button" data-kind="corner" data-icon="corner" aria-pressed="false">角</button>
+            <button type="button" data-kind="smooth" data-icon="round" aria-pressed="false">なめらか</button>
           </div>
           <button id="node-remove" class="icon-button" data-icon="trash" title="点を削除（Delete）">点を削除</button>
-          <button id="node-done" class="text-button">完了</button>
+          <button id="node-done" class="icon-button" data-icon="check">完了</button>
         </div>
         <div class="chip" id="selection-chip" hidden>
           <button id="pick-prev" class="icon-button" data-icon="prev" title="重なった前の水引">前の水引</button>
           <output id="selection-label"></output>
           <button id="pick-next" class="icon-button" data-icon="next" title="重なった次の水引">次の水引</button>
-          <button id="pick-all" class="text-button" hidden>束ごと</button>
-          <button id="single-select" class="text-button" aria-pressed="false" title="押した水引だけを選ぶ" hidden>1本ずつ</button>
+          <button id="pick-all" class="icon-button" data-icon="all" hidden>束ごと</button>
+          <button id="single-select" class="icon-button" data-icon="single" aria-pressed="false" title="1本ずつ選ぶ" hidden>1本ずつ</button>
           <button id="multi-select" class="icon-button" data-icon="plus" aria-pressed="false" title="タップで選択に加える">追加選択</button>
           <button id="tool-clear" class="icon-button" data-icon="close" title="選択を解除（Esc）">選択を解除</button>
         </div>
@@ -189,7 +189,7 @@
           <button id="tool-scale" class="tool" data-icon="scale" aria-pressed="false" title="部品の大きさ（S）">拡縮</button>
           <button id="pick-crossing" class="tool" data-icon="crossing" title="2本の交差を作品上で選ぶ">交差</button>
           <span class="tool-sep phone-only" aria-hidden="true"></span>
-          <button id="tool-outline" class="tool phone-only" data-icon="layers">一覧</button>
+          <button id="tool-outline" class="tool phone-only" data-icon="swatches">一覧</button>
           <button id="tool-props" class="tool phone-only" data-icon="sliders">詳細</button>
         </div>
       </div>
@@ -201,7 +201,7 @@
       <span id="view-angle" class="visually-hidden" aria-live="off"></span>
     </main>
 
-    <aside class="inspector" id="inspector" aria-label="プロパティ" data-detent="closed">
+    <aside class="inspector washi" id="inspector" aria-label="プロパティ" data-detent="closed">
       <div class="sheet-grip phone-only">
         <button id="sheet-handle" class="sheet-handle" aria-label="パネルの高さを切り替える" title="パネルの高さ"></button>
       </div>

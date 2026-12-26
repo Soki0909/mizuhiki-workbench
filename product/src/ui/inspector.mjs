@@ -10,6 +10,8 @@ import {el,button,field,input,select,section,row,swatch,numberField,stateBadge} 
 import {toneGrid} from "./tones.mjs";
 import {strandState,maxStrands} from "../strands.mjs";
 import {knotTypes,families} from "../knots.mjs";
+import {loadShape} from "../studio/shapes.mjs";
+import {drawKnot} from "../studio/picture.mjs";
 import {icon} from "../icons.mjs";
 
 const tones={"条件内":"ok","要確認":"warn","要調整":"warn","未確認":"none","不成立":"danger"};
@@ -97,9 +99,8 @@ function renderColor(ctx,panel,ids,cords){
   const custom=el("label","","free"), picker=input("color",cords[0]?.color??palette[0][1]);
   picker.setAttribute("aria-label","自由な色を選ぶ");
   picker.addEventListener("change",()=>ctx.applyColor(ids,picker.value));
-  custom.append(el("span","自由な色"),picker);
+  custom.dataset.tip="自由な色";custom.append(picker);
   s.append(custom);
-  s.append(el("p","選んだ水引の全経路に同じ色が入ります。","note"));
 }
 
 /** − n + stepper. Buttons, not a slider: each press is one physical cord, and it works by keyboard. */
@@ -363,10 +364,10 @@ function renderRelationControls(ctx,panel){
         report.passages.find(p=>p.id===id)?.hits?.find(h=>h.state==="through")?.point;
       const r=el("div","","relation");
       r.append(el("span",label),
-        button("位置",()=>ctx.locate(observed),{disabled:!observed,name:label+" の箇所を見る"}),
-        kind==="crossings"?button("上下反転",()=>ctx.flipCrossing(id),{name:label+" の上下を反転"}):
-          button("方向反転",()=>ctx.commit(()=>reversePassage(ctx.current(),id),"指定方向を反転し、通過を再検査しました。"),{name:label+" の方向を反転"}),
-        button("解除",()=>ctx.commit(()=>removeRelation(ctx.current(),kind,id),"関係の登録を解除しました。"),{name:label+" を解除"}));
+        button("",()=>ctx.locate(observed),{icon:"fit",className:"icon-button",disabled:!observed,name:label+" の箇所を見る"}),
+        kind==="crossings"?button("",()=>ctx.flipCrossing(id),{icon:"crossing",className:"icon-button",name:label+" の上下を反転"}):
+          button("",()=>ctx.commit(()=>reversePassage(ctx.current(),id),"指定方向を反転し、通過を再検査しました。"),{icon:"refresh",className:"icon-button",name:label+" の方向を反転"}),
+        button("",()=>ctx.commit(()=>removeRelation(ctx.current(),kind,id),"関係の登録を解除しました。"),{icon:"unlink",className:"icon-button",name:label+" を解除"}));
       reg.append(r);
     }
   }
@@ -498,22 +499,23 @@ export function renderAdd(ctx,container){
   container.append(top);
   const item=(grid,label,detail,glyph,action,opts={})=>{
     const b=button("",action,{disabled:disabled||opts.disabled,key:"add-"+(opts.key??label),name:opts.name});
-    const g=icon(glyph);g.classList.add("glyph");
-    b.append(g,el("span",label),el("small",detail));
+    if(typeof glyph==="string"){glyph=icon(glyph);glyph.classList.add("glyph");}
+    b.append(glyph,el("span",label));
+    if(detail)b.append(el("small",detail));
     grid.append(b);
   };
   // Knots come first: placing a known knot is how most works begin.
   container.append(el("h3","結びの型","menu-label"));
   for(const family of families){
     const knots=el("div","","add-grid");
-    for(const type of knotTypes.filter(t=>t.family===family.key))item(knots,type.label,type.aka??"","mark",()=>ctx.addKnot(type.key,count),
+    for(const type of knotTypes.filter(t=>t.family===family.key))item(knots,type.label,type.aka??"",knotPicture(type,count),()=>ctx.addKnot(type.key,count),
       {key:type.key,name:type.label+"を"+count+"本"+(type.bundles?"ずつ"+type.bundles+"束":"")+"で置く"});
     container.append(el("h4",family.label,"menu-label"),knots);
   }
   container.append(el("h3","形","menu-label"));
   const basic=el("div","","add-grid");
   item(basic,"輪",count+"本の閉じた輪","loop",()=>ctx.insertLoop(count),{name:"輪を"+count+"本で置く"});
-  item(basic,"葉",count+"本の閉じた葉","color",()=>ctx.addLeaf(count),{name:"葉を"+count+"本で置く"});
+  item(basic,"葉",count+"本の閉じた葉","leaf",()=>ctx.addLeaf(count),{name:"葉を"+count+"本で置く"});
   item(basic,"経路",count+"本で描く","pen",()=>ctx.startPath(),{name:"経路を"+count+"本で描く"});
   container.append(basic);
   const assets=ctx.current().assets;
@@ -539,4 +541,30 @@ export function renderAdd(ctx,container){
   sources.append(list,el("p","図の交差順を写した形です。実際に結べるか、締めた形は制作で確かめてください。","note"));
   container.append(sources);
   if(disabled)container.append(el("p",derivedBundleNotice,"note"));
+  drawPictures(container);
+}
+/** Pictures of the knots as they would be placed. Each is drawn once and kept, as this panel is rebuilt often. */
+const pictures=new Map(), waiting=new Map();
+function knotPicture(type,count){
+  const key=type.key+"/"+count;
+  if(!pictures.has(key)){
+    const canvas=el("canvas");canvas.width=canvas.height=144;canvas.setAttribute("aria-hidden","true");
+    pictures.set(key,canvas);waiting.set(canvas,[type,count]);
+  }
+  return pictures.get(key);
+}
+async function drawPictures(container){
+  for(const canvas of container.querySelectorAll("canvas")){
+    if(!waiting.has(canvas))continue;
+    // One at a time, so a press never waits for the whole list.
+    await new Promise(done=>setTimeout(done));
+    if(!canvas.isConnected)return;
+    const [type,count]=waiting.get(canvas)??[];
+    if(!type)continue;
+    try{
+      const shape=await loadShape(type.key,count);
+      drawKnot(canvas,shape,shape.lanes.map((_,i)=>palette[(Math.floor(i/count)*3+i%count)%palette.length][1]));
+      waiting.delete(canvas);
+    }catch{return;/* The names still work; the next time the panel opens it tries again. */}
+  }
 }

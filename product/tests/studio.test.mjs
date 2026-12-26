@@ -79,6 +79,36 @@ test("形の編集の入力欄の枠は3:1、失敗と削除の文字は4.5:1以
     assert.ok(contrast(night?deepAlert:alert,back)>=4.5,ground+" "+hex+" 警告 "+contrast(night?deepAlert:alert,back).toFixed(2));
   }
 });
+test("透ける面の上でも、文字は下の色によらず4.5:1以上で読める",async()=>{
+  const css=await readFile(new URL("../theme.css",import.meta.url),"utf8"), [light,dark]=css.split(":root[data-ground=night]{");
+  const film=(part,name)=>{const [r,g,b,a]=part.match(new RegExp("--"+name+":rgb\\((\\d+) (\\d+) (\\d+)/(\\.\\d+)\\)")).slice(1).map(Number);return {rgb:[r,g,b],a};};
+  const over=({rgb,a},hex)=>"#"+rgb.map((v,k)=>Math.round(v*a+parseInt(hex.slice(1+2*k,3+2*k),16)*(1-a)).toString(16).padStart(2,"0")).join("");
+  // 作品にも重なる面：水引は黒にも白にもなる。
+  for(const [part,texts] of [[light,["#14161c","#41454f"]],[dark,["#f5f6f8","#c9ccd5"]]])for(const under of ["#000000","#ffffff",...swatches.map(s=>s.hex)])for(const text of texts){
+    const ratio=contrast(text,over(film(part,"glass-work"),under));
+    assert.ok(ratio>=4.5,under+" "+text+" "+ratio.toFixed(2));
+  }
+  // 背景だけに重なる面。
+  for(const ground of Object.keys(grounds))for(const {hex} of swatches)for(const lab of tints([hex,"#d7123f"],ground))for(const shift of [-.07,.045]){
+    const night=ground==="night", back=over(film(night?dark:light,"glass"),toHex([lab[0]+shift,lab[1]*1.7,lab[2]*1.7]));
+    assert.ok(contrast(night?"#c9ccd5":"#41454f",back)>=4.5,ground+" "+hex);
+  }
+});
+test("色の画面の文字の大きさと色は、決めた値だけを使う",async()=>{
+  const css=(await readFile(new URL("../studio.css",import.meta.url),"utf8")).replace(/\/\*[^]*?\*\//g,"");
+  const sizes=[...css.matchAll(/font(?:-size)?:([^;}]+)/g)].map(m=>m[1]).filter(v=>v!=="inherit"&&!v.includes("var(--size-"));
+  assert.deepEqual(sizes,[]);
+  // 色見本の枠・印の地・背景の見本だけは、どの地でも同じ色にする。
+  const allowed=new Set(["#000","#fff","#14161c","#8a2a2a","#fafafa","#dfe8f5","#f1e3ea","#fbf7ee","#1c2740","#31203a","#16181f"]);
+  assert.deepEqual([...css.matchAll(/#[0-9a-f]{3,8}\b/g)].map(m=>m[0]).filter(c=>!allowed.has(c)&&/[0-9]|^#(fff|000)$/.test(c)),[]);
+});
+test("画面が使うアイコンはすべて描いてある",async()=>{
+  const {iconNames}=await import("../src/icons.mjs");
+  const files=await Promise.all(["index.html","edit/index.html","src/app.mjs","src/ui/inspector.mjs","src/studio/main.mjs"].map(f=>readFile(new URL("../"+f,import.meta.url),"utf8")));
+  const used=files.flatMap(text=>[...text.matchAll(/data-icon="([a-z]+)"|icon:"([a-z]+)"|\bicon\("([a-z]+)"\)/g)].map(m=>m[1]??m[2]??m[3]));
+  assert.ok(used.length>50);
+  assert.deepEqual([...new Set(used)].filter(name=>!iconNames.includes(name)),[]);
+});
 test("触れて描くのは、規定の結びの束にある水引だけ",async()=>{
   const make=async(count)=>makeWorkspace({format:"mizuhiki-design",version:1,scene:knotScene(await readTrace("awaji"),count)},"結び");
   const three=await make(3);

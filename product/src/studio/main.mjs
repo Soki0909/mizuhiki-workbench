@@ -6,7 +6,8 @@ import {makeWorkspace,parseWorkspace,recolor as recolorWorkspace,serialize,maxIm
 import {knotTypes,families} from "../knots.mjs";
 import {exportFilename} from "../export-name.mjs";
 import {setupPwa} from "../pwa.mjs";
-import {applyIcons,icon} from "./icons.mjs";
+import {applyIcons,icon} from "../icons.mjs";
+import {setupTips} from "../ui/tips.mjs";
 import {showGround} from "./ground.mjs";
 import {createAtmosphere} from "./atmosphere.mjs";
 import {createStage} from "./stage.mjs";
@@ -142,7 +143,7 @@ function readout(trying=null){
   const d=doc(), colors=colorsOf(d), chosen=[...selected], shades=new Set(chosen.map(i=>colors[i]));
   const whose=chosen.length===1?cordName(d,chosen[0]):chosen.length===colors.length?"全部":chosen.length+"本";
   const color=trying??(shades.size===1?[...shades][0]:null);
-  $("readout").textContent=whose+"　"+(color?nameOf(color):shades.size+"色");
+  $("readout").replaceChildren(el("span","whose",whose),"　"+(color?nameOf(color):shades.size+"色"));
   showHue(color,trying!==null);
   return shades.size===1?[...shades][0]:null;
 }
@@ -205,7 +206,8 @@ function renderControls(){
   $("grade").disabled=size<3;
   $("undo").disabled=!history.canUndo;$("redo").disabled=!history.canRedo;
   $("note-count").textContent=notes.length||"";
-  for(const id of ["open-editor","menu-editor"])$(id).querySelector("span:nth-child(2)").textContent=work?"形の編集に戻る":"形を編集";
+  $("menu-editor").querySelector("span:nth-child(2)").textContent=work?"形の編集に戻る":"形を編集";
+  $("open-editor").dataset.tip=work?"形の編集に戻る":"形を編集（ベータ）";
   $("stage").setAttribute("aria-label",titleOf(d)+"、"+colors.length+"本。"+materials(d).slice(0,6).map(m=>nameOf(m.color)+m.cords+"本").join("、"));
   document.title=titleOf(d)+"｜水引工房";
   root.style.setProperty("--seal",sealOf(colors));
@@ -477,7 +479,7 @@ async function renderNotes(){
   current.classList.add("now");
   grid.replaceChildren(current,...items.map(({note,d,shape})=>{
     const li=card(d,note.id,shape?(colorsOf(d).length>7?"":numerals[colorsOf(d).length]+"本"):"開けません",()=>shape&&closeNotes({note,d,shape}));
-    const remove=el("button","quiet round note-remove");
+    const remove=el("button","icon-button note-remove");
     remove.append(icon("close"));remove.setAttribute("aria-label",titleOf(d)+"の控えを外す");
     remove.onclick=()=>removeNote(note);
     li.append(remove);
@@ -655,7 +657,7 @@ function fitPage(){
   stage.wake();
 }
 
-applyIcons();
+applyIcons();setupTips();
 const atmosphere=createAtmosphere($("atmosphere"),{still});
 const stage=createStage({canvas:$("knots"),element:$("stage"),still,
   onTap:hit=>{if(hit)select([hit.cord],{origin:hit.at});},

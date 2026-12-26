@@ -37,7 +37,7 @@ G0の比較資産は531f632。G1〜G4はPRDと本ADR。G5: P7R-1 はMVPの通し
 
 - 形：`knots/drawings.mjs` に採点した線と上下を書き、`knots/draw.mjs` が交差順を保って整え、`knots/traces/` に出す。`src/weave.mjs` が線から平行束を作る（閉じた輪、裏で留める端、複数の束に対応）。`knots/pack.mjs` は中心線と本数ごとの高さだけを `knots/shapes/` にまとめ、画面では `weave.mjs` の `lanesOf` が1本ずつに広げる。線や生成処理を変えたら `draw.mjs` と `pack.mjs` を実行し直す（テストが不一致を検出する）。型の根拠は[台帳](knots.md)。
 - 描画：1枚のcanvasに複数の作品を描く。止まっている間は描かない。
-- 共有：紐の見た目と影は `cord.mjs`、背景は `atmosphere.mjs`、地の選択は `ground.mjs`、書体と色は `theme.css`。編集画面の `view.mjs` も `cord.mjs` で描き、ドラッグ中の移動・回転・拡縮はシェーダーに渡す。
+- 共有：紐の見た目と影は `cord.mjs`、背景は `atmosphere.mjs`、地の選択は `ground.mjs`、書体・色・薄様は `theme.css`、アイコンは `src/icons.mjs`、その名前の表示は `src/ui/tips.mjs`。編集画面の `view.mjs` も `cord.mjs` で描き、ドラッグ中の移動・回転・拡縮はシェーダーに渡す。
 - 編集画面：`edit/?work=<番号>`。`workStorage` が保存キーを読み替えるだけで、保存処理は従来のものを使う。
 
 経緯は [ADR UX-3](adr-ux3.md)。

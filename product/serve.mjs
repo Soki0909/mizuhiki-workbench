@@ -6,7 +6,8 @@ import {pathToFileURL} from "node:url";
 import {networkInterfaces} from "node:os";
 const root=new URL("dist/",import.meta.url);
 const types={".html":"text/html",".css":"text/css",".mjs":"text/javascript",".js":"text/javascript",
-  ".json":"application/json",".webmanifest":"application/manifest+json",".png":"image/png"};
+  ".json":"application/json",".webmanifest":"application/manifest+json",".png":"image/png",
+  ".woff2":"font/woff2",".bin":"application/octet-stream"};
 export async function serve(port=4180,{tls,host="127.0.0.1"}={}){
   const handler=async (req,res)=>{
     if(!["GET","HEAD"].includes(req.method)){res.writeHead(405).end();return;}
@@ -17,6 +18,10 @@ export async function serve(port=4180,{tls,host="127.0.0.1"}={}){
       res.writeHead(307,{Location:"/product/"+url.search,"Cache-Control":"no-cache"}).end();
       return;
     }
+    if(path==="/product/edit"){
+      res.writeHead(307,{Location:"/product/edit/"+url.search,"Cache-Control":"no-cache"}).end();
+      return;
+    }
     if(path.endsWith("/"))path+="index.html";
     const type=types[extname(path)];
     if(!type||!/^\/(product|experiments)\/[a-zA-Z0-9_./-]+$/.test(path)||path.includes("..")){
@@ -24,7 +29,7 @@ export async function serve(port=4180,{tls,host="127.0.0.1"}={}){
     }
     try{
       const data=await readFile(new URL("."+path,root));
-      res.writeHead(200,{"Content-Type":type+(type==="image/png"?"":"; charset=utf-8"),"X-Content-Type-Options":"nosniff",
+      res.writeHead(200,{"Content-Type":type+(/^(image|font)|octet/.test(type)?"":"; charset=utf-8"),"X-Content-Type-Options":"nosniff",
         "Content-Security-Policy":"default-src 'self'; connect-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         "Cache-Control":"no-cache","Content-Length":data.length}).end(req.method==="HEAD"?undefined:data);
     }catch(error){res.writeHead(error.code==="ENOENT"?404:500).end();}

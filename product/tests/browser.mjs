@@ -14,7 +14,7 @@ import {serve} from "../serve.mjs";
 import {launch} from "./lib/cdp.mjs";
 
 await build();
-const server=await serve(0), app="http://127.0.0.1:"+server.address().port+"/product/";
+const server=await serve(0), app="http://127.0.0.1:"+server.address().port+"/product/edit/";
 const out=process.env.MIZUHIKI_EVIDENCE_DIR?pathToFileURL(join(process.env.MIZUHIKI_EVIDENCE_DIR,".")+"/"):new URL("../evidence/",import.meta.url);
 await mkdir(out,{recursive:true});
 const downloads=await mkdtemp(join(tmpdir(),"mizuhiki-dl-"));
@@ -205,7 +205,8 @@ try{
   await page.until("!!document.querySelector('#panel [aria-label=\"本数を1増やす\"]:not(:disabled)')");
   await S("document.querySelector('#panel [aria-label=\"本数を1増やす\"]').focus()");
   await page.key("Enter",{text:"\r"});
-  await page.until("document.getElementById('status').textContent.includes('本数を4本')",15000);
+  // The larger knot may bring the view along, and that message replaces the one about the count.
+  await page.until(`(()=>{const s=${draftExpr}.design.scene,i=s.instances.at(-1).id;return s.cords.filter(c=>c.route[0].instance===i).length===4})()`,15000);
   // Keyboard users stay on the control they pressed after the panel re-renders.
   assert.equal(await S("document.activeElement.getAttribute('aria-label')"),"本数を1増やす");
   const four=await knotPart();
@@ -335,11 +336,11 @@ try{
   ok("safeUpdateKeepsDraft");
   const styleFile=new URL("../dist/product/style.css",import.meta.url), approved=await readFile(styleFile,"utf8");
   try{
-    await S("caches.keys().then(k=>caches.open(k.find(x=>x.startsWith('mizuhiki-shell:')))).then(c=>c.delete(new URL('./style.css',location.href).href))");
+    await S("caches.keys().then(k=>caches.open(k.find(x=>x.startsWith('mizuhiki-shell:')))).then(c=>c.delete(new URL('../style.css',location.href).href))");
     await writeFile(styleFile,approved+"\n/* different build */\n");
-    assert.equal(await S("fetch('./style.css').then(r=>r.status)"),503);
+    assert.equal(await S("fetch('../style.css').then(r=>r.status)"),503);
   }finally{await writeFile(styleFile,approved);}
-  assert.equal(await S("fetch('./style.css').then(r=>r.status)"),200);
+  assert.equal(await S("fetch('../style.css').then(r=>r.status)"),200);
   ok("rejectsMixedReleaseAssets");
 
   /* ---------- desktop: right click opens the item's menu ---------- */

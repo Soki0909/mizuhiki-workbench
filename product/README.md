@@ -9,6 +9,17 @@ node product/serve.mjs
 
 Chromeで http://127.0.0.1:4180/product/ を開きます。WebGLが必要です。配布に同梱する構築済みの product/dist/ を使う場合は1行目を省略できます。ポートを変える場合は `node product/serve.mjs 4181`。終了はサーバーを起動した端末で Ctrl+C。サーバーはループバックに接続し、外部公開はしません。
 
+## 色の画面
+
+起動すると結びが一つ表示されます。束（縦に並んだ水引）か作品の水引を押して1本を選び、色見本を押すと染まります。指で色見本をなぞると試せて、離すと決まります。
+
+- 結びの名前で型を、−／＋で本数を変えます。別の型や本数に変えても、付けた色は残ります。
+- 「控える」で残した配色は「控え」に並び、同じ角度で見比べられます。
+- 「形を編集」（ベータ。スマホではメニューの中）は、いまの配色を写した作品を作って編集画面を開きます。「色へ」で戻り、続けて配色できます。
+- 以前の下書きは消えません。「控え」に入っています。
+
+以下は、形の編集画面（http://127.0.0.1:4180/product/edit/ ）の説明です。
+
 ## キャンバスで編集
 
 1. 水引をタップ（クリック）すると選択します。重なった場所では選択チップの ‹ › で候補を切り替え、「束ごと」で全部を選びます。空いた場所を押すと解除します。
@@ -42,7 +53,8 @@ Chromeで http://127.0.0.1:4180/product/ を開きます。WebGLが必要です�
 ## 評価と再現
 
 - `node --test tests/*.test.mjs product/tests/*.test.mjs`
-- `node product/tests/browser.mjs`（Chromeの実行ファイルを自動検出。必要なら `CHROME_PATH`）。PC・スマホ・幅320px・横向きで作成の流れ、保存失敗・別画面の競合・オフライン・更新・キャッシュ混在を確認し、`MIZUHIKI_EVIDENCE_DIR`（既定は evidence/）に画面と result.json を出す
+- `node product/tests/browser.mjs`（Chromeの実行ファイルを自動検出。必要なら `CHROME_PATH`）。PC・スマホ・幅320px・横向きで作成の流れ、保存失敗・別画面の競合・オフライン・更新・キャッシュ混在を確認し、`MIZUHIKI_EVIDENCE_DIR`（既定は evidence/）に画面と result.json を出す（対象は形の編集画面）
+- `node product/tests/studio-browser.mjs`。色の画面の配色・控え・編集との往復・各画面幅・オフラインを確認する
 - `npm exec --ignore-scripts --yes --registry https://registry.npmjs.org --package @google/design.md@0.5.0 -- designmd lint DESIGN.md` を product/ 内で実行
 - 型のチェックは product/ 内で `npm exec --ignore-scripts --yes --package typescript@5.9.3 -- tsc --allowJs --checkJs --strict --noEmit --target es2022 src/history.mjs src/inspection.mjs`
 - 合意要求は REQUIREMENTS.md、再設計・比較は docs/workspace-ux.md、配布と復旧は RELEASE.md。実行時の追加パッケージは不要。

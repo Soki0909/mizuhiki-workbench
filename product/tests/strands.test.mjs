@@ -7,8 +7,8 @@ import {freeEnds,loopGrips,planPulls,applyPulls} from "../src/shape-pull.mjs";
 import {knotScene,knotTypes} from "../src/knots.mjs";
 
 const read=path=>readFile(new URL(path,import.meta.url),"utf8").then(JSON.parse);
-const traces={awaji:"../../experiments/awaji/trace.json",hugging:"../../experiments/catalog/traces/hugging-awaji.json",
-  eight:"../../experiments/awaji/trace-eight.json",reef:"../../experiments/catalog/traces/reef.json"};
+const traces={reef:"../../experiments/catalog/traces/reef.json",
+  ...Object.fromEntries(["awaji","ume","hugging","koma","eight"].map(key=>[key,"../knots/traces/"+key+".json"]))};
 const cordsOf=(work,instance)=>work.design.scene.cords.filter(c=>c.route[0].instance===instance);
 
 test("輪を3本にすると同心の輪になり、元の水引は中央に残る",()=>{
@@ -109,14 +109,16 @@ test("拡縮した輪でも、隣の水引との間隔は太さに対して一�
   }
 });
 
-test("mmに換算した作品でも、結びの本数を変えて大きさが変わらない",async()=>{
+test("mmに換算した作品でも、本数を変えたときの大きさの比は換算前と同じ",async()=>{
   const trace=await read(traces.awaji);
   const placed=placeKnot(emptyWorkspace(),knotScene(trace,3),"awaji",3,"あわじ結び",[0,0,0]);
   const mm=calibrateUnits(placed.workspace,2);
   const span=work=>{const xs=validateWorkspace(work).model.strands.flatMap(s=>s.points.map(p=>p[0]));return Math.max(...xs)-Math.min(...xs);};
-  const before=span(mm);
-  const four=knotStrands(mm,placed.instance,knotScene(trace,4,knotSizing(mm,placed.instance)),"awaji",4);
-  assert.ok(Math.abs(span(four)/before-1)<.15,"幅の比 "+span(four)/before);
+  const add=work=>knotStrands(work,placed.instance,knotScene(trace,4,knotSizing(work,placed.instance)),"awaji",4);
+  const four=add(mm), growth=span(four)/span(mm), plain=span(add(placed.workspace))/span(placed.workspace);
+  assert.ok(Math.abs(growth/plain-1)<.01,"幅の比 "+growth+" / "+plain);
+  // 同じ太さの水引を足すぶんだけ、束と結びが大きくなる。
+  assert.ok(growth>1&&growth<4/3+.05,"幅の比 "+growth);
   assert.equal(cordsOf(four,placed.instance).at(-1).radius,cordsOf(mm,placed.instance)[0].radius,"新しい本も同じ太さ");
 });
 

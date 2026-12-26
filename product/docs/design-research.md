@@ -41,3 +41,15 @@
 | Blender Manual「Navigation Gizmo」 https://docs.blender.org/manual/en/latest/editors/3dview/display/gizmo.html | 軸ギズモのクリックで軸方向、ドラッグで回転。テンキー 1・3・7 の視点。 | Ctrl＋数字（ブラウザーのタブ切替と衝突するため、同じキーの再押しで反対側にした）。 |
 
 比較試作：同じ代表課題で rc.2 と UX-2 を CDP で操作し、操作の場所の数（4→2）、スマホの上部の高さ（約140px→52px）、シートを開いたときの作業面（約310px→選択対象をシートの上へ寄せる）を確認した。人の被験者による比較、統計的な比較は未実施。
+
+## 2026-12-26 色の画面（UX-3）
+
+Web検索で読んだ概説記事。流行の確認に使い、画面の形は写していない（公開日は未確認、アクセス日は同日）。
+
+- [Figma: Web design trends](https://www.figma.com/resource-library/web-design-trends/)：大きな面でのグラデーションの復権 → 背景を主役の一つにした。
+- [Bubble: Web design trends](https://bubble.io/blog/web-design-trends/)：粒状感と触感 → 背景の粒と、絹巻きの筋の表現。
+- [Digidop: Web design trends](https://www.digidop.com/blog/5-web-design-trends-2025)：光彩からシェーダーへ → 背景をWebGLで描く。
+- [Fireart: The best web design trends](https://fireart.studio/blog/the-best-web-design-trends/)：重いWebGLへの注意 → 低解像度・30fps・静止で止める。
+- [karaokebu/tidy](https://github.com/karaokebu/tidy)：利用者が共有したプロダクト。設計思想だけを参照（[ADR UX-3](adr-ux3.md)）。
+- 書体：[Shippori Antique B1](https://fonts.google.com/specimen/Shippori+Antique+B1)、[Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New)（SIL OFL 1.1、`product/fonts/` に同梱）。
+- [ウィキペディア「襲の色目」](https://ja.wikipedia.org/wiki/襲の色目)（2024-11-13版、出典不足の注意書きあり）と [服飾の色の一覧](https://costume.iz2.or.jp/color/)：重ねる順と季節 → 四季の取り合わせ。二つの資料で季節が違うもの（藤など）があり、画面はウィキペディアの季節に従う。

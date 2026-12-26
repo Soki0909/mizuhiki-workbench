@@ -298,7 +298,7 @@ export function knotSizing(workspace,instance){
   const scale=instance?scene.instances.find(i=>i.id===instance)?.scale??1:1;
   const radius=cords.length?Math.max(...cords.map(c=>c.radius))/scale:.4;
   const diameter=Math.min(6,Math.max(.2,radius*2));
-  return {diameter,gap:Math.max(.1,diameter*.3125)};
+  return {diameter,gap:diameter*.125};
 }
 
 function knotProvenance(seedPart,template,count){

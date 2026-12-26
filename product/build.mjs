@@ -1,6 +1,7 @@
 import {cp,mkdir,readFile,readdir,writeFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {buildBundle} from "../experiments/tokyo/bundle.mjs";
+import {knotTypes} from "./src/knots.mjs";
 import {makeWorkspace,validateWorkspace,palette,addPath} from "./src/domain.mjs";
 const root=new URL("./",import.meta.url), out=new URL("dist/",root);
 const read=(path)=>readFile(new URL(path,root),"utf8").then(JSON.parse);
@@ -12,8 +13,9 @@ export async function build(){
   // The opening knot records its type and count so 本数 can regenerate it.
   awaji.design.scene.parts[0].provenance={...awaji.design.scene.parts[0].provenance,template:"awaji",count:3};
   // Traces for 結びの型 (generated per count in the worker; see src/knots.mjs).
-  const knots={awaji:trace,hugging:await read("../experiments/catalog/traces/hugging-awaji.json"),
-    eight:await read("../experiments/awaji/trace-eight.json"),reef:await read("../experiments/catalog/traces/reef.json")};
+  const standard=knotTypes.filter(type=>type.standard).map(type=>type.key);
+  const knots={reef:await read("../experiments/catalog/traces/reef.json")};
+  for(const key of standard)knots[key]=await read("knots/traces/"+key+".json");
   awaji.names.main="あわじ結び";
   const local=makeWorkspace(await read("../experiments/scene/local-bundles-design.json"),"分離と再合流");
   local.names={entry:"合流前",split:"分岐の区間",return:"再合流",exchange:"並び替えの区間",exit:"終端側"};
@@ -29,8 +31,11 @@ export async function build(){
   const app=new URL("product/",out);
   await mkdir(app,{recursive:true});
   await cp(new URL("src/",root),new URL("src/",app),{recursive:true});
-  const shell=["index.html","style.css","manifest.webmanifest","icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png"];
-  await mkdir(new URL("icons/",app),{recursive:true});
+  const shell=["index.html","studio.css","edit/index.html","style.css","manifest.webmanifest",
+    "icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png",
+    "fonts/display.woff2","fonts/text-500.woff2","fonts/text-700.woff2","knots/shapes/index.json",
+    ...standard.flatMap(key=>["knots/shapes/"+key+".bin","knots/traces/"+key+".json"])];
+  for(const folder of ["icons/","edit/","fonts/","knots/shapes/","knots/traces/"])await mkdir(new URL(folder,app),{recursive:true});
   for(const f of shell) await cp(new URL(f,root),new URL(f,app));
   const libs={
     "awaji":["geometry.mjs","renderer.mjs","model.mjs"],

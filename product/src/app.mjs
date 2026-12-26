@@ -5,6 +5,7 @@ import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace,attachedParts,attachParts,attachStyles,detachPart,moveParts} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
+import {legacyWork,workStorage} from "./studio/store.mjs";
 import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisibleOffset,groupCrossingPoints,pickCurve} from "./view.mjs";
 import {registeredCrossing,recordCrossing} from "./structure.mjs";
 import {placeAsset} from "./assets.mjs";
@@ -24,6 +25,8 @@ import {createGizmo} from "./ui/gizmo.mjs";
 import {createSheet} from "./ui/sheet.mjs";
 import {anchorPopover,place} from "./ui/menus.mjs";
 
+// Opened from the colour screen, the address names one work; otherwise this is the original draft.
+const workId=new URLSearchParams(location.search).get("work")??legacyWork, store=workStorage(localStorage,workId);
 const stage=$("canvas"), secondStage=$("comparison-canvas"), panel=$("panel");
 const camera=createCamera();
 const checkModel=createModelWorker();
@@ -108,7 +111,7 @@ function renderDraftAvailability(){
 function checkForNewerDraft(){
   if(storageSnapshot===undefined)return;
   let snapshot;
-  try{snapshot=localStorage.getItem(storageKey);}catch{return;}
+  try{snapshot=store.getItem(storageKey);}catch{return;}
   const change=snapshot===storageSnapshot?null:snapshot===null?"removed":"updated";
   if(change===draftChange)return;
   draftChange=change;
@@ -122,12 +125,12 @@ function persist(){
   renderDraftAvailability();
   const write=()=>{
     const revision=[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,"0")).join("");
-    storageSnapshot=saveDraft(localStorage,workspace,alternatives,{expected:storageSnapshot,viewportRevision:revision});
+    storageSnapshot=saveDraft(store,workspace,alternatives,{expected:storageSnapshot,viewportRevision:revision});
     viewportRevision=revision;
   };
   saveQueue=saveQueue.then(async()=>{
     try{
-      if(navigator.locks)await navigator.locks.request(storageKey,write);
+      if(navigator.locks)await navigator.locks.request(store.key,write);
       else write();
       if(generation!==saveGeneration)return;
       state.unsaved=false;
@@ -1339,13 +1342,21 @@ function onKey(e){
 /* ---------------- start ---------------- */
 async function start(){
   applyIcons();
-  library=await fetch("./library.json").then(r=>{if(!r.ok)throw new Error("作例の読み込みに失敗しました。");return r.json();});
+  $("back-to-colour").addEventListener("click",async event=>{
+    event.preventDefault();
+    await saveQueue;
+    if(state.unsaved){say("まだ保存できていません。作品メニューから書き出して保管してください。",true);return;}
+    location.href="../?work="+encodeURIComponent(workId);
+  });
+  library=await fetch(new URL("../library.json",import.meta.url)).then(r=>{if(!r.ok)throw new Error("作例の読み込みに失敗しました。");return r.json();});
   library.empty=emptyWorkspace();
   let restored;
   try{
-    storageSnapshot=localStorage.getItem(storageKey);
-    restored=loadDraft(localStorage);
+    storageSnapshot=store.getItem(storageKey);
+    restored=loadDraft(store);
   }catch{say("保存データを読み込めませんでした。作例を表示します。",true);}
+  // A work that is no longer on this device must not come back as a sample under its name.
+  if(!restored&&workId!==legacyWork&&storageSnapshot===null){location.replace("../?work="+encodeURIComponent(workId));return;}
   history=createHistory(restored?.draft??{workspace:library.awaji,compiled:validateWorkspace(library.awaji)});
   variants=restored?.variants??[];
   viewportRevision=restored?.recovered?undefined:restored?.viewportRevision;
@@ -1475,7 +1486,7 @@ async function start(){
     if(state.points){say(finishDrawingMessage,true);return;}
     location.reload();
   };
-  addEventListener("storage",event=>{if(event.key===storageKey||event.key===null)checkForNewerDraft();});
+  addEventListener("storage",event=>{if(event.key===store.key||event.key===null)checkForNewerDraft();});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkForNewerDraft();});
   checkForNewerDraft();
   $("name-dialog").onclose=()=>{

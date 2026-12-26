@@ -1,20 +1,20 @@
 ---
 version: beta
 name: 水引工房
-description: A quiet precision workspace for arranging, inspecting, and making mizuhiki.
+description: Dye standard mizuhiki knots in your own colours; the page takes on the colour of the work.
 colors:
-  ink: "#1E211E"
-  ink-muted: "#4F564F"
-  ink-faint: "#5F665F"
-  surface: "#FBFAF7"
-  background: "#F7F6F2"
-  stage: "#ECEBE5"
+  ink: "#14161C"
+  ink-muted: "#474B56"
+  ink-faint: "#5B606C"
+  surface: "#FBFCFD"
+  background: "#F5F7F9"
+  stage: "#E9EDF2"
   raised: "#FFFFFF"
-  rule: "#D6D2C6"
-  field-border: "#888377"
+  rule: "#CFD5DD"
+  field-border: "#7B828E"
   accent: "#1F5FBF"
   accent-soft: "#E3ECF9"
-  primary: "#1E211E"
+  primary: "#14161C"
   on-primary: "#FFFFFF"
   ok: "#33644A"
   warn: "#7D5A16"
@@ -22,17 +22,17 @@ colors:
   focus: "#1F5FBF"
 typography:
   title:
-    fontFamily: Yu Gothic UI
+    fontFamily: Zen Kaku Gothic New
     fontSize: 16px
     fontWeight: 700
     lineHeight: 1.4
   label:
-    fontFamily: Yu Gothic UI
+    fontFamily: Zen Kaku Gothic New
     fontSize: 12px
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: Yu Gothic UI
+    fontFamily: Zen Kaku Gothic New
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.55
@@ -84,11 +84,34 @@ components:
 ---
 # 水引工房
 
-## Overview
+画面は二つある。**色の画面**（`index.html`、`studio.css`、`src/studio/`）がアプリの本体で、**形の編集**（`edit/index.html`、`style.css`、`src/app.mjs`）はその奥にあるベータ機能。判断の経緯は [ADR UX-3](docs/adr-ux3.md)。上の表のトークンは形の編集のもので、色の画面のトークンは `studio.css` の `:root` にある。
+
+## 色の画面
+
+**選んだ水引の色が、画面の空気まで染める。** 道具は無彩色のままで、彩度を持つのは水引の色と、そこから染まった背景だけ。色を変えると、押した色見本の位置から背景へ染料がにじみ、作品では選んだ場所から水引に沿って色が走る。
+
+- **和の作り方**：桜や市松などの柄は足さない。和紙、染め、漆、縦書きといった、水引の周りにある素材と所作から組み立てる。
+- **背景**：`atmosphere.mjs` のWebGL。楮の繊維が見える和紙に、作品の色が墨流しの帯とぼかし染めで染みる。帯は片側の縁だけが濃く、反対側へ消える。長辺1600px・30fps・low-powerで描き、操作後およそ4秒で止める。地は「染め・白・漆」。白は色を正確に見るときに使う。漆には、文字のない作品の周りにだけ金砂子を散らす。
+- **縦書き**：結びの名前は右から左へ縦に並べ、いまの結びを大きくする。PCでは色名もふりがな付きで大きく添える（飾りなので読み上げからは外す）。スマホでは色を試している間だけ出し、作品に重なる低い画面では出さない。
+- **印と角**：角は裁った紙のように2pxを基本にする。「結」の印と控えの件数は、作品でいちばん鮮やかな色を文字が読める濃さにして使う。控えると件数の印が押される。
+- **取り合わせ**：季節ごとに「襲の色目」を並べる。名前・順・季節は出典のとおりにし、確かめられない名前は使わない。このアプリで作った組は「水引」に分ける。
+- **文字の読みやすさ**：背景の明るさは `color.mjs` の `grounds` で帯域を固定する。どの色を選んでも補助文字まで4.5:1以上になることをテストで確かめる。帯域や陰影の強さを変えたら `product/tests/studio.test.mjs` を通す。
+- **作品**：`renderer.mjs`。光は中立の白で、正面を向いた面は選んだ色をほぼそのまま見せる。色見本の金銀だけを金属の照りで描く。隣の紐とは触れる太さで描く。
+- **書体**：結びの名前と見出しは Shippori Antique B1、操作は Zen Kaku Gothic New（500と700）。使う字だけを同梱し、外部から配信しない。文字を足したら `fonts/subset.py` を実行する。
+- **配置**：道具を枠やカードで囲まず、背景の上へじかに置く。主ボタンは画面に一つ（控える）。スマホは作品が上、色が親指の届く下。PCは左に結び、中央に作品、右に色。
+- **操作**：マウスは色見本に重ねると試せ、押すと決まる。指はなぞって試し、離すと決まる。見本の外で離すと取りやめる。並べ替えと視点のドラッグには、必ずボタンとキーの手段を置く。
+- **動き**：開くと、まっすぐな束が目の前で結ばれる。結びを替えると、いまの束がほどけて次の結びになる。水引を選ぶと、光が端から端まで走って一本の通り道を示す。`prefers-reduced-motion` ではどれも最後の状態だけを見せる。
+- **言葉**：見れば分かる完了は文字で知らせない。取り消せる知らせだけボタンを付ける。慶弔や由来の断定をしない。
+
+## 形の編集（ベータ）
+
+以下は形の編集画面の規則。
+
+### Overview
 
 Japanese Minimalism × Utilitarian Design × Swiss Style。主役は作品で、道具は作品の周りに静かに置く。画面で彩度を持つのは制作者が選んだ水引の色だけにする。PCは Blender × Figma（左に構成、中央に作業面、右に選択連動のインスペクター、下中央に道具）、スマホは Shapr3D × Canva（作業面を全面に、親指の届く下端に道具、選択に連動する非モーダルのボトムシート）を参照する。判断の経緯は [ADR UX-2](docs/adr-ux2.md)。
 
-## Colors
+### Colors
 
 トークンは三層（原色 → 意味 → 部品）で `style.css` の `:root` にある。原色は墨・和紙・藍・弁柄・松葉・金茶の名前で持つ。意味の層は「本文」「補助」「淡色」「作業面」「浮遊面」「境界」「アクセント」「条件内」「要確認」「危険」「焦点」。
 
@@ -96,17 +119,17 @@ Japanese Minimalism × Utilitarian Design × Swiss Style。主役は作品で、
 - 検査の状態は色と文字と記号を併用する（✓ 条件内、⚠ 要確認、— 未確認）。
 - 本文・補助・淡色は全背景で4.5:1以上、入力欄の枠は3:1以上（実測値は [アクセシビリティ台帳](docs/a11y-ledger.md)）。強制配色モードでは CanvasText と Highlight に置き換える。
 
-## Typography
+### Typography
 
-端末の日本語サンセリフを使い、外部フォントを配信しない。`palt` で字間を詰め、数値は等幅数字、単位を隣に置く。見出しは16px、本文14px、ラベル12px。タッチ端末では本文と小さい文字を一段上げる。作品名は固定高さで切らず、省略記号と名前変更ダイアログで全体を確認できる。
+色の画面と同じ Zen Kaku Gothic New を同梱して使い、外部から配信しない。`palt` で字間を詰め、数値は等幅数字、単位を隣に置く。見出しは16px、本文14px、ラベル12px。タッチ端末では本文と小さい文字を一段上げる。作品名は固定高さで切らず、省略記号と名前変更ダイアログで全体を確認できる。
 
-## Layout
+### Layout
 
 4pxグリッド。PC（1000px以上）は3列（構成248px・作業面・インスペクター304px）。1000px未満は作業面を全面にし、構成とプロパティはボトムシート（閉・半・全の3段）に入れる。短い横向きは右のドロワー。シートを開くと作業面の選択対象をシートの上へ寄せ、道具バーも持ち上げる。
 
 作業面の上は情報、下は操作に分ける。上：トースト（左上）、軸ギズモと全体表示・完成表示（右上）。下：選択チップと道具バー（中央）。ボタンは原則44 CSS px（PCの精密な場所は32px、ポインターが粗い端末では44px）。
 
-## Components
+### Components
 
 - **選択チップ**：選んだ水引の色見本・名前・部品名。重なった候補は ‹ › で切り替え、「束ごと」で全部を選ぶ。＋で追加選択を切り替え、×で解除する。
 - **道具バー**：何も選んでいないときは「輪・描く・引く」、選ぶと「引く・回す・拡縮・色・交差」。スマホでは「追加・一覧」と「詳細」が入れ替わる。区切り線は見えているグループの間にだけ出す。
@@ -116,11 +139,11 @@ Japanese Minimalism × Utilitarian Design × Swiss Style。主役は作品で、
 - **メニュー**：作品メニュー（新規・開く・作例・書き出す・名前・インストール・更新）と案メニュー（保存・比較・外す）。ポップオーバーで開き、矢印キーで移動し、Escapeで閉じる。更新があるとメニューボタンに印を付ける。
 - **キャンバス上の印**：白い丸＝その点の形を引く、四角＝部品の大きさ、中央の十字＝移動、ひし形＝交差の候補（中央に点があれば登録済み）、鍵＝拘束の近く。印が重なるときは指に最も近いものを使う。
 
-## Motion
+### Motion
 
 押下90ms、UI 160ms、シート240ms。ポップオーバーとダイアログは `@starting-style` と `transition-behavior: allow-discrete` で開閉する。視点操作は入力と同期させて慣性を付けない。reduced motion ではシート・ポップオーバー・トーストの移動を止め、表示の切り替えだけにする。
 
-## Do's and Don'ts
+### Do's and Don'ts
 
 - 作品の見え方、選択範囲、現在案、未確認を実画面で判別できるようにする。
 - 選択を色の変更で示さない。作品の色は制作者の判断の対象である。

@@ -18,6 +18,8 @@ const methods={
   crossings:findCrossings,
   sculpt,
   knot,
+  /** The scene of a standard knot in the colours chosen on the colour screen. */
+  standard:(_,{trace,count,colors})=>knotScene(trace,count,{colors}),
   flip:(workspace,id)=>flipRegisteredCrossing(workspace,id,validateWorkspace(workspace))
 };
 

@@ -3,12 +3,12 @@ import {camera} from "../../../experiments/awaji/renderer.mjs";
 
 const SVG="http://www.w3.org/2000/svg";
 const axes=[
-  {key:"x",label:"X",dir:[1,0,0],color:"#b4483a",name:"右側面"},
-  {key:"y",label:"Y",dir:[0,1,0],color:"#4a7a3c",name:"上面"},
-  {key:"z",label:"Z",dir:[0,0,1],color:"#2f63b0",name:"正面"},
-  {key:"-x",label:"",dir:[-1,0,0],color:"#b4483a",name:"左側面"},
-  {key:"-y",label:"",dir:[0,-1,0],color:"#4a7a3c",name:"下面"},
-  {key:"-z",label:"",dir:[0,0,-1],color:"#2f63b0",name:"裏面"}
+  {key:"x",label:"X",dir:[1,0,0],name:"右側面"},
+  {key:"y",label:"Y",dir:[0,1,0],name:"上面"},
+  {key:"z",label:"Z",dir:[0,0,1],name:"正面"},
+  {key:"-x",label:"",dir:[-1,0,0],name:"左側面"},
+  {key:"-y",label:"",dir:[0,-1,0],name:"下面"},
+  {key:"-z",label:"",dir:[0,0,-1],name:"裏面"}
 ];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
@@ -31,22 +31,19 @@ export function createGizmo(svg,{angles,turn,snap,changed}){
   svg.append(ring);
   const lines=axes.slice(0,3).map(a=>{
     const l=document.createElementNS(SVG,"line");
-    l.setAttribute("stroke",a.color);
     svg.append(l);
     return l;
   });
   const nodes=axes.map(a=>{
     const g=document.createElementNS(SVG,"g");
-    g.classList.add("axis");
+    g.classList.add("axis",a.label?"toward":"away");
     g.setAttribute("role","button");
     g.setAttribute("tabindex","0");
     g.setAttribute("aria-label",a.name+"から見る");
     const c=document.createElementNS(SVG,"circle");
     c.setAttribute("r",a.label?"9":"7");
-    c.setAttribute("fill",a.label?a.color:"#fbfaf7");
-    c.setAttribute("stroke",a.color);
     const t=document.createElementNS(SVG,"text");
-    t.textContent=a.label;t.setAttribute("fill","#fff");
+    t.textContent=a.label;
     g.append(c,t);
     const activate=()=>snap(anglesFacing(a.dir),a.name);
     g.activate=activate;

@@ -57,3 +57,8 @@ export function tints(colors,ground){
     return [low+(high-low)*Math.min(1,Math.max(0,lift)),a*k,b*k];
   });
 }
+/** The seal takes the strongest colour of the work, dark enough for white lettering. */
+export function sealOf(colors){
+  const [,a,b]=colors.map(toLab).sort((p,q)=>Math.hypot(q[1],q[2])-Math.hypot(p[1],p[2]))[0];
+  return toHex([.47,a,b]);
+}

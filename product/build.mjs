@@ -31,7 +31,7 @@ export async function build(){
   const app=new URL("product/",out);
   await mkdir(app,{recursive:true});
   await cp(new URL("src/",root),new URL("src/",app),{recursive:true});
-  const shell=["index.html","studio.css","edit/index.html","style.css","manifest.webmanifest",
+  const shell=["index.html","theme.css","studio.css","edit/index.html","style.css","manifest.webmanifest",
     "icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png",
     "fonts/display.woff2","fonts/text-500.woff2","fonts/text-700.woff2","knots/shapes/index.json",
     ...standard.flatMap(key=>["knots/shapes/"+key+".bin","knots/traces/"+key+".json"])];

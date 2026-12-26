@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {makeWorkspace,emptyWorkspace,validateWorkspace,parseWorkspace,serialize,sculpt,recolor,changeMaterial,nearbyBendLock,
-  splitMembership,movePart,addPath,addLoop,duplicatePart,addFixation,groupParts,moveGroup,calibrateUnits,joinOpenRoutes} from "../src/domain.mjs";
+  palette,splitMembership,movePart,addPath,addLoop,duplicatePart,addFixation,groupParts,moveGroup,calibrateUnits,joinOpenRoutes} from "../src/domain.mjs";
 import {createHistory} from "../src/history.mjs";
 import {saveDraft,loadDraft} from "../src/storage.mjs";
 import {inspection,materials} from "../src/inspection.mjs";
@@ -179,7 +179,7 @@ test("独立した開経路を1本にしても全区間の材料IDと端が保�
   const parsed=parseWorkspace(serialize(joined));
   const model=parsed.compiled.model.strands.find(c=>c.id===first.cord);
   assert.equal(model.closed,false);
-  assert.equal(model.color,"#526655");
+  assert.equal(model.color,palette[4][1]);
   assert.equal(parsed.compiled.model.strands.length,7);
   assert.equal(parsed.compiled.scene.cords.find(c=>c.id===first.cord).route.length,3);
   assert.throws(()=>joinOpenRoutes(next.workspace,"c1",next.cord),/対象外/);

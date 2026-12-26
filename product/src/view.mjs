@@ -1,44 +1,10 @@
-import {tubeMesh, dot, add, mul} from "../../experiments/awaji/geometry.mjs";
+import {dot, add, mul} from "../../experiments/awaji/geometry.mjs";
 import {camera, modelBounds, projectPoint, viewFrame} from "../../experiments/awaji/renderer.mjs";
+import {createCordPainter} from "./studio/cord.mjs";
+import {touching} from "./studio/shapes.mjs";
 import {closestOnSegment,pickStrands} from "./picking.mjs";
 import {transformPoint,valueAt} from "../../experiments/scene/format.mjs";
 
-const vertex=`
-attribute vec3 position, normal;
-uniform vec3 right, up, eye, origin;
-uniform vec3 offset, pivot;
-uniform vec2 rotation;
-uniform float scale, radius, inflate;
-uniform vec2 halfSize;
-uniform float depthRange;
-varying vec3 n;
-void main() {
-  mat2 rotate = mat2(rotation.x,rotation.y,-rotation.y,rotation.x);
-  vec3 p = (position - pivot) * scale + normal * (radius * (1.0 - scale) + inflate);
-  p.xy = rotate * p.xy;
-  p += pivot + offset - origin;
-  gl_Position = vec4(dot(p,right)/halfSize.x,dot(p,up)/halfSize.y,-dot(p,eye)/depthRange,1.0);
-  vec3 rotatedNormal=vec3(rotate * normal.xy, normal.z);
-  n = vec3(dot(rotatedNormal,right),dot(rotatedNormal,up),dot(rotatedNormal,eye));
-}`;
-const fragment=`
-precision mediump float;
-uniform vec3 color;
-uniform float solid;
-varying vec3 n;
-void main() {
-  if (solid > 0.5) { gl_FragColor = vec4(color,1.0); return; }
-  vec3 norm = normalize(n);
-  vec3 key = normalize(vec3(-0.45,0.72,0.75));
-  vec3 fill = normalize(vec3(0.6,-0.25,0.7));
-  float diffuse = max(dot(norm,key),0.0);
-  float soft = max(dot(norm,fill),0.0);
-  float sky = 0.5 + 0.5 * norm.y;
-  float edge = 0.80 + 0.20 * clamp(norm.z,0.0,1.0);
-  float glint = pow(max(dot(norm,normalize(key+vec3(0,0,1))),0.0),32.0);
-  vec3 lit = color * (0.42 + 0.12*sky + 0.40*diffuse + 0.10*soft) * edge + 0.11*glint;
-  gl_FragColor = vec4(lit,1.0);
-}`;
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function createCamera(){return {angles:[0,14],zoom:1,pan:[0,0]};}
 export function turn(view, dx,dy) {
@@ -131,94 +97,54 @@ export function depthRangeFor(bounds,origin,eye,preview){
   return Math.max(depth*1.14,.001);
 }
 
-const outlineColor=[0x1f/255,0x5f/255,0xbf/255];
+/** Two lines round a selected cord, dark and light, so one of them shows on any ground and any colour. */
+const outlineColors={day:["#14161c","#ffffff"],night:["#ffffff","#14161c"]};
 export function createView(canvas) {
-  const gl=canvas.getContext("webgl",{alpha:true,antialias:true});
-  if(!gl) throw new Error("この環境では3D表示に必要なWebGLを利用できません。");
-  const program=gl.createProgram();
-  for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
-    const shader=gl.createShader(kind);
-    gl.shaderSource(shader,source);
-    gl.compileShader(shader);
-    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program,shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
-  gl.enable(gl.DEPTH_TEST);
-  const attrs=["position","normal"].map(name=>gl.getAttribLocation(program,name));
-  attrs.forEach(index=>gl.enableVertexAttribArray(index));
-  const u=Object.fromEntries(["right","up","eye","origin","halfSize","depthRange","color","offset","pivot","rotation","scale","radius","inflate","solid"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const gl=canvas.getContext("webgl2",{alpha:true,antialias:true,premultipliedAlpha:true,stencil:true});
+  if(!gl) throw new Error("この環境では3D表示に必要なWebGL2を利用できません。");
+  const painter=createCordPainter(gl,{shadowSize:2048});
   let frame, modelRef, angles, boundsRef, geometryBounds;
-  const buffers=new Map();
-  function setGeometry(model,bounds){
-    if(model===modelRef && bounds===boundsRef) return;
+  const meshes=new Map();
+  /** `bundled`: ids of cords drawn touching their neighbours. */
+  function setGeometry(model,bounds,bundled=new Set()){
     boundsRef=bounds;
     if(model===modelRef)return;
     modelRef=model;
     geometryBounds=combinedBounds(model);
     const ids=new Set(model.strands.map(s=>s.id));
-    for(const [id,item] of buffers) if(!ids.has(id)){gl.deleteBuffer(item.buffer);buffers.delete(id);}
-    for(const {id,points,radius,closed} of model.strands){
-      const current=buffers.get(id);
+    for(const [id,item] of meshes) if(!ids.has(id)){painter.free(item);meshes.delete(id);}
+    for(const {id,points,radius:own,closed} of model.strands){
+      const radius=bundled.has(id)?own*touching:own;
+      const current=meshes.get(id);
       if(current?.points===points&&current.radius===radius)continue;
-      if(current) gl.deleteBuffer(current.buffer);
-      const vertices=tubeMesh(points,radius,12,{closed});
-      const buffer=gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-      gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
-      buffers.set(id,{buffer,count:vertices.length/6,points,radius});
+      if(current)painter.free(current);
+      meshes.set(id,{...painter.upload(Float32Array.from(points.flat()),radius,closed),points,radius});
     }
   }
-  function draw(view,{selected=[],observe=false,preview,hide}={}){
-    if(!modelRef||!canvas.clientWidth||!canvas.clientHeight) return;
+  function draw(view,{selected=[],observe=false,preview,hide,night=false}={}){
+    if(!modelRef||!canvas.clientWidth||!canvas.clientHeight||gl.isContextLost()) return;
     const ratio=Math.min(devicePixelRatio,2);
     const width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
-    gl.viewport(0,0,width,height);
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     angles=view.angles;
     frame=cameraFrame(view,boundsRef,width,height);
-    const axes=camera(...angles);
-    for(const [name,value] of Object.entries(axes)) gl.uniform3fv(u[name],value);
-    gl.uniform3fv(u.origin,frame.origin);
-    gl.uniform2f(u.halfSize,frame.halfWidth,frame.halfHeight);
-    gl.uniform1f(u.depthRange,depthRangeFor(geometryBounds,frame.origin,axes.eye,preview));
-    const unitsPerPixel=frame.halfWidth*2/canvas.clientWidth;
-    const drawCord=(cord,{color,inflate=0,flat=false})=>{
-      const {buffer,count}=buffers.get(cord.id);
-      gl.uniform3fv(u.color,color);
-      gl.uniform1f(u.inflate,inflate);
-      gl.uniform1f(u.solid,flat?1:0);
-      const transform=preview?.ids.has(cord.id)?preview:null;
-      const angle=(transform?.rotation??0)*Math.PI/180;
-      gl.uniform3fv(u.offset,transform?.offset??[0,0,0]);
-      gl.uniform3fv(u.pivot,transform?.pivot??[0,0,0]);
-      gl.uniform1f(u.scale,transform?.scale??1);
-      gl.uniform1f(u.radius,cord.radius);
-      gl.uniform2f(u.rotation,Math.cos(angle),Math.sin(angle));
-      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-      attrs.forEach((i,n)=>gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,n*12));
-      gl.drawArrays(gl.TRIANGLES,0,count);
-    };
-    const hidden=cord=>hide?.has(cord.id)||preview?.pull?.plans.some(plan=>plan.cord===cord.id);
-    if(!observe&&selected.length){
-      // Inverted-hull outline: back faces of slightly inflated tubes, so the
-      // selection reads on any cord colour without altering the colour itself.
-      gl.enable(gl.CULL_FACE);
-      gl.cullFace(gl.FRONT);
-      for(const cord of modelRef.strands)if(selected.includes(cord.id)&&!hidden(cord)){
-        drawCord(cord,{color:outlineColor,inflate:unitsPerPixel*3.4,flat:true});
-        drawCord(cord,{color:[1,1,1],inflate:unitsPerPixel*1.5,flat:true});
-      }
-      gl.disable(gl.CULL_FACE);
-    }
-    for(const cord of modelRef.strands){
-      if(hidden(cord))continue;
-      drawCord(cord,{color:[1,3,5].map(i=>parseInt(cord.color.slice(i,i+2),16)/255)});
-    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,width,height);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const move=preview&&{offset:preview.offset,pivot:preview.pivot,angle:(preview.rotation??0)*Math.PI/180,scale:preview.scale??1};
+    const shown=modelRef.strands.filter(cord=>!hide?.has(cord.id)&&!preview?.pull?.plans.some(plan=>plan.cord===cord.id));
+    if(!shown.length)return;
+    const cords=shown.map(cord=>({id:cord.id,...meshes.get(cord.id),after:cord.color,
+      move:move&&preview.ids.has(cord.id)?{...move,radius:meshes.get(cord.id).radius}:undefined}));
+    const {origin:centre,halfExtents}=geometryBounds, size=Math.hypot(...halfExtents);
+    // While parts are dragged, the shadows must cover both where they were and where they are.
+    const reach=(move?size*Math.max(1,move.scale)+Math.hypot(...move.offset)+
+      (move.angle||move.scale!==1?2*Math.hypot(...centre.map((n,i)=>n-move.pivot[i])):0):size)*1.04+.001;
+    const {right,up,eye}=camera(...angles), pixel=frame.halfWidth*2/canvas.clientWidth;
+    const marked=observe?[]:cords.filter(cord=>selected.includes(cord.id));
+    const [outer,inner]=outlineColors[night?"night":"day"];
+    painter.paint(cords,{right,up,eye,centre,reach,origin:frame.origin,scale:[1/frame.halfWidth,1/frame.halfHeight],
+      depth:depthRangeFor(geometryBounds,frame.origin,eye,preview),bias:Math.max(cords[0].radius*.12,reach/2048*2.5),night,
+outline:marked.length?{cords:marked,core:marked[0].radius,lift:marked[0].radius*1.3,lines:[[outer,pixel*3.4],[inner,pixel*1.6]]}:undefined});
   }
   function screen(point){
     if(!frame)return [0,0];

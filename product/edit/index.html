@@ -8,49 +8,55 @@
   <title>形を編集（ベータ）｜水引工房</title>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" href="../icons/apple-180.png">
+  <link rel="stylesheet" href="../theme.css">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
   <a class="skip" href="#canvas">作業面へ移動</a>
   <a class="skip" href="#panel">プロパティへ移動</a>
+  <canvas id="atmosphere" aria-hidden="true"></canvas>
   <div class="app" id="app" data-view="design">
     <header class="topbar">
       <a id="back-to-colour" class="back" href="../"><span data-icon="prev" aria-hidden="true"></span><span>色へ</span></a>
-      <button id="menu-trigger" class="icon-button brand-button" data-icon="mark" popovertarget="file-menu" aria-haspopup="menu" title="作品メニュー">作品メニュー</button>
-      <div id="file-menu" class="menu" popover role="menu" aria-label="作品メニュー">
-        <button role="menuitem" id="new-work" data-icon="plus">新しい作品</button>
-        <button role="menuitem" id="open" data-icon="folder">ファイルを開く…</button>
-        <input id="import-file" type="file" accept="application/json,.json" hidden>
-        <button role="menuitem" id="export" data-icon="download">書き出す</button>
-        <button role="menuitem" id="rename" data-icon="pencil">名前を変更</button>
-        <hr>
-        <p class="menu-label" id="examples-label">作例を開く</p>
-        <button role="menuitem" data-example="awaji">あわじ結び</button>
-        <button role="menuitem" data-example="local">分離と再合流</button>
-        <button role="menuitem" data-example="structure">交差と通過</button>
-        <hr>
-        <button role="menuitem" id="app-install" data-icon="install" hidden>ホーム画面に追加</button>
-        <button role="menuitem" id="app-update" data-icon="refresh" hidden>更新を適用</button>
-        <button role="menuitem" id="show-keys" data-icon="keyboard">キーボード操作</button>
-      </div>
       <div class="doc">
-        <button id="title" class="doc-title" title="名前を変更">水引工房</button>
+        <span class="brand">水引工房</span><span class="seal" aria-hidden="true">結</span>
         <span id="save-state" class="save-state">この端末の下書き</span>
         <button id="reload-draft" class="text-button" hidden>最新の下書きを開く</button>
         <button id="export-unsaved" class="text-button attention" aria-label="未保存の作品を書き出す" hidden>書き出す</button>
       </div>
       <span class="beta">ベータ</span>
-      <div class="view-switch" role="group" aria-label="作業の種類">
-        <button id="view-design" aria-pressed="true">設計</button>
-        <button id="view-make" aria-pressed="false">制作</button>
-      </div>
       <div class="topbar-actions">
         <button id="undo" class="icon-button" data-icon="undo" title="元に戻す（Ctrl+Z）">元に戻す</button>
         <button id="redo" class="icon-button" data-icon="redo" title="やり直す（Ctrl+Shift+Z）">やり直す</button>
         <button id="variants-trigger" class="icon-button" data-icon="variants" popovertarget="variant-menu" aria-haspopup="menu" title="案と比較">案と比較</button>
         <div id="variant-menu" class="menu" popover role="menu" aria-label="案と比較"></div>
+        <button id="menu-trigger" class="icon-button" data-icon="more" popovertarget="file-menu" aria-haspopup="menu" title="作品メニュー">作品メニュー</button>
+        <div id="file-menu" class="menu" popover role="menu" aria-label="作品メニュー">
+          <button role="menuitem" id="new-work" data-icon="plus">新しい作品</button>
+          <button role="menuitem" id="open" data-icon="folder">ファイルを開く…</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+          <button role="menuitem" id="export" data-icon="download">書き出す</button>
+          <button role="menuitem" id="rename" data-icon="pencil">名前を変更</button>
+          <hr>
+          <p class="menu-label" id="examples-label">作例を開く</p>
+          <button role="menuitem" data-example="awaji">あわじ結び</button>
+          <button role="menuitem" data-example="local">分離と再合流</button>
+          <button role="menuitem" data-example="structure">交差と通過</button>
+          <hr>
+          <p class="menu-label">背景</p>
+          <div class="seg" role="group" aria-label="背景">
+            <button role="menuitemradio" aria-checked="true" data-ground-choice="mist">染め</button>
+            <button role="menuitemradio" aria-checked="false" data-ground-choice="plain">白</button>
+            <button role="menuitemradio" aria-checked="false" data-ground-choice="night">漆</button>
+          </div>
+          <hr>
+          <button role="menuitem" id="app-install" data-icon="install" hidden>ホーム画面に追加</button>
+          <button role="menuitem" id="app-update" data-icon="refresh" hidden>更新を適用</button>
+          <button role="menuitem" id="show-keys" data-icon="keyboard">キーボード操作</button>
+        </div>
       </div>
     </header>
+    <button id="title" class="doc-title" title="名前を変更">水引工房</button>
 
     <aside class="outline" id="outline" aria-label="作品の構成">
       <div class="seg" role="group" aria-label="一覧の種類">

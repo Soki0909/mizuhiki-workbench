@@ -31,6 +31,13 @@ export function bundleOf(workspace,cordId){
   return cords.filter(c=>c.route.length===1&&c.route[0].instance===instance&&laneOf(c.route[0].path)?.group===lane.group).map(c=>c.id);
 }
 
+/** Cords lying side by side in a standard knot. The screen draws these touching; the model keeps its gap. */
+export function knotBundles(workspace){
+  const {scene}=workspace.design, templates=new Set(scene.parts.filter(p=>p.provenance?.template).map(p=>p.id));
+  const knots=new Set(scene.instances.filter(i=>templates.has(i.part)).map(i=>i.id));
+  return new Set(scene.cords.filter(c=>c.route.length===1&&knots.has(c.route[0].instance)&&bundleOf(workspace,c.id).length>1).map(c=>c.id));
+}
+
 export function placementParts(workspace,instance){
   const {scene}=workspace.design;
   const placement=scene.instances.find(i=>i.id===instance);

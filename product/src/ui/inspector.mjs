@@ -7,6 +7,7 @@ import {recordCrossing,recordPassage,removeRelation,reversePassage} from "../str
 import {extractAsset,extractionPreview} from "../assets.mjs";
 import {assignStock,procurement,stockExample} from "../stock.mjs";
 import {el,button,field,input,select,section,row,swatch,numberField,stateBadge} from "./dom.mjs";
+import {toneGrid} from "./tones.mjs";
 import {strandState,maxStrands} from "../strands.mjs";
 import {knotTypes} from "../knots.mjs";
 import {icon} from "../icons.mjs";
@@ -91,26 +92,13 @@ function renderCompare(ctx,panel){
 
 function renderColor(ctx,panel,ids,cords){
   const s=section(panel,"色");
-  const grid=el("div","","swatches");
-  const same=new Set(cords.map(c=>c.color.toLowerCase()));
-  for(const [name,color] of palette){
-    const b=button("",()=>ctx.applyColor(ids,color),{name,title:name,active:same.size===1&&same.has(color),key:"color-"+name});
-    b.style.setProperty("--c",color);
-    grid.append(b);
-  }
-  const custom=el("label","","custom");
-  custom.title="任意の色";
-  const picker=input("color",cords[0]?.color??palette[0][1]);
-  picker.setAttribute("aria-label","任意の色を選ぶ");
+  const now=new Set(cords.map(c=>c.color.toLowerCase()));
+  s.append(toneGrid(now,color=>ctx.applyColor(ids,color)));
+  const custom=el("label","","free"), picker=input("color",cords[0]?.color??palette[0][1]);
+  picker.setAttribute("aria-label","自由な色を選ぶ");
   picker.addEventListener("change",()=>ctx.applyColor(ids,picker.value));
-  custom.append(picker);
-  grid.append(custom);
-  s.append(grid);
-  const names=el("div","","swatch-names");
-  names.setAttribute("aria-hidden","true");
-  for(const [name] of palette)names.append(el("span",name));
-  names.append(el("span","任意"));
-  s.append(names);
+  custom.append(el("span","自由な色"),picker);
+  s.append(custom);
   s.append(el("p","選んだ水引の全経路に同じ色が入ります。","note"));
 }
 

@@ -7,11 +7,12 @@ import {knotTypes} from "../knots.mjs";
 import {exportFilename} from "../export-name.mjs";
 import {setupPwa} from "../pwa.mjs";
 import {applyIcons,icon} from "./icons.mjs";
+import {showGround} from "./ground.mjs";
 import {createAtmosphere} from "./atmosphere.mjs";
 import {createStage} from "./stage.mjs";
 import {loadShape,warmShapes,knotFacts,shapeFromStrands} from "./shapes.mjs";
 import {swatches,seasons,arrange,nameOf,readingOf,isMetal} from "./swatches.mjs";
-import {tints,toHex,toLab} from "./color.mjs";
+import {tints,toHex,sealOf} from "./color.mjs";
 import {solarTerm,seasonOf} from "./season.mjs";
 import {readStudio,updateStudio,workStorage,workKeys,legacyWork,newId,studioKey,maxNotes} from "./store.mjs";
 import {initialDoc,standardKnots,isWork,colorsOf,titleOf,sizeOf,bundlesOf,bundleRange,paint,moveCord,grade,applyPairing,changeCount,changeKnot,materials,maxCount} from "./doc.mjs";
@@ -199,9 +200,7 @@ function renderControls(){
   for(const id of ["open-editor","menu-editor"])$(id).querySelector("span:nth-child(2)").textContent=work?"形の編集に戻る":"形を編集";
   $("stage").setAttribute("aria-label",titleOf(d)+"、"+colors.length+"本。"+materials(d).slice(0,6).map(m=>nameOf(m.color)+m.cords+"本").join("、"));
   document.title=titleOf(d)+"｜水引工房";
-  // The seal takes the strongest colour of the work, dark enough for white lettering.
-  const [,sa,sb]=colors.map(toLab).sort((p,q)=>Math.hypot(q[1],q[2])-Math.hypot(p[1],p[2]))[0];
-  root.style.setProperty("--seal",toHex([.47,sa,sb]));
+  root.style.setProperty("--seal",sealOf(colors));
   // The background choices in the menu show what the present colours would give.
   const light=tints(colors,"mist").map(toHex), deep=tints(colors,"night").map(toHex);
   ["a","b","c"].forEach((k,i)=>{root.style.setProperty("--tint-"+k,light[i]);root.style.setProperty("--deep-"+k,deep[i]);});
@@ -599,8 +598,7 @@ async function showAbout(){
 
 /* ---------- 起動 ---------- */
 function setGround(next,at=null){
-  ground=next;root.dataset.ground=next;
-  document.querySelector('meta[name="theme-color"]').content={mist:"#eef1f5",plain:"#f8f8f8",night:"#14161f"}[next];
+  ground=next;showGround(next);
   stage.setNight(next==="night");
   if(at)atmosphere.dye(colorsOf(doc()),next,at);
 }

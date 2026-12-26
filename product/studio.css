@@ -1,35 +1,6 @@
 /* 水引工房 — 色の画面。
    彩度を持つのは水引の色と、そこから染まった背景だけ。道具は枠で囲まず、背景の上にじかに置く。
    背景の明るさは src/studio/color.mjs の grounds で帯域を固定しているので、文字色はここの三組で足りる。 */
-@font-face{font-family:"Mizuhiki Display";src:url("./fonts/display.woff2") format("woff2");font-display:swap}
-@font-face{font-family:"Mizuhiki Text";src:url("./fonts/text-500.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Mizuhiki Text";src:url("./fonts/text-700.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{
-  color-scheme:light;
-  /* 色 */
-  --ink:#14161c; --ink-soft:#41454f; --paper:#fff; --page:#eef1f5;
-  --veil:rgb(255 255 255/.5); --veil-strong:rgb(255 255 255/.78); --line:rgb(20 22 28/.16);
-  --sheet:#fbfcfd; --scrim:rgb(16 18 26/.32); --focus:#14161c; --focus-gap:#fff;
-  /* 文字 */
-  --display:"Mizuhiki Display","Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif;
-  --text:"Mizuhiki Text","Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
-  --size-s:.8125rem; --size-m:.9375rem; --size-l:1.125rem; --size-xl:1.5rem; --size-name:2.5rem;
-  /* 余白・形 */
-  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem;
-  --round-s:.125rem; --round-m:.125rem; --round-l:.25rem; --round-full:.125rem; /* 裁った紙の角 */
-  --target:2.75rem;
-  /* 動き */
-  --press:100ms; --ui:180ms; --sheet-time:300ms; --ease:cubic-bezier(.2,.8,.2,1); --ease-sheet:cubic-bezier(.32,.72,0,1);
-  /* 丸い紐に見せる陰影（束の表示に使う） */
-  --cylinder:linear-gradient(90deg,rgb(0 0 0/.42),rgb(0 0 0/.06) 24%,rgb(255 255 255/.36) 40%,rgb(255 255 255/.06) 58%,rgb(0 0 0/.12) 80%,rgb(0 0 0/.44));
-  --winding:repeating-linear-gradient(176deg,rgb(0 0 0/.10) 0 1px,transparent 1px 3px);
-}
-:root[data-ground=night]{
-  color-scheme:dark;
-  --ink:#f5f6f8; --ink-soft:#c9ccd5; --paper:#14161c; --page:#14161f;
-  --veil:rgb(255 255 255/.12); --veil-strong:rgb(255 255 255/.2); --line:rgb(255 255 255/.22);
-  --sheet:#1b1e28; --scrim:rgb(0 0 0/.5); --focus:#fff; --focus-gap:#14161c;
-}
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{height:100%;margin:0;overflow:hidden;background:var(--page);color:var(--ink);font:500 var(--size-m)/1.6 var(--text);
@@ -44,7 +15,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-gap)}
 .icon{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 [data-icon]{display:inline-flex}
-#atmosphere,#knots{position:fixed;inset:0;width:100%;height:100%}
+#knots{position:fixed;inset:0;width:100%;height:100%}
 #knots{pointer-events:none}
 /* 拡大した作品が道具の文字の下に入らないよう、作品の場所の縁で消す */
 #knots.clipped{--soft:1.75rem;mask-composite:intersect;mask-image:
@@ -75,8 +46,7 @@ button:disabled{cursor:default;opacity:.38}
 h1{white-space:nowrap;font:400 var(--size-l)/1.4 var(--display);letter-spacing:.08em}
 .top-actions{display:flex;gap:var(--s2)}
 .count:empty{display:none}
-.count,.seal{display:inline-grid;place-items:center;min-width:1.375rem;height:1.375rem;padding:0 .25rem;border-radius:.125rem;background:var(--seal,#8a2a2a);color:#fff;font-weight:700;font-size:var(--size-s);line-height:1;transition:background-color .6s var(--ease)}
-.seal{padding:0;font:400 .9375rem/1 var(--display)}
+.count{display:inline-grid;place-items:center;min-width:1.375rem;height:1.375rem;padding:0 .25rem;border-radius:.125rem;background:var(--seal,#8a2a2a);color:#fff;font-weight:700;font-size:var(--size-s);line-height:1;transition:background-color .6s var(--ease)}
 .brand{display:flex;align-items:center;gap:var(--s2)}
 .term{color:var(--ink-soft);font-size:var(--size-s);margin-left:var(--s1)}
 .knot-names{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);writing-mode:vertical-rl;text-orientation:upright;height:calc(1.25rem*1.12*7)}
@@ -127,10 +97,6 @@ h1{white-space:nowrap;font:400 var(--size-l)/1.4 var(--display);letter-spacing:.
 .cord.metal{background:var(--winding),linear-gradient(170deg,transparent 30%,rgb(255 255 255/.5) 46%,transparent 62%),var(--cylinder),var(--c)}
 .skein.many{overflow-x:auto;scrollbar-width:thin;padding-bottom:.75rem;height:5rem}
 .skein.many .cord{flex:0 0 1.75rem;touch-action:pan-x}
-.tones{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));touch-action:none;border-radius:var(--round-m);user-select:none;-webkit-user-select:none}
-.tone{min-height:1.75rem;height:1.75rem;padding:0;border-radius:0;background:var(--c);transition:none}
-.tone:active:not(:disabled){scale:1}
-.tone.metal{background:linear-gradient(115deg,rgb(255 255 255/.1),rgb(255 255 255/.62) 38%,rgb(0 0 0/.16) 62%,rgb(255 255 255/.3)),var(--c)}
 .tone:nth-child(1){border-top-left-radius:var(--round-m)} .tone:nth-child(12){border-top-right-radius:var(--round-m)}
 .tone:nth-last-child(12){border-bottom-left-radius:var(--round-m)} .tone:nth-last-child(1){border-bottom-right-radius:var(--round-m)}
 .tone[aria-checked=true],.tone.under{position:relative;z-index:1;border-radius:var(--round-s);outline:2px solid #14161c;outline-offset:0;box-shadow:0 0 0 4px #fff}

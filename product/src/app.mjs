@@ -5,12 +5,16 @@ import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor
   derivedBundleNotice,hasDerivedBundles,emptyWorkspace,attachedParts,attachParts,attachStyles,detachPart,moveParts} from "./domain.mjs";
 import {createHistory} from "./history.mjs";
 import {loadDraft,saveDraft,storageKey} from "./storage.mjs";
-import {legacyWork,workStorage} from "./studio/store.mjs";
+import {legacyWork,workStorage,readStudio,updateStudio,studioKey} from "./studio/store.mjs";
+import {createAtmosphere} from "./studio/atmosphere.mjs";
+import {sealOf} from "./studio/color.mjs";
+import {showGround} from "./studio/ground.mjs";
+import {toneGrid} from "./ui/tones.mjs";
 import {createView,createCamera,turn,zoomBy,combinedBounds,moveViewport,keepVisibleOffset,groupCrossingPoints,pickCurve} from "./view.mjs";
 import {registeredCrossing,recordCrossing} from "./structure.mjs";
 import {placeAsset} from "./assets.mjs";
 import {createModelWorker} from "./worker-client.mjs";
-import {strandState,offsetStrands,bundleOf,cornerState,roundCorners} from "./strands.mjs";
+import {strandState,offsetStrands,bundleOf,knotBundles,cornerState,roundCorners} from "./strands.mjs";
 import {curveState,setCurve,setHandle,setSmooth,insertNode,removeNode,moveNode,toLocal,curveGuide,nearestOnCurve,previewLanes} from "./curve.mjs";
 import {knotLabel} from "./knots.mjs";
 import {setupPwa} from "./pwa.mjs";
@@ -689,7 +693,25 @@ function renderOutline(){
   if(state.outline==="tree")renderTree(ctx,body);else renderAdd(ctx,body);
   if(focused)body.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({preventScroll:true});
 }
-function render(){renderChrome();renderPanel(true);renderOutline();drawSoon();}
+function render(){renderChrome();renderPanel(true);renderOutline();dyeGround();drawSoon();}
+
+/* ---------------- 地 (the ground takes the colours of the work, as on the colour screen) ---------------- */
+let ground="mist", atmosphere, lastPress=null, seenCamera="";
+/** An empty work lies on undyed paper. */
+function dyeGround(){
+  const colors=model().strands.map(c=>c.color.toLowerCase());
+  document.documentElement.style.setProperty("--seal",colors.length?sealOf(colors):"#41454f");
+  atmosphere.dye(colors.length?colors:["#ffffff"],!colors.length&&ground==="mist"?"plain":ground,lastPress);
+}
+function setGround(next){
+  ground=next;showGround(next);
+  for(const b of document.querySelectorAll("[data-ground-choice]"))b.setAttribute("aria-checked",String(b.dataset.groundChoice===next));
+}
+/** The paper stirs while the view turns; gold dust stays clear of the panels. */
+function stirGround(){
+  const now=JSON.stringify([camera.angles,camera.pan,camera.zoom]);
+  if(now!==seenCamera){seenCamera=now;atmosphere.stir();}
+}
 
 function selectionText(){
   const ids=selected();
@@ -711,8 +733,6 @@ function renderChrome(){
   $("title").textContent=current().title;
   document.title=current().title+" — 水引工房";
   $("app").dataset.view=state.panel==="make"?"make":"design";
-  pressed($("view-design"),state.panel!=="make");
-  pressed($("view-make"),state.panel==="make");
   const sheetView=compact()?state.sheetView:null;
   for(const b of $("tabs").querySelectorAll("[data-panel]")){
     pressed(b,!sheetView&&b.dataset.panel===state.panel);
@@ -885,7 +905,8 @@ function drawSoon(){
     pendingFrame=0;
     const editing=canEditCanvas()&&!state.clean;
     const dragging=state.nodeEdit?.draft?new Set(targetsFor(state.nodeEdit.part)):undefined;
-    view.draw(camera,{selected:selected(),observe:!editing&&!state.points,preview:state.preview,hide:dragging});
+    view.draw(camera,{selected:selected(),observe:!editing&&!state.points,preview:state.preview,hide:dragging,night:ground==="night"});
+    stirGround();
     drawNodes();
     if(state.points){
       const markers=$("path-points");
@@ -951,7 +972,7 @@ function drawSoon(){
       const [x,y]=grip.position.map((v,i)=>grip.anchor[i]+(v-grip.anchor[i])*factor);
       scaleHandle.style.left=x+"px";scaleHandle.style.top=y+"px";
     }
-    if(secondary)secondView.draw(camera,{observe:true});
+    if(secondary)secondView.draw(camera,{observe:true,night:ground==="night"});
     gizmo?.update();
     $("view-angle").textContent=Math.round((camera.angles[0]+360)%360)+"° / "+Math.round(camera.angles[1])+"°";
     $("zoom").title="作品全体を表示（F） · 現在 "+Math.round(camera.zoom*100)+"%";
@@ -965,8 +986,8 @@ function refreshGeometry(reframe=false){
   if(!editBounds||reframe)editBounds=combinedBounds(model());
   workspaceFrames.set(current(),editBounds);
   bounds=secondary?combinedBounds(model(),secondary):editBounds;
-  view.setGeometry(model(),bounds);
-  if(secondary)secondView.setGeometry(secondary,bounds);
+  view.setGeometry(model(),bounds,knotBundles(current()));
+  if(secondary)secondView.setGeometry(secondary,bounds,knotBundles(variants[state.variant]));
   if(reframe){fitClearOfOverlays();keepClearOfSheet();}
   drawSoon();
 }
@@ -1368,6 +1389,14 @@ async function start(){
   document.addEventListener("visibilitychange",()=>{if(document.hidden)flushViewport();});
   reconcile();
   view=createView(stage);secondView=createView(secondStage);
+  atmosphere=createAtmosphere($("atmosphere"),{still:()=>matchMedia("(prefers-reduced-motion:reduce)").matches});
+  setGround(readStudio(localStorage).ground);
+  addEventListener("pointerdown",e=>{lastPress=[e.clientX,e.clientY];},{capture:true,passive:true});
+  for(const b of document.querySelectorAll("[data-ground-choice]"))b.onclick=()=>{
+    setGround(b.dataset.groundChoice);render();
+    try{updateStudio(localStorage,()=>({ground}));}catch{/* The choice still holds until the page closes. */}
+  };
+  addEventListener("storage",e=>{if(e.key===studioKey){const next=readStudio(localStorage).ground;if(next!==ground){setGround(next);render();}}});
   sheet=createSheet($("inspector"),$("sheet-handle"),{onChange(detent,{bottom,right}){
     $("workarea").style.setProperty("--dock-lift",bottom?bottom+"px":"0px");
     $("workarea").style.setProperty("--dock-shift",right?right/2+"px":"0px");
@@ -1383,14 +1412,12 @@ async function start(){
     snap:(angles,name)=>{if(viewLocked())return;camera.angles=angles;if(state.crossing)closeCrossingPick();say(name+"から表示しています。");drawSoon();}});
   stage.addEventListener("pointerdown",()=>{if(document.activeElement!==stage)stage.focus({preventScroll:true});});
   refreshGeometry();setupSurface(stage,()=>view,false);setupSurface(secondStage,()=>secondView,true);
-  new ResizeObserver(()=>{drawSoon();}).observe($("surfaces"));
+  new ResizeObserver(()=>{atmosphere.leave($("surfaces").getBoundingClientRect());drawSoon();}).observe($("surfaces"));
   matchMedia("(max-width:999px)").addEventListener("change",()=>{state.sheetView=null;render();});
   // top bar
-  anchorPopover($("file-menu"),$("menu-trigger"));
+  anchorPopover($("file-menu"),$("menu-trigger"),{align:"end"});
   anchorPopover($("variant-menu"),$("variants-trigger"),{align:"end"});
   $("variant-menu").addEventListener("beforetoggle",e=>{if(e.newState==="open")renderVariantMenu();});
-  $("view-design").onclick=()=>{if(state.panel==="make")openPanel("design");};
-  $("view-make").onclick=()=>openPanel("make");
   $("title").onclick=renameWork;
   $("rename").onclick=renameWork;
   $("new-work").onclick=()=>newFromLibrary("empty");
@@ -1566,23 +1593,12 @@ function openQuickPalette(){
   clearTool();renderChrome();drawSoon();
   const ids=selected();
   const colors=new Set(model().strands.filter(c=>state.selected.has(c.id)).map(c=>c.color.toLowerCase()));
-  const grid=el("div","","swatches");
-  grid.style.setProperty("--n",palette.length);
-  const items=palette.map(([name,color])=>{
-    const b=button("",()=>{popover.hidePopover();applyColor(ids,color);trigger.focus();},{name:name+"を適用",title:name,active:colors.size===1&&colors.has(color)});
-    b.style.setProperty("--c",color);
-    grid.append(b);
-    return b;
-  });
-  const names=el("div","","swatch-names");
-  names.style.setProperty("--n",palette.length);
-  names.setAttribute("aria-hidden","true");
-  for(const [name] of palette)names.append(el("span",name));
-  popover.replaceChildren(el("h2","色 · "+ids.length+"本"),grid,names,
+  const grid=toneGrid(colors,color=>{popover.hidePopover();applyColor(ids,color);trigger.focus();});
+  popover.replaceChildren(el("h2","色 · "+ids.length+"本"),grid,
     button("詳しい配色",()=>{popover.hidePopover();openPanel("design");},{className:"text-button"}));
   popover.showPopover();
   place(popover,trigger,{align:"start",above:true,gap:10});
-  items[0].focus();
+  grid.querySelector("[tabindex='0']").focus();
 }
 
 /* ---------------- 長押しメニュー (the selected part's own actions) ---------------- */
@@ -1623,15 +1639,7 @@ function fillItemMenu(){
   if(!ids.length){closeItemMenu(false);return;}
   const after=action=>async()=>{closeItemMenu(false);await action();};
   const colors=new Set(model().strands.filter(c=>state.selected.has(c.id)).map(c=>c.color.toLowerCase()));
-  const grid=el("div","","swatches");
-  grid.style.setProperty("--n",palette.length);
-  grid.setAttribute("role","group");
-  grid.setAttribute("aria-label","色");
-  for(const [name,color] of palette){
-    const b=button("",()=>{applyColor(selected(),color);fillItemMenu();},{name:name+"を適用",title:name,active:colors.size===1&&colors.has(color)});
-    b.style.setProperty("--c",color);
-    grid.append(b);
-  }
+  const grid=toneGrid(colors,color=>{applyColor(selected(),color);fillItemMenu();});
   const blocks=[el("h2",selectionText()),grid];
   const info=part&&!derived()?strandState(current(),part):null;
   if(info){

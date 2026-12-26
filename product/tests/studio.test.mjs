@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
 import {readTrace,shapeOf,standard} from "../knots/pack.mjs";
 import {knotScene} from "../src/knots.mjs";
-import {makeWorkspace,validateWorkspace} from "../src/domain.mjs";
+import {makeWorkspace,validateWorkspace,addPath} from "../src/domain.mjs";
+import {knotBundles} from "../src/strands.mjs";
 import {saveDraft,loadDraft,storageKey} from "../src/storage.mjs";
 import {tints,toHex,contrast,blend,grounds} from "../src/studio/color.mjs";
 import {swatches,pairings,arrange,nameOf} from "../src/studio/swatches.mjs";
@@ -11,7 +12,8 @@ import {solarTerm} from "../src/studio/season.mjs";
 import * as D from "../src/studio/doc.mjs";
 import {readStudio,updateStudio,workStorage,studioKey,legacyWork} from "../src/studio/store.mjs";
 import {sourceLane} from "../src/studio/stage.mjs";
-import {pickCord,tube} from "../src/studio/renderer.mjs";
+import {pickCord} from "../src/studio/renderer.mjs";
+import {tube} from "../src/studio/cord.mjs";
 
 const memory=(seed={})=>{const m=new Map(Object.entries(seed));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},keys:()=>[...m.keys()]};};
 const shapes=new URL("../knots/shapes/",import.meta.url);
@@ -44,6 +46,28 @@ test("背景がどの色で染まっても、文字は4.5:1以上で読める",(
       const ratio=contrast(text,toHex([lab[0]+shift,lab[1]*1.7,lab[2]*1.7]));
       assert.ok(ratio>=4.5,ground+" "+hex+" "+text+" "+ratio.toFixed(2));
     }
+});
+test("形の編集の入力欄の枠は3:1、失敗と削除の文字は4.5:1以上で見える",async()=>{
+  const css=await readFile(new URL("../style.css",import.meta.url),"utf8");
+  const read=name=>[...css.matchAll(new RegExp("--"+name+":(#[0-9a-f]{6})","g"))].map(m=>m[1]);
+  const [field,deepField]=read("field"),[alert,deepAlert]=read("alert");
+  for(const ground of Object.keys(grounds))for(const {hex} of swatches)for(const lab of tints([hex,"#d7123f"],ground))for(const shift of [-.07,.045]){
+    const back=toHex([lab[0]+shift,lab[1]*1.7,lab[2]*1.7]), night=ground==="night";
+    assert.ok(contrast(night?deepField:field,back)>=3,ground+" "+hex+" 枠 "+contrast(night?deepField:field,back).toFixed(2));
+    assert.ok(contrast(night?deepAlert:alert,back)>=4.5,ground+" "+hex+" 警告 "+contrast(night?deepAlert:alert,back).toFixed(2));
+  }
+});
+test("触れて描くのは、規定の結びの束にある水引だけ",async()=>{
+  const make=async(count)=>makeWorkspace({format:"mizuhiki-design",version:1,scene:knotScene(await readTrace("awaji"),count)},"結び");
+  const three=await make(3);
+  // 型の記録がない部品は、束に見えても太さを変えない。
+  assert.equal(knotBundles(three).size,0);
+  three.design.scene.parts[0].provenance={...three.design.scene.parts[0].provenance,template:"awaji",count:3};
+  assert.equal(knotBundles(three).size,3);
+  const withPath=addPath(three,[[0,0,0],[30,0,0]],"経路").workspace;
+  assert.equal(knotBundles(withPath).size,3);
+  const one=await make(1);one.design.scene.parts[0].provenance={...one.design.scene.parts[0].provenance,template:"awaji",count:1};
+  assert.equal(knotBundles(one).size,0);
 });
 test("ぼかしは両端の色を保ち、取り合わせは本数ぶんの色になる",()=>{
   assert.deepEqual(blend(["#ff0000","#0000ff"],2),["#ff0000","#0000ff"]);

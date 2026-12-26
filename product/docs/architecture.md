@@ -37,6 +37,7 @@ G0の比較資産は531f632。G1〜G4はPRDと本ADR。G5: P7R-1 はMVPの通し
 
 - 形：`knots/refine.mjs` が研究の線を整え、交差順が元と一致するものだけを `knots/traces/` に書く。`knots/pack.mjs` が編集画面と同じ `knotScene` から座標表 `knots/shapes/` を作る。線や生成処理を変えたら両方を実行し直す（テストが不一致を検出する）。
 - 描画：1枚のcanvasに複数の作品を描く。止まっている間は描かない。
+- 共有：紐の見た目と影は `cord.mjs`、背景は `atmosphere.mjs`、地の選択は `ground.mjs`、書体と色は `theme.css`。編集画面の `view.mjs` も `cord.mjs` で描き、ドラッグ中の移動・回転・拡縮はシェーダーに渡す。
 - 編集画面：`edit/?work=<番号>`。`workStorage` が保存キーを読み替えるだけで、保存処理は従来のものを使う。
 
 経緯は [ADR UX-3](adr-ux3.md)。

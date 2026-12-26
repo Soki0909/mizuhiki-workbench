@@ -10,6 +10,7 @@ import {join} from "node:path";
 import {pathToFileURL,fileURLToPath} from "node:url";
 import {setTimeout as delay} from "node:timers/promises";
 import {build} from "../build.mjs";
+import {swatches} from "../src/studio/swatches.mjs";
 import {serve} from "../serve.mjs";
 import {launch} from "./lib/cdp.mjs";
 
@@ -87,7 +88,7 @@ try{
   // A tap selects the whole bundle: the awaji example is one bundle of three cords.
   assert.match(await S("document.getElementById('selection-label').textContent"),/^3本/);
   ok("tapSelectsBundle",await S("document.getElementById('selection-label').textContent"));
-  assert.equal(await S("document.querySelectorAll('#panel .swatches button').length>0"),true);
+  assert.equal(await S("document.querySelectorAll('#panel .tones button').length>0"),true);
   // The selection does not darken colours: inspector shows the cord's colour.
   await page.tap(...await emptyPoint());
   assert.equal(await visible("#selection-chip"),false);
@@ -108,7 +109,7 @@ try{
   await press("#tool-color");
   assert.equal(await S("document.getElementById('quick-palette').matches(':popover-open')"),true);
   const before=await saved();
-  await page.eval("document.querySelector('#quick-palette .swatches button:nth-child(4)').click()");
+  await page.eval("document.querySelector('#quick-palette .tones button:nth-child(4)').click()");
   await page.until("document.getElementById('status').textContent.includes('色を適用')");
   const afterColor=await saved();
   assert.notDeepEqual(afterColor,before);
@@ -420,9 +421,9 @@ try{
   assert.match(await S("document.querySelector('#item-menu h2').textContent"),/^3本/);
   assert.equal(await S(`!!document.querySelector('#item-menu [aria-label="本数を1増やす"]')`),true);
   await shot("phone-item-menu");
-  await press('#item-menu .swatches button[aria-label="藍を適用"]');
+  await press('#item-menu .tones button[aria-label="縹を適用"]');
   await page.until("document.getElementById('status').textContent.includes('色を適用')");
-  assert.deepEqual([...new Set((await saved()).design.scene.cords.map(c=>c.color))],["#355467"]);
+  assert.deepEqual([...new Set((await saved()).design.scene.cords.map(c=>c.color))],[swatches.find(s=>s.name==="縹").hex]);
   assert.equal(await menuOpen(),true,"色を変えてもメニューは開いたまま");
   // A point on the canvas away from the menu.
   const outside=await S(`(()=>{const m=document.getElementById('item-menu').getBoundingClientRect(),c=document.getElementById('canvas').getBoundingClientRect();

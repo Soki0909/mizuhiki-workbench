@@ -1,3 +1,5 @@
+/** Cords of a standard knot are drawn this much thicker than modelled, so that they touch (see loadShape). */
+export const touching=1.125;
 // Cord centre lines ready to draw: the packed standard knots, or the strands of a compiled work.
 let table;
 const files=new Map();
@@ -13,7 +15,7 @@ export async function loadShape(knot,count){
   const raw=new Int16Array(data,offset*2,lanes*points*3);
   // The model leaves an eighth of a diameter between cords for its contact check. Real cords in a
   // bundle touch, so they are drawn thick enough to close that gap (crossings stay clear of each other).
-  return {key:knot+"/"+count,radius:count>1?radius*1.125:radius,half,closed:false,
+  return {key:knot+"/"+count,radius:count>1?radius*touching:radius,half,closed:false,
     lanes:Array.from({length:lanes},(_,l)=>Float32Array.from(raw.subarray(l*points*3,(l+1)*points*3),v=>v*step))};
 }
 /** Fetch the other knots while nothing is happening, so the first change of knot does not wait. */
@@ -23,7 +25,7 @@ export const knotFacts=async knot=>{table??=get(at("index.json"),"json");return 
 /** Strands from the editor's compiled model, centred and thinned to what the screen can show. */
 /** `bundled`: made from a standard knot, whose cords are drawn touching (see loadShape). */
 export function shapeFromStrands(strands,key,bundled=false){
-  const swell=bundled&&strands.length>1?1.125:1;
+  const swell=bundled&&strands.length>1?touching:1;
   const low=[Infinity,Infinity,Infinity], high=[-Infinity,-Infinity,-Infinity];
   for(const {points,radius} of strands)for(const p of points)for(let k=0;k<3;k++){low[k]=Math.min(low[k],p[k]-radius);high[k]=Math.max(high[k],p[k]+radius);}
   const centre=low.map((v,k)=>(v+high[k])/2);

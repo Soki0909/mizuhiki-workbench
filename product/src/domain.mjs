@@ -1,12 +1,11 @@
+import {swatches} from "./studio/swatches.mjs";
 import {compileDesign, recolorDesign} from "../../experiments/scene/design.mjs";
 import {sculptDesignPoints} from "../../experiments/scene/design-sculpt.mjs";
 import {axisRotation, compileScene, transformPoint, valueAt} from "../../experiments/scene/format.mjs";
 import {validStock} from "./stock.mjs";
 
-export const palette = [
-  ["錆朱", "#a1463b"], ["胡粉", "#ded7c7"], ["金茶", "#b38a42"],
-  ["藍", "#355467"], ["松葉", "#526655"], ["墨", "#353935"]
-];
+/** Colours given to new cords, in order; the same swatches as the colour screen. */
+export const palette = ["紅","生成り","山吹","縹","常磐","墨"].map(name=>[name,swatches.find(s=>s.name===name).hex]);
 export const format = "mizuhiki-workspace";
 export const workspaceVersion = 2;
 export const maxWorkspaceBytes = 3_000_000;
@@ -208,7 +207,7 @@ export function moveGroup(workspace, ids, offset) {
   return next;
 }
 
-export function addPath(workspace, points, name="自由経路", color="#526655", closed=false) {
+export function addPath(workspace, points, name="自由経路", color=palette[4][1], closed=false) {
   if(!Array.isArray(points)||points.length<(closed?3:2)||points.length>128||
       !points.every(p=>Array.isArray(p)&&p.length===3&&p.every(x=>number(x)))) failure("経路の点を2つ以上指定してください。");
   const next=copy(workspace), {scene}=next.design;

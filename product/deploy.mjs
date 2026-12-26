@@ -13,4 +13,5 @@ await build();
 await cp(new URL("_headers",import.meta.url),new URL("_headers",dist));
 // Without this page the host would answer any unknown address with the entry page.
 await writeFile(new URL("404.html",dist),'<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>水引工房</title><p>このページはありません。<a href="/product/">水引工房を開く</a></p></html>\n');
-execFileSync("npx",["--yes","wrangler@4","pages","deploy",`"${fileURLToPath(dist)}."`,"--project-name",project,"--branch","main","--commit-dirty=true"],{stdio:"inherit",shell:true});
+// --force keeps to Pages itself. Without it wrangler moves to Workers and writes a config that would publish all of product/.
+execFileSync("npx",["--yes","wrangler@4","pages","deploy","--force",`"${fileURLToPath(dist)}."`,"--project-name",project,"--branch","main","--commit-dirty=true"],{stdio:"inherit",shell:true});

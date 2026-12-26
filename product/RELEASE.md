@@ -17,9 +17,11 @@ rc.2では「輪」と「引く」をパレットから使い、輪の大きさ�
 
 リンクを知っている人が開ける確認用の配信。静的ファイルだけなので無料枠で足りる。検索に載らないよう `X-Robots-Tag: noindex` を付ける（`product/_headers`）。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
 
+公開先は https://mizuhiki-koubou-3a4f4129.pages.dev （2026-12-26に公開）。自動では更新されないので、直すたびに次を実行する。
+
 ```powershell
-npx wrangler login
-node product/deploy.mjs <プロジェクト名>
+npx wrangler login --device --scopes account:read user:read pages:write   # 初回と期限切れのとき。表示されたコードはスマホでも承認できる
+node product/deploy.mjs mizuhiki-koubou-3a4f4129
 ```
 
 配信の前に `product/dist` を消して作り直す。公開を止めるときは、Cloudflareの管理画面でプロジェクトを削除する。配信先が変わると端末内の保存領域も変わるため、作品は書き出して移す。

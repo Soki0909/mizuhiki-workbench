@@ -16,6 +16,7 @@ coverage/
 .DS_Store
 Thumbs.db
 /tmp/
+.wrangler/
 /.smoke-chrome-*/
 /experiments/tokyo/.leaf-*
 # Put shareable evidence under evidence/ with review before publish

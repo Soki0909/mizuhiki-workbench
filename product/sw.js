@@ -2,7 +2,7 @@ const base=new URL(self.registration.scope);
 const prefix="mizuhiki-shell:"+base.pathname+":";
 const cacheName=prefix+release.id;
 // 色の画面と編集画面。?work= は端末の中の作品を指すだけなので、どの番地でも同じページを返す。
-const pages=new Map(["","edit/"].flatMap(folder=>["","index.html"].map(file=>[base.pathname+folder+file,new URL(folder+"index.html",base).href])));
+const pages=new Map(["","edit/"].flatMap(folder=>["","index.html"].map(file=>[base.pathname+folder+file,new URL(folder||"./",base).href])));
 const resources=new Map(release.assets.map(([path,integrity])=>[new URL(path,base).href,integrity]));
 let fetching;
 

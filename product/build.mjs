@@ -52,13 +52,14 @@ export async function build(){
   await writeFile(new URL("index.html",out),'<!doctype html><html lang="ja"><meta charset="utf-8"><title>水引工房</title><meta http-equiv="refresh" content="0;url=./product/"><a href="./product/">水引工房を開く</a></html>\n');
   await writeFile(new URL("library.json",app),JSON.stringify({awaji,local,structure,knots}));
   const modules=(await readdir(new URL("src/",root),{recursive:true})).map(file=>file.replaceAll("\\","/")).filter(file=>file.endsWith(".mjs")).sort();
-  const assets=[...shell,"library.json",...modules.map(file=>"src/"+file),
+  // Pages are cached under their folder: some hosts redirect index.html there, and a redirected copy cannot open a page.
+  const assets=[...shell.map(file=>file.replace(/index\.html$/,"")||"./"),"library.json",...modules.map(file=>"src/"+file),
     ...Object.entries(libs).flatMap(([group,files])=>files.map(file=>"../experiments/"+group+"/"+file))];
   const serviceWorker=await readFile(new URL("sw.js",root),"utf8");
   const hash=createHash("sha256").update(serviceWorker);
   const verifiedAssets=[];
   for(const url of assets){
-    const bytes=await readFile(new URL(url,app));
+    const bytes=await readFile(new URL(url.endsWith("/")?url+"index.html":url,app));
     const integrity="sha256-"+createHash("sha256").update(bytes).digest("base64");
     hash.update(url+"\0").update(integrity);
     verifiedAssets.push([url,integrity]);

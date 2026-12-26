@@ -13,16 +13,16 @@ rc.2では「輪」と「引く」をパレットから使い、輪の大きさ�
 3. 以前の版で作品を書き出し、旧版の原本を保存する。現在の版で旧作品を開くと内部形式をv2へ移行する。0.3の白紙作品は0.2では開けない。旧版へ戻す場合は旧版と旧作品原本を使う。
 4. 空のブラウザで作例、配色、保存、比較、作品の再読込を確認する。戻す際は別ポートで旧版を起動し、それぞれの下書きを保全する。
 
-## 確認用の公開（Firebase Hosting）
+## 確認用の公開（Cloudflare Pages）
 
-リンクを知っている人が開ける確認用の配信。無料のSparkプランで、転送量は1日360 MBまで。検索に載らないよう `X-Robots-Tag: noindex` を付ける。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
+リンクを知っている人が開ける確認用の配信。静的ファイルだけなので無料枠で足りる。検索に載らないよう `X-Robots-Tag: noindex` を付ける（`product/_headers`）。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
 
 ```powershell
-firebase login --reauth
-firebase deploy --only hosting --project <プロジェクトID>
+npx wrangler login
+node product/deploy.mjs <プロジェクト名>
 ```
 
-配信の前に `product/dist` を消して作り直す（`firebase.json` の `predeploy`）。公開を止めるときは `firebase hosting:disable --project <プロジェクトID>`。配信先が変わると端末内の保存領域も変わるため、作品は書き出して移す。
+配信の前に `product/dist` を消して作り直す。公開を止めるときは、Cloudflareの管理画面でプロジェクトを削除する。配信先が変わると端末内の保存領域も変わるため、作品は書き出して移す。
 
 ## PWAの配信と更新
 

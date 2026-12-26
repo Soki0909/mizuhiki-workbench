@@ -4,7 +4,7 @@
 // because this picture is what the maker judges colour by.
 import {program,cover} from "./gl.mjs";
 import {channels} from "./color.mjs";
-import {isMetal} from "./swatches.mjs";
+import {lookOf,parseCord} from "./thread.mjs";
 
 const whole=[-1,2];
 const sides=14, stride=44, glowSize=256;
@@ -28,12 +28,29 @@ void main(){
 }`;
 const cordFragment=size=>`
 in vec3 n, t; in vec2 s; in vec3 lit; out vec4 color;
-uniform vec3 before, after, paper; uniform vec2 metal, pulse; uniform float origin, front, hush, opacity;
+uniform vec3 before, after, before2, after2, paper; uniform vec2 pulse; uniform ivec2 look; uniform float origin, front, hush, opacity;
 uniform highp sampler2DShadow shade;
 vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 srgb(vec3 c){c=clamp(c,0.,1.);return mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 float hash(float x){return fract(sin(x*127.1)*43758.5453);}
 const vec3 key=normalize(vec3(-.48,.62,.74));
+/** One kind of cord (see thread.mjs): its colour here, and how much of it is foil, bare paper. wide is a pixel in diameters. */
+void material(int kind,vec3 a,vec3 b,float turn,float wide,out vec3 base,out vec2 made){
+  base=lin(a);made=vec2(0.);
+  if(kind==1||kind==2)made.x=1.;
+  else if(kind==3){
+    // A thin strip of foil laid in with the silk.
+    float w=fract(turn*1.7),edge=max(.06,wide*1.7),line=(smoothstep(0.,edge,w)-smoothstep(.24,.24+edge,w))*smoothstep(1.4,.5,wide*1.7);
+    base=mix(base,mix(base,vec3(.9,.92,.95),.72),line);made.x=line;
+  }
+  else if(kind==4)made.y=1.;
+  else if(kind==5){
+    // Silk wound with gaps, the foil ground showing between the turns.
+    float w=fract(turn*.62),edge=max(.05,wide*.62),line=smoothstep(0.,edge,w)-smoothstep(.56,.56+edge,w);
+    base=mix(lin(b),base,line);made.x=1.-line;
+  }
+  else if(kind==6)base=mix(base,lin(b),step(.5,s.y));
+}
 /** A plain studio: a bright band above, a soft one to the side, dark floor. */
 float studio(vec3 r){return .2+1.1*smoothstep(.05,.62,r.y)*smoothstep(1.05,.7,r.y)+.5*smoothstep(.3,.85,-r.x)+.3*smoothstep(-.2,.5,r.z);}
 /** One layer of winding at a given number of threads per diameter: height, slope along the cord, and each thread's own brightness. */
@@ -42,7 +59,10 @@ void main(){
   vec3 N=normalize(n),T=normalize(t),V=vec3(0.,0.,1.);
   float ragged=.022*(hash(floor(s.x*9.))-.5);
   float dyed=1.-smoothstep(front-.03,front,abs(s.y-origin)+ragged);
-  vec3 base=lin(mix(before,after,dyed));float shiny=mix(metal.x,metal.y,dyed);
+  vec3 base,was;vec2 made,had;
+  float turn=s.x+.42*dot(cross(T,V),N),wide=length(vec2(dFdx(s.x),dFdy(s.x)));
+  material(look.x,before,before2,turn,wide,was,had);material(look.y,after,after2,turn,wide,base,made);
+  base=mix(was,base,dyed);made=mix(had,made,dyed);float shiny=made.x,bare=made.y;
   float shadow=0.;
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)shadow+=texture(shade,vec3(lit.xy+vec2(x,y)*1.1/${size}.,lit.z));
   shadow/=9.;
@@ -53,7 +73,7 @@ void main(){
   float level=max(0.,log2(18.*3.4*length(dx))),coarse=floor(level),part=smoothstep(.25,.75,level-coarse);
   float run=s.x+.11*dot(cross(T,V),N);
   vec3 thread=mix(winding(run,18.*exp2(-coarse)),winding(run,9.*exp2(-coarse)),part);
-  float fine=smoothstep(3.2,1.4,level);
+  float fine=smoothstep(3.2,1.4,level)*(1.-bare);
   vec3 M=normalize(N+T*thread.y*.34*fine);
   vec3 H=normalize(key+V),round_=normalize(cross(T,N));
   float wrap=max(0.,(dot(M,key)+.4)/1.4),lightness=wrap*mix(.42,1.,shadow);
@@ -64,7 +84,7 @@ void main(){
   vec3 deep=base*(.25+.55*base);
   vec3 silk=mix(base*(.33+.77*lightness),deep*(.5+.5*lightness),seam*.88);
   silk*=1.-fine*.24*(1.-thread.x);
-  silk+=(base*.75+.2)*sheen*.13*mix(.35,1.,shadow)*(1.-seam);
+  silk+=(base*.75+.2)*sheen*(1.-.85*bare)*.13*mix(.35,1.,shadow)*(1.-seam);
   // Metal is a foil thread: every turn catches the room a little differently.
   float room=studio(reflect(-V,normalize(M+T*(thread.z-.5)*.22*fine)));
   vec3 foil=mix(base*(.3+.78*room*mix(.45,1.,shadow)),deep*.62,seam*.85)*(1.-fine*.2*(1.-thread.x))
@@ -126,6 +146,7 @@ export function tubeIndices(n){
   return out.subarray(0,o);
 }
 
+const second=cord=>channels(parseCord(cord).second??cord);
 const matrix=(a,b,c)=>[a[0],b[0],c[0],a[1],b[1],c[1],a[2],b[2],c[2]];
 const key=norm([-.48,.62,.74]), lr=norm([key[2],0,-key[0]]), lu=cross(key,lr);
 
@@ -225,7 +246,8 @@ export function createCordPainter(gl,{shadowSize=1024}={}){
     if(outline){gl.enable(gl.STENCIL_TEST);gl.clear(gl.STENCIL_BUFFER_BIT);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);}
     cords.forEach((c,i)=>{
       gl.uniform3fv(u.before,channels(c.before??c.after));gl.uniform3fv(u.after,channels(c.after));
-      gl.uniform2f(u.metal,isMetal(c.before??c.after)?1:0,isMetal(c.after)?1:0);
+      gl.uniform3fv(u.before2,second(c.before??c.after));gl.uniform3fv(u.after2,second(c.after));
+      gl.uniform2i(u.look,lookOf(c.before??c.after),lookOf(c.after));
       gl.uniform1f(u.origin,c.origin??0);gl.uniform1f(u.front,c.front??2);
       gl.uniform2f(u.pulse,pulse?.origin??0,pulse?.cords.has(i)?pulse.at:-9);gl.uniform1f(u.hush,c.hush??0);
       // Remember where a marked cord is in front: its outline goes round those pixels.

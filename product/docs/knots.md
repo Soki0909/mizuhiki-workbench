@@ -1,6 +1,6 @@
 # 結びの型の台帳
 
-調査日：2026-12-26。型は `src/knots.mjs` の36種。実物で結んだ確認はどの型も未実施で、`NEEDS_HUMAN_VALIDATION` とする。
+調査日：2026-12-26（相生は2026-12-27に追加）。型は `src/knots.mjs` の38種で、一覧に出すのは37種。変わり梅は梅と正面の見た目が同じなので出さない（使っている作品は開ける）。実物で結んだ確認はどの型も未実施で、`NEEDS_HUMAN_VALIDATION` とする。
 
 ## 確かめ方
 
@@ -32,13 +32,18 @@
 | | 変幻自在松、古典松 あわじ・抜き | 写真：[松2][l-matsu2]。端の巻き飾りは省いた |
 | 亀・袈裟 | 亀の子（亀・亀甲）、連続亀の子 三連 | 写真：[亀の子][l-kame] |
 | | 袈裟 小・袈裟 | 写真：[袈裟][l-kesa] |
-| 籠目・相生 | 籠目 十・十五、抜き籠目 十・十五 | 構造：[五角][l-kagome] の写真と照合 |
-| | 相生（髪飾り・相老・永遠）、二重相生 | 写真：[相生][l-aioi] |
+| 相生・籠目 | 相生（相老・永遠）、相生 大 | 図：政華流水引アート [相生の手順][m-aioi] の④と⑦。二束で、端が四つの角から出る形 |
+| | 籠目 十・十五、抜き籠目 十・十五 | 構造：[五角][l-kagome] の写真と照合 |
+| | 相生 閉じ（髪飾り）、二重相生 閉じ | 写真：[相生][l-aioi] |
 | | かけ結び | 写真：[幾何][l-geo] |
 | 結び切り・蝶 | こま（真結び・本結び・結び切り） | 図：[Animated Knots][reef]。ロープの図 |
 | | 蝶（もろわな・両わな・花結び）、片わな | 組み立て：こまの最後を輪にした |
 | | ひとつ（ひとえ） | 構造：最も単純な3交差の結び。名前は[基礎][l-easy]による |
 | | 8の字 | 写真：[水引和紙ラボ][lab] |
+
+## 締めた姿
+
+`knots/tighten.mjs` は、交差の順序と上下を変えずに線を短くし、束どうしが重ならないぎりぎりまで詰める。結果は `knots/shapes/tight.json`、描くときの上下は `src/tight.mjs` が紐ごとに決める。力や紐の硬さは計算しないので、締め上がりを確かめるためのイメージであり、実物の寸法ではない（`NEEDS_HUMAN_VALIDATION`）。蝶と片わなは、輪を残して中央だけを締める結びのため、締めた姿を持たない。変わり梅は、実物では締めると形が崩れるとされる（[梅1][l-ume1]）が、この計算では再現しない。
 
 ## もとからあった型の検証
 
@@ -74,7 +79,7 @@
 ## 型を足す
 
 1. `knots/drawings.mjs` に線と上下を書き、`src/knots.mjs` の `knotTypes` に名前・系統・出典を足す。
-2. `node product/knots/draw.mjs <key>`（数十秒〜数分）、`node product/knots/pack.mjs` の順に実行する。
+2. `node product/knots/draw.mjs <key>`（数十秒〜数分）、`node product/knots/tighten.mjs <key>`（締めた姿。約1分）、`node product/knots/pack.mjs` の順に実行する。
 3. 新しい文字を使ったら `product/fonts/subset.py` で書体を作り直す。
 
 [l-awaji]: https://mizuhikiliner.com/online-seminar1-awaji/
@@ -89,6 +94,7 @@
 [l-kesa]: https://mizuhikiliner.com/sutra-knot/
 [l-kagome]: https://mizuhikiliner.com/pentagonal-knot/
 [l-aioi]: https://mizuhikiliner.com/conjugate_knot/
+[m-aioi]: http://mizuhikiart.jp/2023/03/08/kiso-aioi-musubi/
 [l-geo]: https://mizuhikiliner.com/geometric-knot/
 [kaka]: https://mizuhiki-kaka.com/happa-knot
 [lab]: https://mizuhiki-washilabo.com/

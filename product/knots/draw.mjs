@@ -3,6 +3,7 @@
 // 交差の並びが変わる動きは採らない。形は計算で整えたもので、実物の採寸ではない。
 //   node product/knots/draw.mjs [--fill] [key…]   --fill は線を変えず、太さだけを測り直す
 import {readFile,writeFile} from "node:fs/promises";
+import {pathToFileURL} from "node:url";
 import {arcLengths,projectedCrossings} from "../../experiments/awaji/geometry.mjs";
 import {curve,visitsOf,weave} from "../src/weave.mjs";
 import {knotTypes} from "../src/knots.mjs";
@@ -12,7 +13,7 @@ const out=new URL("traces/",import.meta.url);
 const round=v=>Number(v.toFixed(3));
 
 /** Evenly spaced points; a closed line does not repeat its first point. */
-function resample(line,n,closed){
+export function resample(line,n,closed){
   const lengths=arcLengths(line), total=lengths.at(-1);
   let i=0;
   return Array.from({length:n},(_,k)=>{
@@ -38,7 +39,7 @@ function candidates(kind,n,strands){
 }
 const turned=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
 /** Average a drawing with its images. Returns the line and how to repeat a change on every image. */
-function symmetrise(lines,kind,strands){
+export function symmetrise(lines,kind,strands){
   const n=lines[0].length, all=lines.flat(), c=[0,1].map(k=>all.reduce((s,p)=>s+p[k],0)/all.length);
   let paths=lines.map(line=>line.map(p=>[p[0]-c[0],p[1]-c[1]]));
   if(!kind)return {paths,images:(k,i,d)=>[[k,i,d]]};
@@ -64,7 +65,7 @@ function symmetrise(lines,kind,strands){
   return {paths:sum.map(line=>line.map(p=>turned(p,stand))),images:(k,i,d)=>images(k,i,turned(d,-stand)).map(([m,j,q])=>[m,j,turned(q,stand)])};
 }
 
-const signature=visits=>{const names=new Map();return visits.map(list=>list.map(({label})=>{if(!names.has(label))names.set(label,names.size+1);return names.get(label);}).join(" ")).join("/");};
+export const signature=visits=>{const names=new Map();return visits.map(list=>list.map(({label})=>{if(!names.has(label))names.set(label,names.size+1);return names.get(label);}).join(" ")).join("/");};
 /** Hidden stretches end between samples: every nearby choice that hides the same crossings, nearest first. */
 function tucks(strands,lines,count,code){
   const tucked=strands.filter(s=>s.tuck), planned=tucked.map(s=>s.tuck), found=[];
@@ -78,7 +79,7 @@ function tucks(strands,lines,count,code){
   found[0]?.use();
   return found;
 }
-const close=(paths,strands)=>paths.map((p,k)=>strands[k].closed?[...p,p[0]]:p);
+export const close=(paths,strands)=>paths.map((p,k)=>strands[k].closed?[...p,p[0]]:p);
 
 /** Lower is roomier: how thick a band the line takes at each tight place, and how evenly it bends. */
 function tightness(lines,strands,spans,evenness){
@@ -224,17 +225,19 @@ export function make(d,{rounds=d.rounds??7000}={}){
   return trace;
 }
 
-const only=process.argv.slice(2).filter(a=>a!=="--fill"), refit=process.argv.includes("--fill");
-let failed=0;
-for(const d of drawings){
-  if(only.length&&!only.includes(d.key))continue;
-  console.log(d.key);
-  const file=new URL(d.key+".json",out);
-  try{
-    const trace=refit?JSON.parse(await readFile(file,"utf8")):make(d);
-    if(refit)trace.fill=fills(trace);
-    await writeFile(file,JSON.stringify(trace)+"\n");
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  const only=process.argv.slice(2).filter(a=>a!=="--fill"), refit=process.argv.includes("--fill");
+  let failed=0;
+  for(const d of drawings){
+    if(only.length&&!only.includes(d.key))continue;
+    console.log(d.key);
+    const file=new URL(d.key+".json",out);
+    try{
+      const trace=refit?JSON.parse(await readFile(file,"utf8")):make(d);
+      if(refit)trace.fill=fills(trace);
+      await writeFile(file,JSON.stringify(trace)+"\n");
+    }
+    catch(error){failed++;console.log("  失敗",error.message);}
   }
-  catch(error){failed++;console.log("  失敗",error.message);}
+  if(failed)process.exitCode=1;
 }
-if(failed)process.exitCode=1;

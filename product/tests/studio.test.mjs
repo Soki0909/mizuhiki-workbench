@@ -15,6 +15,8 @@ import * as D from "../src/studio/doc.mjs";
 import {readStudio,updateStudio,workStorage,studioKey,legacyWork} from "../src/studio/store.mjs";
 import {sourceLane} from "../src/studio/stage.mjs";
 import {pickCord} from "../src/studio/renderer.mjs";
+import {tightLanes} from "../src/tight.mjs";
+import {kinds,makeCord,parseCord,validCord,baseOf,nameOf as cordName,lookOf} from "../src/studio/thread.mjs";
 import {tube} from "../src/studio/cord.mjs";
 
 const memory=(seed={})=>{const m=new Map(Object.entries(seed));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},keys:()=>[...m.keys()]};};
@@ -30,7 +32,7 @@ test("型の一覧と、線のデータと、同梱の形がそろっている",
   for(const type of knotTypes){
     const trace=await readTrace(type.key);
     assert.ok(families.some(f=>f.key===type.family),type.key);
-    assert.match(type.source,/^https:/);assert.ok(type.by);
+    assert.match(type.source,/^https?:/);assert.ok(type.by);
     assert.equal(trace.strands.length,type.bundles??1,type.key);
     // Every crossing is met twice, once over and once under.
     const visits=trace.strands.flatMap(s=>s.visits).sort(), labels=new Set(visits.map(v=>v.slice(0,-1)));
@@ -49,6 +51,64 @@ test("同梱の形は編集画面と同じ生成結果と一致する",async()=>
     lines.forEach((line,l)=>line.forEach((p,i)=>p.forEach((v,k)=>{
       if(Math.abs(v-middle[k]-drawn.lanes[l][3*i+k])>.05)assert.fail(key+" "+count+" "+l+"@"+i+" "+k+" "+(v-middle[k])+" "+drawn.lanes[l][3*i+k]);})));
   }
+});
+test("締めた姿は、どの本数でも交差の上下と順が型と同じで、隙間が減る",async()=>{
+  const table=JSON.parse(await readFile(new URL("tight.json",shapes),"utf8"));
+  assert.deepEqual(standard.filter(key=>!table[key]),["chou","katawana"]);
+  const height=(line,i)=>{const k=Math.min(line.length-2,Math.floor(i));return line[k][2]+(line[k+1][2]-line[k][2])*(i-k);};
+  for(const [key,entry] of Object.entries(table)){
+    const trace=await readTrace(key);
+    assert.deepEqual(entry.strands.map(s=>s.sides),trace.strands.map(s=>s.visits.map(v=>v.endsWith("+")?"O":"U").join("")),key);
+    for(const count of [1,5,7]){
+      const {lanes,radius}=tightLanes(entry,count);
+      assert.equal(lanes.length,count*trace.strands.length);
+      assert.ok(lanes.every(l=>l.points.flat().every(Number.isFinite)),key);
+      if(count!==5)continue;
+      // The middle cord of each bundle, at every crossing of the pattern, lies where the pattern says.
+      const middle=lanes.filter((_,i)=>i%count===2), places=new Map();
+      middle.forEach(({points,base})=>base.visits.forEach(({label,s,sign})=>{
+        const k=base.lengths.findIndex(l=>l>=s)-1, i=k+(s-base.lengths[k])/(base.lengths[k+1]-base.lengths[k]), z=height(points,i);
+        assert.ok(z*sign>radius*.8,key+" "+label+" "+z);
+        places.set(label,[...places.get(label)??[],z]);
+      }));
+      for(const [label,[a,b]] of places)assert.ok(Math.abs(a-b)>=radius*1.8,key+" "+label);
+      const loose=weave(trace,count,{check:false}), span=lines=>{const all=lines.flat();return [0,1].reduce((v,k)=>v*(Math.max(...all.map(p=>p[k]))-Math.min(...all.map(p=>p[k]))),1);};
+      assert.ok(span(lanes.map(l=>l.points))/(radius*2)**2<.8*span(loose.strands.map(s=>s.points))/(loose.radius*2)**2,key+" は締まっている");
+    }
+  }
+});
+test("水引の種類は一つの文字列で表し、読み戻せる",()=>{
+  for(const {key,two} of kinds){
+    const cord=makeCord({base:"#d7123f",kind:key,second:"#c9a24a"});
+    assert.ok(validCord(cord),cord);assert.equal(baseOf(cord),"#d7123f");
+    assert.deepEqual(parseCord(cord),{base:"#d7123f",kind:key,second:two?"#c9a24a":null});
+  }
+  assert.equal(cordName("#d7123f-wound-c9a24a"),"紅×金（曙）");
+  assert.equal(new Set(["#d7123f","#c9a24a",...kinds.slice(1).map(k=>makeCord({base:"#d7123f",kind:k.key}))].map(lookOf)).size,7);
+  for(const bad of ["#d7123f-","#d7123f-wound","#d7123f-lame-c9a24a","#d7123f-gold","red",null])assert.equal(validCord(bad),false);
+});
+test("手持ちの水引と締めた姿の設定を保存し、前の版の保存も読める",()=>{
+  const store=memory({[studioKey]:JSON.stringify({version:1,doc:D.initialDoc(),notes:[],ground:"night"})});
+  const before=readStudio(store);
+  assert.deepEqual([before.mine,before.tight,before.ground],[[],false,"night"]);
+  const cord="#12824c-lame", doc=D.paint(D.initialDoc(),[0,1],cord);
+  updateStudio(store,known=>({doc,mine:[...known.mine,{id:"a1",cord,name:"羽衣 緑"}]}));
+  // Another tab that only changes the ground keeps them.
+  updateStudio(store,()=>({ground:"mist",tight:true}));
+  const after=readStudio(store);
+  assert.deepEqual(after.doc,doc);assert.equal(after.mine[0].name,"羽衣 緑");assert.equal(after.tight,true);
+  store.setItem(studioKey,JSON.stringify({version:1,doc,notes:[],mine:[{id:"a1",cord:"x",name:""},{id:"b2",cord,name:""},7]}));
+  assert.deepEqual(readStudio(store).mine.map(m=>m.id),["b2"]);
+  assert.deepEqual(D.materials(doc).find(m=>m.color===cord),{color:cord,cords:2});
+  // The editor stores plain colours.
+  assert.deepEqual(D.paint({work:"w",title:"t",colors:["#ffffff"]},[0],cord).colors,["#12824c"]);
+});
+test("見た目の同じ型は一覧に出さず、使っている作品は開ける",()=>{
+  assert.ok(!D.offered(null).some(k=>k.key==="ume-odd"));
+  assert.ok(D.offered("ume-odd").some(k=>k.key==="ume-odd"));
+  assert.ok(D.validDoc({...D.initialDoc(),knot:"ume-odd"}));
+  assert.equal(D.wearing(D.applyPairing(D.initialDoc(),pairings[2])),pairings[2].name);
+  assert.equal(D.wearing(D.paint(D.initialDoc(),[0],"#000000")),null);
 });
 test("規定の結びは選んだ色のまま、1〜7本で編集用の作品になる",async()=>{
   for(const key of standard){

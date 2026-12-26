@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": "product/dist",
+    "predeploy": [
+      "node -e \"fs.rmSync('product/dist',{recursive:true,force:true})\"",
+      "node product/build.mjs"
+    ],
+    "headers": [{
+      "source": "**",
+      "headers": [
+        {"key": "Cache-Control", "value": "no-cache"},
+        {"key": "X-Robots-Tag", "value": "noindex, nofollow"},
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "Referrer-Policy", "value": "no-referrer"},
+        {"key": "Content-Security-Policy", "value": "default-src 'self'; connect-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"}
+      ]
+    }]
+  }
+}

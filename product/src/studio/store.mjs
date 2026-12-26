@@ -1,4 +1,4 @@
-// What the colour screen keeps on this device: the current document and the 控え帖 (kept colourings).
+// What the colour screen keeps on this device: the current document and the bookmarks (kept colourings).
 // Works opened in the editor live under their own key in the editor's own draft format.
 import {backupKey,storageKey} from "../storage.mjs";
 import {validDoc} from "./doc.mjs";

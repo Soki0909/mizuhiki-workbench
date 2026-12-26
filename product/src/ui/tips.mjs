@@ -1,6 +1,7 @@
 // Names for icon-only controls: on hover, on keyboard focus, and on a long press.
 // The name itself is already the accessible name, so this label is hidden from assistive technology.
 const named=".icon-button,.tool,.seg.icons>button,[data-tip]";
+const longPress=450;
 /** @param {HTMLElement} control */
 function wordsOf(control){
   // The browser's own tooltip would show a second label, so its words move here.
@@ -12,7 +13,7 @@ export function setupTips(){
   tip.className="tip";tip.setAttribute("popover","manual");tip.setAttribute("aria-hidden","true");
   document.body.append(tip);
   if(typeof tip.showPopover!=="function")return;
-  let owner=null, timer=0, closed=0, held=false, keys=false;
+  let owner=null, timer=0, closed=0, held=false, keys=false, pressed=0;
   const controlOf=e=>e.target.closest?.(named);
   function hide(){
     clearTimeout(timer);owner=null;
@@ -46,15 +47,17 @@ export function setupTips(){
     if(keys&&control?.matches(":focus-visible"))later(control,380);else hide();});
   document.addEventListener("focusout",hide);
   document.addEventListener("pointerdown",e=>{
-    hide();held=keys=false;
+    hide();held=keys=false;pressed=e.timeStamp;
     const control=controlOf(e);
     if(!control||e.pointerType==="mouse")return;
     owner=control;
-    timer=setTimeout(()=>{held=true;show(control,true);},450);
+    timer=setTimeout(()=>{held=true;show(control,true);},longPress);
   },true);
   for(const type of ["pointerup","pointercancel"])document.addEventListener(type,e=>{
     if(e.pointerType==="mouse")return;
     clearTimeout(timer);
+    // While drawing is slow the timer can run before a quick lift is heard: go by how long the finger was down.
+    if(held&&e.timeStamp-pressed<longPress){held=false;hide();}
     if(held)timer=setTimeout(hide,900);else owner=null;
   },true);
   // A long press asks for the name; letting go must not also run the action.

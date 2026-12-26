@@ -109,10 +109,11 @@ h1{white-space:nowrap;font:400 var(--size-l)/1.4 var(--display);letter-spacing:.
 .tone:focus-visible{position:relative;z-index:3;outline:3px solid #14161c;box-shadow:0 0 0 5px #fff}
 .pairings{display:flex;gap:var(--s4);margin:0 calc(var(--pad)*-1);padding:.25rem var(--pad);overflow-x:auto;scrollbar-width:none}
 .pairings::-webkit-scrollbar{display:none}
-.season{display:flex;gap:var(--s2);align-items:flex-start}
-.season-name{writing-mode:vertical-rl;text-orientation:upright;font-feature-settings:"vpal" 1;font:400 var(--size-m)/1.2 var(--display);color:var(--ink-soft);letter-spacing:.1em;min-height:2rem}
+/* WebKitは flex-basis を親の幅の計算に入れない。幅は width で決め、縮ませない */
+.season{display:flex;flex:none;gap:var(--s2);align-items:flex-start}
+.season-name{flex:none;writing-mode:vertical-rl;text-orientation:upright;font-feature-settings:"vpal" 1;font:400 var(--size-m)/1.2 var(--display);color:var(--ink-soft);letter-spacing:.1em;min-height:2rem}
 .season.now .season-name{color:var(--ink)}
-.pairing{flex:0 0 4.25rem;flex-direction:column;gap:.25rem;min-height:0;padding:0;border-radius:var(--round-s);font-size:var(--size-s);line-height:1.4}
+.pairing{flex:none;width:4.25rem;flex-direction:column;gap:.25rem;min-height:0;padding:0;border-radius:var(--round-s);font-size:var(--size-s);line-height:1.4}
 .pairing .strip{display:flex;width:100%;height:1.75rem;border-radius:var(--round-s);overflow:hidden}
 .pairing i{flex:1;background:var(--cylinder),var(--c)}
 .actions{display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
@@ -122,6 +123,12 @@ h1{white-space:nowrap;font:400 var(--size-l)/1.4 var(--display);letter-spacing:.
 @media (max-width:599px){.actions .primary{padding:0 .875rem;letter-spacing:.06em}}
 .actions .primary{padding:0 var(--s5);font:400 var(--size-l)/1 var(--display);letter-spacing:.1em}
 .deeper{display:none}
+/* 指で直接できる操作（回す・拡大・入れ替え）は並べず、引けない人のためにメニューへ置く */
+.reach{display:none}
+@media (hover:none) and (pointer:coarse){
+  .views,#move-left,#move-right{display:none}
+  .reach{display:flex;justify-content:space-between}
+}
 
 /* ---------- 広い画面 ---------- */
 @media (min-width:960px) and (min-height:600px){
@@ -146,7 +153,7 @@ h1{white-space:nowrap;font:400 var(--size-l)/1.4 var(--display);letter-spacing:.
   .pairings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s3);margin:0;padding:0;overflow:visible}
   .season{flex-direction:column;align-items:stretch}
   .season-name{writing-mode:horizontal-tb;min-height:0}
-  .pairing{flex:none}
+  .pairing{width:auto}
   .deeper{display:block;grid-area:3/1/4/2}
 }
 @media (min-width:960px) and (min-height:600px) and (max-width:1180px){

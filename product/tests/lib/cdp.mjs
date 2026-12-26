@@ -81,8 +81,9 @@ export async function launch({headless=true}={}){
     async tap(x,y){
       if(typeof x==="string"){const b=await page.box(x);if(!b)throw new Error("No element "+x);({x,y}=b);}
       if(device.touch){
-        await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
-        await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+        // A finger does not wait for the page to answer before it lifts.
+        await Promise.all([call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]}),
+          call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]})]);
       }else{
         await call("Input.dispatchMouseEvent",{type:"mouseMoved",x,y});
         await call("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",clickCount:1});

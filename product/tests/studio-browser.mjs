@@ -189,12 +189,29 @@ try{
   assert.equal(await S("document.getElementById('knots').classList.contains('clipped')"),true);
   await page.shot(join(out,"studio-phone.png"));
   ok("touchStrokeAndPinch");
+  // What a finger does on the work itself has no button beside it; the menu keeps one for those who cannot drag.
+  const seen=id=>S(`document.getElementById('${id}').offsetWidth>0`);
+  for(const id of ["view-turn","view-flip","view-zoom","move-left","move-right"])assert.equal(await seen(id),false,id);
+  const order=await dye();
+  await page.tap("#open-menu");await page.wait(400);assert.ok(await seen("menu"));
+  assert.ok(await S("[...document.querySelectorAll('.reach button')].every(b=>b.offsetWidth>=44&&b.offsetHeight>=44)"));
+  await page.tap("[data-for=move-right]");
+  assert.deepEqual((await dye()).slice(0,2),[order[1],order[0]]);
+  await page.tap("[data-for=view-turn]");
+  assert.equal(await S("document.querySelector('[data-for=view-turn]').getAttribute('aria-pressed')"),"true");
+  await page.tap("[data-for=view-turn]");await page.tap("#menu [data-close]");await page.wait(400);
+  // Safari sizes a group from its cells' widths, not their flex-basis: both must be fixed.
+  assert.ok(await S("[...document.querySelectorAll('.season')].every(s=>getComputedStyle(s).flexShrink==='0'&&s.scrollWidth<=s.clientWidth)&&getComputedStyle(document.querySelector('.pairing')).flexBasis==='auto'"));
+  ok("touchNeedsNoButtons");
   const [kx,ky]=await at("#count-down"), cords=(await dye()).length;
   await touch("touchStart",[{x:kx,y:ky}]);await page.wait(650);
   assert.equal(await tip(),"1本減らす");
   await touch("touchEnd",[]);await page.wait(80);
   assert.equal((await dye()).length,cords,"長押しは名前を見るだけ");
   await page.tap("#count-down");assert.equal((await dye()).length,cords-1);
+  // A quick tap still counts when the page is busy for longer than a long press.
+  await S("setTimeout(()=>{const end=performance.now()+700;while(performance.now()<end);},20);true");await page.wait(40);
+  await page.tap("#count-up");await page.wait(900);assert.equal((await dye()).length,cords,"描画が詰まっても軽いタップは効く");
   ok("longPressNames");
 
   /* ---------- 二束：取り合わせは片方ずつ ---------- */

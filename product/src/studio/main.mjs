@@ -85,6 +85,8 @@ function saveWork(id,colors){
 }
 const shapeFor=async d=>isWork(d)?readWork(d.work).shape:loadShape(d.knot,d.count);
 
+const reach=[...document.querySelectorAll(".reach button")];
+
 /** The bundle the chosen cords belong to, or null when they reach into both. */
 function chosenBundle(d){
   const size=sizeOf(d), touched=new Set([...selected].map(i=>Math.floor(i/size)));
@@ -223,6 +225,7 @@ function renderControls(){
   $("select-all").setAttribute("aria-pressed",String(selected.size===colors.length));
   const one=selected.size===1?[...selected][0]:null, [start,end]=one===null?[0,0]:bundleRange(d,one);
   $("move-left").disabled=one===null||one===start;$("move-right").disabled=one===null||one===end-1;
+  for(const b of reach)b.disabled=$(b.dataset.for).disabled;
   $("grade").disabled=size<3;
   $("undo").disabled=!history.canUndo;$("redo").disabled=!history.canRedo;
   $("note-count").textContent=notes.length||"";
@@ -449,33 +452,33 @@ function setCount(step){
   commit(next);
 }
 
-/* ---------- 控え ---------- */
+/* ---------- ブックマーク ---------- */
 const sameDoc=(a,b)=>JSON.stringify([a.work,a.knot,a.count,colorsOf(a)])===JSON.stringify([b.work,b.knot,b.count,colorsOf(b)]);
 const addNote=note=>save(known=>({notes:[{at:Date.now(),...note},...known.notes]}));
 /** Room for one more. Nothing is ever dropped to make space. */
 function hasRoom(){
   if(notes.length<maxNotes)return true;
-  say("控えは"+maxNotes+"件までです。使わないものを外してください。",{time:6000});
+  say("ブックマークは"+maxNotes+"件までです。使わないものを外してください。",{time:6000});
   return false;
 }
 function keep(){
   let d=doc();
-  if(!isWork(d)&&notes.some(n=>sameDoc(n.doc,d))){say("この配色はもう控えてあります。");return;}
+  if(!isWork(d)&&notes.some(n=>sameDoc(n.doc,d))){say("この配色はもうブックマークしてあります。");return;}
   if(!hasRoom())return;
   const id=newId();
   try{
     if(isWork(d)){
       // Keep a copy, so that further changes to the open work leave the kept one alone.
-      const title=[...d.title].slice(0,76).join("")+"の控え";
+      const title=[...d.title].slice(0,76).join("")+"の写し";
       saveDraft(workStorage(localStorage,id),{...readWork(d.work).workspace,title},[]);
       d={work:id,title,colors:[...d.colors]};
     }
   }catch(error){fail(error);return;}
   if(!addNote({id,doc:d}))return;
   renderControls();
-  // The mark and count on the 控え button are the confirmation; the words are for screen readers.
+  // The mark and count on the bookmark button are the confirmation; the words are for screen readers.
   $("open-notes").classList.remove("got");void $("open-notes").offsetWidth;$("open-notes").classList.add("got");
-  $("heard").textContent="";requestAnimationFrame(()=>{$("heard").textContent="控えました。"+notes.length+"件";});
+  $("heard").textContent="";requestAnimationFrame(()=>{$("heard").textContent="ブックマークしました。"+notes.length+"件";});
 }
 const listed=()=>notes.filter(n=>!(isWork(n.doc)&&n.doc.work===doc().work));
 const noteItems=()=>Promise.all(listed().map(async note=>{
@@ -500,12 +503,12 @@ async function renderNotes(){
   grid.replaceChildren(current,...items.map(({note,d,shape})=>{
     const li=card(d,note.id,shape?(colorsOf(d).length>7?"":numerals[colorsOf(d).length]+"本"):"開けません",()=>shape&&closeNotes({note,d,shape}));
     const remove=el("button","icon-button note-remove");
-    remove.append(icon("close"));remove.setAttribute("aria-label",titleOf(d)+"の控えを外す");
+    remove.append(icon("close"));remove.setAttribute("aria-label",titleOf(d)+"をブックマークから外す");
     remove.onclick=()=>removeNote(note);
     li.append(remove);
     return li;
   }));
-  if(!items.length)grid.append(el("li","notes-empty","「控える」を押した配色がここに並び、見比べられます。"));
+  if(!items.length)grid.append(el("li","notes-empty","「ブックマーク」を押した配色がここに並び、見比べられます。"));
   const place=key=>()=>grid.querySelector(`[data-key="${key}"] .note-picture`)??grid;
   return {anchor:place("now"),items:items.filter(i=>i.shape).map(({note,d,shape})=>({key:note.id,shape,colors:colorsOf(d),anchor:place(note.id)}))};
 }
@@ -542,7 +545,7 @@ async function removeNote(note){
     $("notes").querySelector(".note-open").focus({preventScroll:true});
   };
   await refresh();
-  say("控えを外しました。",{action:"取り消す",
+  say("ブックマークを外しました。",{action:"取り消す",
     run:()=>{save(known=>({notes:known.notes.toSpliced(at,0,note)}));refresh();},
     // An edited work's own data goes only once the chance to take it back has passed.
     // The draft of earlier versions is never deleted from here.
@@ -567,7 +570,7 @@ async function toWorkspace(d){
   workspace.names[workspace.design.scene.instances[0].id]=title;
   return workspace;
 }
-/** Store a workspace as a work of its own and list it in the 控え. */
+/** Store a workspace as a work of its own and list it in the bookmarks. */
 function addWork(workspace,colors){
   const id=newId();
   saveDraft(workStorage(localStorage,id),workspace,[]);
@@ -667,7 +670,7 @@ function setGround(next,at=null){
   if(at)atmosphere.dye(colorsOf(doc()),next,at);
 }
 function syncTurn(){
-  for(const id of ["view-turn","notes-turn"])$(id).setAttribute("aria-pressed",String(stage.turning));
+  for(const b of [$("view-turn"),$("notes-turn"),reach[0]])b.setAttribute("aria-pressed",String(stage.turning));
 }
 /** With large text or a short window the tools may not fit under the work: let the page scroll. */
 function fitPage(){
@@ -694,7 +697,7 @@ try{
     const {workspace,colors}=readWork(legacyWork);
     notes=updateStudio(localStorage,known=>({adopted:true,
       notes:[...known.notes,{id:"earlier-draft",at:Date.now(),doc:{work:legacyWork,title:workspace.title,colors}}]})).notes;
-    notice="これまでの下書きは「控え」に入っています。";
+    notice="これまでの下書きは「ブックマーク」に入っています。";
   }
 }catch{/* An empty or unreadable old draft stays where it is; the editor can still open it. */}
 const asked=new URLSearchParams(location.search).get("work");
@@ -717,6 +720,8 @@ $("count-down").onclick=()=>setCount(-1);$("count-up").onclick=()=>setCount(1);
 for(const id of ["view-turn","notes-turn"])$(id).onclick=()=>{stage.turn(!stage.turning);syncTurn();};
 for(const id of ["view-flip","notes-flip"])$(id).onclick=()=>{stage.flip();syncTurn();};
 $("view-zoom").onclick=()=>stage.zoom();
+// Touch screens keep these in the menu, for anyone who cannot drag or pinch.
+for(const b of reach)b.onclick=()=>$(b.dataset.for).click();
 $("select-all").onclick=()=>select(widen(doc()));
 $("move-left").onclick=()=>moveSelected(-1);$("move-right").onclick=()=>moveSelected(1);
 $("grade").onclick=()=>commit(grade(doc(),selected.size===1?[...selected][0]:null),{origin:0});

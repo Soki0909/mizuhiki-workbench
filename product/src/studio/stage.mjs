@@ -1,5 +1,5 @@
 // The work on the page: camera, re-tying from one knot to the next, dye running along a cord,
-// and tiles that fly between the stage and the 控え. Draws only while something moves.
+// and tiles that fly between the stage and the bookmarks. Draws only while something moves.
 import {createRenderer,pickCord} from "./renderer.mjs";
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

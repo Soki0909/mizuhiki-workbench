@@ -15,10 +15,10 @@ Chromeで http://127.0.0.1:4180/product/ を開きます。WebGLが必要です�
 
 - 「結び一覧」から36種の型を選べます。絵はいまの色と本数で描かれます。−／＋で本数を変えます。別の型や本数に変えても、付けた色は残ります。型の出典と確かめた範囲は[台帳](docs/knots.md)にあります。
 - 二束の結びでは、四季の取り合わせは選んだ水引がある束（下に線が出ている方）だけに付きます。「全部を選ぶ」を続けて押すと、その束、両方の束と広がります。
-- 「控える」で残した配色は「控え」に並び、同じ角度で見比べられます。
+- 「ブックマーク」で残した配色は、上のしおりの一覧に並び、同じ角度で見比べられます。
 - 「形を編集」（ベータ。PCは左下、スマホはメニューの中）は、いまの配色を写した作品を作って編集画面を開きます。左上の ‹ で戻り、続けて配色できます。
-- アイコンの名前は、マウスを重ねる・Tabで移る・長く押すと出ます。「控え」はしおり、「結び一覧」は結びの絵のボタンです。
-- 以前の下書きは消えません。「控え」に入っています。
+- アイコンの名前は、マウスを重ねる・Tabで移る・長く押すと出ます。「ブックマーク」はしおり、「結び一覧」は結びの絵のボタンです。
+- 以前の下書きは消えません。「ブックマーク」に入っています。
 
 以下は、形の編集画面（http://127.0.0.1:4180/product/edit/ ）の説明です。
 
@@ -56,7 +56,7 @@ Chromeで http://127.0.0.1:4180/product/ を開きます。WebGLが必要です�
 
 - `node --test tests/*.test.mjs product/tests/*.test.mjs`
 - `node product/tests/browser.mjs`（Chromeの実行ファイルを自動検出。必要なら `CHROME_PATH`）。PC・スマホ・幅320px・横向きで作成の流れ、保存失敗・別画面の競合・オフライン・更新・キャッシュ混在を確認し、`MIZUHIKI_EVIDENCE_DIR`（既定は evidence/）に画面と result.json を出す（対象は形の編集画面）
-- `node product/tests/studio-browser.mjs`。色の画面の配色・控え・編集との往復・各画面幅・オフラインを確認する
+- `node product/tests/studio-browser.mjs`。色の画面の配色・ブックマーク・編集との往復・各画面幅・オフラインを確認する
 - `npm exec --ignore-scripts --yes --registry https://registry.npmjs.org --package @google/design.md@0.5.0 -- designmd lint DESIGN.md` を product/ 内で実行
 - 型のチェックは product/ 内で `npm exec --ignore-scripts --yes --package typescript@5.9.3 -- tsc --allowJs --checkJs --strict --noEmit --target es2022 src/history.mjs src/inspection.mjs`
 - 合意要求は REQUIREMENTS.md、再設計・比較は docs/workspace-ux.md、配布と復旧は RELEASE.md。実行時の追加パッケージは不要。

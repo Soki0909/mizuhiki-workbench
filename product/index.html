@@ -21,7 +21,7 @@
     <header class="top">
       <div class="brand"><h1>水引工房</h1><span class="seal" aria-hidden="true">結</span><span id="term" class="term"></span></div>
       <div class="top-actions glass">
-        <button id="open-notes" class="icon-button" aria-haspopup="dialog" data-tip="控え"><span data-icon="notes">控え</span><span id="note-count" class="count" aria-live="off"></span></button>
+        <button id="open-notes" class="icon-button" aria-haspopup="dialog" data-tip="ブックマーク"><span data-icon="notes">ブックマーク一覧</span><span id="note-count" class="count" aria-live="off"></span></button>
         <button id="open-menu" class="icon-button" data-icon="more" aria-haspopup="dialog">メニュー</button>
       </div>
     </header>
@@ -70,7 +70,7 @@
           <button id="undo" class="icon-button" data-icon="undo" data-tip="戻す（Ctrl+Z）">戻す</button>
           <button id="redo" class="icon-button" data-icon="redo" data-tip="進める（Ctrl+Y）">進める</button>
         </div>
-        <button id="keep" class="primary">控える</button>
+        <button id="keep" class="primary">ブックマーク</button>
       </div>
     </section>
 
@@ -81,7 +81,7 @@
 
   <dialog id="notes" class="notes" aria-labelledby="notes-title">
     <header class="top">
-      <h2 id="notes-title">控え</h2>
+      <h2 id="notes-title">ブックマーク</h2>
       <div class="top-actions glass">
         <button id="notes-turn" class="icon-button" data-icon="turn" aria-pressed="false">回す</button>
         <button id="notes-flip" class="icon-button" data-icon="flip">裏返す</button>
@@ -106,6 +106,13 @@
       <label><input type="radio" name="ground" value="plain"><span class="ground-chip" data-ground="plain"></span><span>白</span></label>
       <label><input type="radio" name="ground" value="night"><span class="ground-chip" data-ground="night"></span><span>漆</span></label>
     </fieldset>
+    <div class="reach" role="group" aria-label="指で引く代わりの操作">
+      <button class="icon-button" data-for="view-turn" data-icon="turn" aria-pressed="false">回す</button>
+      <button class="icon-button" data-for="view-flip" data-icon="flip">裏返す</button>
+      <button class="icon-button" data-for="view-zoom" data-icon="zoom">拡大</button>
+      <button class="icon-button" data-for="move-left" data-icon="left">選んだ水引を左へ</button>
+      <button class="icon-button" data-for="move-right" data-icon="right">選んだ水引を右へ</button>
+    </div>
     <div class="menu-list">
       <button id="save-image"><span data-icon="image"></span><span>画像にする</span></button>
       <button id="show-materials"><span data-icon="swatches"></span><span>使う色と本数</span></button>

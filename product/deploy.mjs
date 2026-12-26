@@ -1,4 +1,4 @@
-// Publishes a fresh build to Cloudflare Pages: node product/deploy.mjs <project>
+// Publishes main, and only main, to Cloudflare Pages: node product/deploy.mjs <project>
 import {execFileSync} from "node:child_process";
 import {cp,rm,writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
@@ -6,6 +6,10 @@ import {build} from "./build.mjs";
 
 const [project]=process.argv.slice(2);
 if(!/^[a-z0-9-]+$/.test(project??""))throw new Error("Cloudflare Pagesのプロジェクト名を指定してください。");
+const git=(...args)=>execFileSync("git",args,{cwd:fileURLToPath(new URL(".",import.meta.url)),encoding:"utf8"}).trim();
+git("fetch","--quiet","origin","main");
+if(git("rev-parse","HEAD")!==git("rev-parse","FETCH_HEAD")||git("status","--porcelain","--untracked-files=no"))
+  throw new Error("公開するのはmainの内容だけです。最新のmainを、変更のない状態で取り出してから実行してください。");
 const dist=new URL("dist/",import.meta.url);
 // Files left from earlier builds must not be published.
 await rm(dist,{recursive:true,force:true});

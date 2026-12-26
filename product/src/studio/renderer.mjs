@@ -35,7 +35,7 @@ export function createRenderer(canvas){
     painter.paint(mesh(shape).lanes.map((lane,i)=>({...lane,...cords[i]})),{...axes(yaw,pitch),reach:Math.hypot(...shape.half)+shape.radius*2,
       at:[x*sx-1,1-y*sy],scale:[scale*sx,scale*sy],bias:shape.radius*.12,night,opacity,pulse});
   }
-  function draw(tiles,{night=false,width=canvas.clientWidth,height=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2)}={}){
+  function draw(tiles,{night=false,width=canvas.clientWidth,height=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2.5)}={}){
     if(!width||!height||gl.isContextLost())return;
     const w=Math.round(width*ratio),h=Math.round(height*ratio);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}

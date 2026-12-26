@@ -6,14 +6,17 @@ import {program,cover} from "./gl.mjs";
 import {channels} from "./color.mjs";
 import {isMetal} from "./swatches.mjs";
 
+const whole=[-1,2];
 const sides=14, stride=44, glowSize=256;
 // The editor moves, turns and scales parts while they are dragged. Left at zero, these uniforms do nothing.
 const place=`
 layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec3 along; layout(location=3) in vec2 run;
 uniform mat3 view; uniform vec2 scale, shift; uniform float reach, swell;
-uniform vec3 origin_, pivot, offset; uniform float angle, grow, thick;
+uniform vec3 origin_, pivot, offset; uniform float angle, grow, thick, girth; uniform vec2 laid;
+// How much of the cord has been laid down: outside this stretch it has no thickness, and its tips are rounded.
+float body(){vec2 e=clamp(vec2(run.y-laid.x,laid.y-run.y)/.006,0.,1.);return sqrt(e.x*e.y);}
 vec3 turned(vec3 v){float c=cos(angle),s=sin(angle);return vec3(c*v.x-s*v.y,s*v.x+c*v.y,v.z);}
-vec3 placed(){return turned((position-pivot)*(1.+grow)-normal*thick*grow+normal*swell)+pivot+offset;}`;
+vec3 placed(){return turned((position-pivot)*(1.+grow)-normal*thick*grow+normal*swell-normal*girth*(1.-body()))+pivot+offset;}`;
 const cordVertex=place+`
 uniform mat3 light; uniform vec3 centre; uniform float bias, reached;
 out vec3 n, t; out vec2 s; out vec3 lit;
@@ -25,41 +28,53 @@ void main(){
 }`;
 const cordFragment=size=>`
 in vec3 n, t; in vec2 s; in vec3 lit; out vec4 color;
-uniform vec3 before, after; uniform vec2 metal; uniform float origin, front, pulse, opacity;
+uniform vec3 before, after, paper; uniform vec2 metal, pulse; uniform float origin, front, hush, opacity;
 uniform highp sampler2DShadow shade;
 vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 srgb(vec3 c){c=clamp(c,0.,1.);return mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 float hash(float x){return fract(sin(x*127.1)*43758.5453);}
 const vec3 key=normalize(vec3(-.48,.62,.74));
 /** A plain studio: a bright band above, a soft one to the side, dark floor. */
-float studio(vec3 r){return .16+1.25*smoothstep(.15,.62,r.y)*smoothstep(1.02,.72,r.y)+.55*smoothstep(.35,.8,-r.x)+.28*smoothstep(-.2,.5,r.z);}
+float studio(vec3 r){return .2+1.1*smoothstep(.05,.62,r.y)*smoothstep(1.05,.7,r.y)+.5*smoothstep(.3,.85,-r.x)+.3*smoothstep(-.2,.5,r.z);}
+/** One layer of winding at a given number of threads per diameter: height, slope along the cord, and each thread's own brightness. */
+vec3 winding(float run,float density){float w=run*density,a=w*6.28318;return vec3(.5+.5*cos(a),sin(a),hash(floor(w+.5)));}
 void main(){
   vec3 N=normalize(n),T=normalize(t),V=vec3(0.,0.,1.);
   float ragged=.022*(hash(floor(s.x*9.))-.5);
   float dyed=1.-smoothstep(front-.03,front,abs(s.y-origin)+ragged);
   vec3 base=lin(mix(before,after,dyed));float shiny=mix(metal.x,metal.y,dyed);
   float shadow=0.;
-  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)shadow+=texture(shade,vec3(lit.xy+vec2(x,y)*1.3/${size}.,lit.z));
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)shadow+=texture(shade,vec3(lit.xy+vec2(x,y)*1.1/${size}.,lit.z));
   shadow/=9.;
-  float facing=max(0.,N.z),diffuse=max(0.,dot(N,key));
-  // Silk is wound round the paper core: threads run across the cord and catch light along it.
-  vec3 thread=normalize(cross(T,N)),H=normalize(key+V);
-  float wind=s.x*11.+atan(dot(N,vec3(0.,1.,0.)),N.z+1e-4)*.35,fine=clamp(1.15-fwidth(wind)*1.5,0.,1.);
-  float strand=.5+.5*cos(wind*6.28318);
-  float relief=1.-fine*.15*(1.-strand);
-  float across=dot(thread,H),sheen=pow(max(0.,1.-across*across),46.)*max(0.,dot(N,key))*(.8+.2*hash(floor(wind)));
-  float valley=mix(.62,1.,smoothstep(0.,.62,facing));
-  vec3 silk=base*(.50+.09*N.y+.62*diffuse*mix(.28,1.,shadow))*valley*relief
-    +base*.16*pow(1.-facing,2.5)+(vec3(.55)+base*.45)*sheen*.20*shadow;
-  float room=studio(reflect(-V,normalize(N+T*(strand-.5)*.16*fine)));
-  vec3 foil=base*(.24+.86*room*mix(.42,1.,shadow))*mix(.7,1.,facing)*relief+vec3(1.,.97,.9)*pow(max(0.,dot(N,H)),70.)*.5*shadow;
+  float facing=max(0.,N.z);
+  // Thread is wound round the paper core at a slant. Real thread is finer than a small screen can show, so the
+  // winding is drawn as fine as the pixels allow, passing from one density to half of it without a jump.
+  vec2 dx=vec2(dFdx(s.x),dFdy(s.x));
+  float level=max(0.,log2(18.*3.4*length(dx))),coarse=floor(level),part=smoothstep(.25,.75,level-coarse);
+  float run=s.x+.11*dot(cross(T,V),N);
+  vec3 thread=mix(winding(run,18.*exp2(-coarse)),winding(run,9.*exp2(-coarse)),part);
+  float fine=smoothstep(3.2,1.4,level);
+  vec3 M=normalize(N+T*thread.y*.34*fine);
+  vec3 H=normalize(key+V),round_=normalize(cross(T,N));
+  float wrap=max(0.,(dot(M,key)+.4)/1.4),lightness=wrap*mix(.42,1.,shadow);
+  // Fibres run round the cord, so silk shines in a broad soft band rather than a hard white line.
+  float across=dot(round_,H),sheen=pow(max(0.,1.-across*across),15.)*wrap*mix(.75,1.3,thread.z);
+  // Where cords touch, light is lost between them: a thin line of the cord's own deeper colour.
+  float seam=smoothstep(.52,.04,facing);
+  vec3 deep=base*(.25+.55*base);
+  vec3 silk=mix(base*(.33+.77*lightness),deep*(.5+.5*lightness),seam*.88);
+  silk*=1.-fine*.24*(1.-thread.x);
+  silk+=(base*.75+.2)*sheen*.13*mix(.35,1.,shadow)*(1.-seam);
+  // Metal is a foil thread: every turn catches the room a little differently.
+  float room=studio(reflect(-V,normalize(M+T*(thread.z-.5)*.22*fine)));
+  vec3 foil=mix(base*(.3+.78*room*mix(.45,1.,shadow)),deep*.62,seam*.85)*(1.-fine*.2*(1.-thread.x))
+    +vec3(1.,.96,.88)*pow(max(0.,dot(M,H)),42.)*.42*shadow*mix(.5,1.4,thread.z);
   vec3 c=mix(silk,foil,shiny);
-  float run=exp(-pow((s.y-pulse)*13.,2.));
-  c=mix(c,c+vec3(.9)*(.35+.65*facing),run*.62);
+  // The chosen cord: its own sheen slides out both ways from the touch while the others step back.
+  c+=(base*.6+.22)*exp(-pow((abs(s.y-pulse.x)-pulse.y)*11.,2.))*(.3+.7*facing)*.5;
   // The dye front glistens while it is wet.
-  float wet=smoothstep(front-.075,front-.012,abs(s.y-origin))*dyed*step(front,1.1);
-  c+=wet*.16;
-  color=vec4(srgb(c)*opacity,opacity);
+  c+=smoothstep(front-.075,front-.012,abs(s.y-origin))*dyed*step(front,1.1)*.1;
+  color=vec4(mix(srgb(c),paper,hush)*opacity,opacity);
 }`;
 const flatVertex=place+`uniform float core, lift; void main(){vec3 p=view*(placed()-origin_);
   // An outline lies flat at the height of the cord's centre line, plus lift.
@@ -132,7 +147,7 @@ export function createCordPainter(gl,{shadowSize=1024}={}){
   };
   const cord=program(gl,cordVertex,cordFragment(shadowSize)), flat=program(gl,flatVertex,flatFragment);
   const blur=program(gl,cover,blurFragment), glow=program(gl,glowVertex,glowFragment);
-  const shadowMap=target(shadowSize,shadowSize,true), glowMaps=[target(glowSize,glowSize),target(glowSize,glowSize)], empty=gl.createVertexArray();
+  const shadowMap=target(shadowSize,shadowSize,true), glowMaps=[0,1,2].map(()=>target(glowSize,glowSize)), empty=gl.createVertexArray();
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 
   /** Put a tube on the GPU. Give the previous result to refill it. */
@@ -146,14 +161,15 @@ export function createCordPainter(gl,{shadowSize=1024}={}){
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,into.index);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
       gl.bindVertexArray(null);
     }
+    into.radius=radius;
     gl.bindBuffer(gl.ARRAY_BUFFER,into.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,usage);
     return into;
   }
   function free({array,buffer,index}){gl.deleteBuffer(buffer);gl.deleteBuffer(index);gl.deleteVertexArray(array);}
-  function mesh(u,{array,count,move},swell=0,ends=true){
+  function mesh(u,{array,count,move,radius=0,laid=whole},swell=0,ends=true){
     gl.uniform3fv(u.offset,move?.offset??[0,0,0]);gl.uniform3fv(u.pivot,move?.pivot??[0,0,0]);
     gl.uniform1f(u.angle,move?.angle??0);gl.uniform1f(u.grow,(move?.scale??1)-1);gl.uniform1f(u.thick,move?.radius??0);
-    gl.uniform1f(u.swell,swell);
+    gl.uniform1f(u.swell,swell);gl.uniform1f(u.girth,radius);gl.uniform2fv(u.laid,laid);
     gl.bindVertexArray(array);gl.drawElements(gl.TRIANGLES,ends?count:count-caps,gl.UNSIGNED_INT,0);
   }
   /**
@@ -180,7 +196,8 @@ export function createCordPainter(gl,{shadowSize=1024}={}){
     gl.uniformMatrix3fv(flat.u.view,false,view);gl.uniform2f(flat.u.scale,1/span,1/span);gl.uniform1f(flat.u.reach,reach);
     for(const c of cords){gl.uniform3fv(flat.u.tint,channels((c.front??2)<.5?c.before:c.after));mesh(flat.u,c);}
     gl.bindVertexArray(empty);blur.use();gl.activeTexture(gl.TEXTURE0);
-    for(const [from,to,step] of [[0,1,[1.5/glowSize,0]],[1,0,[0,1.5/glowSize]]]){
+    // First a narrow blur, kept for the contact shadow; then a wide one on top of it.
+    for(const [from,to,step] of [[0,1,[.3/glowSize,0]],[1,2,[0,.3/glowSize]],[2,1,[1.5/glowSize,0]],[1,0,[0,1.5/glowSize]]]){
       gl.bindFramebuffer(gl.FRAMEBUFFER,glowMaps[to].frame);gl.bindTexture(gl.TEXTURE_2D,glowMaps[from].texture);
       gl.uniform1i(blur.u.source,0);gl.uniform2fv(blur.u.step_,step);gl.drawArrays(gl.TRIANGLES,0,3);
     }
@@ -189,9 +206,10 @@ export function createCordPainter(gl,{shadowSize=1024}={}){
     gl.enable(gl.BLEND);glow.use();
     const from=centre.map((v,i)=>v-origin[i]), along=axis=>axis.reduce((sum,v,i)=>sum+v*from[i],0);
     const cx=at[0]+along(right)*scale[0], cy=at[1]+along(up)*scale[1];
-    gl.bindTexture(gl.TEXTURE_2D,glowMaps[0].texture);gl.uniform1i(glow.u.source,0);
-    // Coloured light bleeding onto the ground, then a tighter soft shadow under it.
-    for(const [drop,grow,strength,ink] of [[.075,1.05,night?.34:.30,night?.25:.08],[.032,1,night?.5:.24,.9]]){
+    gl.uniform1i(glow.u.source,0);
+    // Coloured light bleeding onto the ground, a soft shadow, and a close one where the cords rest on it.
+    for(const [map,drop,grow,strength,ink] of [[0,.075,1.05,night?.34:.26,night?.25:.08],[0,.032,1,night?.5:.2,.9],[2,.014,1,night?.45:.26,.86]]){
+      gl.bindTexture(gl.TEXTURE_2D,glowMaps[map].texture);
       gl.uniform4f(glow.u.box,cx+drop*.35*span*scale[0],cy-drop*span*scale[1],span*grow*scale[0],span*grow*scale[1]);
       gl.uniform1f(glow.u.strength,strength*opacity);gl.uniform1f(glow.u.ink,ink);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -202,14 +220,14 @@ export function createCordPainter(gl,{shadowSize=1024}={}){
     cord.use();aim(cord.u);
     const {u}=cord;
     gl.uniformMatrix3fv(u.light,false,light);gl.uniform3fv(u.centre,centre);gl.uniform1f(u.reached,reach);
-    gl.uniform1f(u.bias,bias);gl.uniform1f(u.opacity,opacity);
+    gl.uniform1f(u.bias,bias);gl.uniform1f(u.opacity,opacity);gl.uniform3fv(u.paper,night?[.13,.12,.13]:[.93,.91,.89]);
     gl.bindTexture(gl.TEXTURE_2D,shadowMap.texture);gl.uniform1i(u.shade,0);
     if(outline){gl.enable(gl.STENCIL_TEST);gl.clear(gl.STENCIL_BUFFER_BIT);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);}
     cords.forEach((c,i)=>{
       gl.uniform3fv(u.before,channels(c.before??c.after));gl.uniform3fv(u.after,channels(c.after));
       gl.uniform2f(u.metal,isMetal(c.before??c.after)?1:0,isMetal(c.after)?1:0);
       gl.uniform1f(u.origin,c.origin??0);gl.uniform1f(u.front,c.front??2);
-      gl.uniform1f(u.pulse,pulse?.cords.has(i)?pulse.at:-9);
+      gl.uniform2f(u.pulse,pulse?.origin??0,pulse?.cords.has(i)?pulse.at:-9);gl.uniform1f(u.hush,c.hush??0);
       // Remember where a marked cord is in front: its outline goes round those pixels.
       if(outline)gl.stencilFunc(gl.ALWAYS,outline.cords.includes(c)?1:0,1);
       mesh(u,c);

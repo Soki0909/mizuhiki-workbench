@@ -7,6 +7,7 @@ import {fileURLToPath} from "node:url";
 import {build} from "../build.mjs";
 import {serve} from "../serve.mjs";
 import {launch} from "./lib/cdp.mjs";
+import {standardKnots} from "../src/studio/doc.mjs";
 
 await build();
 const server=await serve(0), app="http://127.0.0.1:"+server.address().port+"/product/";
@@ -97,6 +98,8 @@ try{
   const dyed=await dye();
   await page.tap("#all-knots");await page.wait(900);
   assert.equal(await S("document.activeElement.dataset.choose"),"awaji");
+  // The last picture is the sign that the whole list has been drawn.
+  await page.until("(()=>{const c=[...document.querySelectorAll('[data-choose] canvas')].at(-1),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return d.some(v=>v>200)})()",20000);
   const drawn=await S(`[...document.querySelectorAll('[data-choose]')].map(b=>{const c=b.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>200;return [b.dataset.choose,n]})`);
   assert.equal(drawn.length,36);
   assert.deepEqual(drawn.filter(([,n])=>n<1500),[],"どの結びも絵が出る");
@@ -193,6 +196,35 @@ try{
   assert.equal((await dye()).length,cords,"長押しは名前を見るだけ");
   await page.tap("#count-down");assert.equal((await dye()).length,cords-1);
   ok("longPressNames");
+
+  /* ---------- 二束：取り合わせは片方ずつ ---------- */
+  await page.tap("#all-knots");await page.wait(500);await page.tap("[data-choose=awaji]");await page.wait(600);
+  assert.equal(await tip(),null,"一覧から戻っても、名前を出したままにしない");
+  await choose("hugging");await page.wait(1600);
+  const pairing=n=>S(`document.querySelectorAll('.pairing')[${n}].click()`), pair=async()=>{const {doc}=await state();return doc.dye.map(b=>b.slice(0,doc.count).join());};
+  const [left]=await pair();
+  await S("document.querySelectorAll('.cord')[document.querySelectorAll('.cord').length-1].click()");await pairing(9);
+  const [still_,right]=await pair();assert.equal(still_,left);assert.notEqual(right,left);
+  const wide=()=>S("[document.querySelectorAll('.cord[aria-pressed=true]').length,document.querySelectorAll('.cord.aimed').length]"), each=(await dye()).length;
+  await page.tap("#select-all");assert.deepEqual(await wide(),[each,each]);
+  await page.tap("#select-all");assert.deepEqual(await wide(),[2*each,2*each]);
+  await pairing(1);assert.notEqual((await pair())[0],left);
+  await page.tap("#select-all");assert.deepEqual(await wide(),[1,each]);
+  ok("bundleByBundle");
+
+  /* ---------- 文字とボタンが重ならない（Android実機のChromeと同じ広さ） ---------- */
+  await open({width:384,height:645,scale:2,mobile:true,touch:true},{});
+  const overlaps=selectors=>S(`(()=>{const b=${JSON.stringify(selectors)}.map(s=>[s,document.querySelector(s).getBoundingClientRect()]),hit=[];
+    b.forEach(([s,p],i)=>b.slice(i+1).forEach(([t,q])=>{if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)hit.push(s+" × "+t);}));return hit})()`);
+  for(const {key} of standardKnots){
+    await choose(key);await page.wait(40);
+    assert.deepEqual(await overlaps([".brand",".top-actions","#all-knots","#knot-names [aria-pressed=true]","#stage",".bar",".instrument"]),[],key);
+  }
+  await page.tap("#keep");await page.tap("#open-notes");await page.wait(500);
+  assert.deepEqual(await overlaps([".note-card:nth-child(2) .note-text b",".note-card:nth-child(2) .note-remove",".note-card:nth-child(2) .note-picture"]),[]);
+  assert.deepEqual(await overlaps(["#open-notes .icon :first-child","#note-count"]),[]);
+  await page.shot(join(out,"studio-android.png"));
+  ok("nothingOverlapsOnAndroid");
 
   /* ---------- 収まり・押せる大きさ・名前 ---------- */
   for(const [device,extra] of [["desktop",{}],["laptop",{}],["phone",{}],["small",{}],["landscape",{}],[{width:768,height:1024,scale:1,mobile:true,touch:true},{}]]){

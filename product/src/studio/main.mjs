@@ -85,6 +85,18 @@ function saveWork(id,colors){
 }
 const shapeFor=async d=>isWork(d)?readWork(d.work).shape:loadShape(d.knot,d.count);
 
+/** The bundle the chosen cords belong to, or null when they reach into both. */
+function chosenBundle(d){
+  const size=sizeOf(d), touched=new Set([...selected].map(i=>Math.floor(i/size)));
+  return touched.size===1?[...touched][0]:null;
+}
+/** 束の選び方は、1本 → その束 → 全部 → 1本 と一巡する。一束の結びでは束と全部が同じ。 */
+function widen(d){
+  const size=sizeOf(d), n=colorsOf(d).length, bundle=chosenBundle(d);
+  if(selected.size===n)return [0];
+  const start=(bundle??0)*size, whole=bundle===null||selected.size===size;
+  return whole?Array.from({length:n},(_,i)=>i):Array.from({length:size},(_,i)=>start+i);
+}
 /* ---------- 変更の一本道 ---------- */
 /**
  * `origin`: where along the cord the dye enters; `at`: the point on the page the background is dyed from;
@@ -141,7 +153,8 @@ function showHue(color,trying){
 /** Names what a colour will go to and its colour. Returns the colour when all chosen cords share one. */
 function readout(trying=null){
   const d=doc(), colors=colorsOf(d), chosen=[...selected], shades=new Set(chosen.map(i=>colors[i]));
-  const whose=chosen.length===1?cordName(d,chosen[0]):chosen.length===colors.length?"全部":chosen.length+"本";
+  const bundle=chosenBundle(d), size=sizeOf(d);
+  const whose=chosen.length===1?cordName(d,chosen[0]):chosen.length===colors.length?(bundlesOf(d)>1?"両方の束":"全部"):chosen.length===size&&bundle!==null?["ひと束め","ふた束め"][bundle]:chosen.length+"本";
   const color=trying??(shades.size===1?[...shades][0]:null);
   $("readout").replaceChildren(el("span","whose",whose),"　"+(color?nameOf(color):shades.size+"色"));
   showHue(color,trying!==null);
@@ -190,6 +203,13 @@ function renderControls(){
     b.setAttribute("aria-pressed",String(selected.has(i)));
     b.setAttribute("aria-label",cordName(d,i)+"、"+nameOf(colors[i]));
   }
+  // With two bundles, a line under one says that the pairings below go to it.
+  const bundle=chosenBundle(d);
+  skein.classList.toggle("paired",bundlesOf(d)>1);
+  for(const b of skein.querySelectorAll(".cord"))b.classList.toggle("aimed",bundlesOf(d)>1&&(bundle===null||Math.floor(Number(b.dataset.cord)/size)===bundle));
+  const wider=selected.size===colors.length?"1本に戻す":bundlesOf(d)>1&&bundle!==null&&selected.size<size?"この束を選ぶ":bundlesOf(d)>1?"両方の束を選ぶ":"全部を選ぶ";
+  $("select-all").querySelector(".icon-label").textContent=wider;
+  $("pairings").setAttribute("aria-label","四季の取り合わせ"+(bundlesOf(d)>1?"（"+(bundle===null?"両方の束":["ひと束め","ふた束め"][bundle])+"）":""));
   const color=readout();
   let focusable=null;
   for(const b of $("tones").children){
@@ -366,7 +386,7 @@ function renderPairings(){
       const b=el("button","pairing"), strip=el("span","strip");
       for(const c of arrange(pairing,5)){const i=el("i");i.style.setProperty("--c",c);strip.append(i);}
       b.append(strip,el("span","",pairing.name));b.title=pairing.reading;
-      b.onclick=()=>commit(applyPairing(doc(),pairing),{origin:0,at:centreOf(b)});
+      b.onclick=()=>commit(applyPairing(doc(),pairing,chosenBundle(doc())),{origin:.5,at:centreOf(b)});
       return b;
     }));
     return group;
@@ -392,7 +412,7 @@ async function openKnots(){
     title.id="family-"+key;section.setAttribute("aria-labelledby",title.id);
     grid.append(...standardKnots.filter(k=>k.family===key).map(knot=>{
       const li=el("li"), b=el("button","knot-card"), picture=el("canvas");
-      picture.width=picture.height=240;picture.setAttribute("aria-hidden","true");
+      picture.width=picture.height=300;picture.setAttribute("aria-hidden","true");
       b.dataset.choose=knot.key;b.setAttribute("aria-pressed",String(knot.key===current));
       b.append(picture,el("span","knot-label",knot.label));
       if(knot.aka)b.append(el("span","knot-aka",knot.aka));
@@ -413,7 +433,7 @@ async function openKnots(){
       // One at a time, so a press or a scroll never waits for the whole list.
       await new Promise(done=>setTimeout(done));
       if(!b.isConnected||!dialog.open)return;
-      drawKnot(b.querySelector("canvas"),await loadShape(next.knot,next.count),colorsOf(next));
+      drawKnot(b.querySelector("canvas"),await loadShape(next.knot,next.count),colorsOf(next),{night:ground==="night"});
     }
   }catch(error){fail(error);}
 }
@@ -697,7 +717,7 @@ $("count-down").onclick=()=>setCount(-1);$("count-up").onclick=()=>setCount(1);
 for(const id of ["view-turn","notes-turn"])$(id).onclick=()=>{stage.turn(!stage.turning);syncTurn();};
 for(const id of ["view-flip","notes-flip"])$(id).onclick=()=>{stage.flip();syncTurn();};
 $("view-zoom").onclick=()=>stage.zoom();
-$("select-all").onclick=()=>{const n=colorsOf(doc()).length;select(selected.size===n?[0]:Array.from({length:n},(_,i)=>i));};
+$("select-all").onclick=()=>select(widen(doc()));
 $("move-left").onclick=()=>moveSelected(-1);$("move-right").onclick=()=>moveSelected(1);
 $("grade").onclick=()=>commit(grade(doc(),selected.size===1?[...selected][0]:null),{origin:0});
 $("undo").onclick=()=>travel("undo");$("redo").onclick=()=>travel("redo");

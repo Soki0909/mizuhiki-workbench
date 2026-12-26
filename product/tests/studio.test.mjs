@@ -146,6 +146,24 @@ test("本数や結びを変えて戻しても色を失わない",()=>{
   assert.equal(D.colorsOf(D.changeKnot(D.changeKnot(both,"ume"),"koma"))[9],"#123456");
   assert.equal(D.changeCount(d,8),d);assert.equal(D.changeCount(d,0),d);
 });
+test("取り合わせは選んだ束だけに付き、本数を増やすと取り合わせの順に加わる",()=>{
+  const [a,b]=[pairings[0],pairings[4]];
+  let d=D.changeKnot({...D.initialDoc(),count:5},"hugging");
+  const before=D.colorsOf(d);
+  d=D.applyPairing(d,b,1);
+  assert.deepEqual(D.colorsOf(d).slice(0,5),before.slice(0,5));assert.deepEqual(D.colorsOf(d).slice(5),arrange(b,5));
+  d=D.applyPairing(d,a,0);
+  assert.deepEqual(D.colorsOf(d),[...arrange(a,5),...arrange(b,5)]);
+  const seven=D.changeCount(d,7);
+  assert.deepEqual(D.colorsOf(seven),[...arrange(a,7),...arrange(b,7)]);
+  assert.deepEqual(D.colorsOf(D.changeCount(D.changeCount(seven,2),7)),D.colorsOf(seven));
+  // 1本でも塗り替えた束は、もう並べ直さない。
+  const mine=D.changeCount(D.paint(d,[2],"#123456"),6);
+  assert.deepEqual(D.colorsOf(mine).slice(0,5),D.colorsOf(D.paint(d,[2],"#123456")).slice(0,5));
+  assert.deepEqual(D.colorsOf(D.applyPairing(d,a)),[...arrange(a,5),...arrange(a,5).reverse()]);
+  // 前の版で保存した、取り合わせの記録がない配色も開ける。
+  const {set,...old}=D.initialDoc();assert.ok(D.validDoc(old));assert.equal(D.colorsOf(D.changeCount(old,6)).length,6);
+});
 test("並べ替えとぼかしは同じ束の中だけに働く",()=>{
   let d=D.changeKnot({...D.initialDoc(),count:3},"hugging");
   d=D.withColors(d,["#000001","#000002","#000003","#000004","#000005","#000006"]);

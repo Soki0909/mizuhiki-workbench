@@ -45,26 +45,26 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s
   border:1px solid transparent;border-radius:var(--r-md);background:var(--fill);cursor:pointer;white-space:nowrap;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   transition:background-color var(--dur-ui) var(--ease-out),border-color var(--dur-ui) var(--ease-out),color var(--dur-ui) var(--ease-out),transform var(--dur-press) var(--ease-out)}
-button:hover:not(:disabled){background:var(--fill-strong)}
+@media (hover:hover){button:hover:not(:disabled){background:var(--fill-strong)}}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{cursor:not-allowed;opacity:.42}
 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-button[aria-pressed=true]:hover:not(:disabled){background:var(--ink)}
+@media (hover:hover){button[aria-pressed=true]:hover:not(:disabled){background:var(--ink)}}
 button.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-button.primary:hover:not(:disabled){background:color-mix(in oklab,var(--ink) 86%,var(--paper))}
+@media (hover:hover){button.primary:hover:not(:disabled){background:color-mix(in oklab,var(--ink) 86%,var(--paper))}}
 button.danger{color:var(--alert)}
-button.danger:hover:not(:disabled){background:var(--hover);border-color:var(--alert)}
+@media (hover:hover){button.danger:hover:not(:disabled){background:var(--hover);border-color:var(--alert)}}
 a.icon-button{display:grid;place-items:center;height:var(--target);width:var(--target);color:inherit;border-radius:var(--r-md)}
-a.icon-button:hover{background:var(--hover)}
+@media (hover:hover){a.icon-button:hover{background:var(--hover)}}
 .icon-button{width:var(--control);min-width:var(--control);padding:0;border-color:transparent;background:transparent}
 [data-icon=more] .icon{stroke-width:2.6}
-.icon-button:hover:not(:disabled){background:var(--hover);border-color:transparent}
+@media (hover:hover){.icon-button:hover:not(:disabled,[aria-pressed=true]){background:var(--hover);border-color:transparent}}
 .text-button{border-color:transparent;background:transparent;color:var(--ink);padding:0 var(--s2);text-decoration:underline;text-underline-offset:3px}
 .text-button.attention{color:var(--alert)}
 input,select,textarea{min-height:var(--control);width:100%;min-width:0;padding:0 var(--s2);border:1px solid var(--field);border-radius:var(--r-sm);background:var(--entry)}
 .tones button{min-width:0}
 ::placeholder{color:var(--ink-soft);opacity:1}
-input:hover,select:hover{border-color:var(--ink-soft)}
+@media (hover:hover){input:hover,select:hover{border-color:var(--ink-soft)}}
 input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:0;border-color:var(--ink)}
 input[type=color]{min-height:0}
 .free{margin-left:auto}
@@ -74,7 +74,7 @@ input[type=search]{padding-left:var(--s3)}
 .seg{display:flex;padding:2px;gap:2px;border-radius:var(--r-md);background:var(--fill)}
 .seg>button{flex:1;min-height:calc(var(--control) - 4px);border-color:transparent;background:transparent;color:var(--ink-soft);font-weight:600;padding:0 var(--s3)}
 .seg.icons{flex:none}.seg.icons>button{min-width:var(--control);padding:0 var(--s2)}
-.seg>button:hover:not(:disabled):not([aria-pressed=true]):not([aria-checked=true]){background:var(--fill-strong)}
+@media (hover:hover){.seg>button:hover:not(:disabled):not([aria-pressed=true]):not([aria-checked=true]){background:var(--fill-strong)}}
 .seg>button:is([aria-pressed=true],[aria-checked=true]){background:var(--ink);color:var(--paper)}
 
 /* ---------- app frame ---------- */
@@ -90,7 +90,7 @@ input[type=search]{padding-left:var(--s3)}
 /* 作品の名前は、色の画面の結びの名前と同じく縦に大きく書く */
 .doc-title{grid-area:title;z-index:var(--z-canvas-ui);display:block;align-self:start;justify-self:center;max-height:calc(100% - var(--s4));min-width:0;min-height:0;margin-top:var(--s4);padding:0;
   overflow:hidden;text-overflow:ellipsis;writing-mode:vertical-rl;background:transparent;font:400 2.25rem/1.3 var(--display);letter-spacing:.08em;font-feature-settings:"vpal" 1,"vkrn" 1}
-.doc-title:hover:not(:disabled){background:var(--hover)}
+@media (hover:hover){.doc-title:hover:not(:disabled){background:var(--hover)}}
 .doc-title:disabled{opacity:1}
 .save-state{color:var(--ink-soft);font-size:var(--text-xs);white-space:nowrap}
 .save-state[data-state=error]{color:var(--alert);font-weight:600}
@@ -104,7 +104,8 @@ input[type=search]{padding-left:var(--s3)}
 .menu:popover-open,.popover-panel:popover-open{opacity:1;transform:none}
 @starting-style{.menu:popover-open,.popover-panel:popover-open{opacity:0;transform:translateY(-4px) scale(.98)}}
 .menu>button{width:100%;justify-content:flex-start;border-color:transparent;background:transparent;min-height:var(--control);font-weight:500}
-.menu>button:hover:not(:disabled),.menu>button:focus-visible{background:var(--hover)}
+.menu>button:focus-visible{background:var(--hover)}
+@media (hover:hover){.menu>button:hover:not(:disabled){background:var(--hover)}}
 .menu>button .icon{color:var(--ink-soft)}
 .menu hr{border:0;border-top:var(--hairline);margin:var(--s1) 0}
 .menu-label{padding:var(--s1) var(--s3) 0;color:var(--ink-soft);font-size:var(--text-xs);font-weight:600}
@@ -119,8 +120,9 @@ input[type=search]{padding-left:var(--s3)}
 .tree{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .tree ul{list-style:none;margin:0;padding:0 0 var(--s1) var(--s5)}
 .tree button{width:100%;justify-content:flex-start;border-color:transparent;background:transparent;min-height:30px;padding:0 var(--s2);gap:var(--s2);font-weight:500}
-.tree button:hover:not(:disabled){background:var(--hover);border-color:transparent}
-.tree button[aria-pressed=true],.tree button[aria-pressed=true]:hover:not(:disabled){background:var(--fill-strong);color:var(--ink);box-shadow:inset 3px 0 var(--ink)}
+@media (hover:hover){.tree button:hover:not(:disabled){background:var(--hover);border-color:transparent}}
+.tree button[aria-pressed=true]{background:var(--fill-strong);color:var(--ink);box-shadow:inset 3px 0 var(--ink)}
+@media (hover:hover){.tree button[aria-pressed=true]:hover:not(:disabled){background:var(--fill-strong);color:var(--ink);box-shadow:inset 3px 0 var(--ink)}}
 .tree .part-row{font-weight:700}
 .tree .meta{margin-left:auto;color:var(--ink-soft);font-size:var(--text-xs);font-weight:400}
 .add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
@@ -187,7 +189,7 @@ input[type=search]{padding-left:var(--s3)}
 .empty-title{font:400 2.25rem/1.3 var(--display);letter-spacing:.3em}
 .empty-actions{display:flex;flex-direction:column;gap:var(--s2);pointer-events:auto}
 .empty-actions button{writing-mode:vertical-rl;justify-content:flex-start;width:3.25rem;height:11rem;padding:var(--s4) 0;gap:var(--s3);background:var(--veil-strong);font:400 1.125rem/1.2 var(--display);letter-spacing:.1em;font-feature-settings:"vpal" 1,"vkrn" 1;backdrop-filter:var(--frost)}
-.empty-actions button:hover:not(:disabled){background:var(--sheet)}
+@media (hover:hover){.empty-actions button:hover:not(:disabled){background:var(--sheet)}}
 .empty-actions #start-knot{background:var(--ink);color:var(--paper)}
 
 /* navigator: gizmo + fit */
@@ -195,14 +197,15 @@ input[type=search]{padding-left:var(--s3)}
 #gizmo{width:96px;height:96px;touch-action:none;cursor:grab;overflow:visible}
 #gizmo:active{cursor:grabbing}
 #gizmo .ring{fill:var(--veil);stroke:none;transition:fill var(--dur-ui) var(--ease-out)}
-#gizmo:hover .ring{fill:var(--fill)}
+@media (hover:hover){#gizmo:hover .ring{fill:var(--fill)}}
 #gizmo line{stroke:var(--ink);stroke-width:1.5;stroke-linecap:round}
 #gizmo .axis{cursor:pointer}
 #gizmo .axis circle{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
 #gizmo .toward circle{fill:var(--ink)}
 #gizmo .axis text{fill:var(--paper)}
 #gizmo .axis text{font:700 10px var(--text);text-anchor:middle;dominant-baseline:central;pointer-events:none;user-select:none}
-#gizmo .axis:hover circle,#gizmo .axis:focus-visible circle{stroke-width:2.5}
+#gizmo .axis:focus-visible circle{stroke-width:2.5}
+@media (hover:hover){#gizmo .axis:hover circle{stroke-width:2.5}}
 #gizmo .axis:focus{outline:none}
 #gizmo .axis:focus-visible circle{stroke:var(--ink)}
 .nav-buttons{display:flex;gap:2px;padding:2px;border-radius:var(--r-md);background:var(--glass);backdrop-filter:var(--frost);box-shadow:inset 0 1px var(--rim)}
@@ -217,9 +220,9 @@ input[type=search]{padding-left:var(--s3)}
 .tool{gap:var(--s1);min-width:var(--target);min-height:var(--target);padding:0 var(--s2);border-color:transparent;background:transparent;font-size:var(--text-xs);font-weight:600;color:var(--ink-soft)}
 /* 置く本数だけは、数そのものを見せる */
 #tool-count .icon-label{position:static;width:auto;height:auto;clip-path:none;font-weight:700;font-variant-numeric:tabular-nums}
-.tool:hover:not(:disabled){background:var(--hover);border-color:transparent;color:var(--ink)}
+@media (hover:hover){.tool:hover:not(:disabled){background:var(--hover);border-color:transparent;color:var(--ink)}}
 .tool[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.tool[aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+@media (hover:hover){.tool[aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--paper)}}
 .tool-sep{width:1px;align-self:stretch;margin:var(--s1) var(--s1);background:var(--line)}
 .chip{padding:2px 2px 2px var(--s3);gap:var(--s1);animation:chip-in var(--dur-ui) var(--ease-out)}
 .chip output{font-weight:600;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-right:var(--s1);display:flex;align-items:center;gap:var(--s2)}
@@ -262,7 +265,8 @@ input[type=search]{padding-left:var(--s3)}
 .corner-control input[type=range]{width:100%;min-height:var(--target,44px);accent-color:var(--ink);margin:0;padding:0;border:0;background:transparent}
 .item-menu .menu-list{display:grid;gap:2px;margin-top:var(--s2);border-top:var(--hairline);padding-top:var(--s2)}
 .item-menu .menu-list>button{width:100%;justify-content:flex-start;border-color:transparent;background:transparent;min-height:var(--control);font-weight:500}
-.item-menu .menu-list>button:hover:not(:disabled),.item-menu .menu-list>button:focus-visible{background:var(--hover)}
+.item-menu .menu-list>button:focus-visible{background:var(--hover)}
+@media (hover:hover){.item-menu .menu-list>button:hover:not(:disabled){background:var(--hover)}}
 .item-menu .menu-list>button .icon{color:var(--ink-soft)}
 .item-menu .menu-list>button.danger{color:var(--alert)}
 .item-menu .menu-list>button.danger .icon{color:var(--alert)}
@@ -298,8 +302,8 @@ details.section[open]>summary{margin-bottom:0}
 .num input{border:0;outline:0;background:transparent;padding:0 var(--s1) 0 var(--s1)}
 .num .unit{display:grid;place-items:center;padding:0 var(--s2) 0 0;color:var(--ink-soft);font-size:var(--text-xs)}
 .tone{position:relative;border:0}
-.tone:hover:not(:disabled),.tone[aria-pressed=true]:hover:not(:disabled){background:var(--c)}
-.tone.metal:hover:not(:disabled){background:linear-gradient(115deg,rgb(255 255 255/.1),rgb(255 255 255/.62) 38%,rgb(0 0 0/.16) 62%,rgb(255 255 255/.3)),var(--c)}
+@media (hover:hover){.tone:hover:not(:disabled),.tone[aria-pressed=true]:hover:not(:disabled){background:var(--c)}}
+@media (hover:hover){.tone.metal:hover:not(:disabled){background:linear-gradient(115deg,rgb(255 255 255/.1),rgb(255 255 255/.62) 38%,rgb(0 0 0/.16) 62%,rgb(255 255 255/.3)),var(--c)}}
 .tone[aria-pressed=true]{background:var(--c);z-index:1;box-shadow:0 0 0 2px #14161c,0 0 0 4px #fff}
 .tone.metal[aria-pressed=true]{background:linear-gradient(115deg,rgb(255 255 255/.1),rgb(255 255 255/.62) 38%,rgb(0 0 0/.16) 62%,rgb(255 255 255/.3)),var(--c)}
 .tone:focus-visible{z-index:2}
@@ -372,7 +376,7 @@ dialog label{font-size:var(--text-xs);font-weight:600;color:var(--ink-soft);marg
   .sheet-grip{display:flex;justify-content:center;padding-top:2px}
   .sheet-handle{width:64px;min-height:22px;padding:0;border:0;background:transparent;touch-action:none;cursor:grab}
   .sheet-handle::before{content:"";width:36px;height:5px;border-radius:3px;background:var(--line)}
-  .sheet-handle:hover:not(:disabled){background:transparent}
+  @media (hover:hover){.sheet-handle:hover:not(:disabled){background:transparent}}
   .dock{bottom:calc(var(--s3) + env(safe-area-inset-bottom) + var(--dock-lift,0px));transition:bottom var(--dur-panel) var(--ease-sheet)}
 }
 @media (max-width:599px){
@@ -387,6 +391,8 @@ dialog label{font-size:var(--text-xs);font-weight:600;color:var(--ink-soft);marg
   .toolbar{width:100%;justify-content:space-between}
   .tool{flex:1 0 auto;padding:0 var(--s1)}
   .toast{top:var(--s2);max-width:calc(100% - 9.5rem)}
+  /* シートが出ている間は作品の場所が狭い。名前と向きの道具は退いて、作品に重ならないようにする */
+  body:has(.inspector:not([data-detent=closed])) :is(.doc-title,.navigator){visibility:hidden}
   body:has(.inspector[data-detent=full]) .toast{opacity:0;visibility:visible}
   .compare-bar{max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
   .menu{min-width:240px}

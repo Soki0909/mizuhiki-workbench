@@ -12,7 +12,7 @@ export function setupTips(){
   tip.className="tip";tip.setAttribute("popover","manual");tip.setAttribute("aria-hidden","true");
   document.body.append(tip);
   if(typeof tip.showPopover!=="function")return;
-  let owner=null, timer=0, closed=0, held=false;
+  let owner=null, timer=0, closed=0, held=false, keys=false;
   const controlOf=e=>e.target.closest?.(named);
   function hide(){
     clearTimeout(timer);owner=null;
@@ -42,10 +42,11 @@ export function setupTips(){
     else if(owner){clearTimeout(timer);timer=setTimeout(hide,120);}
   });
   document.documentElement.addEventListener("pointerleave",hide);
-  document.addEventListener("focusin",e=>{const control=controlOf(e);if(control?.matches(":focus-visible"))later(control,380);else hide();});
+  document.addEventListener("focusin",e=>{const control=controlOf(e);// Focus handed back by a closing dialog after a tap is not a question about the button.
+    if(keys&&control?.matches(":focus-visible"))later(control,380);else hide();});
   document.addEventListener("focusout",hide);
   document.addEventListener("pointerdown",e=>{
-    hide();held=false;
+    hide();held=keys=false;
     const control=controlOf(e);
     if(!control||e.pointerType==="mouse")return;
     owner=control;
@@ -59,6 +60,6 @@ export function setupTips(){
   // A long press asks for the name; letting go must not also run the action.
   document.addEventListener("click",e=>{if(held&&controlOf(e)){e.preventDefault();e.stopImmediatePropagation();}held=false;},true);
   document.addEventListener("contextmenu",e=>{if(controlOf(e)&&(held||e.pointerType==="touch"))e.preventDefault();},true);
-  document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();},true);
+  document.addEventListener("keydown",e=>{keys=true;if(e.key==="Escape")hide();},true);
   document.addEventListener("scroll",hide,{capture:true,passive:true});
 }

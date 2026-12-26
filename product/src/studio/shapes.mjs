@@ -1,6 +1,6 @@
 import {lanesOf} from "../weave.mjs";
 /** Cords of a standard knot are drawn this much thicker than modelled, so that they touch (see loadShape). */
-export const touching=1.125;
+export const touching=1.16;
 // Cord centre lines ready to draw: the packed standard knots, or the strands of a compiled work.
 const at=name=>new URL("../../knots/shapes/"+name,import.meta.url);
 async function get(url,kind){const r=await fetch(url);if(!r.ok)throw new Error("結びの形を読み込めません。接続を確認して開き直してください。");return r[kind]();}

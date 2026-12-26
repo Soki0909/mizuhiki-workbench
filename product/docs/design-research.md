@@ -54,3 +54,4 @@ Web検索で読んだ概説記事。流行の確認に使い、画面の形は�
 - [Tidyの記事](https://topaz.dev/projects/hfrb9cnbbybapssq)（2026-12-26閲覧）：操作説明は図で伝え、文は一行 → 形の編集の案内を動く図と一文にした。値を決めた刻みに絞り、機械で守る → 文字の大きさと色をテストで検査。背景の上の文字は常に4.5:1 → 透ける面でも検査。記事にアイコン・書体・半透明の記述はなく、そこは水引の素材から決めた。画面切り替えの View Transitions も試したが、切り替え中に押した操作が効かないため採らなかった。
 - 書体：[Shippori Mincho B1](https://fonts.google.com/specimen/Shippori+Mincho+B1)、[Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New)（SIL OFL 1.1、`product/fonts/` に同梱）。
 - [ウィキペディア「襲の色目」](https://ja.wikipedia.org/wiki/襲の色目)（2024-11-13版、出典不足の注意書きあり）と [服飾の色の一覧](https://costume.iz2.or.jp/color/)：重ねる順と季節 → 四季の取り合わせ。二つの資料で季節が違うもの（藤など）があり、画面はウィキペディアの季節に従う。
+- [水引そうきちの解説記事の素材写真](https://www.rakuten.co.jp/mizuhiki1/contents/contents/kaisetu1/)（2026-12-26閲覧）：糸の巻き目、幅の広い艶、束の細い境目 → 水引の描き方の見直しに参照。写真は転載していない。

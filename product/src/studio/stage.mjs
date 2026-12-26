@@ -6,7 +6,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>1-(1-t)**3;
 const glide=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
-const samples=240, retie=900, dyeing=720, flight=520, running=1100;
+const samples=240, untying=260, tying=1050, respacing=420, dyeing=620, flight=520, running=950;
 const zooms=[1,1.7,2.8];
 
 function resample(line,n=samples){
@@ -25,37 +25,48 @@ export function sourceLane(index,size,bundles,oldSize,oldBundles){
 
 export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame=()=>{}}){
   let renderer=null, request=0, last=0, night=false, turning=false, drag=null, notesMode=false, moving=false;
-  const camera={yaw:-38,pitch:22,zoom:1,pan:[0,0]};
+  const camera={yaw:-16,pitch:14,zoom:1,pan:[0,0]};
   const now=()=>performance.now();
-  let goal={yaw:0,pitch:0,start:now(),from:{yaw:-38,pitch:22},time:1500}, spin=[0,0], zoomGoal=1;
+  let goal={yaw:0,pitch:0,start:now(),from:{yaw:-16,pitch:14},time:1500}, spin=[0,0], zoomGoal=1;
   const tiles=new Map(), pointers=new Map();
   try{renderer=createRenderer(canvas);}catch(error){onFailure(error);}
 
   /* ---------- tiles ---------- */
   const settled=color=>({before:color,after:color,front:2,origin:.5,start:0});
-  const makeTile=(key,shape,colors,anchor)=>({key,shape,cords:colors.map(settled),anchor,pulse:null,morph:null,opacity:0,fly:null,at:null});
+  /** The knot a shape shows, whatever the number of cords. */
+  const knotOf=({key})=>key.startsWith("work/")?key:key.split("/")[0];
+  const makeTile=(key,shape,colors,anchor)=>({key,shape,knot:knotOf(shape),tie:null,size:colors.length,bundles:1,cords:colors.map(settled),anchor,pulse:null,morph:null,opacity:0,fly:null,at:null});
   const tile=()=>tiles.get("now");
+  /**
+   * A knot is untied by drawing its cords back out the way they went in, and tied by running both ends out from the
+   * middle along the real path, over and under. Each cord of a bundle follows a little after the one before.
+   */
+  function layCords(tile,time){
+    const tie=tile.tie, t=still()?1:clamp((time-tie.start)/(tie.next?untying:tie.time),0,1), {cords}=tile;
+    if(t===1&&tie.next){
+      const {shape,colors,size,bundles,knot}=tie.next;
+      Object.assign(tile,{shape,cords:colors.map(settled),size,bundles,knot,tie:{start:time,time:tying},morph:null});
+      if(still())tile.tie=null;else return layCords(tile,time);
+    }else if(t===1){tile.tie=null;for(const c of cords)delete c.laid;}
+    else cords.forEach((c,i)=>{
+      const late=.05*(i%tile.size)/Math.max(1,tile.size-1), own=clamp(t*1.05-late,0,1), half=.03+.5*(tie.next?1-own*own:1-(1-own)**2.4);
+      c.laid=[.5-half,.5+half];
+    });
+    moving=true;
+  }
   function place(tile){
     const main=tile.key==="now"&&!notesMode, box=tile.anchor().getBoundingClientRect(), [hx,hy]=tile.shape.half;
     const fit=Math.min(box.width*(box.width>560?.84:.9)/(hx*2),box.height*.86/(hy*2),Math.min(box.width,box.height)*.11/(tile.shape.radius*2));
     return {x:box.left+box.width/2+(main?camera.pan[0]:0),y:box.top+box.height/2+(main?camera.pan[1]:0),scale:fit*(main?camera.zoom:1)};
   }
   function advance(tile,time,passed){
+    if(tile.tie)layCords(tile,time);
     if(tile.morph){
-      const {from,to,start,final,time:length=retie}=tile.morph, t=clamp((time-start)/(still()?1:length),0,1), e=glide(t);
-      // Slacken towards a straight bundle half way, as if untied and tied again.
-      const slack=Math.sin(Math.PI*t)*.3, lanes=tile.shape.lanes;
+      const {from,to,start,final}=tile.morph, t=clamp((time-start)/(still()?1:respacing),0,1), e=glide(t), lanes=tile.shape.lanes;
       if(t===1){tile.shape=final;tile.morph=null;}
       else{
         const half=from.half.map((v,k)=>lerp(v,to.half[k],e));
-        for(let l=0;l<lanes.length;l++){
-          const a=from.lanes[l], b=to.lanes[l], line=lanes[l], reach=half[0]*.95;
-          for(let i=0;i<samples;i++){
-            line[i*3]=lerp(lerp(a[i*3],b[i*3],e),(i/(samples-1)*2-1)*reach,slack);
-            line[i*3+1]=lerp(lerp(a[i*3+1],b[i*3+1],e),((lanes.length-1)/2-l)*to.radius*2.2,slack);
-            line[i*3+2]=lerp(lerp(a[i*3+2],b[i*3+2],e),0,slack);
-          }
-        }
+        lanes.forEach((line,l)=>{const a=from.lanes[l], b=to.lanes[l];for(let i=0;i<line.length;i++)line[i]=lerp(a[i],b[i],e);});
         tile.shape.half=half;
         tile.shape.version++;
       }
@@ -76,9 +87,11 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame
       if(t===1)cord.before=cord.after;else moving=true;
     }
     if(tile.pulse){
-      const t=(time-tile.pulse.start)/(still()?500:running);
+      const {start,origin,cords}=tile.pulse, t=(time-start)/running;
       if(t>=1)tile.pulse=null;
-      else tile.pulse.at=still()?tile.pulse.origin:lerp(-.12,1.12,t);
+      else tile.pulse.at=still()?-9:lerp(0,Math.max(origin,1-origin)+.25,ease(t));
+      const away=t>=1||cords.size===tile.cords.length?0:.58*clamp(t/.1,0,1)*clamp((1-t)/.45,0,1);
+      tile.cords.forEach((c,i)=>{c.hush=cords.has(i)?0:away;});
       moving=true;
     }
   }
@@ -164,7 +177,7 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame
     // Holding still before letting go means "stop here".
     if(e.timeStamp-time>90||still())spin=[0,0];
     const main=tile();
-    if(e.type==="pointerup"&&moved<(touch?8:4)&&main?.at&&!main.morph){
+    if(e.type==="pointerup"&&moved<(touch?8:4)&&main?.at&&!main.morph&&!main.tie?.next){
       onTap(pickCord({shape:main.shape,...main.at,yaw:camera.yaw,pitch:camera.pitch},e.clientX,e.clientY,touch?18:9));
     }
     wake();
@@ -185,30 +198,34 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame
     get settled(){return !request&&!moving;},
     get turning(){return turning;},
     setNight(value){night=value;wake();},
-    /** Show a knot. A different shape is re-tied from the present one, cord by cord. */
+    /** Show a knot. Another knot is untied and tied; the same one with more or fewer cords makes room for them. */
     show(shape,colors,{size=colors.length,bundles=1}={}){
-      const main=tile(), time=now();
+      const main=tile(), time=now(), knot=knotOf(shape);
       if(!main){
-        // The first knot starts as a straight bundle and is tied while the page opens.
-        const lanes=shape.lanes.map((_,l)=>Float32Array.from({length:samples*3},(_,i)=>
-          i%3===0?(Math.floor(i/3)/(samples-1)*2-1)*shape.half[0]*1.1:i%3===1?((shape.lanes.length-1)/2-l)*shape.radius*2.2:0));
-        tiles.set("now",{...makeTile("now",{key:"morph",version:1,radius:shape.radius,radii:shape.radii,half:[...shape.half],lanes:lanes.map(l=>Float32Array.from(l))},colors,()=>element),size,bundles,
-          morph:{from:{lanes,half:[...shape.half]},to:{lanes:shape.lanes.map(l=>resample(l)),half:shape.half,radius:shape.radius},start:time+250,final:shape,time:1700}});
+        tiles.set("now",{...makeTile("now",shape,colors,()=>element),size,bundles,tie:{start:time+120,time:1400}});
         wake();return;
       }
-      const old=main.shape, lane=i=>Math.min(old.lanes.length-1,sourceLane(i,size,bundles,main.size,main.bundles));
-      const start=shape.lanes.map((_,i)=>resample(old.lanes[lane(i)]));
-      main.cords=colors.map((c,i)=>{const was=main.cords[lane(i)].after;return was===c?settled(c):{before:was,after:c,front:0,origin:0,start:time};});
-      main.morph={from:{lanes:start,half:[...old.half]},to:{lanes:shape.lanes.map(l=>resample(l)),half:shape.half,radius:shape.radius},start:time,final:shape};
-      main.shape={key:"morph",version:(old.version??0)+1,radius:shape.radius,radii:shape.radii,half:[...old.half],lanes:start.map(l=>Float32Array.from(l))};
-      main.pulse=null;main.size=size;main.bundles=bundles;
       if(!notesMode)resetZoom();
+      main.pulse=null;for(const c of main.cords)c.hush=0;
+      const next={shape,colors,size,bundles,knot};
+      // Asked again while still untying: only what comes next changes.
+      if(main.tie?.next){main.tie.next=next;wake();return;}
+      if(main.knot!==knot){main.tie={start:time,next};wake();return;}
+      const old=main.shape, lane=i=>Math.min(old.lanes.length-1,sourceLane(i,size,bundles,main.size,main.bundles));
+      // The same path with other numbers of cords has the same points; keeping them all keeps every crossing apart.
+      const even=shape.lanes.every((l,i)=>l.length===old.lanes[lane(i)].length), fit=line=>even?line:resample(line);
+      const start=shape.lanes.map((_,i)=>fit(old.lanes[lane(i)]));
+      main.cords=colors.map((c,i)=>{const was=main.cords[lane(i)].after;return was===c?settled(c):{before:was,after:c,front:0,origin:.5,start:time};});
+      main.morph={from:{lanes:start,half:[...old.half]},to:{lanes:shape.lanes.map(fit),half:shape.half},start:time,final:shape};
+      main.shape={key:"morph",version:(old.version??0)+1,radius:shape.radius,radii:shape.radii,half:[...old.half],lanes:start.map(l=>Float32Array.from(l))};
+      main.size=size;main.bundles=bundles;
       wake();
     },
     /** Dye cords. `origin` is where along the cord the colour enters. */
     recolor(colors,{origin=.5,quick=false}={}){
       const main=tile(), time=now();
       if(!main)return;
+      if(main.tie?.next){main.tie.next.colors=colors;return;}
       colors.forEach((color,i)=>{
         const cord=main.cords[i];
         if(!cord||cord.after===color)return;
@@ -278,9 +295,9 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame
       const main=tile();
       if(!main)throw new Error("画像にする結びがまだ表示されていません。");
       const sheet=document.createElement("canvas"), layer=document.createElement("canvas");
-      const own=createRenderer(layer), {half,radius}=main.morph?.final??main.shape;
+      const own=createRenderer(layer), last=main.tie?.next, shape=last?.shape??main.morph?.final??main.shape, {half,radius}=shape;
       const scale=Math.min(size*.78/(half[0]*2),size*.78/(half[1]*2),size*.1/(radius*2));
-      own.draw([{shape:main.morph?.final??main.shape,x:size/2,y:size/2,scale,yaw:camera.yaw,pitch:camera.pitch,cords:main.cords.map(c=>settled(c.after)),opacity:1}],{night,width:size,height:size,ratio:1});
+      own.draw([{shape,x:size/2,y:size/2,scale,yaw:camera.yaw,pitch:camera.pitch,cords:last?last.colors.map(settled):main.cords.map(c=>settled(c.after)),opacity:1}],{night,width:size,height:size,ratio:1});
       sheet.width=sheet.height=size;
       const g=sheet.getContext("2d");
       ground(g,size);

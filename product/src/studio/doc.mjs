@@ -15,7 +15,7 @@ const fill=colors=>Array.from({length:maxCount},(_,i)=>colors[i]??colors.at(-1))
 
 export function initialDoc(date=new Date()){
   const first=pairingNamed(openingPairing(date)), second=pairingNamed("紅梅の匂");
-  return {knot:"awaji",count:5,dye:[fill(arrange(first,5)),fill(arrange(second,5))]};
+  return {knot:"awaji",count:5,dye:[fill(arrange(first,5)),fill(arrange(second,5))],set:[{name:first.name},{name:second.name}]};
 }
 export function validDoc(doc){
   if(doc?.work!==undefined)return typeof doc.work==="string"&&typeof doc.title==="string"&&Array.isArray(doc.colors)&&doc.colors.every(c=>hex.test(c));
@@ -57,14 +57,29 @@ export function grade(doc,index=null){
   for(const start of starts)colors.splice(start,size,...blend([colors[start],colors[start+size-1]],size));
   return withColors(doc,colors);
 }
-/** The second bundle takes the same pairing turned round, so the two read apart where they cross. */
-export function applyPairing(doc,pairing){
-  const size=sizeOf(doc), set=arrange(pairing,size);
-  return withColors(doc,Array.from({length:bundlesOf(doc)},(_,b)=>b?[...set].reverse():set).flat());
+const arranged=({name,turned},count)=>{const p=pairingNamed(name);return p?turned?arrange(p,count).reverse():arrange(p,count):null;};
+/**
+ * Colour one bundle with a pairing, or every bundle when none is named. Then the second takes it turned round,
+ * so the two read apart where they cross.
+ */
+export function applyPairing(doc,pairing,bundle=null){
+  const size=sizeOf(doc), colors=[...colorsOf(doc)], set=[...doc.set??[null,null]];
+  for(let b=0;b<bundlesOf(doc);b++){
+    if(bundle!==null&&b!==bundle)continue;
+    set[b]={name:pairing.name,...(b&&bundle===null?{turned:true}:{})};
+    colors.splice(b*size,size,...arranged(set[b],size));
+  }
+  const next=withColors(doc,colors);
+  return isWork(doc)?next:{...next,set};
 }
 export function changeCount(doc,count){
   if(isWork(doc)||count<1||count>maxCount||count===doc.count)return doc;
-  return {...doc,count};
+  // A bundle still coloured by a pairing keeps to it, so an added cord takes its place in the pairing.
+  const dye=doc.dye.map((bundle,b)=>{
+    const from=doc.set?.[b]&&arranged(doc.set[b],doc.count);
+    return from?.every((c,i)=>c===bundle[i])?fill([...arranged(doc.set[b],count),...bundle.slice(count)]):bundle;
+  });
+  return {...doc,count,dye};
 }
 export const changeKnot=(doc,knot)=>({...doc,knot});
 /** 材料: colour → how many physical cords. */

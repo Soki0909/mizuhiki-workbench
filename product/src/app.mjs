@@ -370,7 +370,7 @@ function revealCords(ids){
     const [x,y]=view.screen(p);
     return x<8||y<8||x>width-8||y>height-8;
   }));
-  if(outside){refreshGeometry(true);say("作品全体が入るように表示を合わせました。");}
+  if(outside)refreshGeometry(true);
 }
 async function addAndSelect(build,message,{reveal=true}={}){
   let created;

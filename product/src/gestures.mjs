@@ -35,9 +35,23 @@ export function twoFingerMotion(before, after){
   return {from:center(before),to:center(after),factor:span(after)/Math.max(1,span(before))};
 }
 
-export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
+/** How long a still press must last to count as a long press (ms), and how far the finger may drift (px). */
+export const holdDelay=480, holdSlop=10;
+
+export function captureSurface(canvas,{available,start,drag,end,pinch,pan,cancel,hold}){
   const touches=new Map();
-  let gesture, navigating=false;
+  let gesture, navigating=false, holdTimer=0;
+  const stopHold=()=>{clearTimeout(holdTimer);holdTimer=0;};
+  // A long press (or a right click without dragging) opens the item's menu; the press then ends there.
+  const armHold=current=>{
+    stopHold();
+    if(!hold)return;
+    holdTimer=setTimeout(()=>{
+      holdTimer=0;
+      if(gesture!==current||current.moved||navigating)return;
+      if(hold(current.origin,current.type)){current.held=true;cancel();}
+    },holdDelay);
+  };
   const xy=event=>{
     const rect=canvas.getBoundingClientRect();
     return [event.clientX-rect.left,event.clientY-rect.top];
@@ -48,15 +62,25 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
   };
   const stop=event=>{
     releaseTouch(event);
+    stopHold();
     if(gesture?.id!==event.pointerId)return;
     gesture=null;
     cancel();
   };
+  canvas.addEventListener("contextmenu",event=>event.preventDefault());
   canvas.addEventListener("pointerdown",event=>{
-    if(!available()||event.button!==0)return;
+    if(!available())return;
     const origin=xy(event);
+    if((event.button===1||event.button===2)&&pan&&!gesture){
+      event.preventDefault();
+      gesture={id:event.pointerId,origin,last:origin,moved:false,panning:true,type:event.pointerType};
+      canvas.setPointerCapture(event.pointerId);
+      return;
+    }
+    if(event.button!==0)return;
     if(event.pointerType==="touch")touches.set(event.pointerId,origin);
     if(touches.size>1){
+      stopHold();
       navigating=true;
       gesture=null;
       cancel();
@@ -64,8 +88,10 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
       return;
     }
     if(gesture)return;
-    gesture={id:event.pointerId,origin,last:origin,moved:false,context:start(origin,event.pointerType),type:event.pointerType};
+    gesture={id:event.pointerId,origin,last:origin,moved:false,type:event.pointerType,
+      additive:event.shiftKey||event.ctrlKey||event.metaKey,context:start(origin,event.pointerType,event)};
     canvas.setPointerCapture(event.pointerId);
+    if(event.pointerType!=="mouse")armHold(gesture);
   });
   canvas.addEventListener("pointermove",event=>{
     const at=xy(event);
@@ -78,10 +104,14 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
         return;
       }
     }
-    if(!gesture||gesture.id!==event.pointerId)return;
-    if(!gesture.moved&&Math.hypot(at[0]-gesture.origin[0],at[1]-gesture.origin[1])<4)return;
+    if(!gesture||gesture.id!==event.pointerId||gesture.held)return;
+    const drift=Math.hypot(at[0]-gesture.origin[0],at[1]-gesture.origin[1]);
+    // While a long press is pending, a finger may tremble a little before it counts as a drag.
+    if(!gesture.moved&&drift<(holdTimer?holdSlop:4))return;
+    stopHold();
     gesture.moved=true;
-    drag(gesture,at);
+    if(gesture.panning)pan(gesture.last,at);
+    else drag(gesture,at);
     gesture.last=at;
   });
   canvas.addEventListener("pointerup",event=>{
@@ -89,7 +119,10 @@ export function captureSurface(canvas,{available,start,drag,end,pinch,cancel}){
     if(!gesture||gesture.id!==event.pointerId)return;
     const completed=gesture;
     gesture=null;
-    end(completed,xy(event));
+    stopHold();
+    if(completed.held)return;
+    if(completed.panning&&!completed.moved&&event.button===2&&hold){hold(completed.origin,completed.type);return;}
+    if(!completed.panning)end(completed,xy(event));
   });
   canvas.addEventListener("pointercancel",stop);
   canvas.addEventListener("lostpointercapture",stop);

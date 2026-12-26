@@ -52,7 +52,7 @@ function sampleCount(segments,subdivisions){
 
 // An authored polyline can be pulled across consecutive spans while its joins
 // and spans carrying registered crossings or fixations stay in place.
-export function planPull(workspace,cordId,grab,reach,subdivisions){
+export function planPull(workspace,cordId,grab,reach,subdivisions,shape="standard"){
   const {scene,joins=[]}=workspace.design;
   const cord=scene.cords.find(c=>c.id===cordId);
   if(!cord||joins.some(join=>join.cord===cordId))return null;
@@ -104,11 +104,11 @@ export function planPull(workspace,cordId,grab,reach,subdivisions){
     if(i<at)left=Math.max(left,distance[i+1]);
     if(i>at)right=Math.min(right,distance[i]);
   }
+  const ease=bendEase(shape,Boolean(grab.endpoint));
   const weights=distance.map(v=>{
     if(grab.endpoint&&v===mid)return 1;
     if(v<=left||v>=right)return 0;
-    const t=v<mid?(v-left)/(mid-left):(right-v)/(right-mid);
-    return t*t*(3-2*t);
+    return ease(v<mid?(v-left)/(mid-left):(right-v)/(right-mid));
   });
   const influence=weights[at]*(1-grab.parameter)+weights[at+1]*grab.parameter;
   if(influence<.7)return null;
@@ -144,12 +144,42 @@ function companionGrab(workspace,cordId,grab,reach){
   return matched;
 }
 
-export function planPulls(workspace,ids,held,grab,reach,subdivisions){
-  if((grab.endpoint||grab.loop)&&ids.length!==1)return null;
+// The same handle on a parallel lane: the same end, or the same rim join of the loop.
+function matchingGrip(workspace,cordId,grab){
+  if(grab.endpoint)return freeEnds(workspace,cordId).find(end=>end.endpoint===grab.endpoint)??null;
+  return loopGrips(workspace,cordId).find(grip=>grip.segment===grab.segment)??null;
+}
+
+/**
+ * 曲がり: how far along the cord a pull spreads, as a multiple of how far it was pulled.
+ * A short spread bends sharply where the moved part meets the rest; a long one bends gently.
+ */
+export const bendShapes=[
+  {key:"sharp",label:"鋭く",spread:.6},
+  {key:"standard",label:"標準",spread:1.4},
+  {key:"smooth",label:"なめらか",spread:2.6}
+];
+/**
+ * The profile of a pull from where the cord stays (t=0) to where it is held (t=1). Every profile
+ * leaves the fixed side along its tangent. 鋭く bends close to that side and carries the rest
+ * rigidly; なめらか on a free end bends evenly all the way (a parabola) and lets the end turn.
+ */
+export function bendEase(shape,end){
+  const smoothstep=t=>t*t*(3-2*t);
+  if(shape==="smooth"&&end)return t=>t*t;
+  if(shape==="sharp")return t=>smoothstep(Math.min(1,t/.5));
+  return smoothstep;
+}
+export function bendReach(shape,distance,minimum){
+  const spread=(bendShapes.find(item=>item.key===shape)??bendShapes[1]).spread;
+  return Math.max(minimum,spread*distance);
+}
+
+export function planPulls(workspace,ids,held,grab,reach,subdivisions,shape="standard"){
   const plans=[];
   for(const cord of [held,...ids.filter(id=>id!==held)]){
-    const target=cord===held?grab:companionGrab(workspace,cord,grab,reach);
-    const plan=target&&planPull(workspace,cord,target,reach,subdivisions);
+    const target=cord===held?grab:grab.endpoint||grab.loop?matchingGrip(workspace,cord,grab):companionGrab(workspace,cord,grab,reach);
+    const plan=target&&planPull(workspace,cord,target,reach,subdivisions,shape);
     if(!plan)return null;
     plans.push(plan);
   }
@@ -207,7 +237,9 @@ export function applyPulls(workspace,plans,offset){
         if(plan.weights[i+1])span.to=span.to.map((v,k)=>v+delta[k]*plan.weights[i+1]);
       }
     }
-    part.provenance={kind:"authored",...(part.provenance?.source&&{source:part.provenance.source}),note:"連続区間の引き調整"};
+    // A pulled knot keeps its type, so its count can still be changed (rebuilt from the type).
+    const {source,template,count}=part.provenance??{};
+    part.provenance={kind:"authored",...(source&&{source}),...(template&&{template,count}),note:"連続区間の引き調整"};
   }
   return next;
 }

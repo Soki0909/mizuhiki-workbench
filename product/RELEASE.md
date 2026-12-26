@@ -13,6 +13,21 @@ rc.2では「輪」と「引く」をパレットから使い、輪の大きさ�
 3. 以前の版で作品を書き出し、旧版の原本を保存する。現在の版で旧作品を開くと内部形式をv2へ移行する。0.3の白紙作品は0.2では開けない。旧版へ戻す場合は旧版と旧作品原本を使う。
 4. 空のブラウザで作例、配色、保存、比較、作品の再読込を確認する。戻す際は別ポートで旧版を起動し、それぞれの下書きを保全する。
 
+## 公開（Cloudflare Pages）
+
+正式版は https://mizuhiki-koubou-3a4f4129.pages.dev 。**`main` の内容がそのまま正式版**になる（2026-12-27の利用者決定）。リンクを知っている人は誰でも開ける。検索に載らないよう `X-Robots-Tag: noindex` を付ける（`product/_headers`）。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
+
+- `main` に入ると、GitHub Actions（`.github/workflows/deploy.yml`）がビルドとテストを行い、通れば公開する。プルリクエストではビルドとテストだけを行う。
+- 公開には、リポジトリのSecretsに `CLOUDFLARE_API_TOKEN`（権限は Account / Cloudflare Pages / Edit だけ）と `CLOUDFLARE_ACCOUNT_ID` が必要。トークンがない間は警告を出し、公開はしない。
+- 手元から公開するときは、最新の `main` を変更のない状態で取り出して実行する。`main` と違う内容なら止まる。
+
+```powershell
+npx wrangler login --device --scopes account:read user:read pages:write   # 初回と期限切れのとき。表示されたコードはスマホでも承認できる
+node product/deploy.mjs mizuhiki-koubou-3a4f4129
+```
+
+前の版に戻すときは、`main` で取り消しのコミットを作る。公開を止めるときは、Cloudflareの管理画面でプロジェクトを削除する。配信先が変わると端末内の保存領域も変わるため、作品は書き出して移す。
+
 ## PWAの配信と更新
 
 - PCの開発確認はループバックで行える。証明書を使う場合は `node product/serve.mjs 4181 <証明書PEM> <秘密鍵PEM>` を指定できる。内蔵サーバーはループバック限定。スマホでは組織内などで許可されたHTTPS配信先に product/dist の構造を保持して配信する。実機に信頼された証明書を配信先に設定する。

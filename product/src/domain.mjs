@@ -1,12 +1,11 @@
+import {swatches} from "./studio/swatches.mjs";
 import {compileDesign, recolorDesign} from "../../experiments/scene/design.mjs";
 import {sculptDesignPoints} from "../../experiments/scene/design-sculpt.mjs";
 import {axisRotation, compileScene, transformPoint, valueAt} from "../../experiments/scene/format.mjs";
 import {validStock} from "./stock.mjs";
 
-export const palette = [
-  ["錆朱", "#a1463b"], ["胡粉", "#ded7c7"], ["金茶", "#b38a42"],
-  ["藍", "#355467"], ["松葉", "#526655"], ["墨", "#353935"]
-];
+/** Colours given to new cords, in order; the same swatches as the colour screen. */
+export const palette = ["紅","生成り","山吹","縹","常磐","墨"].map(name=>[name,swatches.find(s=>s.name===name).hex]);
 export const format = "mizuhiki-workspace";
 export const workspaceVersion = 2;
 export const maxWorkspaceBytes = 3_000_000;
@@ -88,7 +87,7 @@ export function parseWorkspace(text) {
   return {workspace, compiled:validateWorkspace(workspace)};
 }
 
-function freshId(scene, stem) {
+export function freshId(scene, stem) {
   const used = new Set([...scene.parts,...scene.instances,...scene.cords,...(scene.attachments??[])].map(x=>x.id));
   for(let n=1;;n++){
     const id=stem+"-"+n;
@@ -208,7 +207,7 @@ export function moveGroup(workspace, ids, offset) {
   return next;
 }
 
-export function addPath(workspace, points, name="自由経路", color="#526655", closed=false) {
+export function addPath(workspace, points, name="自由経路", color=palette[4][1], closed=false) {
   if(!Array.isArray(points)||points.length<(closed?3:2)||points.length>128||
       !points.every(p=>Array.isArray(p)&&p.length===3&&p.every(x=>number(x)))) failure("経路の点を2つ以上指定してください。");
   const next=copy(workspace), {scene}=next.design;
@@ -269,6 +268,63 @@ export function duplicatePart(workspace, instance, offset) {
     if(Object.hasOwn(workspace.stock,cord.id)) next.workspace.stock[added[i].id]=structuredClone(workspace.stock[cord.id]);
   }
   return next;
+}
+
+/**
+ * Remove cords (and, when given, one placement) from a copied workspace together
+ * with every record that refers to them. Mutates `next`.
+ */
+export function forgetCords(next, cords, instance=null) {
+  const design=next.design, {scene}=design;
+  const gone=id=>cords.has(id)||(instance!==null&&id===instance);
+  const mentions=item=>[...cords,...(instance===null?[]:[instance])].some(id=>JSON.stringify(item).includes(JSON.stringify(id)));
+  scene.cords=scene.cords.filter(c=>!cords.has(c.id));
+  const keptCrossing=c=>!gone(c.over?.instance)&&!gone(c.under?.instance)&&!gone(c.over?.cord)&&!gone(c.under?.cord);
+  const keptAttachment=a=>instance===null||(a.a.instance!==instance&&a.b.instance!==instance);
+  // Windows and lanes name the crossing or attachment they widen, so they go with it.
+  const removed=new Set([...(scene.crossings??[]).filter(c=>!keptCrossing(c)),...(scene.attachments??[]).filter(a=>!keptAttachment(a))].map(x=>x.id));
+  scene.crossings=(scene.crossings??[]).filter(keptCrossing);
+  if(scene.attachments)scene.attachments=scene.attachments.filter(keptAttachment);
+  for(const key of ["joins","bundles","materialByCord"])if(design[key])design[key]=design[key].filter(x=>!gone(x.cord));
+  if(design.passages)design.passages=design.passages.filter(p=>!gone(p.rim)&&!gone(p.traveler));
+  if(design.localBundles)design.localBundles=design.localBundles
+    .map(rule=>({...rule,members:rule.members.filter(m=>!gone(m.cord))})).filter(rule=>rule.members.length>=2);
+  for(const key of ["crossingWindows","attachmentLanes"])if(design[key])design[key]=design[key].filter(x=>!removed.has(x.id)&&!mentions(x));
+  for(const id of cords){delete next.allowance[id];delete next.stock[id];}
+  return next;
+}
+
+export function removePart(workspace, instance) {
+  if(!movable(workspace,instance)) failure("同じ水引が別の部品へ続いています。続く部品と一緒に扱ってください。");
+  const next=copy(workspace), {scene}=next.design;
+  const placement=scene.instances.find(i=>i.id===instance);
+  const cords=new Set(scene.cords.filter(c=>c.route.some(r=>r.instance===instance)).map(c=>c.id));
+  scene.instances=scene.instances.filter(i=>i.id!==instance);
+  if(!scene.instances.some(i=>i.part===placement.part)) scene.parts=scene.parts.filter(p=>p.id!==placement.part);
+  forgetCords(next,cords,instance);
+  delete next.names[instance];
+  for(const [id,members] of Object.entries(next.groups)){
+    const kept=members.filter(m=>m!==instance);
+    if(kept.length>=2) next.groups[id]=kept; else delete next.groups[id];
+  }
+  if(!scene.cords.length){
+    // An empty work keeps its title, library and scale but no dangling structure.
+    const clean=emptyWorkspace(next.title);
+    clean.design.scene.units=scene.units;
+    return {...clean,assets:next.assets,...(next.calibration&&{calibration:next.calibration})};
+  }
+  return next;
+}
+
+export function placementOf(workspace, instance) {
+  const found=workspace.design.scene.instances.find(i=>i.id===instance);
+  if(!found) return null;
+  const [,,z,w]=found.rotation;
+  // Report the angle in (−180, 180] so a typed angle never needs a turn beyond ±360.
+  let angle=2*Math.atan2(z,w)*180/Math.PI;
+  angle=((angle+180)%360+360)%360-180;
+  if(angle===-180)angle=180;
+  return {translation:[...found.translation],scale:found.scale,angle:Math.round(angle*10)/10};
 }
 
 export function curveScopes(workspace, ids) {
@@ -388,6 +444,156 @@ export function addFixation(workspace,a,b,gap) {
   scene.attachments??=[];
   scene.attachments.push({id:freshId(scene,"tie"),kind:"tie",a:firstAnchor(workspace,a,true).anchor,
     b:firstAnchor(workspace,b).anchor,gap:[0,gap]});
+  return next;
+}
+
+/** Parts held together by physical fixings with `instance`, itself included (they move as one). */
+export function attachedParts(workspace, instance) {
+  const links=workspace.design.scene.attachments??[];
+  const found=new Set([instance]);
+  for(let grew=true;grew;){
+    grew=false;
+    for(const {a,b} of links){
+      const [x,y]=[a.instance,b.instance];
+      if(found.has(x)!==found.has(y)){found.add(found.has(x)?y:x);grew=true;}
+    }
+  }
+  return [...found];
+}
+
+/** Translate several parts, and turn them about `pivot` by `rotation` degrees (z axis), as one rigid set. */
+export function moveParts(workspace, ids, offset, rotation=0, pivot=[0,0,0]) {
+  const set=new Set(ids), next=copy(workspace);
+  if(!ids.length||ids.some(id=>!movable(workspace,id))) failure("同じ水引が別の部品へ続いています。この部品だけは移動できません。");
+  if(offset.length!==3||!offset.every(x=>number(x))||!number(rotation,360)) failure("位置・角度を確認してください。");
+  const angle=rotation*Math.PI/180, [,,s,c]=axisRotation([0,0,1],angle);
+  for(const target of next.design.scene.instances){
+    if(!set.has(target.id))continue;
+    const [x,y]=[target.translation[0]-pivot[0],target.translation[1]-pivot[1]];
+    const turned=[Math.cos(angle)*x-Math.sin(angle)*y-x,Math.sin(angle)*x+Math.cos(angle)*y-y,0];
+    target.translation=target.translation.map((v,i)=>v+offset[i]+turned[i]);
+    if(rotation!==0){
+      const [qx,qy,qz,qw]=target.rotation;
+      target.rotation=[c*qx-s*qy,c*qy+s*qx,c*qz+s*qw,c*qw-s*qz];
+    }
+  }
+  return next;
+}
+
+/** World samples of every path of a placed part, with the anchor that names each one and its direction. */
+function partSamples(scene, instance) {
+  const placement=scene.instances.find(i=>i.id===instance);
+  const part=scene.parts.find(p=>p.id===placement?.part);
+  if(!part) failure("くっつける部品を選んでください。");
+  const radius=new Map(scene.cords.flatMap(c=>c.route.filter(r=>r.instance===instance).map(r=>[r.path,c.radius])));
+  const samples=[];
+  for(const path of part.paths){
+    const first=samples.length;
+    let start=path.start;
+    for(const segment of path.segments){
+      const steps=segment.kind==="line"?4:12;
+      for(let k=segment===path.segments[0]?0:1;k<=steps;k++){
+        const t=k/steps;
+        samples.push({anchor:{instance,path:path.id,segment:segment.id,t},radius:radius.get(path.id)??.4,
+          world:transformPoint(valueAt(start,segment,t),placement)});
+      }
+      start=segment.to;
+    }
+    for(let i=first;i<samples.length;i++){
+      const a=samples[Math.max(first,i-1)].world, b=samples[Math.min(samples.length-1,i+1)].world;
+      samples[i].tangent=b.map((v,k)=>v-a[k]);
+    }
+  }
+  return samples;
+}
+
+/** くっつけ方: 接する moves straight until the cords touch; 沿わせる also turns the part so they run side by side. */
+export const attachStyles=[{key:"touch",label:"接する"},{key:"along",label:"沿わせる"}];
+const distance=(a,b)=>Math.hypot(...a.map((v,k)=>v-b[k]));
+const nearestTo=(samples,point)=>samples.reduce((best,s)=>!best||distance(s.world,point)<distance(best.world,point)?s:best,null);
+
+/**
+ * くっつける: move part `a` (with whatever is already fixed to it) until it touches part `b`, then
+ * record a physical tie there. `at` is the point pressed on `b` (else the nearest pair is used).
+ * Routes and shapes do not change.
+ */
+export function attachParts(workspace, a, b, {at, style="touch"}={}) {
+  if(a===b) failure("別の部品を選んでください。");
+  if(!attachStyles.some(x=>x.key===style)) failure("くっつけ方を選んでください。");
+  const {scene}=workspace.design;
+  const group=attachedParts(workspace,a);
+  if(group.includes(b)) failure("この2つの部品はすでにくっついています。");
+  const near=partSamples(scene,b), mine=group.flatMap(id=>partSamples(scene,id));
+  let q, p;
+  if(at){q=nearestTo(near,at);p=nearestTo(mine,q.world);}
+  else{
+    let best=null;
+    for(const x of mine)for(const y of near){const d=distance(x.world,y.world);if(!best||d<best.d)best={x,y,d};}
+    if(best)({x:p,y:q}=best);
+  }
+  if(!p||!q) failure("くっつける位置が見つかりません。");
+  const contact=p.radius+q.radius;
+  let rotation=0, pull;
+  const heading=v=>Math.hypot(v[0],v[1])>1e-9?Math.atan2(v[1],v[0]):null;
+  const qHeading=heading(q.tangent);
+  if(style==="along"&&qHeading!==null){
+    // Try the pressed-near point and the free ends, either way round and on either side; keep the
+    // placement that lies clear of the target (then the smaller turn), so the parts meet neatly.
+    const ends=group.flatMap(id=>{
+      const list=mine.filter(x=>x.anchor.instance===id);
+      const paths=[...new Set(list.map(x=>x.anchor.path))];
+      return paths.flatMap(path=>{const own=list.filter(x=>x.anchor.path===path);return [own[0],own.at(-1)];});
+    });
+    const sources=[p,...ends.filter(x=>x!==p)];
+    const target=near.filter((_,i)=>i%2===0), probe=mine.filter((_,i)=>i%2===0);
+    let best=null;
+    for(const source of sources){
+      const own=heading(source.tangent);
+      if(own===null)continue;
+      for(const flip of [0,180]){
+        let turn=(qHeading-own)*180/Math.PI+flip;
+        turn=((turn%360)+540)%360-180;
+        const angle=turn*Math.PI/180, [c,s]=[Math.cos(angle),Math.sin(angle)];
+        const place=w=>{const r=w.map((v,k)=>v-source.world[k]);return [source.world[0]+c*r[0]-s*r[1],source.world[1]+s*r[0]+c*r[1],w[2]];};
+        const t=Math.hypot(q.tangent[0],q.tangent[1]);
+        for(const side of [1,-1]){
+          const normal=[-q.tangent[1]/t*side,q.tangent[0]/t*side,0];
+          const shift=q.world.map((v,k)=>v+normal[k]*contact-source.world[k]);
+          let overlap=0;
+          for(const x of probe){
+            const w=place(x.world).map((v,k)=>v+shift[k]);
+            let closest=Infinity;
+            for(const y of target){const d=distance(w,y.world);if(d<closest)closest=d;}
+            overlap+=Math.max(0,(x.radius+q.radius)*.95-closest);
+          }
+          const score=overlap+Math.abs(turn)/1800+(source===p?0:.01);
+          if(!best||score<best.score)best={score,source,turn,shift};
+        }
+      }
+    }
+    if(best){p=best.source;rotation=best.turn;pull=best.shift;}
+  }
+  if(!pull){
+    // Close the gap along the line between the two points; overlapping parts stay where they are.
+    const d=distance(p.world,q.world);
+    pull=d>contact?q.world.map((v,k)=>(v-p.world[k])*(1-contact/d)):[0,0,0];
+  }
+  const next=moveParts(workspace,group,pull,rotation,p.world);
+  const tied=next.design.scene;
+  tied.attachments??=[];
+  tied.attachments.push({id:freshId(tied,"tie"),kind:"tie",a:p.anchor,b:q.anchor,gap:[-contact,contact]});
+  return next;
+}
+
+/** 外す: remove every physical tie between `instance` and other parts. */
+export function detachPart(workspace, instance) {
+  const next=copy(workspace), design=next.design, {scene}=design;
+  const leaving=(scene.attachments??[]).filter(({a,b})=>(a.instance===instance)!==(b.instance===instance));
+  if(!leaving.length) failure("この部品はほかの部品にくっついていません。");
+  const removed=new Set(leaving.map(x=>x.id));
+  scene.attachments=scene.attachments.filter(x=>!removed.has(x.id));
+  for(const key of ["crossingWindows","attachmentLanes"])if(design[key])
+    design[key]=design[key].filter(x=>!removed.has(x.id)&&![...removed].some(id=>JSON.stringify(x).includes(JSON.stringify(id))));
   return next;
 }
 

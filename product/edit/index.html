@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>形を編集（ベータ）｜水引工房</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-180.png">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#canvas">作業面へ移動</a>
+  <a class="skip" href="#panel">プロパティへ移動</a>
+  <canvas id="atmosphere" aria-hidden="true"></canvas>
+  <div class="app" id="app" data-view="design">
+    <header class="topbar">
+      <a id="back-to-colour" class="icon-button" href="../" data-icon="prev">色の画面へ戻る</a>
+      <div class="doc">
+        <span class="brand">水引工房</span><span class="seal" aria-hidden="true">結</span>
+        <span id="save-state" class="save-state">この端末の下書き</span>
+        <button id="reload-draft" class="text-button" hidden>最新の下書きを開く</button>
+        <button id="export-unsaved" class="text-button attention" aria-label="未保存の作品を書き出す" hidden>書き出す</button>
+      </div>
+      <span class="beta">ベータ</span>
+      <div class="topbar-actions">
+        <button id="undo" class="icon-button" data-icon="undo" title="元に戻す（Ctrl+Z）">元に戻す</button>
+        <button id="redo" class="icon-button" data-icon="redo" title="やり直す（Ctrl+Shift+Z）">やり直す</button>
+        <button id="variants-trigger" class="icon-button" data-icon="variants" popovertarget="variant-menu" aria-haspopup="menu" title="案と比較">案と比較</button>
+        <div id="variant-menu" class="menu" popover role="menu" aria-label="案と比較"></div>
+        <button id="menu-trigger" class="icon-button" data-icon="more" popovertarget="file-menu" aria-haspopup="menu" title="作品メニュー">作品メニュー</button>
+        <div id="file-menu" class="menu" popover role="menu" aria-label="作品メニュー">
+          <button role="menuitem" id="new-work" data-icon="plus">新しい作品</button>
+          <button role="menuitem" id="open" data-icon="folder">ファイルを開く…</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+          <button role="menuitem" id="export" data-icon="download">書き出す</button>
+          <button role="menuitem" id="rename" data-icon="pencil">名前を変更</button>
+          <hr>
+          <p class="menu-label" id="examples-label">作例を開く</p>
+          <button role="menuitem" data-example="awaji">あわじ結び</button>
+          <button role="menuitem" data-example="local">分離と再合流</button>
+          <button role="menuitem" data-example="structure">交差と通過</button>
+          <hr>
+          <p class="menu-label">背景</p>
+          <div class="seg" role="group" aria-label="背景">
+            <button role="menuitemradio" aria-checked="true" data-ground-choice="mist">染め</button>
+            <button role="menuitemradio" aria-checked="false" data-ground-choice="plain">白</button>
+            <button role="menuitemradio" aria-checked="false" data-ground-choice="night">漆</button>
+          </div>
+          <hr>
+          <button role="menuitem" id="app-install" data-icon="install" hidden>ホーム画面に追加</button>
+          <button role="menuitem" id="app-update" data-icon="refresh" hidden>更新を適用</button>
+          <button role="menuitem" id="show-keys" data-icon="keyboard">キーボード操作</button>
+        </div>
+      </div>
+    </header>
+    <button id="title" class="doc-title" title="名前を変更">水引工房</button>
+
+    <aside class="outline" id="outline" aria-label="作品の構成">
+      <div class="seg" role="group" aria-label="一覧の種類">
+        <button id="outline-tree" aria-pressed="true">構成</button>
+        <button id="outline-add" aria-pressed="false">追加</button>
+      </div>
+      <div id="outline-body" class="outline-body"></div>
+    </aside>
+
+    <main class="workarea" id="workarea">
+      <div class="surfaces" id="surfaces">
+        <div class="stage" id="primary-stage">
+          <span class="stage-label" id="scene-caption" hidden>現在案</span>
+          <canvas id="canvas" tabindex="0" aria-label="水引の3D表示" aria-describedby="canvas-help"></canvas>
+          <div id="path-preview" aria-hidden="true">
+            <svg aria-hidden="true">
+              <polyline id="path-guide"></polyline>
+              <path id="bend-guide" hidden></path>
+              <path id="bend-targets" hidden></path>
+              <g id="pull-preview" hidden></g>
+              <g id="free-end-grips" hidden><circle r="7"></circle><circle r="7"></circle></g>
+              <g id="loop-grips" hidden><circle r="7"></circle><circle r="7"></circle><circle r="7"></circle></g>
+              <g id="node-preview" hidden></g>
+              <g id="node-guide" hidden></g>
+            </svg>
+            <div id="path-points"></div>
+          </div>
+          <span id="structure-marker" aria-hidden="true" hidden></span>
+          <div id="crossing-grips" role="group" aria-label="交差候補" hidden></div>
+          <span id="transform-marker" aria-hidden="true" hidden></span>
+          <span id="bend-lock-marker" data-icon="lock" aria-hidden="true" hidden></span>
+          <span id="move-handle" data-icon="move" aria-hidden="true" hidden></span>
+          <span id="scale-handle" aria-hidden="true" hidden></span>
+          <div id="empty-stage" hidden>
+            <p class="empty-title">白紙</p>
+            <div class="empty-actions">
+              <button id="start-knot" data-icon="knot">あわじ結び</button>
+              <button id="start-loop" data-icon="loop">輪を置く</button>
+              <button id="start-empty" data-icon="pen">経路を描く</button>
+              <button id="start-library" data-icon="plus">ほかの結び</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage" id="comparison-stage" hidden>
+          <span class="stage-label" id="comparison-caption">保存案</span>
+          <canvas id="comparison-canvas" aria-label="保存案の3D表示"></canvas>
+        </div>
+      </div>
+
+      <div class="navigator" id="navigator">
+        <svg id="gizmo" viewBox="-50 -50 100 100" role="group" aria-label="視点。軸を押すとその方向から見る"></svg>
+        <div class="nav-buttons">
+          <button id="zoom" class="icon-button" data-icon="fit" title="作品全体を表示（F）">作品全体を表示</button>
+          <button id="clean-view" class="icon-button" data-icon="eye" aria-pressed="false" title="完成表示（操作点と格子を隠す）">完成表示</button>
+        </div>
+      </div>
+
+      <div class="compare-bar" id="compare-bar" hidden>
+        <label for="variant">比較する案</label>
+        <select id="variant"></select>
+        <div class="seg icons" role="group" aria-label="比較の並べ方">
+          <button id="compare-pair" data-icon="pair" aria-pressed="true">並べる</button>
+          <button id="compare-current" data-icon="first" aria-pressed="false">現在案</button>
+          <button id="compare-saved" data-icon="second" aria-pressed="false">保存案</button>
+        </div>
+        <button id="compare-close" class="icon-button" data-icon="close" title="比較を終える">比較を終える</button>
+      </div>
+
+      <div class="dock" id="dock">
+        <div class="chip" id="bend-chip" hidden>
+          <span class="chip-label" id="bend-label">曲がり</span>
+          <div class="seg icons" id="bend-shape" role="group" aria-labelledby="bend-label">
+            <button type="button" data-shape="sharp" data-icon="sharp" aria-pressed="false">鋭く</button>
+            <button type="button" data-shape="standard" data-icon="standard" aria-pressed="true">標準</button>
+            <button type="button" data-shape="smooth" data-icon="smooth" aria-pressed="false">なめらか</button>
+          </div>
+        </div>
+        <div class="chip" id="attach-chip" hidden>
+          <output id="attach-label">くっつける相手を押す</output>
+          <div class="seg icons" id="attach-style" role="group" aria-label="くっつけ方">
+            <button type="button" data-style="touch" data-icon="touch" aria-pressed="true">接する</button>
+            <button type="button" data-style="along" data-icon="along" aria-pressed="false">沿わせる</button>
+          </div>
+          <button id="cancel-attach" class="icon-button" data-icon="close" title="くっつけるのをやめる（Esc）">くっつけるのをやめる</button>
+        </div>
+        <div class="chip" id="node-chip" hidden>
+          <button id="node-prev" class="icon-button" data-icon="prev" title="前の点">前の点</button>
+          <output id="node-label"></output>
+          <button id="node-next" class="icon-button" data-icon="next" title="次の点">次の点</button>
+          <div class="seg icons" id="node-kind" role="group" aria-label="点の種類">
+            <button type="button" data-kind="corner" data-icon="corner" aria-pressed="false">角</button>
+            <button type="button" data-kind="smooth" data-icon="round" aria-pressed="false">なめらか</button>
+          </div>
+          <button id="node-remove" class="icon-button" data-icon="trash" title="点を削除（Delete）">点を削除</button>
+          <button id="node-done" class="icon-button" data-icon="check">完了</button>
+        </div>
+        <div class="chip" id="selection-chip" hidden>
+          <button id="pick-prev" class="icon-button" data-icon="prev" title="重なった前の水引">前の水引</button>
+          <output id="selection-label"></output>
+          <button id="pick-next" class="icon-button" data-icon="next" title="重なった次の水引">次の水引</button>
+          <button id="pick-all" class="icon-button" data-icon="all" hidden>束ごと</button>
+          <button id="single-select" class="icon-button" data-icon="single" aria-pressed="false" title="1本ずつ選ぶ" hidden>1本ずつ</button>
+          <button id="multi-select" class="icon-button" data-icon="plus" aria-pressed="false" title="タップで選択に加える">追加選択</button>
+          <button id="tool-clear" class="icon-button" data-icon="close" title="選択を解除（Esc）">選択を解除</button>
+        </div>
+        <div id="nearby-crossings" class="chip" role="group" aria-label="近くにある交差" hidden></div>
+        <div class="chip" id="crossing-chip" hidden>
+          <output id="crossing-label"></output>
+          <button id="confirm-crossing" class="primary" hidden>交差を登録</button>
+          <button id="cancel-crossing" class="icon-button" data-icon="close" title="交差の選択を中止">交差の選択を中止</button>
+        </div>
+        <div id="drawing-bar" class="chip" hidden>
+          <output id="point-count">0点</output>
+          <button id="path-undo" class="icon-button" data-icon="undo" title="直前の点を戻す">直前の点を戻す</button>
+          <button id="path-redo" class="icon-button" data-icon="redo" title="点を戻し直す">点を戻し直す</button>
+          <button id="finish-path" class="primary">経路を追加</button>
+          <button id="cancel-path" class="icon-button" data-icon="close" title="描画を中止（Esc）">描画を中止</button>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="造形ツール" aria-orientation="horizontal">
+          <button id="tool-add" class="tool phone-only" data-icon="plus">追加</button>
+          <span class="tool-sep phone-only" aria-hidden="true"></span>
+          <button id="tool-count" class="tool" data-icon="cords" title="これから置く本数">3本</button>
+          <button id="tool-loop" class="tool" data-icon="loop" title="輪を置く（O）">輪</button>
+          <button id="tool-path" class="tool" data-icon="pen" title="経路を描く（P）">描く</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button id="tool-color" class="tool" data-icon="color" title="配色">色</button>
+          <button id="tool-bend" class="tool" data-icon="bend" aria-pressed="false" title="形を引く（B）">引く</button>
+          <button id="tool-nodes" class="tool" data-icon="nodes" aria-pressed="false" title="点と取っ手で形を編集（N）">点</button>
+          <button id="tool-rotate" class="tool" data-icon="rotate" aria-pressed="false" title="部品を回す（R）">回す</button>
+          <button id="tool-scale" class="tool" data-icon="scale" aria-pressed="false" title="部品の大きさ（S）">拡縮</button>
+          <button id="pick-crossing" class="tool" data-icon="crossing" title="2本の交差を作品上で選ぶ">交差</button>
+          <span class="tool-sep phone-only" aria-hidden="true"></span>
+          <button id="tool-outline" class="tool phone-only" data-icon="swatches">一覧</button>
+          <button id="tool-props" class="tool phone-only" data-icon="sliders">詳細</button>
+        </div>
+      </div>
+      <div id="quick-palette" class="popover-panel" popover aria-label="選択した水引の配色"></div>
+      <div id="count-popover" class="popover-panel" popover aria-label="本数"></div>
+      <div id="item-menu" class="popover-panel item-menu" popover="manual" aria-label="選んだ部品の操作"></div>
+      <output id="status" class="toast" role="status" aria-live="polite">作品を開いています。</output>
+      <p id="canvas-help" class="visually-hidden">水引を押すと束ごと選択（「1本ずつ」で1本）、長押し・右クリック・メニューキーで色や本数などの操作を開きます。ドラッグで部品を移動、空白のドラッグで視点を回します。方向キーで選んだ部品を動かし、選択がないときは視点を回します。</p>
+      <span id="view-angle" class="visually-hidden" aria-live="off"></span>
+    </main>
+
+    <aside class="inspector washi" id="inspector" aria-label="プロパティ" data-detent="closed">
+      <div class="sheet-grip phone-only">
+        <button id="sheet-handle" class="sheet-handle" aria-label="パネルの高さを切り替える" title="パネルの高さ"></button>
+      </div>
+      <div class="inspector-head">
+        <div class="seg" id="tabs" role="group" aria-label="プロパティの種類">
+          <button data-panel="design" aria-pressed="true">設計</button>
+          <button data-panel="check" aria-pressed="false">検査</button>
+          <button data-panel="make" aria-pressed="false">制作</button>
+        </div>
+        <button id="close-inspector" class="icon-button phone-only" data-icon="close" title="閉じる">パネルを閉じる</button>
+      </div>
+      <div id="panel" class="panel" tabindex="-1"></div>
+    </aside>
+  </div>
+
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form method="dialog">
+      <h2 id="name-title">作品名</h2>
+      <label for="name-input">名前</label>
+      <input id="name-input" maxlength="80" required autofocus autocomplete="off">
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate>キャンセル</button>
+        <button value="apply" class="primary">変更</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <form method="dialog">
+      <h2 id="install-title">ホーム画面に追加</h2>
+      <p>Safariの共有メニューから「ホーム画面に追加」を選びます。「Webアプリとして開く」が表示されたらオンにします。</p>
+      <div class="dialog-actions"><button value="close" class="primary" autofocus>閉じる</button></div>
+    </form>
+  </dialog>
+  <dialog id="keys-dialog" aria-labelledby="keys-title">
+    <form method="dialog">
+      <h2 id="keys-title">キーボード操作</h2>
+      <p class="hint">文字や数字のキーは、作業面にフォーカスがあるときだけ働きます（作業面を押すか、Tab で移動）。Esc と Ctrl の操作はどこでも使えます。</p>
+      <dl class="keys">
+        <dt>O</dt><dd>輪を置く</dd><dt>P</dt><dd>経路を描く</dd><dt>B</dt><dd>形を引く</dd><dt>R / S</dt><dd>部品を回す / 大きさ</dd>
+        <dt>方向キー</dt><dd>選んだ部品を1単位移動（Shiftで10）。選択がなければ視点を回す</dd>
+        <dt>F</dt><dd>作品全体を表示</dd><dt>1 / 3 / 7</dt><dd>正面 / 側面 / 上面（もう一度押すと反対側）</dd>
+        <dt>[ / ]</dt><dd>水引を順に選ぶ</dd><dt>Delete</dt><dd>選んだ部品を削除</dd>
+        <dt>Esc</dt><dd>操作を中止し、選択を解除</dd><dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>元に戻す / やり直す</dd>
+      </dl>
+      <div class="dialog-actions"><button value="close" class="primary" autofocus>閉じる</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="../src/app.mjs"></script>
+</body>
+</html>

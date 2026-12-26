@@ -1,0 +1,221 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile,readdir} from "node:fs/promises";
+import {readTrace} from "../knots/pack.mjs";
+import {knotScene,knotTypes,families} from "../src/knots.mjs";
+import {weave} from "../src/weave.mjs";
+import {unpack} from "../src/studio/shapes.mjs";
+import {makeWorkspace,validateWorkspace,addPath} from "../src/domain.mjs";
+import {knotBundles} from "../src/strands.mjs";
+import {saveDraft,loadDraft,storageKey} from "../src/storage.mjs";
+import {tints,toHex,contrast,blend,grounds} from "../src/studio/color.mjs";
+import {swatches,pairings,arrange,nameOf} from "../src/studio/swatches.mjs";
+import {solarTerm} from "../src/studio/season.mjs";
+import * as D from "../src/studio/doc.mjs";
+import {readStudio,updateStudio,workStorage,studioKey,legacyWork} from "../src/studio/store.mjs";
+import {sourceLane} from "../src/studio/stage.mjs";
+import {pickCord} from "../src/studio/renderer.mjs";
+import {tube} from "../src/studio/cord.mjs";
+
+const memory=(seed={})=>{const m=new Map(Object.entries(seed));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},keys:()=>[...m.keys()]};};
+const standard=knotTypes.map(type=>type.key);
+const shapes=new URL("../knots/shapes/",import.meta.url);
+
+test("型の一覧と、線のデータと、同梱の形がそろっている",async()=>{
+  const index=JSON.parse(await readFile(new URL("index.json",shapes),"utf8"));
+  assert.deepEqual(Object.keys(index),standard);
+  assert.equal(new Set(standard).size,standard.length);
+  assert.equal(new Set(knotTypes.map(t=>t.label)).size,standard.length);
+  assert.deepEqual((await readdir(new URL("../knots/traces/",import.meta.url))).sort(),standard.map(key=>key+".json").sort());
+  for(const type of knotTypes){
+    const trace=await readTrace(type.key);
+    assert.ok(families.some(f=>f.key===type.family),type.key);
+    assert.match(type.source,/^https:/);assert.ok(type.by);
+    assert.equal(trace.strands.length,type.bundles??1,type.key);
+    // Every crossing is met twice, once over and once under.
+    const visits=trace.strands.flatMap(s=>s.visits).sort(), labels=new Set(visits.map(v=>v.slice(0,-1)));
+    assert.deepEqual(visits,[...labels].flatMap(l=>[l+"+",l+"-"]).sort(),type.key);
+  }
+});
+test("同梱の形は編集画面と同じ生成結果と一致する",async()=>{
+  const index=JSON.parse(await readFile(new URL("index.json",shapes),"utf8")), file=await readFile(new URL("knots.bin",shapes));
+  const data=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
+  for(const key of standard)for(const count of [1,3]){
+    const {strands}=weave(await readTrace(key),count,{check:false}), drawn=unpack(index[key],data,count);
+    assert.equal(drawn.lanes.length,strands.length);
+    assert.deepEqual(drawn.closed,strands.map(s=>s.closed));
+    const lines=strands.map(s=>s.points), all=lines.flat();
+    const middle=[0,1,2].map(k=>(Math.min(...all.map(p=>p[k]))+Math.max(...all.map(p=>p[k])))/2);
+    lines.forEach((line,l)=>line.forEach((p,i)=>p.forEach((v,k)=>{
+      if(Math.abs(v-middle[k]-drawn.lanes[l][3*i+k])>.05)assert.fail(key+" "+count+" "+l+"@"+i+" "+k+" "+(v-middle[k])+" "+drawn.lanes[l][3*i+k]);})));
+  }
+});
+test("規定の結びは選んだ色のまま、1〜7本で編集用の作品になる",async()=>{
+  for(const key of standard){
+    const trace=await readTrace(key), bundles=D.knotInfo(key).bundles;
+    for(const count of [1,7]){
+      const colors=Array.from({length:count*bundles},(_,i)=>swatches[i*3].hex);
+      const {model}=validateWorkspace(makeWorkspace({format:"mizuhiki-design",version:1,scene:knotScene(trace,count,{colors})},key));
+      assert.deepEqual(model.strands.map(s=>s.color),colors,key+" "+count);
+    }
+  }
+});
+test("背景がどの色で染まっても、文字は4.5:1以上で読める",()=>{
+  const ink={mist:["#14161c","#41454f"],plain:["#14161c","#41454f"],night:["#f5f6f8","#c9ccd5"]};
+  for(const ground of Object.keys(grounds))for(const {hex} of swatches)for(const lab of tints([hex,"#d7123f"],ground))
+    // 紐の陰影・にじみの縁・粒で明るさが動く幅も見込む（atmosphere.mjs）。
+    for(const shift of [-.07,.045])for(const text of ink[ground]){
+      const ratio=contrast(text,toHex([lab[0]+shift,lab[1]*1.7,lab[2]*1.7]));
+      assert.ok(ratio>=4.5,ground+" "+hex+" "+text+" "+ratio.toFixed(2));
+    }
+});
+test("形の編集の入力欄の枠は3:1、失敗と削除の文字は4.5:1以上で見える",async()=>{
+  const css=await readFile(new URL("../style.css",import.meta.url),"utf8");
+  const read=name=>[...css.matchAll(new RegExp("--"+name+":(#[0-9a-f]{6})","g"))].map(m=>m[1]);
+  const [field,deepField]=read("field"),[alert,deepAlert]=read("alert");
+  for(const ground of Object.keys(grounds))for(const {hex} of swatches)for(const lab of tints([hex,"#d7123f"],ground))for(const shift of [-.07,.045]){
+    const back=toHex([lab[0]+shift,lab[1]*1.7,lab[2]*1.7]), night=ground==="night";
+    assert.ok(contrast(night?deepField:field,back)>=3,ground+" "+hex+" 枠 "+contrast(night?deepField:field,back).toFixed(2));
+    assert.ok(contrast(night?deepAlert:alert,back)>=4.5,ground+" "+hex+" 警告 "+contrast(night?deepAlert:alert,back).toFixed(2));
+  }
+});
+test("透ける面の上でも、文字は下の色によらず4.5:1以上で読める",async()=>{
+  const css=await readFile(new URL("../theme.css",import.meta.url),"utf8"), [light,dark]=css.split(":root[data-ground=night]{");
+  const film=(part,name)=>{const [r,g,b,a]=part.match(new RegExp("--"+name+":rgb\\((\\d+) (\\d+) (\\d+)/(\\.\\d+)\\)")).slice(1).map(Number);return {rgb:[r,g,b],a};};
+  const over=({rgb,a},hex)=>"#"+rgb.map((v,k)=>Math.round(v*a+parseInt(hex.slice(1+2*k,3+2*k),16)*(1-a)).toString(16).padStart(2,"0")).join("");
+  // 作品にも重なる面：水引は黒にも白にもなる。
+  for(const [part,texts] of [[light,["#14161c","#41454f"]],[dark,["#f5f6f8","#c9ccd5"]]])for(const under of ["#000000","#ffffff",...swatches.map(s=>s.hex)])for(const text of texts){
+    const ratio=contrast(text,over(film(part,"glass-work"),under));
+    assert.ok(ratio>=4.5,under+" "+text+" "+ratio.toFixed(2));
+  }
+  // 背景だけに重なる面。
+  for(const ground of Object.keys(grounds))for(const {hex} of swatches)for(const lab of tints([hex,"#d7123f"],ground))for(const shift of [-.07,.045]){
+    const night=ground==="night", back=over(film(night?dark:light,"glass"),toHex([lab[0]+shift,lab[1]*1.7,lab[2]*1.7]));
+    assert.ok(contrast(night?"#c9ccd5":"#41454f",back)>=4.5,ground+" "+hex);
+  }
+});
+test("色の画面の文字の大きさと色は、決めた値だけを使う",async()=>{
+  const css=(await readFile(new URL("../studio.css",import.meta.url),"utf8")).replace(/\/\*[^]*?\*\//g,"");
+  const sizes=[...css.matchAll(/font(?:-size)?:([^;}]+)/g)].map(m=>m[1]).filter(v=>v!=="inherit"&&!v.includes("var(--size-"));
+  assert.deepEqual(sizes,[]);
+  // 色見本の枠・印の地・背景の見本だけは、どの地でも同じ色にする。
+  const allowed=new Set(["#000","#fff","#14161c","#8a2a2a","#fafafa","#dfe8f5","#f1e3ea","#fbf7ee","#1c2740","#31203a","#16181f"]);
+  assert.deepEqual([...css.matchAll(/#[0-9a-f]{3,8}\b/g)].map(m=>m[0]).filter(c=>!allowed.has(c)&&/[0-9]|^#(fff|000)$/.test(c)),[]);
+});
+test("画面が使うアイコンはすべて描いてある",async()=>{
+  const {iconNames}=await import("../src/icons.mjs");
+  const files=await Promise.all(["index.html","edit/index.html","src/app.mjs","src/ui/inspector.mjs","src/studio/main.mjs"].map(f=>readFile(new URL("../"+f,import.meta.url),"utf8")));
+  const used=files.flatMap(text=>[...text.matchAll(/data-icon="([a-z]+)"|icon:"([a-z]+)"|\bicon\("([a-z]+)"\)/g)].map(m=>m[1]??m[2]??m[3]));
+  assert.ok(used.length>50);
+  assert.deepEqual([...new Set(used)].filter(name=>!iconNames.includes(name)),[]);
+});
+test("触れて描くのは、規定の結びの束にある水引だけ",async()=>{
+  const make=async(count)=>makeWorkspace({format:"mizuhiki-design",version:1,scene:knotScene(await readTrace("awaji"),count)},"結び");
+  const three=await make(3);
+  // 型の記録がない部品は、束に見えても太さを変えない。
+  assert.equal(knotBundles(three).size,0);
+  three.design.scene.parts[0].provenance={...three.design.scene.parts[0].provenance,template:"awaji",count:3};
+  assert.equal(knotBundles(three).size,3);
+  const withPath=addPath(three,[[0,0,0],[30,0,0]],"経路").workspace;
+  assert.equal(knotBundles(withPath).size,3);
+  const one=await make(1);one.design.scene.parts[0].provenance={...one.design.scene.parts[0].provenance,template:"awaji",count:1};
+  assert.equal(knotBundles(one).size,0);
+});
+test("ぼかしは両端の色を保ち、取り合わせは本数ぶんの色になる",()=>{
+  assert.deepEqual(blend(["#ff0000","#0000ff"],2),["#ff0000","#0000ff"]);
+  const five=blend(["#d7123f","#fbfaf6"],5);
+  assert.equal(five[0],"#d7123f");assert.equal(five[4],"#fbfaf6");assert.equal(new Set(five).size,5);
+  for(const p of pairings)for(let n=1;n<=7;n++){const c=arrange(p,n);assert.equal(c.length,n);assert.ok(c.every(x=>/^#[0-9a-f]{6}$/.test(x)),p.name);}
+  assert.equal(new Set(swatches.map(s=>s.hex)).size,60);
+  assert.equal(nameOf("#D7123F"),"紅");
+});
+test("四季の取り合わせは、表と単の色が両端に残る",()=>{
+  for(const p of pairings.filter(p=>p.kind==="layers"))for(const n of [2,5,6,7]){
+    const c=arrange(p,n);assert.equal(c[0],p.stops[0]);assert.equal(c.at(-1),p.stops.at(-1),p.name);
+  }
+  assert.ok(D.validDoc(D.initialDoc(new Date(2026,6,1))));
+  for(const [day,name] of [["2026-12-26","冬至"],["2026-03-25","春分"],["2026-08-10","立秋"],["2027-02-06","立春"]])assert.equal(solarTerm(new Date(day+"T03:00:00Z")),name);
+});
+test("本数や結びを変えて戻しても色を失わない",()=>{
+  let d=D.applyPairing(D.changeCount(D.initialDoc(),7),pairings[1]);
+  const seven=D.colorsOf(d);
+  d=D.changeCount(D.changeCount(d,2),7);
+  assert.deepEqual(D.colorsOf(d),seven);
+  const both=D.paint(D.changeKnot(d,"hugging"),[9],"#123456");
+  assert.equal(D.colorsOf(both).length,14);
+  assert.equal(D.colorsOf(D.changeKnot(D.changeKnot(both,"ume"),"koma"))[9],"#123456");
+  assert.equal(D.changeCount(d,8),d);assert.equal(D.changeCount(d,0),d);
+});
+test("取り合わせは選んだ束だけに付き、本数を増やすと取り合わせの順に加わる",()=>{
+  const [a,b]=[pairings[0],pairings[4]];
+  let d=D.changeKnot({...D.initialDoc(),count:5},"hugging");
+  const before=D.colorsOf(d);
+  d=D.applyPairing(d,b,1);
+  assert.deepEqual(D.colorsOf(d).slice(0,5),before.slice(0,5));assert.deepEqual(D.colorsOf(d).slice(5),arrange(b,5));
+  d=D.applyPairing(d,a,0);
+  assert.deepEqual(D.colorsOf(d),[...arrange(a,5),...arrange(b,5)]);
+  const seven=D.changeCount(d,7);
+  assert.deepEqual(D.colorsOf(seven),[...arrange(a,7),...arrange(b,7)]);
+  assert.deepEqual(D.colorsOf(D.changeCount(D.changeCount(seven,2),7)),D.colorsOf(seven));
+  // 1本でも塗り替えた束は、もう並べ直さない。
+  const mine=D.changeCount(D.paint(d,[2],"#123456"),6);
+  assert.deepEqual(D.colorsOf(mine).slice(0,5),D.colorsOf(D.paint(d,[2],"#123456")).slice(0,5));
+  assert.deepEqual(D.colorsOf(D.applyPairing(d,a)),[...arrange(a,5),...arrange(a,5).reverse()]);
+  // 前の版で保存した、取り合わせの記録がない配色も開ける。
+  const {set,...old}=D.initialDoc();assert.ok(D.validDoc(old));assert.equal(D.colorsOf(D.changeCount(old,6)).length,6);
+});
+test("並べ替えとぼかしは同じ束の中だけに働く",()=>{
+  let d=D.changeKnot({...D.initialDoc(),count:3},"hugging");
+  d=D.withColors(d,["#000001","#000002","#000003","#000004","#000005","#000006"]);
+  assert.deepEqual(D.colorsOf(D.moveCord(d,0,5)),["#000002","#000003","#000001","#000004","#000005","#000006"]);
+  assert.deepEqual(D.colorsOf(D.grade(d,4)).slice(0,3),D.colorsOf(d).slice(0,3));
+  assert.deepEqual(D.materials(D.paint(d,[0,1,3],"#ffffff"))[0],{color:"#ffffff",cords:3});
+});
+test("保存は別タブで増えた控えを消さず、読めないデータは退避する",()=>{
+  const store=memory(), note=id=>({id,at:1,doc:D.initialDoc()});
+  updateStudio(store,()=>({doc:D.initialDoc(),notes:[note("a")]}));
+  updateStudio(store,k=>({notes:[note("b"),...k.notes]}));
+  updateStudio(store,()=>({ground:"night"}));
+  const back=readStudio(store);
+  assert.deepEqual(back.notes.map(n=>n.id),["b","a"]);assert.equal(back.ground,"night");
+  const broken=memory({[studioKey]:"{oops"});
+  updateStudio(broken,()=>({}));
+  assert.equal(broken.getItem(studioKey+"-unread"),"{oops");
+});
+test("以前の下書きは元の場所のまま開け、作品ごとの保存は互いに混ざらない",async()=>{
+  const work=title=>makeWorkspace({format:"mizuhiki-design",version:1,scene:knotScene(trace,1)},title), trace=await readTrace("awaji");
+  const store=memory();
+  saveDraft(store,work("以前"),[]);
+  const before=store.getItem(storageKey);
+  assert.equal(loadDraft(workStorage(store,legacyWork)).draft.workspace.title,"以前");
+  const own=workStorage(store,"abc-1");
+  const first=saveDraft(own,work("新しい"),[]);
+  assert.equal(store.getItem(storageKey),before);
+  assert.equal(loadDraft(own).draft.workspace.title,"新しい");
+  // 別の画面が先に保存していたら上書きしない。
+  saveDraft(own,work("別画面"),[],{expected:first});
+  assert.throws(()=>saveDraft(own,work("古い画面"),[],{expected:first}),/別の画面/);
+  assert.throws(()=>workStorage(store,"../x"));
+});
+test("結び替えは束の中の位置を対応させる",()=>{
+  assert.deepEqual([0,1,2].map(i=>sourceLane(i,3,1,5,1)),[0,2,4]);
+  assert.deepEqual([0,1,2,3].map(i=>sourceLane(i,2,2,3,2)),[0,2,3,5]);
+  assert.deepEqual([0,1].map(i=>sourceLane(i,1,2,5,1)),[2,2]);
+});
+test("押した場所では手前の水引を選ぶ",()=>{
+  const line=(z,flip)=>Float32Array.from(flip?[0,-5,z,0,5,z]:[-5,0,z,5,0,z]);
+  const shape={radius:.4,lanes:[line(-1,false),line(1,true)]}, at={shape,x:100,y:100,scale:10,pitch:0};
+  assert.equal(pickCord({...at,yaw:0},100,100,8).cord,1);
+  assert.equal(pickCord({...at,yaw:180},100,100,8).cord,0);
+  assert.equal(pickCord({...at,yaw:0},140,101,8).cord,0);
+  assert.equal(pickCord({...at,yaw:0},140,160,8),null);
+  assert.ok(tube(line(0,false),.4).every(Number.isFinite));
+});
+test("画面の文字はすべて同梱の書体に入っている",async()=>{
+  const glyphs=new Set(await readFile(new URL("../fonts/glyphs.txt",import.meta.url),"utf8"));
+  const src=new URL("../src/",import.meta.url), files=(await readdir(src,{recursive:true})).filter(f=>f.endsWith(".mjs")).map(f=>new URL(f.replaceAll("\\","/"),src));
+  const missing=new Set();
+  for(const f of [new URL("../index.html",import.meta.url),new URL("../edit/index.html",import.meta.url),...files])
+    for(const c of await readFile(f,"utf8"))if(c>" "&&!glyphs.has(c)&&!/\s/.test(c))missing.add(c);
+  assert.deepEqual([...missing],[],"product/fonts/subset.py を実行し直してください");
+});

@@ -1,0 +1,313 @@
+// Browser regression of the colour screen: choosing, painting, keeping, editing and coming back.
+//   node product/tests/studio-browser.mjs
+import assert from "node:assert/strict";
+import {mkdir} from "node:fs/promises";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import {build} from "../build.mjs";
+import {serve} from "../serve.mjs";
+import {launch} from "./lib/cdp.mjs";
+import {standardKnots} from "../src/studio/doc.mjs";
+
+await build();
+const server=await serve(0), app="http://127.0.0.1:"+server.address().port+"/product/";
+const out=process.env.MIZUHIKI_EVIDENCE_DIR??fileURLToPath(new URL("../evidence/",import.meta.url));
+await mkdir(out,{recursive:true});
+const page=await launch(), S=e=>page.eval(e);
+let count=0;
+const ok=name=>{count++;console.log("✔",name);};
+const ready=()=>page.until("document.documentElement?.dataset.ready==='true'",15000);
+async function open(device="desktop",{clear=true,...extra}={}){
+  await page.emulate(device,extra);
+  await page.goto(app);await ready();
+  if(clear){await S("onpagehide=null;localStorage.clear();true");await page.call("Page.reload");await page.wait(200);await ready();}
+  await page.wait(300);
+}
+const state=()=>S("JSON.parse(localStorage.getItem('mizuhiki-studio-v1'))");
+const dye=async(b=0)=>{const {doc}=await state();return doc.colors??doc.dye[b].slice(0,doc.count);};
+const tone=hex=>`.tone[data-color="${hex}"]`;
+const click=selector=>S(`document.querySelector(${JSON.stringify(selector)}).click()`);
+const choose=async knot=>{await click("#all-knots");await click(`[data-choose="${knot}"]`);};
+const at=async selector=>{const b=await page.box(selector);return [b.x,b.y];};
+
+try{
+  /* ---------- 選ぶ・塗る・戻す ---------- */
+  await open();
+  assert.equal((await state()).doc.knot,"awaji");
+  await page.tap('.cord[data-cord="2"]');await page.tap(tone("#d7123f"));
+  assert.equal((await dye())[2],"#d7123f");
+  assert.equal(await S("document.getElementById('readout').textContent"),"3本目　紅");
+  await page.key("z",{modifiers:2});assert.notEqual((await dye())[2],"#d7123f");
+  await page.key("y",{modifiers:2});assert.equal((await dye())[2],"#d7123f");
+  ok("paintUndoRedo");
+  const before=await dye();
+  await page.call("Input.dispatchMouseEvent",{type:"mouseMoved",...Object.fromEntries((await at(tone("#f8b500"))).map((v,i)=>["xy"[i],v]))});
+  await page.wait(80);
+  assert.equal(await S("document.querySelector('.cord[data-cord=\"2\"]').style.getPropertyValue('--c')"),"#f8b500");
+  await page.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:700,y:60});await page.wait(80);
+  assert.deepEqual(await dye(),before);
+  assert.equal(await S("document.querySelector('.cord[data-cord=\"2\"]').style.getPropertyValue('--c')"),"#d7123f");
+  ok("hoverTriesWithoutKeeping");
+  await page.drag(await at('.cord[data-cord="2"]'),await at('.cord[data-cord="0"]'));
+  assert.equal((await dye())[0],"#d7123f");
+  assert.equal(await S("document.querySelector('.cord[aria-pressed=true]').dataset.cord"),"0");
+  await page.tap("#move-right");assert.equal((await dye())[1],"#d7123f");
+  ok("reorderByDragAndButton");
+  await page.tap("#select-all");await page.tap(tone("#223a70"));
+  assert.deepEqual([...new Set(await dye())],["#223a70"]);
+  await page.tap('.cord[data-cord="4"]');await page.tap(tone("#fbfaf6"));await page.tap("#grade");
+  assert.equal(new Set(await dye()).size,5);
+  ok("allAndGrade");
+
+  /* ---------- 作品を直接押す・回す ---------- */
+  const stage=await page.box("#stage"), pressed=()=>S("document.querySelector('.cord[aria-pressed=true]').dataset.cord");
+  let hit=null;
+  for(let y=-140;y<=140&&!hit;y+=9){await page.tap(stage.x,stage.y+y);if(await pressed()!=="4")hit=y;}
+  assert.notEqual(hit,null);
+  ok("pickOnTheWork");
+  await S("document.getElementById('stage').focus()");
+  await page.key("ArrowRight");await page.key("]");
+  await page.tap("#view-turn");assert.equal(await S("document.getElementById('view-turn').getAttribute('aria-pressed')"),"true");
+  await page.tap("#view-flip");assert.equal(await S("document.getElementById('view-turn').getAttribute('aria-pressed')"),"false");
+  await page.tap("#view-zoom");await page.wait(400);assert.equal(await S("document.getElementById('knots').classList.contains('clipped')"),true);
+  ok("viewControls");
+
+  /* ---------- アイコンの名前 ---------- */
+  const tip=()=>S("(()=>{const t=document.querySelector('.tip');return t.matches(':popover-open')?t.textContent:null})()");
+  const [gx,gy]=await at("#grade");
+  await page.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:gx,y:gy});await page.wait(600);
+  assert.equal(await tip(),"ぼかす");
+  await page.key("Escape");await page.wait(50);assert.equal(await tip(),null);
+  await page.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:700,y:60});
+  await S("document.getElementById('view-turn').focus()");await page.key("Tab");await page.wait(600);
+  assert.equal(await tip(),"裏返す");
+  await page.tap("#view-flip");assert.equal(await tip(),null);await page.tap("#view-flip");
+  ok("iconNames");
+
+  /* ---------- キーボードだけ ---------- */
+  const steps=(await state(),await S("document.getElementById('undo').disabled"));
+  assert.equal(steps,false);
+  const start=await dye();
+  await S("document.querySelector('.tone[tabindex=\"0\"]').focus()");
+  await page.key("ArrowRight");await page.key("ArrowDown");await page.key("ArrowLeft");
+  assert.notDeepEqual(await dye(),start);
+  await page.key("z",{modifiers:2});assert.deepEqual(await dye(),start);
+  ok("arrowKeysMakeOneStep");
+
+  /* ---------- 結び一覧 ---------- */
+  const dyed=await dye();
+  await page.tap("#all-knots");await page.wait(900);
+  assert.equal(await S("document.activeElement.dataset.choose"),"awaji");
+  // The last picture is the sign that the whole list has been drawn.
+  await page.until("(()=>{const c=[...document.querySelectorAll('[data-choose] canvas')].at(-1),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return d.some(v=>v>200)})()",20000);
+  const drawn=await S(`[...document.querySelectorAll('[data-choose]')].map(b=>{const c=b.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>200;return [b.dataset.choose,n]})`);
+  assert.equal(drawn.length,36);
+  assert.deepEqual(drawn.filter(([,n])=>n<1500),[],"どの結びも絵が出る");
+  await page.shot(join(out,"studio-knots.png"));
+  await page.key("Escape");await page.wait(100);
+  assert.equal(await S("document.activeElement.id"),"all-knots");
+  await page.tap("#all-knots");await S("document.querySelector('[data-choose=kesa6]').focus()");await page.key("Enter",{text:"\r"});await page.wait(900);
+  assert.equal((await state()).doc.knot,"kesa6");assert.deepEqual(await dye(),dyed);
+  assert.equal(await S("document.querySelector('#knot-names [aria-pressed=true]').textContent"),"袈裟結び");
+  await click("#show-about");
+  assert.match(await S("document.getElementById('about-scope').textContent"),/裏で留めます/);
+  await page.key("Escape");await page.key("z",{modifiers:2});await page.wait(200);
+  assert.equal((await state()).doc.knot,"awaji");
+  ok("knotList");
+
+  /* ---------- 結び・本数・控え ---------- */
+  const five=await dye();
+  await page.tap("#count-down");await page.tap("#count-down");assert.equal((await dye()).length,3);
+  await page.tap("#count-up");await page.tap("#count-up");assert.deepEqual(await dye(),five);
+  await page.tap("#keep");await page.tap("#keep");
+  assert.equal((await state()).notes.length,1);
+  await choose("hugging");await page.wait(1200);
+  assert.equal(await S("document.querySelectorAll('.cord').length"),10);
+  await page.tap("#keep");await page.tap("#open-notes");await page.wait(700);
+  assert.equal(await S("document.querySelectorAll('.note-card').length"),3);
+  await page.shot(join(out,"studio-notes.png"));
+  await page.tap(".note-card:nth-child(3) .note-remove");await page.wait(200);
+  assert.equal((await state()).notes.length,1);
+  await page.tap("#toast-action");await page.wait(200);
+  assert.equal((await state()).notes.length,2);
+  await page.tap(".note-card:nth-child(3) .note-open");await page.wait(900);
+  assert.equal((await state()).doc.knot,"awaji");assert.deepEqual(await dye(),five);
+  await page.key("z",{modifiers:2});await page.wait(300);
+  assert.equal((await state()).doc.knot,"hugging");
+  ok("notesKeepCompareRestore");
+
+  /* ---------- 画像・材料 ---------- */
+  await S("HTMLAnchorElement.prototype.click=function(){const i=new Image();i.onload=()=>{window.saved=[this.download,i.width,i.height]};i.src=this.href};true");
+  await click("#save-image");await page.until("window.saved",8000);
+  assert.deepEqual(await S("window.saved"),["抱きあわじ結び.png",1600,1600]);
+  await click("#show-materials");
+  assert.equal(await S("[...document.querySelectorAll('#material-list b')].reduce((n,b)=>n+parseInt(b.textContent),0)"),10);
+  await page.key("Escape");
+  ok("pictureAndMaterials");
+
+  /* ---------- 編集（ベータ）との行き来 ---------- */
+  const both=[...await dye(0),...await dye(1)];
+  await page.tap("#open-editor");await page.tap("#enter-editor");
+  await page.until("location.pathname.endsWith('/edit/')&&document.documentElement.dataset.ready==='true'",15000);
+  const id=await S("new URLSearchParams(location.search).get('work')");
+  assert.equal(await S("document.getElementById('title').textContent"),"抱きあわじ結び");
+  assert.deepEqual(await S(`JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-work:${id}')).draft).design.scene.cords.map(c=>c.color)`),both);
+  assert.equal(await S("localStorage.getItem('mizuhiki-product-v1')"),null);
+  await page.tap("#back-to-colour");
+  await page.until("!location.pathname.includes('edit')&&document.documentElement.dataset.ready==='true'",15000);
+  assert.equal((await state()).doc.work,id);
+  await page.tap(tone("#d7123f"));
+  assert.equal(await S(`JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-work:${id}')).draft).design.scene.cords[0].color`),"#d7123f");
+  await choose("ume");await page.wait(300);
+  assert.equal((await state()).doc.knot,"ume");
+  ok("editorRoundTrip");
+
+  /* ---------- 以前の下書き ---------- */
+  const old=await S(`localStorage.getItem('mizuhiki-work:${id}')`);
+  await S(`const old=${JSON.stringify(old)};localStorage.clear();localStorage.setItem('mizuhiki-product-v1',old);true`);
+  await page.goto(app);await ready();await page.wait(200);
+  assert.equal(await S("localStorage.getItem('mizuhiki-product-v1')"),old);
+  assert.equal((await state()).notes[0].doc.work,"draft");
+  await page.goto(app+"?x");await ready();
+  assert.equal((await state()).notes.length,1);
+  ok("earlierDraftKept");
+
+  /* ---------- スマホ：なぞって試し、離して決める ---------- */
+  await open("phone");
+  const [x,y]=await at(tone("#d7123f")), [x2]=await at(tone("#1e50a2"));
+  const touch=(type,points)=>page.call("Input.dispatchTouchEvent",{type,touchPoints:points});
+  const first=await dye();
+  await touch("touchStart",[{x,y}]);
+  for(let i=1;i<=8;i++){await touch("touchMove",[{x:x+(x2-x)*i/8,y}]);await page.wait(20);}
+  assert.deepEqual(await dye(),first,"なぞる間は保存しない");
+  await touch("touchEnd",[]);await page.wait(80);
+  assert.equal((await dye())[0],"#1e50a2");
+  await touch("touchStart",[{x,y}]);await touch("touchMove",[{x,y:y-260}]);await touch("touchEnd",[]);await page.wait(80);
+  assert.equal((await dye())[0],"#1e50a2","外で離せば取りやめ");
+  const box=await page.box("#stage");
+  await page.drag([box.x-60,box.y],[box.x+60,box.y]);await page.pinch([box.x,box.y],80,200);
+  assert.equal(await S("document.getElementById('knots').classList.contains('clipped')"),true);
+  await page.shot(join(out,"studio-phone.png"));
+  ok("touchStrokeAndPinch");
+  // What a finger does on the work itself has no button beside it; the menu keeps one for those who cannot drag.
+  const seen=id=>S(`document.getElementById('${id}').offsetWidth>0`);
+  for(const id of ["view-turn","view-flip","view-zoom","move-left","move-right"])assert.equal(await seen(id),false,id);
+  const order=await dye();
+  await page.tap("#open-menu");await page.wait(400);assert.ok(await seen("menu"));
+  assert.ok(await S("[...document.querySelectorAll('.reach button')].every(b=>b.offsetWidth>=44&&b.offsetHeight>=44)"));
+  await page.tap("[data-for=move-right]");
+  assert.deepEqual((await dye()).slice(0,2),[order[1],order[0]]);
+  await page.tap("[data-for=view-turn]");
+  assert.equal(await S("document.querySelector('[data-for=view-turn]').getAttribute('aria-pressed')"),"true");
+  await page.tap("[data-for=view-turn]");await page.tap("#menu [data-close]");await page.wait(400);
+  // Safari sizes a group from its cells' widths, not their flex-basis: both must be fixed.
+  assert.ok(await S("[...document.querySelectorAll('.season')].every(s=>getComputedStyle(s).flexShrink==='0'&&s.scrollWidth<=s.clientWidth)&&getComputedStyle(document.querySelector('.pairing')).flexBasis==='auto'"));
+  ok("touchNeedsNoButtons");
+  // The Z end of the axes sits in the middle only when the work faces the viewer.
+  const facing=()=>S("(()=>{const m=[...document.querySelectorAll('#gizmo .axis')].find(g=>g.textContent==='Z').transform.baseVal[0].matrix;return Math.hypot(m.e,m.f)<.5})()");
+  await page.drag([box.x-40,box.y],[box.x+40,box.y+20]);await page.wait(700);assert.equal(await facing(),false);
+  await page.tap("#view-front");await page.wait(900);assert.equal(await facing(),true);
+  // Going back to the front also takes back the zoom.
+  await page.until("!document.getElementById('knots').classList.contains('clipped')");
+  const axis=name=>S(`(()=>{const r=[...document.querySelectorAll('#gizmo .axis')].find(g=>g.getAttribute('aria-label').startsWith('${name}')).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width]})()`);
+  const [ax,ay,reach]=await axis("右側面");assert.ok(reach>=24);
+  await page.tap(ax,ay);await page.wait(900);assert.equal(await facing(),false);
+  const [fx,fy]=await axis("正面");await page.tap(fx,fy);await page.wait(900);assert.equal(await facing(),true);
+  ok("frontAndAxes");
+  const [kx,ky]=await at("#count-down"), cords=(await dye()).length;
+  await touch("touchStart",[{x:kx,y:ky}]);await page.wait(650);
+  assert.equal(await tip(),"1本減らす");
+  await touch("touchEnd",[]);await page.wait(80);
+  assert.equal((await dye()).length,cords,"長押しは名前を見るだけ");
+  await page.tap("#count-down");assert.equal((await dye()).length,cords-1);
+  // A quick tap still counts when the page is busy for longer than a long press.
+  await S("setTimeout(()=>{const end=performance.now()+700;while(performance.now()<end);},20);true");await page.wait(40);
+  await page.tap("#count-up");await page.wait(900);assert.equal((await dye()).length,cords,"描画が詰まっても軽いタップは効く");
+  ok("longPressNames");
+
+  /* ---------- 二束：取り合わせは片方ずつ ---------- */
+  await page.tap("#all-knots");await page.wait(500);await page.tap("[data-choose=awaji]");await page.wait(600);
+  assert.equal(await tip(),null,"一覧から戻っても、名前を出したままにしない");
+  await choose("hugging");await page.wait(1600);
+  const pairing=n=>S(`document.querySelectorAll('.pairing')[${n}].click()`), pair=async()=>{const {doc}=await state();return doc.dye.map(b=>b.slice(0,doc.count).join());};
+  const [left]=await pair();
+  await S("document.querySelectorAll('.cord')[document.querySelectorAll('.cord').length-1].click()");await pairing(9);
+  const [still_,right]=await pair();assert.equal(still_,left);assert.notEqual(right,left);
+  const wide=()=>S("[document.querySelectorAll('.cord[aria-pressed=true]').length,document.querySelectorAll('.cord.aimed').length]"), each=(await dye()).length;
+  await page.tap("#select-all");assert.deepEqual(await wide(),[each,each]);
+  await page.tap("#select-all");assert.deepEqual(await wide(),[2*each,2*each]);
+  await pairing(1);assert.notEqual((await pair())[0],left);
+  await page.tap("#select-all");assert.deepEqual(await wide(),[1,each]);
+  ok("bundleByBundle");
+
+  /* ---------- 文字とボタンが重ならない（Android実機のChromeと同じ広さ） ---------- */
+  await open({width:384,height:645,scale:2,mobile:true,touch:true},{});
+  const overlaps=selectors=>S(`(()=>{const b=${JSON.stringify(selectors)}.map(s=>[s,document.querySelector(s).getBoundingClientRect()]),hit=[];
+    b.forEach(([s,p],i)=>b.slice(i+1).forEach(([t,q])=>{if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)hit.push(s+" × "+t);}));return hit})()`);
+  for(const {key} of standardKnots){
+    await choose(key);await page.wait(40);
+    assert.deepEqual(await overlaps([".brand",".top-actions","#all-knots","#knot-names [aria-pressed=true]","#stage",".bar",".instrument"]),[],key);
+  }
+  await page.tap("#keep");await page.tap("#open-notes");await page.wait(500);
+  assert.deepEqual(await overlaps([".note-card:nth-child(2) .note-text b",".note-card:nth-child(2) .note-remove",".note-card:nth-child(2) .note-picture"]),[]);
+  assert.deepEqual(await overlaps(["#open-notes .icon :first-child","#note-count"]),[]);
+  await page.shot(join(out,"studio-android.png"));
+  ok("nothingOverlapsOnAndroid");
+
+  /* ---------- 収まり・押せる大きさ・名前 ---------- */
+  for(const [device,extra] of [["desktop",{}],["laptop",{}],["phone",{}],["small",{}],["landscape",{}],[{width:768,height:1024,scale:1,mobile:true,touch:true},{}]]){
+    await open(device,extra);
+    for(const knot of ["awaji","hugging","ume-odd","matsu-awaji","kame3"]){
+      await choose(knot);await page.wait(250);
+      const bad=await S(`(()=>{const out=[];const root=document.getElementById('studio');
+        for(const b of root.querySelectorAll('button,input')){const r=b.getBoundingClientRect();if(!r.width)continue;
+          const name=b.id||b.dataset.knot||b.dataset.color||b.textContent;
+          if(r.width<24||r.height<24)out.push(name+' '+r.width.toFixed(0)+'x'+r.height.toFixed(0));
+          if(!b.closest('.pairings,.knot-names')&&(r.left<-1||r.right>innerWidth+1))out.push(name+' 横にはみ出す');
+          if(!root.classList.contains('tall')&&(r.bottom>innerHeight+1||r.top<0))out.push(name+' 縦にはみ出す');
+          if(!(b.getAttribute('aria-label')||b.textContent.trim()||b.labels?.[0]?.textContent.trim()))out.push(name+' 名前なし');}
+        if(document.documentElement.scrollWidth>innerWidth)out.push('横スクロール');
+        const s=document.getElementById('stage').getBoundingClientRect();if(s.height<110)out.push('作品が小さい '+s.height);return out})()`);
+      assert.deepEqual(bad,[],JSON.stringify(device)+" "+knot);
+    }
+  }
+  ok("fitsEveryScreen");
+  await open("phone");
+  await S("document.documentElement.style.fontSize='200%';true");await page.wait(400);
+  assert.equal(await S("document.getElementById('studio').classList.contains('tall')"),true);
+  await S("document.getElementById('keep').scrollIntoView();true");await page.wait(100);
+  assert.ok(await S("(()=>{const r=document.getElementById('keep').getBoundingClientRect();return r.bottom<=innerHeight+1&&r.right<=innerWidth+1})()"));
+  ok("textAt200Percent");
+
+  /* ---------- 動きを減らす設定・強制配色 ---------- */
+  await open("desktop",{reducedMotion:true});
+  await page.tap("#view-turn");assert.equal(await S("document.getElementById('view-turn').getAttribute('aria-pressed')"),"false");
+  await choose("koma");await page.wait(200);
+  await S("window.frames_=0;const raf=requestAnimationFrame;window.requestAnimationFrame=f=>{window.frames_++;return raf(f)};true");
+  await page.wait(500);
+  assert.ok(await S("window.frames_")<3,"止まっている間は描かない");
+  ok("reducedMotion");
+  await page.call("Emulation.setEmulatedMedia",{features:[{name:"forced-colors",value:"active"}]});await page.wait(100);
+  await page.shot(join(out,"studio-forced.png"));
+  await page.call("Emulation.setEmulatedMedia",{features:[]});
+  await open("desktop");await page.wait(7000);
+  await S("window.frames_=0;const raf=requestAnimationFrame;window.requestAnimationFrame=f=>{window.frames_++;return raf(f)};true");
+  await page.wait(500);
+  assert.ok(await S("window.frames_")<3,"触らなければ描画が止まる");
+  ok("idleStopsDrawing");
+
+  /* ---------- オフライン ---------- */
+  await page.until("Boolean(navigator.serviceWorker.controller)",15000);
+  await page.call("Network.enable");
+  await page.call("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+  await page.goto(app);await ready();
+  await choose("eight");await page.wait(1200);
+  assert.equal((await state()).doc.knot,"eight");
+  assert.ok(await S("document.fonts.check('16px \"Mizuhiki Display\"')"));
+  await page.tap("#open-editor");await page.tap("#enter-editor");
+  await page.until("location.pathname.endsWith('/edit/')&&document.documentElement.dataset.ready==='true'",15000);
+  ok("offlineColourAndEdit");
+  assert.deepEqual(page.errors,[]);
+  console.log(count+"項目が通過");
+}catch(error){await page.shot(join(out,"studio-failure.png")).catch(()=>{});console.error(error,page.errors);process.exitCode=1;}
+finally{await page.close();server.close();}

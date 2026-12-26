@@ -15,6 +15,7 @@ import {loadShape,shapeFromStrands} from "./shapes.mjs";
 import {drawKnot} from "./picture.mjs";
 import {swatches,seasons,arrange,nameOf,readingOf,isMetal} from "./swatches.mjs";
 import {tints,toHex,sealOf} from "./color.mjs";
+import {createGizmo} from "../ui/gizmo.mjs";
 import {solarTerm,seasonOf} from "./season.mjs";
 import {readStudio,updateStudio,workStorage,workKeys,legacyWork,newId,studioKey,maxNotes} from "./store.mjs";
 import {initialDoc,standardKnots,knotInfo,isWork,colorsOf,titleOf,sizeOf,bundlesOf,bundleRange,paint,moveCord,grade,applyPairing,changeCount,changeKnot,materials,maxCount} from "./doc.mjs";
@@ -682,10 +683,15 @@ function fitPage(){
 
 applyIcons();setupTips();
 const atmosphere=createAtmosphere($("atmosphere"),{still});
+let gizmo=null;
 const stage=createStage({canvas:$("knots"),element:$("stage"),still,
   onTap:hit=>{if(hit)select([hit.cord],{origin:hit.at});},
-  onMove:()=>atmosphere.stir(),onFrame:box=>atmosphere.leave(box),
+  onMove:()=>atmosphere.stir(),onFrame:box=>atmosphere.leave(box),onView:()=>gizmo?.update(),
   onFailure:error=>{$("fallback").hidden=false;$("fallback").textContent=error.message;}});
+
+gizmo=createGizmo($("gizmo"),{angles:()=>[stage.camera.yaw,stage.camera.pitch],
+  turn:(dx,dy)=>{stage.orbit(dx,dy);syncTurn();},
+  snap:([yaw,pitch],name)=>{stage.look(yaw,pitch);syncTurn();$("heard").textContent=name+"から見ています。";}});
 
 let saved;
 try{saved=readStudio(localStorage);}catch{saved={doc:null,notes:[],ground:"mist"};}
@@ -720,6 +726,7 @@ $("count-down").onclick=()=>setCount(-1);$("count-up").onclick=()=>setCount(1);
 for(const id of ["view-turn","notes-turn"])$(id).onclick=()=>{stage.turn(!stage.turning);syncTurn();};
 for(const id of ["view-flip","notes-flip"])$(id).onclick=()=>{stage.flip();syncTurn();};
 $("view-zoom").onclick=()=>stage.zoom();
+$("view-front").onclick=()=>{stage.front();syncTurn();};
 // Touch screens keep these in the menu, for anyone who cannot drag or pinch.
 for(const b of reach)b.onclick=()=>$(b.dataset.for).click();
 $("select-all").onclick=()=>select(widen(doc()));

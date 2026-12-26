@@ -203,6 +203,17 @@ try{
   // Safari sizes a group from its cells' widths, not their flex-basis: both must be fixed.
   assert.ok(await S("[...document.querySelectorAll('.season')].every(s=>getComputedStyle(s).flexShrink==='0'&&s.scrollWidth<=s.clientWidth)&&getComputedStyle(document.querySelector('.pairing')).flexBasis==='auto'"));
   ok("touchNeedsNoButtons");
+  // The Z end of the axes sits in the middle only when the work faces the viewer.
+  const facing=()=>S("(()=>{const m=[...document.querySelectorAll('#gizmo .axis')].find(g=>g.textContent==='Z').transform.baseVal[0].matrix;return Math.hypot(m.e,m.f)<.5})()");
+  await page.drag([box.x-40,box.y],[box.x+40,box.y+20]);await page.wait(700);assert.equal(await facing(),false);
+  await page.tap("#view-front");await page.wait(900);assert.equal(await facing(),true);
+  // Going back to the front also takes back the zoom.
+  await page.until("!document.getElementById('knots').classList.contains('clipped')");
+  const axis=name=>S(`(()=>{const r=[...document.querySelectorAll('#gizmo .axis')].find(g=>g.getAttribute('aria-label').startsWith('${name}')).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width]})()`);
+  const [ax,ay,reach]=await axis("右側面");assert.ok(reach>=24);
+  await page.tap(ax,ay);await page.wait(900);assert.equal(await facing(),false);
+  const [fx,fy]=await axis("正面");await page.tap(fx,fy);await page.wait(900);assert.equal(await facing(),true);
+  ok("frontAndAxes");
   const [kx,ky]=await at("#count-down"), cords=(await dye()).length;
   await touch("touchStart",[{x:kx,y:ky}]);await page.wait(650);
   assert.equal(await tip(),"1本減らす");

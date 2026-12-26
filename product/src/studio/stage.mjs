@@ -23,11 +23,11 @@ export function sourceLane(index,size,bundles,oldSize,oldBundles){
   return b*oldSize+Math.round(size===1?(oldSize-1)/2:k/(size-1)*(oldSize-1));
 }
 
-export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame=()=>{}}){
+export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=()=>{},onFrame=()=>{}}){
   let renderer=null, request=0, last=0, night=false, turning=false, drag=null, notesMode=false, moving=false;
   const camera={yaw:-16,pitch:14,zoom:1,pan:[0,0]};
   const now=()=>performance.now();
-  let goal={yaw:0,pitch:0,start:now(),from:{yaw:-16,pitch:14},time:1500}, spin=[0,0], zoomGoal=1;
+  let goal={yaw:0,pitch:0,start:now(),from:{yaw:-16,pitch:14},time:1500}, spin=[0,0], zoomGoal=1, seen=[];
   const tiles=new Map(), pointers=new Map();
   try{renderer=createRenderer(canvas);}catch(error){onFailure(error);}
 
@@ -117,6 +117,7 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame
     const visible=[...tiles.values()].filter(t=>{const r=t.at.scale*Math.hypot(...t.shape.half);return t.at.y+r>0&&t.at.y-r<innerHeight;});
     renderer?.draw(visible.map(t=>({shape:t.shape,...t.at,yaw:camera.yaw,pitch:camera.pitch,cords:t.cords,pulse:t.pulse,opacity:t.opacity})),{night});
     canvas.classList.toggle("clipped",!notesMode&&camera.zoom>1.001);
+    if(camera.yaw!==seen[0]||camera.pitch!==seen[1]){seen=[camera.yaw,camera.pitch];onView();}
     if(moving){onMove();wake();}
   }
   function wake(){if(!request){if(now()-last>100)last=now()-16;request=requestAnimationFrame(step);}}
@@ -250,6 +251,9 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onFrame
       return !back;
     },
     front(){turning=false;resetZoom();steer(Math.round(camera.yaw/360)*360,0);},
+    /** Look from an exact angle, the short way round. */
+    look(yaw,pitch){turning=false;steer(yaw+Math.round((camera.yaw-yaw)/360)*360,pitch);},
+    orbit(dx,dy){turning=false;goal=null;spin=[0,0];camera.yaw+=dx*.45;camera.pitch=clamp(camera.pitch+dy*.4,-88,88);wake();},
     nudge(yaw,pitch){turning=false;steer((goal?.yaw??camera.yaw)+yaw,clamp((goal?.pitch??camera.pitch)+pitch,-88,88),260);},
     zoom(direction){
       zoomGoal=direction?clamp(zoomGoal*(direction>0?1.3:1/1.3),1,4):zooms.find(z=>z>zoomGoal+.05)??1;

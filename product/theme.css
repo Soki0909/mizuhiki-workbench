@@ -91,3 +91,21 @@
 /* 縦書きは縦用の字詰め、文章は文節で折る */
 .vertical{writing-mode:vertical-rl;text-orientation:upright;font-feature-settings:"vpal" 1,"vkrn" 1}
 p,h1,h2,h3{text-autospace:normal;text-spacing-trim:trim-start;word-break:auto-phrase;text-wrap:pretty}
+
+/* ---------- 視点の3軸（両方の画面で共通） ---------- */
+#gizmo{width:96px;height:96px;touch-action:none;cursor:grab;overflow:visible}
+#gizmo:active{cursor:grabbing}
+#gizmo .ring{fill:var(--veil);stroke:none;transition:fill var(--ui) var(--ease)}
+@media (hover:hover){#gizmo:hover .ring{fill:var(--veil-strong)}}
+#gizmo line{stroke:var(--ink);stroke-width:1.5;stroke-linecap:round}
+#gizmo .axis{cursor:pointer}
+#gizmo .axis circle{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
+#gizmo .toward circle{fill:var(--ink)}
+#gizmo .axis text{fill:var(--paper)}
+#gizmo .axis text{font:700 10px var(--text);text-anchor:middle;dominant-baseline:central;pointer-events:none;user-select:none}
+#gizmo .axis:focus-visible circle{stroke-width:2.5}
+@media (hover:hover){#gizmo .axis:hover circle{stroke-width:2.5}}
+#gizmo .axis:focus{outline:none}
+#gizmo .axis:focus-visible circle{stroke:var(--ink)}
+/* 指で押せる範囲は、見える丸より広い */
+#gizmo .axis .hit{fill:transparent;stroke:none}

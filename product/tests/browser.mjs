@@ -43,6 +43,11 @@ const visible=selector=>S(`(()=>{const n=document.querySelector(${JSON.stringify
 const shot=name=>page.shot(fileURLToPath(new URL(name+".png",out)));
 async function press(selector){
   await page.until(`(()=>{const n=document.querySelector(${JSON.stringify(selector)});return !!n&&!n.disabled&&n.getClientRects().length>0})()`);
+  // The bar rides on the closing sheet: aim once it has come to rest.
+  for(let last="",still=0;still<2;){
+    const {x,y}=await page.box(selector), now=x+","+y;
+    still=now===last?still+1:0;last=now;await delay(40);
+  }
   await page.tap(selector);
   await delay(80);
 }
@@ -384,6 +389,7 @@ try{
   ok("touchTargetsAtLeast44");
   await page.tap(...await emptyPoint());
   await press("#tool-add");
+  await page.until("[...document.querySelectorAll('#panel button')].some(b=>b.textContent.includes('輪'))");
   await S("[...document.querySelectorAll('#panel button')].find(b=>b.textContent.includes('輪')).click()");
   await page.until("document.getElementById('inspector').dataset.detent==='closed'&&document.getElementById('status').textContent.includes('輪を置きました')");
   ok("phoneAddClosesSheet");

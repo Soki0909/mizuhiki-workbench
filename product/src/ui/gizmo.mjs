@@ -44,7 +44,9 @@ export function createGizmo(svg,{angles,turn,snap,changed}){
     c.setAttribute("r",a.label?"9":"7");
     const t=document.createElementNS(SVG,"text");
     t.textContent=a.label;
-    g.append(c,t);
+    const hit=document.createElementNS(SVG,"circle");
+    hit.setAttribute("r","17");hit.classList.add("hit");
+    g.append(hit,c,t);
     const activate=()=>snap(anglesFacing(a.dir),a.name);
     g.activate=activate;
     g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});

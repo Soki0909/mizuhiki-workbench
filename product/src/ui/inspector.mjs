@@ -9,7 +9,7 @@ import {assignStock,procurement,stockExample} from "../stock.mjs";
 import {el,button,field,input,select,section,row,swatch,numberField,stateBadge} from "./dom.mjs";
 import {toneGrid} from "./tones.mjs";
 import {strandState,maxStrands} from "../strands.mjs";
-import {knotTypes} from "../knots.mjs";
+import {knotTypes,families} from "../knots.mjs";
 import {icon} from "../icons.mjs";
 
 const tones={"条件内":"ok","要確認":"warn","要調整":"warn","未確認":"none","不成立":"danger"};
@@ -504,10 +504,12 @@ export function renderAdd(ctx,container){
   };
   // Knots come first: placing a known knot is how most works begin.
   container.append(el("h3","結びの型","menu-label"));
-  const knots=el("div","","add-grid");
-  for(const type of knotTypes)item(knots,type.label,type.note,"mark",()=>ctx.addKnot(type.key,count),
-    {key:type.key,name:type.label+"を"+count+"本"+(type.bundles?"ずつ"+type.bundles+"束":"")+"で置く"});
-  container.append(knots);
+  for(const family of families){
+    const knots=el("div","","add-grid");
+    for(const type of knotTypes.filter(t=>t.family===family.key))item(knots,type.label,type.aka??"","mark",()=>ctx.addKnot(type.key,count),
+      {key:type.key,name:type.label+"を"+count+"本"+(type.bundles?"ずつ"+type.bundles+"束":"")+"で置く"});
+    container.append(el("h4",family.label,"menu-label"),knots);
+  }
   container.append(el("h3","形","menu-label"));
   const basic=el("div","","add-grid");
   item(basic,"輪",count+"本の閉じた輪","loop",()=>ctx.insertLoop(count),{name:"輪を"+count+"本で置く"});

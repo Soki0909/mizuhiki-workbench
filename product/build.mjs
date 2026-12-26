@@ -12,8 +12,8 @@ export async function build(){
   const awaji=makeWorkspace({format:"mizuhiki-design",version:1,scene:bundle.scene},"あわじ結び");
   // The opening knot records its type and count so 本数 can regenerate it.
   awaji.design.scene.parts[0].provenance={...awaji.design.scene.parts[0].provenance,template:"awaji",count:3};
-  // Traces for 結びの型 (generated per count in the worker; see src/knots.mjs).
-  const standard=knotTypes.filter(type=>type.standard).map(type=>type.key);
+  // Traces for 結びの型 (generated per count in the worker; see src/knots.mjs). "reef" serves works made earlier.
+  const standard=knotTypes.map(type=>type.key);
   const knots={reef:await read("../experiments/catalog/traces/reef.json")};
   for(const key of standard)knots[key]=await read("knots/traces/"+key+".json");
   awaji.names.main="あわじ結び";
@@ -33,8 +33,8 @@ export async function build(){
   await cp(new URL("src/",root),new URL("src/",app),{recursive:true});
   const shell=["index.html","theme.css","studio.css","edit/index.html","style.css","manifest.webmanifest",
     "icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png",
-    "fonts/display.woff2","fonts/text-500.woff2","fonts/text-700.woff2","knots/shapes/index.json",
-    ...standard.flatMap(key=>["knots/shapes/"+key+".bin","knots/traces/"+key+".json"])];
+    "fonts/display.woff2","fonts/text-500.woff2","fonts/text-700.woff2","knots/shapes/index.json","knots/shapes/knots.bin",
+    ...standard.map(key=>"knots/traces/"+key+".json")];
   for(const folder of ["icons/","edit/","fonts/","knots/shapes/","knots/traces/"])await mkdir(new URL(folder,app),{recursive:true});
   for(const f of shell) await cp(new URL(f,root),new URL(f,app));
   const libs={

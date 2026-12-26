@@ -1,44 +1,35 @@
-// 規定の結びの形を、色の画面ですぐ描ける大きさの表にまとめる（1〜7本、束ごと）。
-// 形は編集画面と同じ knotScene から作るので、色の画面で見た形がそのまま編集に渡る。
+// 全部の型を、色の画面ですぐ描ける一つの表にまとめる。
+// 束の中心線と、本数（1〜7）ごとの高さだけを持ち、束の1本ずつは画面で中心線から作る（weave.mjs の lanesOf）。
+// 高さは編集画面と同じ weave から取るので、色の画面で見た形がそのまま編集に渡る。
 //   node product/knots/pack.mjs
 import {readFile,writeFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
-import {knotScene,knotTypes} from "../src/knots.mjs";
-import {compileScene} from "../../experiments/scene/format.mjs";
+import {knotTypes} from "../src/knots.mjs";
+import {weave} from "../src/weave.mjs";
 
-export const standard=knotTypes.filter(type=>type.standard).map(type=>type.key);
-const here=new URL("./",import.meta.url);
+const here=new URL("./",import.meta.url), lift=.025;
 export const readTrace=key=>readFile(new URL("traces/"+key+".json",here),"utf8").then(JSON.parse);
-
-/** Lanes of one knot, centred, every second sample kept. */
-export function shapeOf(trace,count){
-  const {strands}=compileScene(knotScene(trace,count));
-  const lanes=strands.map(({points})=>points.filter((_,i)=>i%2===0||i===points.length-1));
-  const all=lanes.flat(), low=[0,1,2].map(k=>Math.min(...all.map(p=>p[k]))), high=[0,1,2].map(k=>Math.max(...all.map(p=>p[k])));
-  const centre=low.map((v,k)=>(v+high[k])/2);
-  return {radius:strands[0].radius,half:high.map((v,k)=>v-centre[k]),lanes:lanes.map(points=>points.map(p=>p.map((v,k)=>v-centre[k])))};
-}
-export function encode(shapes){
-  const index={}, chunks=[];
+export async function pack(){
+  const table={}, chunks=[];
   let offset=0;
-  for(const [count,{radius,half,lanes}] of Object.entries(shapes)){
-    const step=Math.max(...half)/32767, points=lanes[0].length;
-    const data=new Int16Array(lanes.flatMap(lane=>lane.flatMap(p=>p.map(v=>Math.round(v/step)))));
-    index[count]={radius,half:half.map(v=>Number(v.toFixed(4))),lanes:lanes.length,points,step,offset};
-    offset+=data.length;
-    chunks.push(Buffer.from(data.buffer));
+  const push=array=>{const bytes=Buffer.from(array.buffer);chunks.push(bytes);offset+=bytes.length;};
+  for(const {key} of knotTypes){
+    const trace=await readTrace(key), made=Array.from({length:7},(_,i)=>weave(trace,i+1,{check:false}));
+    const step=Math.max(...made[0].lines.flat(2).map(Math.abs))/32000, size=made[0].pitch/(1.125*trace.fill[1]);
+    const entry={radius:made[0].radius,pitch:made[0].pitch,lift,step,scale:made.map(m=>Number((m.pitch/(1.125*trace.fill[made.indexOf(m)+1])/size).toFixed(6))),lines:[]};
+    made[0].lines.forEach((line,k)=>{
+      const pad=line.length%2;
+      entry.lines.push({closed:Boolean(trace.strands[k].closed),points:line.length,offset});
+      push(new Int16Array(line.flatMap(p=>p.map(v=>Math.round(v/step)))));
+      push(new Int8Array([...made.flatMap(m=>m.depths[k].map(z=>Math.round(z/lift))),...(pad?[0]:[])]));
+    });
+    table[key]=entry;
   }
-  return {index,data:Buffer.concat(chunks)};
+  return {table,data:Buffer.concat(chunks)};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  const table={};
-  for(const key of standard){
-    const trace=await readTrace(key), shapes={};
-    for(let count=1;count<=7;count++)shapes[count]=shapeOf(trace,count);
-    const {index,data}=encode(shapes);
-    table[key]={scope:trace.scope,source:trace.source,counts:index};
-    await writeFile(new URL("shapes/"+key+".bin",here),data);
-    console.log(key,Math.round(data.length/1024)+"KB",index[5].lanes+"×"+index[5].points);
-  }
+  const {table,data}=await pack();
   await writeFile(new URL("shapes/index.json",here),JSON.stringify(table)+"\n");
+  await writeFile(new URL("shapes/knots.bin",here),data);
+  console.log(Object.keys(table).length+" knots",Math.round(data.length/1024)+"KB");
 }

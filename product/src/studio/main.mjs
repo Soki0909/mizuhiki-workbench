@@ -3,19 +3,20 @@ import {createHistory} from "../history.mjs";
 import {loadDraft,saveDraft,storageKey} from "../storage.mjs";
 import {createModelWorker} from "../worker-client.mjs";
 import {makeWorkspace,parseWorkspace,recolor as recolorWorkspace,serialize,maxImportBytes} from "../domain.mjs";
-import {knotTypes} from "../knots.mjs";
+import {knotTypes,families} from "../knots.mjs";
 import {exportFilename} from "../export-name.mjs";
 import {setupPwa} from "../pwa.mjs";
 import {applyIcons,icon} from "./icons.mjs";
 import {showGround} from "./ground.mjs";
 import {createAtmosphere} from "./atmosphere.mjs";
 import {createStage} from "./stage.mjs";
-import {loadShape,warmShapes,knotFacts,shapeFromStrands} from "./shapes.mjs";
+import {loadShape,shapeFromStrands} from "./shapes.mjs";
+import {drawKnot} from "./picture.mjs";
 import {swatches,seasons,arrange,nameOf,readingOf,isMetal} from "./swatches.mjs";
 import {tints,toHex,sealOf} from "./color.mjs";
 import {solarTerm,seasonOf} from "./season.mjs";
 import {readStudio,updateStudio,workStorage,workKeys,legacyWork,newId,studioKey,maxNotes} from "./store.mjs";
-import {initialDoc,standardKnots,isWork,colorsOf,titleOf,sizeOf,bundlesOf,bundleRange,paint,moveCord,grade,applyPairing,changeCount,changeKnot,materials,maxCount} from "./doc.mjs";
+import {initialDoc,standardKnots,knotInfo,isWork,colorsOf,titleOf,sizeOf,bundlesOf,bundleRange,paint,moveCord,grade,applyPairing,changeCount,changeKnot,materials,maxCount} from "./doc.mjs";
 
 const $=id=>document.getElementById(id);
 const el=(tag,className="",text="")=>{const n=document.createElement(tag);if(className)n.className=className;if(text)n.textContent=text;return n;};
@@ -145,17 +146,24 @@ function readout(trying=null){
   showHue(color,trying!==null);
   return shades.size===1?[...shades][0]:null;
 }
-function renderKnots(){
-  $("knot-names").replaceChildren(...standardKnots.map(({key,label})=>{
-    const b=el("button","",label);
-    b.dataset.knot=key;
-    b.onclick=()=>chooseKnot(key);
-    return b;
-  }));
+/** The name of the knot, and the others of its family beside it. The rest are one press away, in the list. */
+function renderKnots(d){
+  const current=isWork(d)?null:d.knot, {family}=knotInfo(current??lastStandard?.knot??initialDoc().knot), nav=$("knot-names");
+  if(nav.dataset.family!==family){
+    nav.dataset.family=family;
+    nav.querySelectorAll("[data-knot]").forEach(b=>b.remove());
+    $("all-knots").before(...standardKnots.filter(k=>k.family===family).map(({key,label})=>{
+      const b=el("button","",label);
+      b.dataset.knot=key;
+      b.onclick=()=>key===doc().knot?openKnots():chooseKnot(key);
+      return b;
+    }));
+  }
+  for(const b of nav.querySelectorAll("[data-knot]"))b.setAttribute("aria-pressed",String(b.dataset.knot===current));
 }
 function renderControls(){
   const d=doc(), colors=colorsOf(d), size=sizeOf(d), work=isWork(d);
-  for(const b of $("knot-names").children)b.setAttribute("aria-pressed",String(!work&&b.dataset.knot===d.knot));
+  renderKnots(d);
   $("count").hidden=work;
   $("work-title").hidden=!work;$("work-title").textContent=work?d.title:"";
   $("count-value").textContent=work?"":numerals[d.count]+"本"+(bundlesOf(d)>1?"ずつ":"");
@@ -372,6 +380,41 @@ function showKnotName(smooth=true){
   const b=$("knot-names").querySelector("[aria-pressed=true]");
   b?.scrollIntoView({behavior:smooth&&!still()?"smooth":"auto",inline:"start",block:"nearest"});
 }
+/** 結び帖: every knot, drawn in the colours and the number of cords chosen now. */
+async function openKnots(){
+  const dialog=$("knot-list"), base=isWork(doc())?lastStandard??initialDoc():doc(), current=isWork(doc())?null:base.knot;
+  if(dialog.open)return;
+  endToast();
+  $("knot-families").replaceChildren(...families.map(({key,label})=>{
+    const section=el("section"), grid=el("ul","knot-grid"), title=el("h3","",label);
+    title.id="family-"+key;section.setAttribute("aria-labelledby",title.id);
+    grid.append(...standardKnots.filter(k=>k.family===key).map(knot=>{
+      const li=el("li"), b=el("button","knot-card"), picture=el("canvas");
+      picture.width=picture.height=240;picture.setAttribute("aria-hidden","true");
+      b.dataset.choose=knot.key;b.setAttribute("aria-pressed",String(knot.key===current));
+      b.append(picture,el("span","knot-label",knot.label));
+      if(knot.aka)b.append(el("span","knot-aka",knot.aka));
+      b.onclick=()=>{dialog.close();if(knot.key!==current)chooseKnot(knot.key);};
+      li.append(b);
+      return li;
+    }));
+    section.append(title,grid);
+    return section;
+  }));
+  root.classList.add("showing-knots");
+  dialog.showModal();dialog.scrollTop=0;
+  const now=dialog.querySelector("[aria-pressed=true]")??dialog.querySelector("[data-choose]");
+  now.focus({preventScroll:true});now.scrollIntoView({block:"nearest"});
+  try{
+    for(const b of dialog.querySelectorAll("[data-choose]")){
+      const next=changeKnot(base,b.dataset.choose);
+      // One at a time, so a press or a scroll never waits for the whole list.
+      await new Promise(done=>setTimeout(done));
+      if(!b.isConnected||!dialog.open)return;
+      drawKnot(b.querySelector("canvas"),await loadShape(next.knot,next.count),colorsOf(next));
+    }
+  }catch(error){fail(error);}
+}
 function chooseKnot(key){
   commit(changeKnot(isWork(doc())?lastStandard??initialDoc():doc(),key));
   requestAnimationFrame(()=>showKnotName());
@@ -584,16 +627,15 @@ async function copyMaterials(){
   try{await navigator.clipboard.writeText(text);$("materials").close();say("コピーしました。");}
   catch{say("コピーできませんでした。");}
 }
-async function showAbout(){
+function showAbout(){
   $("menu").close();
   const d=doc(), type=isWork(d)?null:knotTypes.find(t=>t.key===d.knot);
-  try{
-    $("about-title").textContent=titleOf(d);
-    $("about").querySelector(".note").hidden=!type;
-    $("about-scope").textContent=type?(await knotFacts(d.knot)).scope:"編集で作った作品です。構造の検査と制作の情報は、形の編集画面で確かめられます。";
-    if(type){$("about-source").textContent=type.by;$("about-source").href=type.source;}
-    $("about").showModal();
-  }catch(error){fail(error);}
+  $("about-title").textContent=titleOf(d);
+  $("about").querySelector(".note").hidden=!type;
+  $("about-aka").hidden=!type?.aka;$("about-aka").textContent=type?.aka?"別の呼び名："+type.aka:"";
+  $("about-scope").textContent=type?type.note??"交差の上下は、資料の図や写真に合わせています。":"編集で作った作品です。構造の検査と制作の情報は、形の編集画面で確かめられます。";
+  if(type){$("about-source").textContent=type.by;$("about-source").href=type.source;}
+  $("about").showModal();
 }
 
 /* ---------- 起動 ---------- */
@@ -644,7 +686,7 @@ if(asked){
 history=createHistory(first,60);
 if(!isWork(first))lastStandard=first;
 setGround(saved.ground);
-renderKnots();renderPairings();setupTones();setupSkein();
+renderPairings();setupTones();setupSkein();
 save();present();
 showKnotName(false);
 if(notice)say(notice,{time:6000});
@@ -669,6 +711,9 @@ $("enter-editor").onclick=enterEditor;
 $("save-image").onclick=saveImage;$("export-file").onclick=exportFile;
 $("import-file").onclick=()=>$("file").click();$("file").onchange=importFile;
 $("show-materials").onclick=showMaterials;$("copy-materials").onclick=copyMaterials;$("show-about").onclick=showAbout;
+$("all-knots").onclick=openKnots;$("close-knots").onclick=()=>$("knot-list").close();
+// The screen behind is hidden while the list is open, so focus is handed back once it shows again.
+$("knot-list").onclose=()=>{root.classList.remove("showing-knots");$("all-knots").focus({preventScroll:true});};
 $("show-kasane").onclick=()=>{$("menu").close();$("kasane").showModal();};
 for(const dialog of document.querySelectorAll("dialog.sheet")){
   dialog.querySelector("[data-close]").onclick=()=>dialog.close();
@@ -704,5 +749,5 @@ addEventListener("pagehide",endToast);
 new ResizeObserver(fitPage).observe($("studio"));
 document.fonts.ready.then(()=>{fitPage();showKnotName(false);});
 quiet.addEventListener("change",()=>{if(still())stage.turn(false);syncTurn();stage.wake();});
-setTimeout(()=>warmShapes(standardKnots.map(k=>k.key)),1500);
+
 setupPwa({install:$("app-install"),update:$("app-update"),dialog:$("install-dialog"),beforeUpdate:()=>save(),message:text=>say(text,{time:6000})});

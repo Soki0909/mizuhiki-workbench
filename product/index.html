@@ -26,7 +26,7 @@
       </div>
     </header>
 
-    <nav class="knot-names" id="knot-names" aria-label="結びの種類"></nav>
+    <nav class="knot-names" id="knot-names" aria-label="結びの種類"><button id="all-knots" class="all-knots" aria-haspopup="dialog">結び一覧</button></nav>
 
     <main class="stage-area">
       <div id="stage" class="stage" tabindex="0" role="img" aria-describedby="stage-help"></div>
@@ -89,6 +89,14 @@
     <ul id="note-grid" class="note-grid"></ul>
   </dialog>
 
+  <dialog id="knot-list" class="notes knot-list" aria-labelledby="knot-list-title">
+    <header class="top">
+      <h2 id="knot-list-title">結び一覧</h2>
+      <button id="close-knots" class="quiet round" aria-label="閉じる"><span data-icon="close"></span></button>
+    </header>
+    <div id="knot-families" class="knot-families"></div>
+  </dialog>
+
   <dialog id="menu" class="sheet" aria-labelledby="menu-title">
     <header><h2 id="menu-title">メニュー</h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
     <fieldset class="grounds"><legend>背景</legend>
@@ -119,8 +127,9 @@
 
   <dialog id="about" class="sheet" aria-labelledby="about-title">
     <header><h2 id="about-title"></h2><button class="quiet round" data-close aria-label="閉じる"><span data-icon="close"></span></button></header>
+    <p id="about-aka"></p>
     <p id="about-scope"></p>
-    <p class="note">交差の上下は <a id="about-source" target="_blank" rel="noreferrer"></a> の図や写真に合わせています。束の太さと輪の形は計算で整えたもので、実物で結んで確かめたものではありません。</p>
+    <p class="note">参考にした資料は <a id="about-source" target="_blank" rel="noreferrer"></a> です。束の太さと輪の形は計算で整えたもので、実物で結んで確かめたものではありません。</p>
   </dialog>
 
   <dialog id="kasane" class="sheet" aria-labelledby="kasane-title">

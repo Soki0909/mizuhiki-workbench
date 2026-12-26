@@ -68,5 +68,7 @@ node tests/browser-smoke.mjs
 
 ## 残りの資料
 
+製品に収めた36種と、収めていない名前の理由は [結びの型の台帳](../product/docs/knots.md)（2026-12-26）にまとめた。以下は研究時点の記録。
+
 優先候補は、色の違いが見える平結びの芯と束、中央を表裏で追える平梅、端を閉じる前のかごめ10角・15角、裏面を含むこま・片輪・両輪、玉結びの締め込み前の複数視点。平結びは芯の周囲で隠れる上下を採点保留とした。[七宝結び記事](https://mizuhikiliner.com/shippo_pattern/) · [台帳](../experiments/catalog/catalog.json)
 

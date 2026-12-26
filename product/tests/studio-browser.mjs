@@ -26,6 +26,7 @@ const state=()=>S("JSON.parse(localStorage.getItem('mizuhiki-studio-v1'))");
 const dye=async(b=0)=>{const {doc}=await state();return doc.colors??doc.dye[b].slice(0,doc.count);};
 const tone=hex=>`.tone[data-color="${hex}"]`;
 const click=selector=>S(`document.querySelector(${JSON.stringify(selector)}).click()`);
+const choose=async knot=>{await click("#all-knots");await click(`[data-choose="${knot}"]`);};
 const at=async selector=>{const b=await page.box(selector);return [b.x,b.y];};
 
 try{
@@ -80,13 +81,32 @@ try{
   await page.key("z",{modifiers:2});assert.deepEqual(await dye(),start);
   ok("arrowKeysMakeOneStep");
 
+  /* ---------- 結び一覧 ---------- */
+  const dyed=await dye();
+  await page.tap("#all-knots");await page.wait(900);
+  assert.equal(await S("document.activeElement.dataset.choose"),"awaji");
+  const drawn=await S(`[...document.querySelectorAll('[data-choose]')].map(b=>{const c=b.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>200;return [b.dataset.choose,n]})`);
+  assert.equal(drawn.length,36);
+  assert.deepEqual(drawn.filter(([,n])=>n<1500),[],"どの結びも絵が出る");
+  await page.shot(join(out,"studio-knots.png"));
+  await page.key("Escape");await page.wait(100);
+  assert.equal(await S("document.activeElement.id"),"all-knots");
+  await page.tap("#all-knots");await S("document.querySelector('[data-choose=kesa6]').focus()");await page.key("Enter",{text:"\r"});await page.wait(900);
+  assert.equal((await state()).doc.knot,"kesa6");assert.deepEqual(await dye(),dyed);
+  assert.equal(await S("document.querySelector('#knot-names [aria-pressed=true]').textContent"),"袈裟結び");
+  await click("#show-about");
+  assert.match(await S("document.getElementById('about-scope').textContent"),/裏で留めます/);
+  await page.key("Escape");await page.key("z",{modifiers:2});await page.wait(200);
+  assert.equal((await state()).doc.knot,"awaji");
+  ok("knotList");
+
   /* ---------- 結び・本数・控え ---------- */
   const five=await dye();
   await page.tap("#count-down");await page.tap("#count-down");assert.equal((await dye()).length,3);
   await page.tap("#count-up");await page.tap("#count-up");assert.deepEqual(await dye(),five);
   await page.tap("#keep");await page.tap("#keep");
   assert.equal((await state()).notes.length,1);
-  await page.tap('[data-knot="hugging"]');await page.wait(1200);
+  await choose("hugging");await page.wait(1200);
   assert.equal(await S("document.querySelectorAll('.cord').length"),10);
   await page.tap("#keep");await page.tap("#open-notes");await page.wait(700);
   assert.equal(await S("document.querySelectorAll('.note-card').length"),3);
@@ -123,7 +143,7 @@ try{
   assert.equal((await state()).doc.work,id);
   await page.tap(tone("#d7123f"));
   assert.equal(await S(`JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-work:${id}')).draft).design.scene.cords[0].color`),"#d7123f");
-  await page.tap('[data-knot="ume"]');await page.wait(300);
+  await choose("ume");await page.wait(300);
   assert.equal((await state()).doc.knot,"ume");
   ok("editorRoundTrip");
 
@@ -158,8 +178,8 @@ try{
   /* ---------- 収まり・押せる大きさ・名前 ---------- */
   for(const [device,extra] of [["desktop",{}],["laptop",{}],["phone",{}],["small",{}],["landscape",{}],[{width:768,height:1024,scale:1,mobile:true,touch:true},{}]]){
     await open(device,extra);
-    for(const knot of ["awaji","hugging"]){
-      await click(`[data-knot="${knot}"]`);await page.wait(250);
+    for(const knot of ["awaji","hugging","ume-odd","matsu-awaji","kame3"]){
+      await choose(knot);await page.wait(250);
       const bad=await S(`(()=>{const out=[];const root=document.getElementById('studio');
         for(const b of root.querySelectorAll('button,input')){const r=b.getBoundingClientRect();if(!r.width)continue;
           const name=b.id||b.dataset.knot||b.dataset.color||b.textContent;
@@ -183,7 +203,7 @@ try{
   /* ---------- 動きを減らす設定・強制配色 ---------- */
   await open("desktop",{reducedMotion:true});
   await page.tap("#view-turn");assert.equal(await S("document.getElementById('view-turn').getAttribute('aria-pressed')"),"false");
-  await page.tap('[data-knot="koma"]');await page.wait(200);
+  await choose("koma");await page.wait(200);
   await S("window.frames_=0;const raf=requestAnimationFrame;window.requestAnimationFrame=f=>{window.frames_++;return raf(f)};true");
   await page.wait(500);
   assert.ok(await S("window.frames_")<3,"止まっている間は描かない");
@@ -202,7 +222,7 @@ try{
   await page.call("Network.enable");
   await page.call("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await page.goto(app);await ready();
-  await click('[data-knot="eight"]');await page.wait(1200);
+  await choose("eight");await page.wait(1200);
   assert.equal((await state()).doc.knot,"eight");
   assert.ok(await S("document.fonts.check('16px \"Mizuhiki Display\"')"));
   await page.tap("#open-editor");await page.tap("#enter-editor");

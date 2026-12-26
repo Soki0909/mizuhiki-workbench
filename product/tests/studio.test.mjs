@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
-import {readTrace,shapeOf,standard} from "../knots/pack.mjs";
-import {knotScene} from "../src/knots.mjs";
+import {readTrace} from "../knots/pack.mjs";
+import {knotScene,knotTypes,families} from "../src/knots.mjs";
+import {weave} from "../src/weave.mjs";
+import {unpack} from "../src/studio/shapes.mjs";
 import {makeWorkspace,validateWorkspace,addPath} from "../src/domain.mjs";
 import {knotBundles} from "../src/strands.mjs";
 import {saveDraft,loadDraft,storageKey} from "../src/storage.mjs";
@@ -16,16 +18,36 @@ import {pickCord} from "../src/studio/renderer.mjs";
 import {tube} from "../src/studio/cord.mjs";
 
 const memory=(seed={})=>{const m=new Map(Object.entries(seed));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},keys:()=>[...m.keys()]};};
+const standard=knotTypes.map(type=>type.key);
 const shapes=new URL("../knots/shapes/",import.meta.url);
 
-test("同梱の形は編集画面と同じ生成結果と一致する",async()=>{
+test("型の一覧と、線のデータと、同梱の形がそろっている",async()=>{
   const index=JSON.parse(await readFile(new URL("index.json",shapes),"utf8"));
+  assert.deepEqual(Object.keys(index),standard);
+  assert.equal(new Set(standard).size,standard.length);
+  assert.equal(new Set(knotTypes.map(t=>t.label)).size,standard.length);
+  assert.deepEqual((await readdir(new URL("../knots/traces/",import.meta.url))).sort(),standard.map(key=>key+".json").sort());
+  for(const type of knotTypes){
+    const trace=await readTrace(type.key);
+    assert.ok(families.some(f=>f.key===type.family),type.key);
+    assert.match(type.source,/^https:/);assert.ok(type.by);
+    assert.equal(trace.strands.length,type.bundles??1,type.key);
+    // Every crossing is met twice, once over and once under.
+    const visits=trace.strands.flatMap(s=>s.visits).sort(), labels=new Set(visits.map(v=>v.slice(0,-1)));
+    assert.deepEqual(visits,[...labels].flatMap(l=>[l+"+",l+"-"]).sort(),type.key);
+  }
+});
+test("同梱の形は編集画面と同じ生成結果と一致する",async()=>{
+  const index=JSON.parse(await readFile(new URL("index.json",shapes),"utf8")), file=await readFile(new URL("knots.bin",shapes));
+  const data=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
   for(const key of standard)for(const count of [1,3]){
-    const entry=index[key].counts[count], file=await readFile(new URL(key+".bin",shapes));
-    const raw=new Int16Array(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),entry.offset*2,entry.lanes*entry.points*3);
-    const made=shapeOf(await readTrace(key),count);
-    assert.equal(made.lanes.length,entry.lanes);
-    made.lanes.flat(2).forEach((v,i)=>{if(Math.abs(v-raw[i]*entry.step)>.01)assert.fail(key+" "+count+" @"+i);});
+    const {strands}=weave(await readTrace(key),count,{check:false}), drawn=unpack(index[key],data,count);
+    assert.equal(drawn.lanes.length,strands.length);
+    assert.deepEqual(drawn.closed,strands.map(s=>s.closed));
+    const lines=strands.map(s=>s.points), all=lines.flat();
+    const middle=[0,1,2].map(k=>(Math.min(...all.map(p=>p[k]))+Math.max(...all.map(p=>p[k])))/2);
+    lines.forEach((line,l)=>line.forEach((p,i)=>p.forEach((v,k)=>{
+      if(Math.abs(v-middle[k]-drawn.lanes[l][3*i+k])>.05)assert.fail(key+" "+count+" "+l+"@"+i+" "+k+" "+(v-middle[k])+" "+drawn.lanes[l][3*i+k]);})));
   }
 });
 test("規定の結びは選んだ色のまま、1〜7本で編集用の作品になる",async()=>{

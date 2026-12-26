@@ -8,7 +8,7 @@ import {knotScene,knotTypes} from "../src/knots.mjs";
 
 const read=path=>readFile(new URL(path,import.meta.url),"utf8").then(JSON.parse);
 const traces={reef:"../../experiments/catalog/traces/reef.json",
-  ...Object.fromEntries(["awaji","ume","hugging","koma","eight"].map(key=>[key,"../knots/traces/"+key+".json"]))};
+  ...Object.fromEntries(knotTypes.map(({key})=>key).map(key=>[key,"../knots/traces/"+key+".json"]))};
 const cordsOf=(work,instance)=>work.design.scene.cords.filter(c=>c.route[0].instance===instance);
 
 test("輪を3本にすると同心の輪になり、元の水引は中央に残る",()=>{

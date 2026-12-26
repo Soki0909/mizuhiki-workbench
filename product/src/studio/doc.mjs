@@ -8,7 +8,7 @@ import {openingPairing} from "./season.mjs";
 import {knotTypes} from "../knots.mjs";
 
 export const maxCount=7;
-export const standardKnots=knotTypes.filter(type=>type.standard).map(({key,label,bundles=1})=>({key,label,bundles}));
+export const standardKnots=knotTypes.map(({key,label,family,aka="",bundles=1})=>({key,label,family,aka,bundles}));
 export const knotInfo=key=>standardKnots.find(k=>k.key===key);
 const hex=/^#[0-9a-f]{6}$/;
 const fill=colors=>Array.from({length:maxCount},(_,i)=>colors[i]??colors.at(-1));

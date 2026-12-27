@@ -2,9 +2,10 @@
 // Works opened in the editor live under their own key in the editor's own draft format.
 import {backupKey,storageKey} from "../storage.mjs";
 import {validDoc} from "./doc.mjs";
+import {validCord} from "./thread.mjs";
 
 export const studioKey="mizuhiki-studio-v1";
-export const maxNotes=60;
+export const maxNotes=60, maxMine=60, maxName=20;
 const idPattern=/^[a-z0-9-]{1,40}$/;
 export const legacyWork="draft";
 
@@ -21,13 +22,17 @@ export function workStorage(storage,id){
 }
 export const validNote=note=>typeof note?.id==="string"&&idPattern.test(note.id)&&Number.isFinite(note.at)&&validDoc(note.doc);
 
+/** A cord the maker has at hand: how it looks, and the name it goes by. */
+export const validMine=item=>typeof item?.id==="string"&&idPattern.test(item.id)&&validCord(item.cord)&&typeof item.name==="string"&&[...item.name].length<=maxName;
+
 export function readStudio(storage){
-  const empty={doc:null,notes:[],ground:"mist"};
+  const empty={doc:null,notes:[],mine:[],ground:"mist",tight:false};
   let value;
   try{value=JSON.parse(storage.getItem(studioKey));}catch{return {...empty,broken:true};}
   if(value===null)return empty;
   if(value?.version!==1)return {...empty,broken:true};
   return {doc:validDoc(value.doc)?value.doc:null,notes:(Array.isArray(value.notes)?value.notes:[]).filter(validNote),
+    mine:(Array.isArray(value.mine)?value.mine:[]).filter(validMine),tight:value.tight===true,
     adopted:value.adopted===true,
     ground:["mist","plain","night"].includes(value.ground)?value.ground:"mist"};
 }

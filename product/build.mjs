@@ -2,6 +2,7 @@ import {cp,mkdir,readFile,readdir,writeFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {buildBundle} from "../experiments/tokyo/bundle.mjs";
 import {knotTypes} from "./src/knots.mjs";
+import {loose} from "./src/studio/shapes.mjs";
 import {makeWorkspace,validateWorkspace,palette,addPath} from "./src/domain.mjs";
 const root=new URL("./",import.meta.url), out=new URL("dist/",root);
 const read=(path)=>readFile(new URL(path,root),"utf8").then(JSON.parse);
@@ -34,8 +35,9 @@ export async function build(){
   const shell=["index.html","theme.css","studio.css","edit/index.html","style.css","manifest.webmanifest",
     "icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png",
     "fonts/display.woff2","fonts/text-500.woff2","fonts/text-700.woff2","knots/shapes/index.json","knots/shapes/knots.bin",
+    ...standard.filter(key=>!loose.has(key)).map(key=>"knots/tight/"+key+".bin"),
     ...standard.map(key=>"knots/traces/"+key+".json")];
-  for(const folder of ["icons/","edit/","fonts/","knots/shapes/","knots/traces/"])await mkdir(new URL(folder,app),{recursive:true});
+  for(const folder of ["icons/","edit/","fonts/","knots/shapes/","knots/tight/","knots/traces/"])await mkdir(new URL(folder,app),{recursive:true});
   for(const f of shell) await cp(new URL(f,root),new URL(f,app));
   const libs={
     "awaji":["geometry.mjs","renderer.mjs","model.mjs"],

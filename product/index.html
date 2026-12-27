@@ -47,6 +47,7 @@
           <button id="view-turn" class="icon-button" data-icon="turn" aria-pressed="false">回す</button>
           <button id="view-flip" class="icon-button" data-icon="flip">裏返す</button>
           <button id="view-zoom" class="icon-button" data-icon="zoom">拡大</button>
+          <button id="view-tight" class="icon-button" data-icon="tight" aria-pressed="false">締めた姿</button>
           <button id="view-front" class="icon-button" data-icon="fit">正面に戻す</button>
         </div>
       </div>
@@ -56,11 +57,18 @@
     <section class="instrument washi" aria-label="配色">
       <div class="readout">
         <output id="readout" aria-live="polite"></output>
+        <button id="show-mine" class="mine-switch" aria-pressed="false">手持ち</button>
         <label class="free" data-tip="自由な色"><span class="visually-hidden">自由な色</span><input type="color" id="free-color"></label>
       </div>
       <div class="skein" id="skein" role="group" aria-label="水引の束。1本を選んで色を変える" tabindex="-1"></div>
-      <div class="tones" id="tones" role="radiogroup" aria-label="色見本"></div>
-      <div class="pairings" id="pairings" role="group" aria-label="四季の取り合わせ"></div>
+      <div class="field">
+        <div class="tones" id="tones" role="radiogroup" aria-label="色見本"></div>
+        <div class="mine" id="mine" role="group" aria-label="手持ちの水引" hidden></div>
+      </div>
+      <div class="pairing-row">
+        <div class="pairings" id="pairings" role="group" aria-label="四季の取り合わせ"></div>
+        <button id="all-pairings" class="icon-button" data-icon="more" aria-haspopup="dialog" data-tip="取り合わせの一覧">取り合わせの一覧</button>
+      </div>
       <div class="actions">
         <div class="group" role="group" aria-label="選んだ水引">
           <button id="select-all" class="icon-button" data-icon="all" aria-pressed="false">全部を選ぶ</button>
@@ -129,6 +137,36 @@
     <input type="file" id="file" accept="application/json,.json" hidden>
   </dialog>
 
+  <dialog id="pairing-sheet" class="sheet beside" aria-labelledby="pairing-title">
+    <header><h2 id="pairing-title">四季の取り合わせ</h2><span id="pairing-aim" class="aim"></span><button class="icon-button" data-close data-icon="close">閉じる</button></header>
+    <div id="pairing-list" class="pairing-list"></div>
+  </dialog>
+
+  <dialog id="mine-sheet" class="sheet" aria-labelledby="mine-title">
+    <header><h2 id="mine-title">手持ちの水引</h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
+    <ul id="mine-list" class="mine-list" aria-label="登録した水引" hidden></ul>
+    <form id="mine-form">
+      <canvas id="mine-sample" width="360" height="240" aria-hidden="true"></canvas>
+      <fieldset><legend>種類</legend><div id="mine-kinds" class="kinds"></div><p id="mine-note" class="note" aria-live="polite"></p></fieldset>
+      <fieldset><legend>色</legend>
+        <div class="color-from">
+          <div id="mine-slots" class="slots" role="group" aria-label="塗る側"></div>
+          <button type="button" id="mine-photo" class="icon-button" data-icon="camera">写真から色を取る</button>
+          <label class="free" data-tip="自由な色"><span class="visually-hidden">自由な色</span><input type="color" id="mine-color"></label>
+        </div>
+        <div id="mine-tones" class="tones" role="radiogroup" aria-label="色見本"></div>
+        <div id="mine-photo-view" class="photo" hidden>
+          <div class="photo-frame"><canvas id="mine-picture"></canvas><span id="mine-mark" hidden></span></div>
+          <p class="note">写真の水引を押すと、その色を取ります。写真は端末の外へ送りません。</p>
+          <button type="button" id="mine-photo-close" class="quiet">色見本に戻る</button>
+        </div>
+        <input type="file" id="mine-file" accept="image/*" hidden>
+      </fieldset>
+      <label class="name"><span>呼び名</span><input id="mine-name" type="text" maxlength="20" autocomplete="off"></label>
+      <div class="dialog-actions"><button type="button" id="mine-remove" class="quiet" hidden>外す</button><button id="mine-save" class="primary">登録</button></div>
+    </form>
+  </dialog>
+
   <dialog id="materials" class="sheet" aria-labelledby="materials-title">
     <header><h2 id="materials-title">使う色と本数</h2><button class="icon-button" data-close data-icon="close">閉じる</button></header>
     <ul id="material-list" class="material-list"></ul>
@@ -157,6 +195,7 @@
       <g class="figure-hand"><circle cx="160" cy="60" r="7"/><path d="M160 44V30M153 36l7-7 7 7"/></g>
     </svg>
     <p>線を引いて、形を変えられます。写しを作るので、元の結びは残ります。</p>
+    <p id="editor-plain" class="note" hidden>羽衣や曙などの種類は、編集では一色の水引になります。</p>
     <p class="note">開発中のため、操作や見た目が変わることがあります。</p>
     <div class="dialog-actions"><button id="enter-editor" class="primary">写して編集</button></div>
   </dialog>

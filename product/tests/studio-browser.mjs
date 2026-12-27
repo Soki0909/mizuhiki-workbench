@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 import {build} from "../build.mjs";
 import {serve} from "../serve.mjs";
 import {launch} from "./lib/cdp.mjs";
-import {standardKnots} from "../src/studio/doc.mjs";
+import {offered} from "../src/studio/doc.mjs";
 
 await build();
 const server=await serve(0), app="http://127.0.0.1:"+server.address().port+"/product/";
@@ -101,7 +101,7 @@ try{
   // The last picture is the sign that the whole list has been drawn.
   await page.until("(()=>{const c=[...document.querySelectorAll('[data-choose] canvas')].at(-1),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return d.some(v=>v>200)})()",20000);
   const drawn=await S(`[...document.querySelectorAll('[data-choose]')].map(b=>{const c=b.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>200;return [b.dataset.choose,n]})`);
-  assert.equal(drawn.length,36);
+  assert.equal(drawn.length,offered(null).length);
   assert.deepEqual(drawn.filter(([,n])=>n<1500),[],"どの結びも絵が出る");
   await page.shot(join(out,"studio-knots.png"));
   await page.key("Escape");await page.wait(100);
@@ -240,11 +240,73 @@ try{
   await page.tap("#select-all");assert.deepEqual(await wide(),[1,each]);
   ok("bundleByBundle");
 
+  /* ---------- 取り合わせの一覧 ---------- */
+  await choose("awaji");await page.wait(400);
+  await page.tap("#all-pairings");await page.wait(500);
+  const plain=await dye();
+  assert.equal(await S("document.querySelectorAll('#pairing-list [data-pairing]').length"),19);
+  // The sheet leaves the work in sight, and trying one keeps the sheet open.
+  assert.ok(await S("document.getElementById('pairing-sheet').getBoundingClientRect().top>document.getElementById('stage').getBoundingClientRect().bottom-60"));
+  assert.ok(await S("(()=>{const s=document.getElementById('pairing-sheet');return s.scrollHeight>s.clientHeight&&s.scrollWidth<=s.clientWidth})()"),"縦にだけ送れる");
+  await page.tap('[data-pairing="菖蒲"]');await page.wait(100);
+  assert.notDeepEqual(await dye(),plain);
+  assert.equal(await S("document.querySelector('#pairing-list [aria-pressed=true]').dataset.pairing"),"菖蒲");
+  assert.equal(await S("document.getElementById('pairing-sheet').open"),true);
+  await page.shot(join(out,"studio-pairings.png"));
+  await click("#pairing-sheet [data-close]");await click("#undo");assert.deepEqual(await dye(),plain);
+  ok("pairingSheet");
+
+  /* ---------- 締めた姿 ---------- */
+  await page.tap("#view-tight");await page.wait(1200);
+  assert.equal((await state()).tight,true);assert.deepEqual(await dye(),plain,"色は変わらない");
+  await page.shot(join(out,"studio-tight.png"));
+  await choose("chou");assert.equal(await S("document.getElementById('view-tight').disabled"),true);
+  await choose("aioi-open");await page.wait(2600);assert.equal(await S("document.getElementById('view-tight').disabled"),false);
+  await page.shot(join(out,"studio-tight-aioi.png"));
+  await page.tap("#view-tight");assert.equal((await state()).tight,false);
+  ok("tightView");
+
+  /* ---------- 手持ちの水引 ---------- */
+  await choose("awaji");await page.wait(200);
+  const place=()=>S("['skein','pairings','keep'].map(id=>Math.round(document.getElementById(id).getBoundingClientRect().top)).join()"), was=await place();
+  await page.tap("#show-mine");assert.equal(await place(),was,"切り替えても周りは動かない");
+  await page.tap("#mine .add");await page.wait(400);
+  await click('#mine-kinds input[value=wound]');await click('#mine-tones [data-color="#d7123f"]');
+  await click("#mine-slots button:nth-child(2)");await click('#mine-tones [data-color="#c9a24a"]');
+  await S("document.getElementById('mine-name').value='曙 赤金';true");await click("#mine-save");
+  assert.deepEqual((await state()).mine.map(m=>[m.cord,m.name]),[["#d7123f-wound-c9a24a","曙 赤金"]]);
+  // A colour taken from a picture: the patch pressed is green.
+  await S(`(async()=>{const c=document.createElement('canvas');c.width=200;c.height=100;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,200,100);g.fillStyle='#207040';g.fillRect(100,0,100,100);
+    const blob=await new Promise(r=>c.toBlob(r)),d=new DataTransfer();d.items.add(new File([blob],'a.png',{type:'image/png'}));const f=document.getElementById('mine-file');f.files=d.files;f.dispatchEvent(new Event('change'));return true})()`);
+  await page.until("!document.getElementById('mine-photo-view').hidden");await click('#mine-kinds input[value=lame]');
+  await S("document.getElementById('mine-picture').scrollIntoView({block:'center'});true");
+  const shot=await page.box("#mine-picture");await page.tap(shot.x+shot.width/4,shot.y);
+  assert.equal(await S("document.getElementById('mine-color').value"),"#207040");
+  await click("#mine-save");assert.equal((await state()).mine[1].cord,"#207040-lame");
+  await click("#mine-sheet [data-close]");await page.wait(400);
+  await page.tap('.cord[data-cord="1"]');await page.tap('#mine [data-cord="#d7123f-wound-c9a24a"]');
+  assert.equal((await dye())[1],"#d7123f-wound-c9a24a");
+  assert.match(await S("document.getElementById('readout').textContent"),/曙 赤金/);
+  await page.shot(join(out,"studio-mine.png"));
+  // Removing one from the list leaves the work as it is, and can be taken back.
+  await page.tap("#mine .add");await page.wait(400);await click("#mine-list button");await click("#mine-remove");
+  assert.equal((await state()).mine.length,1);assert.equal((await dye())[1],"#d7123f-wound-c9a24a");
+  await click("#toast-action");assert.equal((await state()).mine.length,2);
+  await click("#mine-sheet [data-close]");await page.wait(300);
+  await page.call("Page.reload");await page.wait(200);await ready();
+  assert.equal((await dye())[1],"#d7123f-wound-c9a24a");
+  // The editor receives the plain colour.
+  await click("#show-materials");assert.equal(await S("document.querySelectorAll('#material-list small').length"),1);await click("#materials [data-close]");
+  await click("#menu-editor");assert.equal(await S("document.getElementById('editor-plain').hidden"),false);await click("#enter-editor");
+  await page.until("location.pathname.endsWith('/edit/')&&document.documentElement.dataset.ready==='true'",15000);
+  assert.ok((await state()).notes[0].doc.colors.includes("#d7123f"));
+  ok("cordsAtHand");
+
   /* ---------- 文字とボタンが重ならない（Android実機のChromeと同じ広さ） ---------- */
   await open({width:384,height:645,scale:2,mobile:true,touch:true},{});
   const overlaps=selectors=>S(`(()=>{const b=${JSON.stringify(selectors)}.map(s=>[s,document.querySelector(s).getBoundingClientRect()]),hit=[];
     b.forEach(([s,p],i)=>b.slice(i+1).forEach(([t,q])=>{if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)hit.push(s+" × "+t);}));return hit})()`);
-  for(const {key} of standardKnots){
+  for(const {key} of offered(null)){
     await choose(key);await page.wait(40);
     assert.deepEqual(await overlaps([".brand",".top-actions","#all-knots","#knot-names [aria-pressed=true]","#stage",".bar",".instrument"]),[],key);
   }
@@ -257,7 +319,7 @@ try{
   /* ---------- 収まり・押せる大きさ・名前 ---------- */
   for(const [device,extra] of [["desktop",{}],["laptop",{}],["phone",{}],["small",{}],["landscape",{}],[{width:768,height:1024,scale:1,mobile:true,touch:true},{}]]){
     await open(device,extra);
-    for(const knot of ["awaji","hugging","ume-odd","matsu-awaji","kame3"]){
+    for(const knot of ["awaji","hugging","aioi-open","matsu-awaji","kame3"]){
       await choose(knot);await page.wait(250);
       const bad=await S(`(()=>{const out=[];const root=document.getElementById('studio');
         for(const b of root.querySelectorAll('button,input')){const r=b.getBoundingClientRect();if(!r.width)continue;

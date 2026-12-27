@@ -508,7 +508,7 @@ export function renderAdd(ctx,container){
   container.append(el("h3","結びの型","menu-label"));
   for(const family of families){
     const knots=el("div","","add-grid");
-    for(const type of knotTypes.filter(t=>t.family===family.key))item(knots,type.label,type.aka??"",knotPicture(type,count),()=>ctx.addKnot(type.key,count),
+    for(const type of knotTypes.filter(t=>t.family===family.key&&!t.like))item(knots,type.label,type.aka??"",knotPicture(type,count),()=>ctx.addKnot(type.key,count),
       {key:type.key,name:type.label+"を"+count+"本"+(type.bundles?"ずつ"+type.bundles+"束":"")+"で置く"});
     container.append(el("h4",family.label,"menu-label"),knots);
   }

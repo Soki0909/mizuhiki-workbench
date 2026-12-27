@@ -6,13 +6,14 @@ import {palette} from "./domain.mjs";
 
 export const families=[
   {key:"awaji",label:"あわじ"},{key:"ume",label:"梅・花・葉"},{key:"matsu",label:"松"},{key:"kame",label:"亀・袈裟"},
-  {key:"kumi",label:"籠目・相生"},{key:"kihon",label:"結び切り・蝶"}
+  {key:"kumi",label:"相生・籠目"},{key:"kihon",label:"結び切り・蝶"}
 ];
 const liner=page=>({source:"https://mizuhikiliner.com/"+page+"/",by:"水引ライナー"});
 const rope={source:"https://www.animatedknots.com/square-knot",by:"Animated Knots（ロープの図）"};
 const joined="端は裏で留めます。留める位置は描いていません。";
 /**
  * `note` says what was checked and what was not; it is not a guarantee that the knot holds.
+ * `like`: looks the same as that knot from the front, so it is not offered in the lists.
  * `aka`: other names of the same knot. `bundles`: independent bundles of cords.
  */
 export const knotTypes=[
@@ -25,7 +26,7 @@ export const knotTypes=[
   {key:"ume",family:"ume",label:"梅結び",note:"最も一般的な梅結びです。"+joined,...liner("plum-flower-knot1")},
   {key:"ume-self1",family:"ume",label:"自立梅 一",note:"端を組み込み、留めなくても形を保ちやすくした梅です。端は輪の上を通ります。",...liner("plum-flower-knot1")},
   {key:"ume-self2",family:"ume",label:"自立梅 二",note:"端を組み込み、留めなくても形を保ちやすくした梅です。端は輪の下に入ります。",...liner("plum-flower-knot1")},
-  {key:"ume-odd",family:"ume",label:"変わり梅",note:"梅結びと線は同じで、交差の上下が一か所だけ違います。"+joined,...liner("plum-flower-knot1")},
+  {key:"ume-odd",like:"ume",family:"ume",label:"変わり梅",note:"梅結びと線は同じで、交差の上下が一か所だけ違います。"+joined,...liner("plum-flower-knot1")},
   {key:"hiraume",family:"ume",label:"平梅",note:"端を外へ出した梅です。",...liner("plum-flower-knot2")},
   {key:"ume-rare",family:"ume",label:"希有な梅",note:joined,...liner("plum-flower-knot2")},
   {key:"oikake",family:"ume",label:"追いかけ梅",note:joined,...liner("plum-flower-knot3")},
@@ -40,12 +41,14 @@ export const knotTypes=[
   {key:"kame3",family:"kame",label:"連続亀の子 三連",note:joined,...liner("turtle-knot")},
   {key:"kesa",family:"kame",label:"袈裟結び 小",note:joined,...liner("sutra-knot")},
   {key:"kesa6",family:"kame",label:"袈裟結び",note:joined,...liner("sutra-knot")},
+  {key:"aioi-open",family:"kumi",label:"相生結び",aka:"相老結び・永遠結び",bundles:2,note:"二束が絡み合い、四つの端が角から出る基本形です。",source:"http://mizuhikiart.jp/2023/03/08/kiso-aioi-musubi/",by:"政華流水引アート"},
+  {key:"aioi-large",family:"kumi",label:"相生結び 大",bundles:2,note:"基本形の端を、もう一度ずつ通した形です。",source:"http://mizuhikiart.jp/2023/03/08/kiso-aioi-musubi/",by:"政華流水引アート"},
+  {key:"aioi",family:"kumi",label:"相生結び 閉じ",aka:"髪飾り結び",note:joined,...liner("conjugate_knot")},
+  {key:"aioi2",family:"kumi",label:"二重相生 閉じ",note:joined,...liner("conjugate_knot")},
   {key:"kagome10",family:"kumi",label:"籠目 十",aka:"かごめ結び",note:"交点が十か所の籠目です。"+joined,...liner("pentagonal-knot")},
   {key:"kagome15",family:"kumi",label:"籠目 十五",aka:"かごめ結び",note:"交点が十五か所の籠目です。"+joined,...liner("pentagonal-knot")},
   {key:"kagome10-nuki",family:"kumi",label:"抜き籠目 十",note:"籠目 十の、外側の五か所を絡めない形です。"+joined,...liner("pentagonal-knot")},
   {key:"kagome15-nuki",family:"kumi",label:"抜き籠目 十五",note:"籠目 十五の、外側の五か所を絡めない形です。"+joined,...liner("pentagonal-knot")},
-  {key:"aioi",family:"kumi",label:"相生結び",aka:"髪飾り結び",note:joined,...liner("conjugate_knot")},
-  {key:"aioi2",family:"kumi",label:"二重相生",note:joined,...liner("conjugate_knot")},
   {key:"kake",family:"kumi",label:"かけ結び",...liner("geometric-knot")},
   {key:"koma",family:"kihon",label:"こま結び",aka:"真結び・結び切り・本結び",bundles:2,note:"締める前のゆるめた形です。交差の順は本結びの図に合わせました。",...rope},
   {key:"chou",family:"kihon",label:"蝶結び",aka:"もろわな結び・花結び",bundles:2,note:"締める前のゆるめた形です。こま結びの最後を、両方とも輪にして引き出した組み立てで、図からの写しではありません。",...rope},

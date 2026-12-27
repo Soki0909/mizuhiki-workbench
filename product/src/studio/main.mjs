@@ -11,14 +11,16 @@ import {setupTips} from "../ui/tips.mjs";
 import {showGround} from "./ground.mjs";
 import {createAtmosphere} from "./atmosphere.mjs";
 import {createStage} from "./stage.mjs";
-import {loadShape,shapeFromStrands} from "./shapes.mjs";
+import {loadShape,loadTight,loose,shapeFromStrands} from "./shapes.mjs";
 import {drawKnot} from "./picture.mjs";
-import {swatches,seasons,arrange,nameOf,readingOf,isMetal} from "./swatches.mjs";
+import {swatches,seasons,arrange,readingOf,isMetal} from "./swatches.mjs";
+import {nameOf as looksLike,dress,baseOf,isPlain} from "./thread.mjs";
+import {createMine} from "./mine.mjs";
 import {tints,toHex,sealOf} from "./color.mjs";
 import {createGizmo} from "../ui/gizmo.mjs";
 import {solarTerm,seasonOf} from "./season.mjs";
 import {readStudio,updateStudio,workStorage,workKeys,legacyWork,newId,studioKey,maxNotes} from "./store.mjs";
-import {initialDoc,standardKnots,knotInfo,isWork,colorsOf,titleOf,sizeOf,bundlesOf,bundleRange,paint,moveCord,grade,applyPairing,changeCount,changeKnot,materials,maxCount} from "./doc.mjs";
+import {initialDoc,offered,wearing,knotInfo,isWork,colorsOf,titleOf,sizeOf,bundlesOf,bundleRange,paint,moveCord,grade,applyPairing,changeCount,changeKnot,materials,maxCount} from "./doc.mjs";
 
 const $=id=>document.getElementById(id);
 const el=(tag,className="",text="")=>{const n=document.createElement(tag);if(className)n.className=className;if(text)n.textContent=text;return n;};
@@ -26,9 +28,11 @@ const root=document.documentElement;
 const quiet=matchMedia("(prefers-reduced-motion:reduce)"), still=()=>quiet.matches;
 const runWorker=createModelWorker();
 
-let history, notes=[], ground="mist", selected=new Set([0]), entry=.5, shown=null, saveFailed=false, lastStandard=null;
+let history, notes=[], mine=[], ground="mist", tight=false, selected=new Set([0]), entry=.5, shown=null, saveFailed=false, lastStandard=null;
 const works=new Map();
 const doc=()=>history.current;
+/** What the maker calls a cord: the name it was registered under, or that of its colour and kind. */
+const nameOf=cord=>mine.find(m=>m.cord===cord)?.name||looksLike(cord);
 const centreOf=node=>{const b=node.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2];};
 
 /* ---------- 知らせ ---------- */
@@ -55,8 +59,8 @@ const fail=error=>say(error.message??String(error),{time:7000});
 /* ---------- 保存 ---------- */
 function save(change=()=>({})){
   try{
-    const next=updateStudio(localStorage,known=>({doc:doc(),ground,...change(known)}));
-    notes=next.notes;saveFailed=false;
+    const next=updateStudio(localStorage,known=>({doc:doc(),ground,tight,...change(known)}));
+    notes=next.notes;mine=next.mine;saveFailed=false;
     return true;
   }catch{
     if(!saveFailed)say("この端末に保存できません。空き容量かブラウザーの設定を確認してください。",{time:7000});
@@ -84,7 +88,7 @@ function saveWork(id,colors){
   work.raw=saveDraft(work.store,next,work.variants,{expected:work.raw});
   work.workspace=next;work.colors=[...colors];
 }
-const shapeFor=async d=>isWork(d)?readWork(d.work).shape:loadShape(d.knot,d.count);
+const shapeFor=async d=>isWork(d)?readWork(d.work).shape:tight&&await loadTight(d.knot,d.count)||loadShape(d.knot,d.count);
 
 const reach=[...document.querySelectorAll(".reach button")];
 
@@ -144,7 +148,7 @@ const cordName=(d,i)=>{const size=sizeOf(d);return (bundlesOf(d)>1?["ひと束�
 const numerals="〇一二三四五六七";
 /** The name of the colour, written large and upright beside the work. A small screen shows it only while trying. */
 function showHue(color,trying){
-  const hue=$("hue"), reading=color?readingOf(color):"";
+  const hue=$("hue"), reading=color&&isPlain(color)?readingOf(color):"";
   hue.classList.toggle("trying",trying);
   if(hue.dataset.color===(color??""))return;
   hue.dataset.color=color??"";
@@ -166,10 +170,11 @@ function readout(trying=null){
 /** The name of the knot, and the others of its family beside it. The rest are one press away, in the list. */
 function renderKnots(d){
   const current=isWork(d)?null:d.knot, {family}=knotInfo(current??lastStandard?.knot??initialDoc().knot), nav=$("knot-names");
-  if(nav.dataset.family!==family){
-    nav.dataset.family=family;
+  const shownNow=family+"/"+offered(current).length;
+  if(nav.dataset.family!==shownNow){
+    nav.dataset.family=shownNow;
     nav.querySelectorAll("[data-knot]").forEach(b=>b.remove());
-    $("all-knots").before(...standardKnots.filter(k=>k.family===family).map(({key,label})=>{
+    $("all-knots").before(...offered(current).filter(k=>k.family===family).map(({key,label})=>{
       const b=el("button","",label);
       b.dataset.knot=key;
       b.onclick=()=>key===doc().knot?openKnots():chooseKnot(key);
@@ -201,8 +206,7 @@ function renderControls(){
   }
   for(const b of skein.querySelectorAll(".cord")){
     const i=Number(b.dataset.cord);
-    b.style.setProperty("--c",colors[i]);
-    b.classList.toggle("metal",isMetal(colors[i]));
+    dress(b,colors[i]);
     b.setAttribute("aria-pressed",String(selected.has(i)));
     b.setAttribute("aria-label",cordName(d,i)+"、"+nameOf(colors[i]));
   }
@@ -222,7 +226,10 @@ function renderControls(){
     if(on)focusable=b;
   }
   (focusable??$("tones").firstElementChild).tabIndex=0;
-  $("free-color").value=color??colors[[...selected][0]];
+  $("free-color").value=baseOf(color??colors[[...selected][0]]);
+  if(!$("mine").hidden)holdings.render(color);
+  markPairings();
+  $("view-tight").disabled=work||loose.has(d.knot);
   $("select-all").setAttribute("aria-pressed",String(selected.size===colors.length));
   const one=selected.size===1?[...selected][0]:null, [start,end]=one===null?[0,0]:bundleRange(d,one);
   $("move-left").disabled=one===null||one===start;$("move-right").disabled=one===null||one===end-1;
@@ -252,8 +259,7 @@ function preview(view,cords=null){
   stage.recolor(colors,{origin:entry,quick:true});
   for(const b of $("skein").querySelectorAll(".cord")){
     const i=Number(b.dataset.cord);
-    b.style.setProperty("--c",colors[i]);
-    b.classList.toggle("metal",isMetal(colors[i]));
+    dress(b,colors[i]);
     if(cords)b.setAttribute("aria-pressed",String(cords.includes(i)));
   }
 }
@@ -380,6 +386,36 @@ function setupTones(){
   $("free-color").addEventListener("input",e=>{commit(paint(doc(),selected,e.target.value.toLowerCase()),{merge:choosing});choosing=true;});
   $("free-color").addEventListener("change",()=>{choosing=false;});
 }
+const wear=(pairing,at)=>commit(applyPairing(doc(),pairing,chosenBundle(doc())),{origin:.5,at});
+/** In the opened list, the one the chosen bundle wears now. */
+function markPairings(){
+  if(!$("pairing-sheet").open)return;
+  const d=doc(), name=wearing(d,isWork(d)?null:chosenBundle(d)), bundle=chosenBundle(d);
+  for(const b of $("pairing-list").querySelectorAll("[data-pairing]"))b.setAttribute("aria-pressed",String(b.dataset.pairing===name));
+  $("pairing-aim").textContent=bundlesOf(d)>1?(bundle===null?"両方の束":["ひと束め","ふた束め"][bundle])+"の色":"";
+}
+/** Every pairing at once. The sheet leaves the work in sight and stays open, so one after another can be tried. */
+function openPairings(){
+  $("pairing-list").replaceChildren(...seasons.map(season=>{
+    const section=el("section"), title=el("h3","",season.name), grid=el("div","pairing-grid");
+    title.id="season-"+season.name;section.setAttribute("aria-labelledby",title.id);
+    grid.append(...season.pairings.map(pairing=>{
+      const b=el("button","pairing wide"), strip=el("span","strip"), name=el("span","pairing-name",pairing.name);
+      for(const c of arrange(pairing,sizeOf(doc())>7?7:Math.max(5,sizeOf(doc())))){const i=el("i");dress(i,c);strip.append(i);}
+      if(pairing.reading!==pairing.name)name.append(el("small","",pairing.reading));
+      b.append(strip,name);b.dataset.pairing=pairing.name;
+      b.onclick=()=>wear(pairing,centreOf($("stage")));
+      return b;
+    }));
+    section.append(title,grid);
+    return section;
+  }));
+  $("pairing-sheet").showModal();
+  markPairings();
+  const now=$("pairing-list").querySelector("[aria-pressed=true]");
+  // Focus goes to the one in use; opening alone should not scroll a list that starts with it out of sight.
+  if(now){now.focus({preventScroll:true});now.scrollIntoView({block:"nearest"});}else $("pairing-sheet").scrollTop=0;
+}
 function renderPairings(){
   const now=seasonOf(new Date());
   $("pairings").replaceChildren(...seasons.map(season=>{
@@ -390,7 +426,7 @@ function renderPairings(){
       const b=el("button","pairing"), strip=el("span","strip");
       for(const c of arrange(pairing,5)){const i=el("i");i.style.setProperty("--c",c);strip.append(i);}
       b.append(strip,el("span","",pairing.name));b.title=pairing.reading;
-      b.onclick=()=>commit(applyPairing(doc(),pairing,chosenBundle(doc())),{origin:.5,at:centreOf(b)});
+      b.onclick=()=>wear(pairing,centreOf(b));
       return b;
     }));
     return group;
@@ -414,7 +450,7 @@ async function openKnots(){
   $("knot-families").replaceChildren(...families.map(({key,label})=>{
     const section=el("section"), grid=el("ul","knot-grid"), title=el("h3","",label);
     title.id="family-"+key;section.setAttribute("aria-labelledby",title.id);
-    grid.append(...standardKnots.filter(k=>k.family===key).map(knot=>{
+    grid.append(...offered(current).filter(k=>k.family===key).map(knot=>{
       const li=el("li"), b=el("button","knot-card"), picture=el("canvas");
       picture.width=picture.height=300;picture.setAttribute("aria-hidden","true");
       b.dataset.choose=knot.key;b.setAttribute("aria-pressed",String(knot.key===current));
@@ -437,7 +473,7 @@ async function openKnots(){
       // One at a time, so a press or a scroll never waits for the whole list.
       await new Promise(done=>setTimeout(done));
       if(!b.isConnected||!dialog.open)return;
-      drawKnot(b.querySelector("canvas"),await loadShape(next.knot,next.count),colorsOf(next),{night:ground==="night"});
+      drawKnot(b.querySelector("canvas"),await shapeFor(next),colorsOf(next),{night:ground==="night"});
     }
   }catch(error){fail(error);}
 }
@@ -563,7 +599,7 @@ async function toWorkspace(d){
   if(isWork(d))return readWork(d.work).workspace;
   const response=await fetch(new URL("../../knots/traces/"+d.knot+".json",import.meta.url));
   if(!response.ok)throw new Error("結びの形を読み込めません。接続を確認してください。");
-  const scene=await runWorker("standard",null,{trace:await response.json(),count:d.count,colors:colorsOf(d)});
+  const scene=await runWorker("standard",null,{trace:await response.json(),count:d.count,colors:colorsOf(d).map(baseOf)});
   const title=titleOf(d), workspace=makeWorkspace({format:"mizuhiki-design",version:1,scene},title);
   // The type and count let the editor generate the knot again with another number of cords.
   const [part]=workspace.design.scene.parts;
@@ -582,14 +618,14 @@ function addWork(workspace,colors){
 const goToEditor=id=>{location.href="./edit/?work="+encodeURIComponent(id);};
 function askEditor(){
   if(isWork(doc())){goToEditor(doc().work);return;}
-  $("menu").close();$("editor-intro").showModal();
+  $("menu").close();$("editor-plain").hidden=colorsOf(doc()).every(isPlain);$("editor-intro").showModal();
 }
 async function enterEditor(){
   const b=$("enter-editor"), label=b.textContent;
   if(!hasRoom())return;
   b.disabled=true;b.textContent="用意しています…";
   try{
-    const d=doc(), made=addWork(await toWorkspace(d),colorsOf(d));
+    const d=doc(), made=addWork(await toWorkspace(d),colorsOf(d).map(baseOf));
     if(made)goToEditor(made.work);
   }catch(error){$("editor-intro").close();fail(error);}
   finally{b.disabled=false;b.textContent=label;}
@@ -621,7 +657,7 @@ async function exportFile(){
   try{
     const d=doc();
     download(new Blob([serialize(await toWorkspace(d))],{type:"application/json"}),exportFilename(titleOf(d),".json"));
-    say("作品ファイルを書き出しました。");
+    say("作品ファイルを書き出しました。"+(colorsOf(d).every(isPlain)?"":"水引の種類は含まれず、一色になります。"),{time:5000});
   }catch(error){fail(error);}
 }
 async function importFile(){
@@ -642,14 +678,15 @@ async function importFile(){
 function showMaterials(){
   $("menu").close();
   $("material-list").replaceChildren(...materials(doc()).map(({color,cords})=>{
-    const li=el("li"), i=el("i");i.style.setProperty("--c",color);
-    li.append(i,el("span","",nameOf(color)),el("b","",cords+"本"));
+    const li=el("li"), i=el("i","thread"), name=el("span","",nameOf(color));dress(i,color);
+    if(mine.some(m=>m.cord===color))name.append(el("small","","手持ち"));
+    li.append(i,name,el("b","",cords+"本"));
     return li;
   }));
   $("materials").showModal();
 }
 async function copyMaterials(){
-  const text=titleOf(doc())+"\n"+materials(doc()).map(m=>nameOf(m.color)+"（"+m.color+"） "+m.cords+"本").join("\n");
+  const text=titleOf(doc())+"\n"+materials(doc()).map(m=>nameOf(m.color)+"（"+baseOf(m.color)+"） "+m.cords+"本").join("\n");
   try{await navigator.clipboard.writeText(text);$("materials").close();say("コピーしました。");}
   catch{say("コピーできませんでした。");}
 }
@@ -662,6 +699,14 @@ function showAbout(){
   $("about-scope").textContent=type?type.note??"交差の上下は、資料の図や写真に合わせています。":"編集で作った作品です。構造の検査と制作の情報は、形の編集画面で確かめられます。";
   if(type){$("about-source").textContent=type.by;$("about-source").href=type.source;}
   $("about").showModal();
+}
+
+/* ---------- 締めた姿 ---------- */
+function setTight(next){
+  tight=next;
+  $("view-tight").setAttribute("aria-pressed",String(tight));
+  $("heard").textContent=tight?"締めた姿を表示しています。":"ゆるめた形を表示しています。";
+  save();present();
 }
 
 /* ---------- 起動 ---------- */
@@ -693,9 +738,20 @@ gizmo=createGizmo($("gizmo"),{angles:()=>[stage.camera.yaw,stage.camera.pitch],
   turn:(dx,dy)=>{stage.orbit(dx,dy);syncTurn();},
   snap:([yaw,pitch],name)=>{stage.look(yaw,pitch);syncTurn();$("heard").textContent=name+"から見ています。";}});
 
+const holdings=createMine({list:()=>mine,say,fail,night:()=>ground==="night",
+  store(change){const done=save(known=>({mine:change(known.mine)}));if(done)renderControls();return done;},
+  preview:cord=>{preview(cord?paint(doc(),selected,cord):doc());readout(cord);},
+  apply:(cord,from)=>{const at=[...$("mine").children].indexOf(from);commit(paint(doc(),selected,cord),{at:centreOf(from)});$("mine").children[at]?.focus({preventScroll:true});}});
+function showMine(on){
+  // The two fields share one place, so nothing else moves.
+  $("mine").hidden=!on;$("tones").classList.toggle("away",on);$("tones").inert=on;
+  $("show-mine").setAttribute("aria-pressed",String(on));
+  renderControls();
+}
 let saved;
-try{saved=readStudio(localStorage);}catch{saved={doc:null,notes:[],ground:"mist"};}
-notes=saved.notes;
+try{saved=readStudio(localStorage);}catch{saved={doc:null,notes:[],mine:[],ground:"mist",tight:false};}
+notes=saved.notes;mine=saved.mine;tight=saved.tight;
+$("view-tight").setAttribute("aria-pressed",String(tight));
 let first=saved.doc??initialDoc(), notice="";
 try{
   // A draft from before this screen existed is listed once, without being changed.
@@ -726,6 +782,9 @@ $("count-down").onclick=()=>setCount(-1);$("count-up").onclick=()=>setCount(1);
 for(const id of ["view-turn","notes-turn"])$(id).onclick=()=>{stage.turn(!stage.turning);syncTurn();};
 for(const id of ["view-flip","notes-flip"])$(id).onclick=()=>{stage.flip();syncTurn();};
 $("view-zoom").onclick=()=>stage.zoom();
+$("view-tight").onclick=()=>setTight(!tight);
+$("show-mine").onclick=()=>showMine($("mine").hidden);
+$("all-pairings").onclick=openPairings;
 $("view-front").onclick=()=>{stage.front();syncTurn();};
 // Touch screens keep these in the menu, for anyone who cannot drag or pinch.
 for(const b of reach)b.onclick=()=>$(b.dataset.for).click();

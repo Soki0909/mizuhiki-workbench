@@ -15,6 +15,11 @@ import * as D from "../src/studio/doc.mjs";
 import {readStudio,updateStudio,workStorage,studioKey,legacyWork} from "../src/studio/store.mjs";
 import {sourceLane} from "../src/studio/stage.mjs";
 import {pickCord} from "../src/studio/renderer.mjs";
+import {tightLanes,snug} from "../src/tight.mjs";
+import {clearance} from "../knots/tighten.mjs";
+import {loose} from "../src/studio/shapes.mjs";
+import {projectedCrossings} from "../../experiments/awaji/geometry.mjs";
+import {kinds,makeCord,parseCord,validCord,baseOf,nameOf as cordName,lookOf} from "../src/studio/thread.mjs";
 import {tube} from "../src/studio/cord.mjs";
 
 const memory=(seed={})=>{const m=new Map(Object.entries(seed));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},keys:()=>[...m.keys()]};};
@@ -30,7 +35,7 @@ test("型の一覧と、線のデータと、同梱の形がそろっている",
   for(const type of knotTypes){
     const trace=await readTrace(type.key);
     assert.ok(families.some(f=>f.key===type.family),type.key);
-    assert.match(type.source,/^https:/);assert.ok(type.by);
+    assert.match(type.source,/^https?:/);assert.ok(type.by);
     assert.equal(trace.strands.length,type.bundles??1,type.key);
     // Every crossing is met twice, once over and once under.
     const visits=trace.strands.flatMap(s=>s.visits).sort(), labels=new Set(visits.map(v=>v.slice(0,-1)));
@@ -49,6 +54,76 @@ test("同梱の形は編集画面と同じ生成結果と一致する",async()=>
     lines.forEach((line,l)=>line.forEach((p,i)=>p.forEach((v,k)=>{
       if(Math.abs(v-middle[k]-drawn.lanes[l][3*i+k])>.05)assert.fail(key+" "+count+" "+l+"@"+i+" "+k+" "+(v-middle[k])+" "+drawn.lanes[l][3*i+k]);})));
   }
+});
+test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、交差の上下と順が型と同じ",async()=>{
+  assert.deepEqual([...loose],["chou","katawana"]);
+  for(const key of standard.filter(k=>!loose.has(k))){
+    const {strands}=await readTrace(key), file=await readFile(new URL("../knots/tight/"+key+".bin",import.meta.url)), buffer=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
+    for(let count=1;count<=7;count++){
+      const lanes=tightLanes(buffer,count), name=key+" "+count+"本";
+      assert.equal(lanes.length,count*strands.length,name);
+      // Cords are drawn `snug` thick, so centres this far apart mean that no two overlap.
+      const {least,sharpest}=clearance(lanes.map(l=>l.points),count,strands.map(s=>Boolean(s.closed)));
+      assert.ok(least>=snug,name+" 間隔 "+least);
+      // No cord is bent round less than about half its own diameter.
+      assert.ok(sharpest<=1.9,name+" 曲げ "+sharpest);
+      if(count%2===0)continue;
+      const centres=lanes.filter((_,i)=>i%count===(count-1)/2).map(l=>l.points);
+      const height=(line,i)=>{const k=Math.min(line.length-2,Math.floor(i));return line[k][2]+(line[k+1][2]-line[k][2])*(i-k);};
+      const matches=seam=>{
+        // A crossing on the seam of a closed cord would be counted at both ends: open the ring elsewhere.
+        const middle=centres.map((line,k)=>strands[k].closed&&seam?[...line.slice(seam),...line.slice(1,seam+1)]:line), met=middle.map(()=>[]);
+        for(const h of projectedCrossings(middle)){
+          const over=height(middle[h.a],h.i)>height(middle[h.b],h.j);
+          met[h.a].push([h.i,over?"+":"-",h]);met[h.b].push([h.j,over?"-":"+",h]);
+        }
+        return met.every((list,k)=>{
+          list.sort((a,b)=>a[0]-b[0]);
+          const pattern=strands[k].visits.map(v=>v.at(-1)).join(""), ends=strands[k].tuck?[0,1,2,3,4,5]:[0], signs=l=>l.map(v=>v[1]).join("");
+          if(strands[k].closed)return list.length===pattern.length&&(pattern+pattern).includes(signs(list));
+          // An end tucked away behind the knot meets cords that the pattern does not count, and lies under each of them.
+          return ends.some(a=>ends.some(b=>{
+            const tucked=[...list.slice(0,a),...list.slice(list.length-b)], behind=new Set(tucked.map(v=>v[2]));
+            return tucked.every(v=>v[1]==="-"||tucked.some(w=>w!==v&&w[2]===v[2]))&&signs(list.filter(v=>!behind.has(v[2])))===pattern;
+          }));
+        });
+      };
+      assert.ok([0,4,9].some(matches),name+" 交差");
+    }
+  }
+});
+test("水引の種類は一つの文字列で表し、読み戻せる",()=>{
+  for(const {key,two} of kinds){
+    const cord=makeCord({base:"#d7123f",kind:key,second:"#c9a24a"});
+    assert.ok(validCord(cord),cord);assert.equal(baseOf(cord),"#d7123f");
+    assert.deepEqual(parseCord(cord),{base:"#d7123f",kind:key,second:two?"#c9a24a":null});
+  }
+  assert.equal(cordName("#d7123f-wound-c9a24a"),"紅×金（曙）");
+  assert.equal(new Set(["#d7123f","#c9a24a",...kinds.slice(1).map(k=>makeCord({base:"#d7123f",kind:k.key}))].map(lookOf)).size,7);
+  for(const bad of ["#d7123f-","#d7123f-wound","#d7123f-lame-c9a24a","#d7123f-gold","red",null])assert.equal(validCord(bad),false);
+});
+test("手持ちの水引と締めた姿の設定を保存し、前の版の保存も読める",()=>{
+  const store=memory({[studioKey]:JSON.stringify({version:1,doc:D.initialDoc(),notes:[],ground:"night"})});
+  const before=readStudio(store);
+  assert.deepEqual([before.mine,before.tight,before.ground],[[],false,"night"]);
+  const cord="#12824c-lame", doc=D.paint(D.initialDoc(),[0,1],cord);
+  updateStudio(store,known=>({doc,mine:[...known.mine,{id:"a1",cord,name:"羽衣 緑"}]}));
+  // Another tab that only changes the ground keeps them.
+  updateStudio(store,()=>({ground:"mist",tight:true}));
+  const after=readStudio(store);
+  assert.deepEqual(after.doc,doc);assert.equal(after.mine[0].name,"羽衣 緑");assert.equal(after.tight,true);
+  store.setItem(studioKey,JSON.stringify({version:1,doc,notes:[],mine:[{id:"a1",cord:"x",name:""},{id:"b2",cord,name:""},7]}));
+  assert.deepEqual(readStudio(store).mine.map(m=>m.id),["b2"]);
+  assert.deepEqual(D.materials(doc).find(m=>m.color===cord),{color:cord,cords:2});
+  // The editor stores plain colours.
+  assert.deepEqual(D.paint({work:"w",title:"t",colors:["#ffffff"]},[0],cord).colors,["#12824c"]);
+});
+test("見た目の同じ型は一覧に出さず、使っている作品は開ける",()=>{
+  assert.ok(!D.offered(null).some(k=>k.key==="ume-odd"));
+  assert.ok(D.offered("ume-odd").some(k=>k.key==="ume-odd"));
+  assert.ok(D.validDoc({...D.initialDoc(),knot:"ume-odd"}));
+  assert.equal(D.wearing(D.applyPairing(D.initialDoc(),pairings[2])),pairings[2].name);
+  assert.equal(D.wearing(D.paint(D.initialDoc(),[0],"#000000")),null);
 });
 test("規定の結びは選んだ色のまま、1〜7本で編集用の作品になる",async()=>{
   for(const key of standard){

@@ -1937,15 +1937,10 @@ function nudgeNode(offset){
 }
 
 start().catch(error=>say(error.message,true));
-setupPwa({install:$("app-install"),update:$("app-update"),dialog:$("install-dialog"),
+setupPwa({install:$("app-install"),update:$("app-update"),menu:$("menu-trigger"),dialog:$("install-dialog"),
   beforeUpdate:()=>{
     if(!history||state.busy){say("検査が終わってから更新できます。");return false;}
     if(state.points||state.preview){say("現在の操作を確定するか取り消してから更新してください。");return false;}
     if(state.unsaved){say("未保存の変更があります。作品を書き出してから、アプリを閉じて開き直してください。",true);return false;}
     return true;
   },message:text=>say(text,true)});
-new MutationObserver(()=>{
-  const update=!$("app-update").hidden;
-  $("menu-trigger").classList.toggle("menu-badge",update);
-  $("menu-trigger").setAttribute("aria-label",update?"作品メニュー、更新あり":"作品メニュー");
-}).observe($("app-update"),{attributeFilter:["hidden"]});

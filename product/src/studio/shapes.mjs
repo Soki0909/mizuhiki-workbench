@@ -32,8 +32,8 @@ export async function loadShape(knot,count){
 export const loose=new Set(["chou","katawana"]);
 /**
  * The knot pulled tight, for the one count being shown; null for the few that have no such picture.
- * It uses the same cord thickness as the loose shape, and asks to be framed with it in mind (`frame`):
- * filling the screen with the smaller knot would make the cords look as if they had swollen.
+ * It uses the same cord thickness as the loose shape. `frame` limits how much closer the view comes once it is tight
+ * (see pulling in stage.mjs), so that a very small knot is not blown up out of proportion.
  */
 export async function loadTight(knot,count){
   if(loose.has(knot))return null;
@@ -42,7 +42,7 @@ export async function loadTight(knot,count){
     const [open,data]=await Promise.all([loadShape(knot,count),get(new URL("../../knots/tight/"+knot+".bin",import.meta.url),"arrayBuffer")]);
     const lanes=tightLanes(data,count), size=open.radius*2/snug;
     const shape=centred(lanes.map(l=>l.points.map(p=>p.map(v=>v*size))),open.radius,lanes.map(l=>l.closed));
-    pulled.set(key,{key,...shape,frame:shape.half.map((v,k)=>Math.max(v,open.half[k]*.8))});
+    pulled.set(key,{key,tight:true,...shape,frame:shape.half.map((v,k)=>Math.max(v,open.half[k]*.6))});
   }
   return pulled.get(key);
 }

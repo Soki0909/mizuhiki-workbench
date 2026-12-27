@@ -843,4 +843,4 @@ new ResizeObserver(fitPage).observe($("studio"));
 document.fonts.ready.then(()=>{fitPage();showKnotName(false);});
 quiet.addEventListener("change",()=>{if(still())stage.turn(false);syncTurn();stage.wake();});
 
-setupPwa({install:$("app-install"),update:$("app-update"),dialog:$("install-dialog"),beforeUpdate:()=>save(),message:text=>say(text,{time:6000})});
+setupPwa({install:$("app-install"),update:$("app-update"),menu:$("open-menu"),dialog:$("install-dialog"),beforeUpdate:()=>save(),message:text=>say(text,{time:6000})});

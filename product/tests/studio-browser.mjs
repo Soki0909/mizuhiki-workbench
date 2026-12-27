@@ -298,7 +298,34 @@ try{
   await page.until("!document.getElementById('mine-photo-view').hidden");await page.wait(400);
   const inSight=await S("(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),head=document.querySelector('#mine-sheet header').getBoundingClientRect();return [r('mine-picture').top-head.bottom,innerHeight-r('mine-save').bottom]})()");
   assert.ok(inSight.every(v=>v>=-1),"写真の全体と「登録」が見える "+inSight);
-  await page.shot(join(out,"studio-mine-photo.png"));await click("#mine-photo-close");
+  await page.shot(join(out,"studio-mine-photo.png"));
+  // A cord 8 px wide in a photograph 3000 px wide, less than one px on the screen: two fingers bring it close, one finger takes it.
+  await S(`(async()=>{const c=document.createElement('canvas');c.width=3000;c.height=2000;const g=c.getContext('2d');g.fillStyle='#e8e0d0';g.fillRect(0,0,3000,2000);g.fillStyle='#c01030';g.fillRect(1500,0,8,2000);g.fillStyle='#103070';g.fillRect(1508,0,8,2000);
+    const blob=await new Promise(r=>c.toBlob(r)),d=new DataTransfer();d.items.add(new File([blob],'c.png',{type:'image/png'}));const f=document.getElementById('mine-file');f.files=d.files;f.dispatchEvent(new Event('change'));return true})()`);
+  await page.until("document.getElementById('mine-picture').style.aspectRatio.startsWith('3000')");await page.wait(300);
+  const taken=()=>S("document.getElementById('mine-color').value"), untouched=await taken(), photo=await page.box("#mine-picture");
+  const fingersOn=(type,...points)=>page.call("Input.dispatchTouchEvent",{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))});
+  const mid=[photo.x+photo.width*(1504/3000-.5),photo.y];
+  await fingersOn("touchStart",[mid[0]-10,mid[1]]);await fingersOn("touchStart",[mid[0]-10,mid[1]],[mid[0]+10,mid[1]]);
+  for(let i=1;i<=8;i++)await fingersOn("touchMove",[mid[0]-10-i*15,mid[1]],[mid[0]+10+i*15,mid[1]]);
+  await fingersOn("touchEnd");await page.wait(200);
+  assert.equal(await taken(),untouched,"二本指では色を取らない");
+  await click("#mine-zoom-in");await click("#mine-zoom-in");await page.wait(200);
+  const colours=new Set();
+  for(let x=-150;x<=150;x+=6){await fingersOn("touchStart",[photo.x+x,mid[1]]);await fingersOn("touchEnd");await page.wait(20);colours.add(await taken());}
+  assert.ok(colours.has("#c01030")&&colours.has("#103070"),"隣り合う細い水引を取り分ける "+[...colours]);
+  await fingersOn("touchStart",[photo.x,mid[1]+40]);await page.wait(150);
+  assert.equal(await S("document.getElementById('mine-lens').hidden"),false,"狙う間は拡大鏡が出る");
+  await page.shot(join(out,"studio-mine-lens.png"));await fingersOn("touchEnd");await page.wait(100);
+  assert.equal(await S("document.getElementById('mine-lens').hidden"),true);
+  await click("#mine-whole");await page.wait(100);assert.equal(await S("document.getElementById('mine-zoom-out').disabled"),true);
+  // By keyboard alone.
+  await S("document.getElementById('mine-picture').focus();true");const held=await taken();
+  const strike=async key=>{await S(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:${JSON.stringify(key)},bubbles:true,cancelable:true}));true`);await page.wait(30);};
+  for(let i=0;i<4;i++)await strike("ArrowRight");await strike("Enter");
+  assert.equal(await taken(),"#e8e0d0","キーボードで色を取る（前は "+held+"）");
+  ok("photoEyedropper");
+  await click("#mine-photo-close");
   await page.emulate({width:390,height:844,scale:2,mobile:true,touch:true});await page.wait(300);
   await click("#mine-sheet [data-close]");await page.wait(400);
   await page.tap('.cord[data-cord="1"]');await page.tap('#mine [data-cord="#d7123f-wound-c9a24a"]');

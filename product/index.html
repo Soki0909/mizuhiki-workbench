@@ -156,9 +156,15 @@
         </div>
         <div id="mine-tones" class="tones" role="radiogroup" aria-label="色見本"></div>
         <div id="mine-photo-view" class="photo" hidden>
-          <div class="photo-frame"><canvas id="mine-picture"></canvas><span id="mine-mark" hidden></span></div>
-          <p class="note">写真の水引を押すと、その色を取ります。写真は端末の外へ送りません。</p>
-          <button type="button" id="mine-photo-close" class="quiet">色見本に戻る</button>
+          <div class="photo-frame"><canvas id="mine-picture" tabindex="0" role="application" aria-label="写真のスポイト。矢印キーで動かし、Enterで色を取ります。＋と−で拡大・縮小します。"></canvas><span id="mine-mark" hidden></span><canvas id="mine-lens" aria-hidden="true" hidden></canvas></div>
+          <p class="note">指を置いて狙い、離すと色を取ります。二本指で拡大できます。写真は端末の外へ送りません。</p>
+          <div class="photo-tools">
+            <button type="button" id="mine-photo-close" class="quiet">色見本に戻る</button>
+            <button type="button" id="mine-zoom-out" class="icon-button" data-icon="dash">縮小</button>
+            <button type="button" id="mine-zoom-in" class="icon-button" data-icon="plus">拡大</button>
+            <button type="button" id="mine-whole" class="icon-button" data-icon="fit">写真の全体</button>
+          </div>
+          <span id="mine-taken" class="visually-hidden" role="status"></span>
         </div>
         <input type="file" id="mine-file" accept="image/*" hidden>
       </fieldset>

@@ -304,10 +304,13 @@ dialog{color:var(--ink);border:0}
 .slots button{padding:0 var(--s3);font-size:var(--size-s)}
 .slots i{width:1rem;height:1rem;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgb(255 255 255/.7),0 0 0 2px rgb(0 0 0/.2)}
 .sheet .tones .tone{height:1.75rem;min-height:1.75rem}
-.photo-frame{position:relative;width:fit-content;margin:0 auto}
-#mine-picture{display:block;max-width:100%;max-height:40dvh;border-radius:var(--round-m);touch-action:none;cursor:crosshair}
-#mine-mark{position:absolute;width:2.25rem;height:2.25rem;margin:-1.125rem;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.5),0 2px 8px rgb(0 0 0/.3);translate:0 -2.5rem;pointer-events:none}
-.photo .quiet{margin-top:var(--s2)}
+.photo-frame{position:relative}
+#mine-picture{display:block;width:100%;max-height:40dvh;border-radius:var(--round-m);background:var(--hover);touch-action:none;cursor:crosshair}
+/* 取った場所の輪と、狙っている場所の拡大鏡。縁の色が、いま取れる色 */
+#mine-mark{position:absolute;width:1.25rem;height:1.25rem;margin:-.625rem;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgb(0 0 0/.65),inset 0 0 0 1px rgb(0 0 0/.5);pointer-events:none}
+#mine-lens{position:absolute;z-index:2;width:112px;height:112px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 2px #fff,0 0 0 11px var(--c),0 0 0 13px #fff,0 0 0 14px rgb(0 0 0/.45),0 6px 18px 12px rgb(0 0 0/.22);pointer-events:none}
+.photo-tools{display:flex;align-items:center;gap:var(--s1);margin-top:var(--s2)}
+.photo-tools .quiet{margin-right:auto}
 .name{display:grid}
 .name input{width:100%;min-height:var(--target);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--round-m);background:var(--veil);font-size:max(1rem,var(--size-m))}
 .name input::placeholder{color:var(--ink-soft);opacity:1}

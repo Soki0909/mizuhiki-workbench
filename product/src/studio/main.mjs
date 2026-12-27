@@ -11,7 +11,7 @@ import {setupTips} from "../ui/tips.mjs";
 import {showGround} from "./ground.mjs";
 import {createAtmosphere} from "./atmosphere.mjs";
 import {createStage} from "./stage.mjs";
-import {loadShape,loadTight,shapeFromStrands} from "./shapes.mjs";
+import {loadShape,loadTight,loose,shapeFromStrands} from "./shapes.mjs";
 import {drawKnot} from "./picture.mjs";
 import {swatches,seasons,arrange,readingOf,isMetal} from "./swatches.mjs";
 import {nameOf as looksLike,dress,baseOf,isPlain} from "./thread.mjs";
@@ -702,8 +702,6 @@ function showAbout(){
 }
 
 /* ---------- 締めた姿 ---------- */
-/** Knots whose loops are part of the finished form have no tightened picture (see knots/tighten.mjs). */
-const loose=new Set(["chou","katawana"]);
 function setTight(next){
   tight=next;
   $("view-tight").setAttribute("aria-pressed",String(tight));

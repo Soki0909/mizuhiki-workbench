@@ -15,7 +15,10 @@ import * as D from "../src/studio/doc.mjs";
 import {readStudio,updateStudio,workStorage,studioKey,legacyWork} from "../src/studio/store.mjs";
 import {sourceLane} from "../src/studio/stage.mjs";
 import {pickCord} from "../src/studio/renderer.mjs";
-import {tightLanes} from "../src/tight.mjs";
+import {tightLanes,snug} from "../src/tight.mjs";
+import {clearance} from "../knots/tighten.mjs";
+import {loose} from "../src/studio/shapes.mjs";
+import {projectedCrossings} from "../../experiments/awaji/geometry.mjs";
 import {kinds,makeCord,parseCord,validCord,baseOf,nameOf as cordName,lookOf} from "../src/studio/thread.mjs";
 import {tube} from "../src/studio/cord.mjs";
 
@@ -52,28 +55,40 @@ test("同梱の形は編集画面と同じ生成結果と一致する",async()=>
       if(Math.abs(v-middle[k]-drawn.lanes[l][3*i+k])>.05)assert.fail(key+" "+count+" "+l+"@"+i+" "+k+" "+(v-middle[k])+" "+drawn.lanes[l][3*i+k]);})));
   }
 });
-test("締めた姿は、どの本数でも交差の上下と順が型と同じで、隙間が減る",async()=>{
-  const table=JSON.parse(await readFile(new URL("tight.json",shapes),"utf8"));
-  assert.deepEqual(standard.filter(key=>!table[key]),["chou","katawana"]);
-  const height=(line,i)=>{const k=Math.min(line.length-2,Math.floor(i));return line[k][2]+(line[k+1][2]-line[k][2])*(i-k);};
-  for(const [key,entry] of Object.entries(table)){
-    const trace=await readTrace(key);
-    assert.deepEqual(entry.strands.map(s=>s.sides),trace.strands.map(s=>s.visits.map(v=>v.endsWith("+")?"O":"U").join("")),key);
-    for(const count of [1,5,7]){
-      const {lanes,radius}=tightLanes(entry,count);
-      assert.equal(lanes.length,count*trace.strands.length);
-      assert.ok(lanes.every(l=>l.points.flat().every(Number.isFinite)),key);
-      if(count!==5)continue;
-      // The middle cord of each bundle, at every crossing of the pattern, lies where the pattern says.
-      const middle=lanes.filter((_,i)=>i%count===2), places=new Map();
-      middle.forEach(({points,base})=>base.visits.forEach(({label,s,sign})=>{
-        const k=base.lengths.findIndex(l=>l>=s)-1, i=k+(s-base.lengths[k])/(base.lengths[k+1]-base.lengths[k]), z=height(points,i);
-        assert.ok(z*sign>radius*.8,key+" "+label+" "+z);
-        places.set(label,[...places.get(label)??[],z]);
-      }));
-      for(const [label,[a,b]] of places)assert.ok(Math.abs(a-b)>=radius*1.8,key+" "+label);
-      const loose=weave(trace,count,{check:false}), span=lines=>{const all=lines.flat();return [0,1].reduce((v,k)=>v*(Math.max(...all.map(p=>p[k]))-Math.min(...all.map(p=>p[k]))),1);};
-      assert.ok(span(lanes.map(l=>l.points))/(radius*2)**2<.8*span(loose.strands.map(s=>s.points))/(loose.radius*2)**2,key+" は締まっている");
+test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、交差の上下と順が型と同じ",async()=>{
+  assert.deepEqual([...loose],["chou","katawana"]);
+  for(const key of standard.filter(k=>!loose.has(k))){
+    const {strands}=await readTrace(key), file=await readFile(new URL("../knots/tight/"+key+".bin",import.meta.url)), buffer=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
+    for(let count=1;count<=7;count++){
+      const lanes=tightLanes(buffer,count), name=key+" "+count+"本";
+      assert.equal(lanes.length,count*strands.length,name);
+      // Cords are drawn `snug` thick, so centres this far apart mean that no two overlap.
+      const {least,sharpest}=clearance(lanes.map(l=>l.points),count,strands.map(s=>Boolean(s.closed)));
+      assert.ok(least>=snug,name+" 間隔 "+least);
+      // No cord is bent round less than about half its own diameter.
+      assert.ok(sharpest<=1.9,name+" 曲げ "+sharpest);
+      if(count%2===0)continue;
+      const centres=lanes.filter((_,i)=>i%count===(count-1)/2).map(l=>l.points);
+      const height=(line,i)=>{const k=Math.min(line.length-2,Math.floor(i));return line[k][2]+(line[k+1][2]-line[k][2])*(i-k);};
+      const matches=seam=>{
+        // A crossing on the seam of a closed cord would be counted at both ends: open the ring elsewhere.
+        const middle=centres.map((line,k)=>strands[k].closed&&seam?[...line.slice(seam),...line.slice(1,seam+1)]:line), met=middle.map(()=>[]);
+        for(const h of projectedCrossings(middle)){
+          const over=height(middle[h.a],h.i)>height(middle[h.b],h.j);
+          met[h.a].push([h.i,over?"+":"-",h]);met[h.b].push([h.j,over?"-":"+",h]);
+        }
+        return met.every((list,k)=>{
+          list.sort((a,b)=>a[0]-b[0]);
+          const pattern=strands[k].visits.map(v=>v.at(-1)).join(""), ends=strands[k].tuck?[0,1,2,3,4,5]:[0], signs=l=>l.map(v=>v[1]).join("");
+          if(strands[k].closed)return list.length===pattern.length&&(pattern+pattern).includes(signs(list));
+          // An end tucked away behind the knot meets cords that the pattern does not count, and lies under each of them.
+          return ends.some(a=>ends.some(b=>{
+            const tucked=[...list.slice(0,a),...list.slice(list.length-b)], behind=new Set(tucked.map(v=>v[2]));
+            return tucked.every(v=>v[1]==="-"||tucked.some(w=>w!==v&&w[2]===v[2]))&&signs(list.filter(v=>!behind.has(v[2])))===pattern;
+          }));
+        });
+      };
+      assert.ok([0,4,9].some(matches),name+" 交差");
     }
   }
 });

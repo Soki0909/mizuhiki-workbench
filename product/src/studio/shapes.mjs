@@ -1,5 +1,5 @@
 import {lanesOf} from "../weave.mjs";
-import {tightLanes} from "../tight.mjs";
+import {tightLanes,snug} from "../tight.mjs";
 /** Cords of a standard knot are drawn this much thicker than modelled, so that they touch (see loadShape). */
 export const touching=1.16;
 // Cord centre lines ready to draw: the packed standard knots, or the strands of a compiled work.
@@ -21,11 +21,6 @@ export function unpack(entry,data,count){
   // bundle touch, so they are drawn thick enough to close that gap (crossings stay clear of each other).
   return centred(lanes,count>1?radius*touching:radius,lines.flatMap(l=>Array(count).fill(l.closed)));
 }
-/** The knot pulled tight (see tight.mjs). It is worked out here, for the one count being shown. */
-export function tightShape(knot,entry,count){
-  const {lanes,radius}=tightLanes(entry,count);
-  return {key:knot+"/"+count+"/tight",...centred(lanes.map(l=>l.points),radius,lanes.map(l=>l.base.closed))};
-}
 export async function loadShape(knot,count){
   packed??=Promise.all([get(at("index.json"),"json"),get(at("knots.bin"),"arrayBuffer")]);
   let table,data;
@@ -33,15 +28,22 @@ export async function loadShape(knot,count){
   return {key:knot+"/"+count,...unpack(table[knot],data,count)};
 }
 
-let slack;
-/** The knot pulled tight, or null for the few that have no such picture. */
+/** Knots whose loops are part of the finished form have no tightened picture (see knots/tighten.mjs). */
+export const loose=new Set(["chou","katawana"]);
+/**
+ * The knot pulled tight, for the one count being shown; null for the few that have no such picture.
+ * It uses the same cord thickness as the loose shape, and asks to be framed with it in mind (`frame`):
+ * filling the screen with the smaller knot would make the cords look as if they had swollen.
+ */
 export async function loadTight(knot,count){
-  slack??=get(at("tight.json"),"json");
-  let table;
-  try{table=await slack;}catch(error){slack=undefined;throw error;}
-  if(!table[knot])return null;
-  const key=knot+"/"+count;
-  if(!pulled.has(key))pulled.set(key,tightShape(knot,table[knot],count));
+  if(loose.has(knot))return null;
+  const key=knot+"/"+count+"/tight";
+  if(!pulled.has(key)){
+    const [open,data]=await Promise.all([loadShape(knot,count),get(new URL("../../knots/tight/"+knot+".bin",import.meta.url),"arrayBuffer")]);
+    const lanes=tightLanes(data,count), size=open.radius*2/snug;
+    const shape=centred(lanes.map(l=>l.points.map(p=>p.map(v=>v*size))),open.radius,lanes.map(l=>l.closed));
+    pulled.set(key,{key,...shape,frame:shape.half.map((v,k)=>Math.max(v,open.half[k]*.8))});
+  }
   return pulled.get(key);
 }
 const pulled=new Map();

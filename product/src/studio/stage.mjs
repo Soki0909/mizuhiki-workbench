@@ -23,6 +23,9 @@ export function sourceLane(index,size,bundles,oldSize,oldBundles){
   return b*oldSize+Math.round(size===1?(oldSize-1)/2:k/(size-1)*(oldSize-1));
 }
 
+/** What the view is fitted to: the shape itself, unless it asks for more room (see loadTight). */
+const frameOf=shape=>shape.frame??shape.half;
+
 export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=()=>{},onFrame=()=>{}}){
   let renderer=null, request=0, last=0, night=false, turning=false, drag=null, notesMode=false, moving=false;
   const camera={yaw:-16,pitch:14,zoom:1,pan:[0,0]};
@@ -55,7 +58,7 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=
     moving=true;
   }
   function place(tile){
-    const main=tile.key==="now"&&!notesMode, box=tile.anchor().getBoundingClientRect(), [hx,hy]=tile.shape.half;
+    const main=tile.key==="now"&&!notesMode, box=tile.anchor().getBoundingClientRect(), [hx,hy]=frameOf(tile.shape);
     const fit=Math.min(box.width*(box.width>560?.84:.9)/(hx*2),box.height*.86/(hy*2),Math.min(box.width,box.height)*.11/(tile.shape.radius*2));
     return {x:box.left+box.width/2+(main?camera.pan[0]:0),y:box.top+box.height/2+(main?camera.pan[1]:0),scale:fit*(main?camera.zoom:1)};
   }
@@ -66,6 +69,7 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=
       if(t===1){tile.shape=final;tile.morph=null;}
       else{
         const half=from.half.map((v,k)=>lerp(v,to.half[k],e));
+        tile.shape.frame=from.frame.map((v,k)=>lerp(v,to.frame[k],e));
         lanes.forEach((line,l)=>{const a=from.lanes[l], b=to.lanes[l];for(let i=0;i<line.length;i++)line[i]=lerp(a[i],b[i],e);});
         tile.shape.half=half;
         tile.shape.version++;
@@ -217,8 +221,8 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=
       const even=shape.lanes.every((l,i)=>l.length===old.lanes[lane(i)].length), fit=line=>even?line:resample(line);
       const start=shape.lanes.map((_,i)=>fit(old.lanes[lane(i)]));
       main.cords=colors.map((c,i)=>{const was=main.cords[lane(i)].after;return was===c?settled(c):{before:was,after:c,front:0,origin:.5,start:time};});
-      main.morph={from:{lanes:start,half:[...old.half]},to:{lanes:shape.lanes.map(fit),half:shape.half},start:time,final:shape};
-      main.shape={key:"morph",version:(old.version??0)+1,radius:shape.radius,radii:shape.radii,half:[...old.half],lanes:start.map(l=>Float32Array.from(l))};
+      main.morph={from:{lanes:start,half:[...old.half],frame:[...frameOf(old)]},to:{lanes:shape.lanes.map(fit),half:shape.half,frame:frameOf(shape)},start:time,final:shape};
+      main.shape={key:"morph",version:(old.version??0)+1,radius:shape.radius,radii:shape.radii,half:[...old.half],frame:[...frameOf(old)],lanes:start.map(l=>Float32Array.from(l))};
       main.size=size;main.bundles=bundles;
       wake();
     },

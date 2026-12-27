@@ -6,7 +6,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>1-(1-t)**3;
 const glide=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
-const samples=240, untying=260, tying=1050, respacing=420, dyeing=620, flight=520, running=950;
+const samples=240, untying=260, tying=1050, respacing=420, framing=460, breath=70, dyeing=620, flight=520, running=950;
 const zooms=[1,1.7,2.8];
 
 function resample(line,n=samples){
@@ -25,6 +25,14 @@ export function sourceLane(index,size,bundles,oldSize,oldBundles){
 
 /** What the view is fitted to: the shape itself, unless it asks for more room (see loadTight). */
 const frameOf=shape=>shape.frame??shape.half;
+/**
+ * Pulling tight and loosening, as [start,length] of each part. Zooming while the knot shrinks makes the cords look as
+ * if they swelled, so the view holds still while they move: tighten, then come closer; step back, then loosen.
+ */
+export function pulling(old,shape){
+  const from=frameOf(old), to=frameOf(shape), length=from.some((v,k)=>k<2&&Math.abs(v/to[k]-1)>.01)?framing:1;
+  return shape.tight?{shape:[0,respacing],frame:[respacing+breath,length]}:{shape:[length,respacing],frame:[0,length]};
+}
 
 export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=()=>{},onFrame=()=>{}}){
   let renderer=null, request=0, last=0, night=false, turning=false, drag=null, notesMode=false, moving=false;
@@ -65,11 +73,12 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=
   function advance(tile,time,passed){
     if(tile.tie)layCords(tile,time);
     if(tile.morph){
-      const {from,to,start,final}=tile.morph, t=clamp((time-start)/(still()?1:respacing),0,1), e=glide(t), lanes=tile.shape.lanes;
-      if(t===1){tile.shape=final;tile.morph=null;}
+      const {from,to,start,final,plan}=tile.morph, lanes=tile.shape.lanes, part=([at,length])=>still()?1:clamp((time-start-at)/length,0,1);
+      const t=part(plan.shape), e=glide(t), f=part(plan.frame), g=glide(f);
+      if(t===1&&f===1){tile.shape=final;tile.morph=null;}
       else{
         const half=from.half.map((v,k)=>lerp(v,to.half[k],e));
-        tile.shape.frame=from.frame.map((v,k)=>lerp(v,to.frame[k],e));
+        tile.shape.frame=from.frame.map((v,k)=>lerp(v,to.frame[k],g));
         lanes.forEach((line,l)=>{const a=from.lanes[l], b=to.lanes[l];for(let i=0;i<line.length;i++)line[i]=lerp(a[i],b[i],e);});
         tile.shape.half=half;
         tile.shape.version++;
@@ -210,7 +219,8 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=
         tiles.set("now",{...makeTile("now",shape,colors,()=>element),size,bundles,tie:{start:time+120,time:1400}});
         wake();return;
       }
-      if(!notesMode)resetZoom();
+      const pull=main.knot===knot&&!main.tie?.next&&Boolean(main.shape.tight)!==Boolean(shape.tight);
+      if(!notesMode&&!pull)resetZoom();
       main.pulse=null;for(const c of main.cords)c.hush=0;
       const next={shape,colors,size,bundles,knot};
       // Asked again while still untying: only what comes next changes.
@@ -221,8 +231,8 @@ export function createStage({canvas,element,still,onTap,onMove,onFailure,onView=
       const even=shape.lanes.every((l,i)=>l.length===old.lanes[lane(i)].length), fit=line=>even?line:resample(line);
       const start=shape.lanes.map((_,i)=>fit(old.lanes[lane(i)]));
       main.cords=colors.map((c,i)=>{const was=main.cords[lane(i)].after;return was===c?settled(c):{before:was,after:c,front:0,origin:.5,start:time};});
-      main.morph={from:{lanes:start,half:[...old.half],frame:[...frameOf(old)]},to:{lanes:shape.lanes.map(fit),half:shape.half,frame:frameOf(shape)},start:time,final:shape};
-      main.shape={key:"morph",version:(old.version??0)+1,radius:shape.radius,radii:shape.radii,half:[...old.half],frame:[...frameOf(old)],lanes:start.map(l=>Float32Array.from(l))};
+      main.morph={from:{lanes:start,half:[...old.half],frame:[...frameOf(old)]},to:{lanes:shape.lanes.map(fit),half:shape.half,frame:frameOf(shape)},start:time,final:shape,plan:pull?pulling(old,shape):{shape:[0,respacing],frame:[0,respacing]}};
+      main.shape={key:"morph",tight:shape.tight,version:(old.version??0)+1,radius:shape.radius,radii:shape.radii,half:[...old.half],frame:[...frameOf(old)],lanes:start.map(l=>Float32Array.from(l))};
       main.size=size;main.bundles=bundles;
       wake();
     },

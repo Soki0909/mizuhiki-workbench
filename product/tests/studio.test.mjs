@@ -13,7 +13,7 @@ import {swatches,pairings,arrange,nameOf} from "../src/studio/swatches.mjs";
 import {solarTerm} from "../src/studio/season.mjs";
 import * as D from "../src/studio/doc.mjs";
 import {readStudio,updateStudio,workStorage,studioKey,legacyWork} from "../src/studio/store.mjs";
-import {sourceLane} from "../src/studio/stage.mjs";
+import {sourceLane,pulling} from "../src/studio/stage.mjs";
 import {pickCord} from "../src/studio/renderer.mjs";
 import {tightLanes,snug} from "../src/tight.mjs";
 import {clearance} from "../knots/tighten.mjs";
@@ -54,6 +54,14 @@ test("同梱の形は編集画面と同じ生成結果と一致する",async()=>
     lines.forEach((line,l)=>line.forEach((p,i)=>p.forEach((v,k)=>{
       if(Math.abs(v-middle[k]-drawn.lanes[l][3*i+k])>.05)assert.fail(key+" "+count+" "+l+"@"+i+" "+k+" "+(v-middle[k])+" "+drawn.lanes[l][3*i+k]);})));
   }
+});
+test("締める間は倍率を変えない：締まってから近づき、引いてからほどける",()=>{
+  const open={half:[10,6,1]}, tight={half:[5,3,1],frame:[6,4,1],tight:true}, end=([at,length])=>at+length;
+  const pull=pulling(open,tight), loosen=pulling(tight,open);
+  assert.ok(pull.shape[0]===0&&pull.frame[0]>=end(pull.shape));
+  assert.ok(loosen.frame[0]===0&&loosen.shape[0]>=end(loosen.frame));
+  // Nothing to zoom: loosening starts at once.
+  assert.ok(pulling({...tight,frame:[10,6,1]},open).shape[0]<=1);
 });
 test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、交差の上下と順が型と同じ",async()=>{
   assert.deepEqual([...loose],["chou","katawana"]);

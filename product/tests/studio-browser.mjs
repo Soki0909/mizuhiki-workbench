@@ -1,7 +1,7 @@
 // Browser regression of the colour screen: choosing, painting, keeping, editing and coming back.
 //   node product/tests/studio-browser.mjs
 import assert from "node:assert/strict";
-import {mkdir} from "node:fs/promises";
+import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {build} from "../build.mjs";
@@ -14,6 +14,7 @@ const server=await serve(0), app="http://127.0.0.1:"+server.address().port+"/pro
 const out=process.env.MIZUHIKI_EVIDENCE_DIR??fileURLToPath(new URL("../evidence/",import.meta.url));
 await mkdir(out,{recursive:true});
 const page=await launch(), S=e=>page.eval(e);
+const workerFile=new URL("../dist/product/sw.js",import.meta.url), worker=await readFile(workerFile,"utf8");
 let count=0;
 const ok=name=>{count++;console.log("✔",name);};
 const ready=()=>page.until("document.documentElement?.dataset.ready==='true'",15000);
@@ -290,6 +291,15 @@ try{
   const shot=await page.box("#mine-picture");await page.tap(shot.x+shot.width/4,shot.y);
   assert.equal(await S("document.getElementById('mine-color').value"),"#207040");
   await click("#mine-save");assert.equal((await state()).mine[1].cord,"#207040-lame");
+  // An upright photograph on a short screen: all of it and the register button are in sight, with no scrolling over the picture.
+  await page.emulate({width:384,height:645,scale:2,mobile:true,touch:true});await page.wait(300);
+  await S(`(async()=>{const c=document.createElement('canvas');c.width=600;c.height=800;c.getContext('2d').fillRect(0,0,600,800);
+    const blob=await new Promise(r=>c.toBlob(r)),d=new DataTransfer();d.items.add(new File([blob],'b.png',{type:'image/png'}));const f=document.getElementById('mine-file');f.files=d.files;f.dispatchEvent(new Event('change'));return true})()`);
+  await page.until("!document.getElementById('mine-photo-view').hidden");await page.wait(400);
+  const inSight=await S("(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),head=document.querySelector('#mine-sheet header').getBoundingClientRect();return [r('mine-picture').top-head.bottom,innerHeight-r('mine-save').bottom]})()");
+  assert.ok(inSight.every(v=>v>=-1),"写真の全体と「登録」が見える "+inSight);
+  await page.shot(join(out,"studio-mine-photo.png"));await click("#mine-photo-close");
+  await page.emulate({width:390,height:844,scale:2,mobile:true,touch:true});await page.wait(300);
   await click("#mine-sheet [data-close]");await page.wait(400);
   await page.tap('.cord[data-cord="1"]');await page.tap('#mine [data-cord="#d7123f-wound-c9a24a"]');
   assert.equal((await dye())[1],"#d7123f-wound-c9a24a");
@@ -365,8 +375,19 @@ try{
   assert.ok(await S("window.frames_")<3,"触らなければ描画が止まる");
   ok("idleStopsDrawing");
 
-  /* ---------- オフライン ---------- */
   await page.until("Boolean(navigator.serviceWorker.controller)",15000);
+  /* ---------- 新しい版の知らせ ---------- */
+  const menuName=()=>S("document.getElementById('open-menu').getAttribute('aria-label')");
+  assert.equal(await menuName(),"メニュー");
+  await writeFile(workerFile,worker.replace(/"id":"([a-f0-9]+)"/u,(_,id)=>'"id":"'+id+'-updated"'));
+  await S("navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>true)");
+  await page.until("document.getElementById('open-menu').classList.contains('menu-badge')",15000);
+  assert.equal(await menuName(),"メニュー、更新あり");await page.shot(join(out,"studio-update.png"));
+  await page.tap("#open-menu");await page.wait(300);await click("#app-update");
+  await page.until("document.documentElement?.dataset.ready==='true'&&document.getElementById('open-menu').getAttribute('aria-label')==='メニュー'",20000);
+  ok("updateIsAnnounced");
+
+  /* ---------- オフライン ---------- */
   await page.call("Network.enable");
   await page.call("Network.emulateNetworkConditions",{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await page.goto(app);await ready();
@@ -379,4 +400,4 @@ try{
   assert.deepEqual(page.errors,[]);
   console.log(count+"項目が通過");
 }catch(error){await page.shot(join(out,"studio-failure.png")).catch(()=>{});console.error(error,page.errors);process.exitCode=1;}
-finally{await page.close();server.close();}
+finally{await writeFile(workerFile,worker);await page.close();server.close();}

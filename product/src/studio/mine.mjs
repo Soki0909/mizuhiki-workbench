@@ -134,6 +134,8 @@ export function createMine({list,store,apply,preview,say,fail,night}){
       photo=picture.getContext("2d",{willReadFrequently:true});
       photo.drawImage(image,0,0,picture.width,picture.height);image.close();
       $("mine-tones").hidden=true;$("mine-photo-view").hidden=false;$("mine-mark").hidden=true;
+      // A finger on the picture picks a colour, so nobody should have to scroll past it to register.
+      $("mine-save").scrollIntoView({block:"end"});
     }catch{closePhoto();say("この写真を開けませんでした。");}
   };
   $("mine-photo-close").onclick=()=>{closePhoto();$("mine-photo").focus();};

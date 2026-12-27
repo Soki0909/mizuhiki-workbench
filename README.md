@@ -33,6 +33,21 @@
 
 画面の色は目安です。水引を買う前に、実物の色見本と見比べてください。結びの形は、公開されている資料をもとに計算で整えたもので、実物を結んで確かめてはいません。参考にした資料は[結びの型の台帳](product/docs/knots.md)にまとめています。
 
+次のことはまだできません。
+
+- 画面の中で紐を通して、一から結ぶ
+- 紐の硬さ、摩擦、つぶれを再現する
+- 必要な長さや、作りやすさを保証する
+- 作品をほかの端末と同期する
+
+水引を作る人に使ってもらう評価と、スクリーンリーダーでの確認も、まだしていません。
+
+## しくみ
+
+- **水引1本ごとのデータ**：水引1本ずつに番号と、端から端までつながった経路を持たせています。束の中の1本だけを染めたり、本数を変えても色を残したりできるのは、このためです。
+- **交差の上下**：どちらの水引が上を通るかを、結びごとにデータで持っています。裏返しても、上下の関係は変わりません。
+- **締めた姿**：36種の結びを1〜7本のそれぞれで計算し、252通りの形を用意しています。水引どうしが食い込まない範囲で締めています。
+
 ## 手元で動かす
 
 Node.js 22以上と、WebGLが使えるブラウザーが必要です。追加パッケージのインストールは要りません。
@@ -48,6 +63,12 @@ node product/serve.mjs
 node --test tests/*.test.mjs product/tests/*.test.mjs
 ```
 
+## 開発の進め方
+
+最初に、水引の構造をデータで表す技術研究をしました。次に、結びの形を自由に作る編集アプリを作りましたが、スマホの実機では思うように動かせず、画面を作り直しました。2026年12月に、決まった結びの色を変える体験を主役に変え、形の編集はベータ版として残しました。
+
+作者は解決したい課題、主役にする体験、機能の採否を決め、実機で使って直す点を挙げました。調査、設計の具体化、実装、テストは、主にAIエージェント（Codex、Claude Code）が担当しています。経緯は[設計の記録](product/docs/adr-ux3.md)にあります。
+
 ## リポジトリの中身
 
 JavaScript（ES modules）、WebGL、Web Workerで作っています。実行時に使う外部ライブラリはありません。
@@ -56,6 +77,6 @@ JavaScript（ES modules）、WebGL、Web Workerで作っています。実行時
 | --- | --- |
 | [product/](product/README.md) | アプリ本体と、詳しい使い方 |
 | [product/docs/](product/docs/architecture.md) | 設計の記録 |
-| [experiments/](experiments/README.md)、[evidence/](evidence/README.md)、[docs/](docs/13_research_readme.md) | アプリを作る前の技術研究と、その記録 |
+| [experiments/](experiments/README.md)、[evidence/](evidence/README.md)、[docs/](docs/13_research_readme.md) | アプリを作る前の技術研究と、その記録。研究用の別リポジトリ（非公開）から履歴ごと引き継ぎました |
 
 同梱の書体 Shippori Mincho B1 と Zen Kaku Gothic New は、SIL Open Font License で配布されています（[product/fonts/](product/fonts/)）。

@@ -271,6 +271,13 @@ try{
   const place=()=>S("['skein','pairings','keep'].map(id=>Math.round(document.getElementById(id).getBoundingClientRect().top)).join()"), was=await place();
   await page.tap("#show-mine");assert.equal(await place(),was,"切り替えても周りは動かない");
   await page.tap("#mine .add");await page.wait(400);
+  // On a short screen the swatches fill the lower part of the sheet: a finger on them still scrolls, and the way out stays in sight.
+  await page.emulate({width:384,height:645,scale:2,mobile:true,touch:true});await page.wait(300);
+  const sheetTop=()=>S("document.getElementById('mine-sheet').scrollTop"), swatches=await page.box("#mine-tones"), colour=await S("document.getElementById('mine-color').value");
+  await page.drag([swatches.x,swatches.y],[swatches.x,swatches.y-240]);await page.wait(400);
+  assert.ok(await sheetTop()>60,"色見本の上から縦に送れる");assert.equal(await S("document.getElementById('mine-color').value"),colour);
+  assert.ok(await S("(()=>{const b=document.querySelector('#mine-sheet [data-close]').getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('[data-close]')!==null})()"),"閉じるボタンが見えている");
+  await page.emulate({width:390,height:844,scale:2,mobile:true,touch:true});await page.wait(300);
   await click('#mine-kinds input[value=wound]');await click('#mine-tones [data-color="#d7123f"]');
   await click("#mine-slots button:nth-child(2)");await click('#mine-tones [data-color="#c9a24a"]');
   await S("document.getElementById('mine-name').value='曙 赤金';true");await click("#mine-save");

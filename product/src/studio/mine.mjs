@@ -4,6 +4,7 @@ import {kinds,makeCord,parseCord,nameOf,dress} from "./thread.mjs";
 import {newId,maxMine,maxName} from "./store.mjs";
 import {loadShape} from "./shapes.mjs";
 import {drawKnot} from "./picture.mjs";
+import {createEyedropper} from "./eyedropper.mjs";
 import {icon} from "../icons.mjs";
 import {isMetal} from "./swatches.mjs";
 
@@ -16,7 +17,7 @@ const el=(tag,className="",text="")=>{const n=document.createElement(tag);if(cla
  */
 export function createMine({list,store,apply,preview,say,fail,night}){
   const panel=$("mine"), sheet=$("mine-sheet"), form=$("mine-form"), sample=$("mine-sample");
-  let editing=null, draft={base:"#d7123f",kind:"silk",second:"#fbfaf6"}, slot="base", photo=null;
+  let editing=null, draft={base:"#d7123f",kind:"silk",second:"#fbfaf6"}, slot="base";
 
   /* ---------- 配色の欄 ---------- */
   function strip(cord){const i=el("i","thread");dress(i,cord);return i;}
@@ -122,38 +123,22 @@ export function createMine({list,store,apply,preview,say,fail,night}){
   $("mine-color").oninput=e=>setColor(e.target.value.toLowerCase());
 
   /* ---------- 写真から色を取る ---------- */
-  const picture=$("mine-picture");
-  function closePhoto(){photo=null;$("mine-photo-view").hidden=true;$("mine-tones").hidden=false;$("mine-file").value="";}
+  const dropper=createEyedropper({canvas:$("mine-picture"),lens:$("mine-lens"),mark:$("mine-mark"),zoomIn:$("mine-zoom-in"),zoomOut:$("mine-zoom-out"),whole:$("mine-whole"),
+    take:color=>{setColor(color);$("mine-taken").textContent=color.toUpperCase()+"を取りました。";}});
+  function closePhoto(){dropper.close();$("mine-photo-view").hidden=true;$("mine-tones").hidden=false;$("mine-file").value="";$("mine-taken").textContent="";}
   $("mine-photo").onclick=()=>$("mine-file").click();
   $("mine-file").onchange=async()=>{
     const [file]=$("mine-file").files;
     if(!file)return;
     try{
-      const image=await createImageBitmap(file), scale=Math.min(1,900/Math.max(image.width,image.height));
-      picture.width=Math.max(1,Math.round(image.width*scale));picture.height=Math.max(1,Math.round(image.height*scale));
-      photo=picture.getContext("2d",{willReadFrequently:true});
-      photo.drawImage(image,0,0,picture.width,picture.height);image.close();
-      $("mine-tones").hidden=true;$("mine-photo-view").hidden=false;$("mine-mark").hidden=true;
+      await dropper.open(file);
+      $("mine-tones").hidden=true;$("mine-photo-view").hidden=false;dropper.show();
       // A finger on the picture picks a colour, so nobody should have to scroll past it to register.
       $("mine-save").scrollIntoView({block:"end"});
     }catch{closePhoto();say("この写真を開けませんでした。");}
+    // The same picture can be chosen again.
+    $("mine-file").value="";
   };
   $("mine-photo-close").onclick=()=>{closePhoto();$("mine-photo").focus();};
-  function pick(e){
-    if(!photo)return;
-    const box=picture.getBoundingClientRect(), x=(e.clientX-box.left)/box.width, y=(e.clientY-box.top)/box.height;
-    if(x<0||x>=1||y<0||y>=1)return;
-    // The middle of a small patch, sorted by lightness, passes over the gleam and the grooves between threads.
-    const size=9, {data}=photo.getImageData(Math.round(x*picture.width)-4,Math.round(y*picture.height)-4,size,size), dots=[];
-    for(let i=0;i<data.length;i+=4)if(data[i+3])dots.push([data[i],data[i+1],data[i+2]]);
-    if(!dots.length)return;
-    dots.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);
-    const part=dots.slice(Math.floor(dots.length*.3),Math.ceil(dots.length*.8)), mean=[0,1,2].map(k=>Math.round(part.reduce((s,d)=>s+d[k],0)/part.length));
-    const color="#"+mean.map(v=>v.toString(16).padStart(2,"0")).join(""), mark=$("mine-mark");
-    mark.hidden=false;mark.style.left=x*100+"%";mark.style.top=y*100+"%";mark.style.setProperty("--c",color);
-    setColor(color);
-  }
-  picture.onpointerdown=e=>{picture.setPointerCapture(e.pointerId);pick(e);};
-  picture.onpointermove=e=>{if(picture.hasPointerCapture(e.pointerId))pick(e);};
   return {render,open};
 }

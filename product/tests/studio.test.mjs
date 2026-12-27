@@ -15,6 +15,7 @@ import * as D from "../src/studio/doc.mjs";
 import {readStudio,updateStudio,workStorage,studioKey,legacyWork} from "../src/studio/store.mjs";
 import {sourceLane,pulling} from "../src/studio/stage.mjs";
 import {pickCord} from "../src/studio/renderer.mjs";
+import {fitView,zoomView,sampleSide,sampleColor} from "../src/studio/eyedropper.mjs";
 import {tightLanes,snug} from "../src/tight.mjs";
 import {clearance} from "../knots/tighten.mjs";
 import {loose} from "../src/studio/shapes.mjs";
@@ -301,4 +302,17 @@ test("画面の文字はすべて同梱の書体に入っている",async()=>{
   for(const f of [new URL("../index.html",import.meta.url),new URL("../edit/index.html",import.meta.url),...files])
     for(const c of await readFile(f,"utf8"))if(c>" "&&!glyphs.has(c)&&!/\s/.test(c))missing.add(c);
   assert.deepEqual([...missing],[],"product/fonts/subset.py を実行し直してください");
+});
+
+test("写真のスポイトは、指の下の場所を保って拡大し、拡大するほど狭い範囲の色を取る",()=>{
+  const picture={width:4000,height:3000}, frame={width:340,height:255}, fit=fitView(picture,frame), finger={x:100,y:80};
+  const spot=v=>[(finger.x-v.x)/v.scale,(finger.y-v.y)/v.scale], near=zoomView(fit,10,finger,finger,picture,frame);
+  spot(near).forEach((v,i)=>assert.ok(Math.abs(v-spot(fit)[i])<1e-6));
+  // The frame stays covered, and zooming out ends at the whole picture.
+  const pushed=zoomView(near,1,finger,{x:9999,y:-9999},picture,frame);
+  assert.equal(pushed.x,0);assert.ok(Math.abs(pushed.y+picture.height*pushed.scale-frame.height)<1e-6);
+  const back=zoomView(pushed,.001,finger,finger,picture,frame);
+  for(const key of ["scale","x","y"])assert.ok(Math.abs(back[key]-fit[key])<1e-6);
+  assert.ok(sampleSide(fit.scale)>sampleSide(near.scale));assert.equal(sampleSide(8),1);
+  assert.equal(sampleColor([32,112,64,255]),"#207040");assert.equal(sampleColor([0,0,0,0]),null);
 });

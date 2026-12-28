@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises";
 import {unpack} from "../../product/src/studio/shapes.mjs";
 import {mix,luminance} from "../../product/src/studio/color.mjs";
 import {swatches} from "../../product/src/studio/swatches.mjs";
+import {dyed} from "../../product/icons/draw.mjs";
 
 const at=name=>new URL("../../product/knots/shapes/"+name,import.meta.url);
 const table=JSON.parse(await readFile(at("index.json"))), file=await readFile(at("knots.bin"));
@@ -30,21 +31,28 @@ export function cord(d,color,width){
   return [[deep,1.02,1],[mix(color,deep,.25),.82,1],[color,.6,1],[mix(color,"#ffffff",.5),.3,.3]]
     .map(([stroke,part,alpha])=>`<path d="${d}" stroke="${stroke}" stroke-width="${f(width*part)}"${alpha<1?` stroke-opacity="${alpha}"`:""}/>`).join("");
 }
+/** Pieces of one cord in changing colours, drawn layer by layer so that they join. */
+function layers(pieces,width){
+  const looks=pieces.map(({points,color})=>{const deep=mix(color,mix("#14161c",color,.35),luminance(color)>.8?.28:.5);return {d:path(points),strokes:[[deep,1.02],[mix(color,deep,.25),.82],[color,.6],[mix(color,"#ffffff",.15),.3]]};});
+  return [0,1,2,3].map(n=>looks.map(({d,strokes:s})=>`<path d="${d}" stroke="${s[n][0]}" stroke-width="${f(width*s[n][1])}"/>`).join("")).join("");
+}
 let masks=0;
-/** The knot, with the upper stretches over the lower ones. `colors` go from one edge of the bundle to the other. */
-export function knot(name,colors,height,{shadow=0,turn=0}={}){
-  const {lanes,width,wide}=lines(name,colors.length,height,turn), under=[], over=[], crossing=[];
+/** The knot, with the upper stretches over the lower ones. `colors` go from one edge of the bundle to the other; `soak(t,cord)` instead gives each cord a colour that changes along it. */
+export function knot(name,colors,height,{shadow=0,turn=0,soak}={}){
+  const {lanes,width,wide}=lines(name,colors.length,height,turn), under=[], over=[], crossing=[], length=[];
   const top=Math.max(...lanes.flatMap(l=>l.points.map(p=>p[2])));
   for(const lane of lanes){
     const pts=lane.closed?[...lane.points,lane.points[0]]:lane.points;
+    const run=[0];for(let i=1;i<pts.length;i++)run[i]=run[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+    length[lane.cord]=run.at(-1);
     const cut=(test,add)=>{for(let i=0;i<pts.length-1;){let j=i+1;const now=test(pts[i]);while(j<pts.length&&test(pts[j])===now)j++;add(now,i,Math.min(j,pts.length-1));i=j;}};
-    cut(p=>p[2]>0,(up,i,j)=>(up?over:under).push({cord:lane.cord,points:pts.slice(Math.max(0,i-(up?1:3)),Math.min(pts.length,j+(up?1:3)))}));
+    cut(p=>p[2]>0,(up,i,j)=>(up?over:under).push({cord:lane.cord,from:run[Math.max(0,i-(up?1:3))],points:pts.slice(Math.max(0,i-(up?1:3)),Math.min(pts.length,j+(up?1:3)))}));
     cut(p=>p[2]>top*.9,(up,i,j)=>{if(up)crossing.push(pts.slice(i,j+1));});
   }
   const id="m"+masks++, limb=`<mask id="${id}" maskUnits="userSpaceOnUse" x="${f(-wide)}" y="${f(-height)}" width="${f(wide*2)}" height="${f(height*2)}"><g stroke="#fff" stroke-width="${f(width)}">${under.map(p=>`<path d="${path(p.points,.3)}"/>`).join("")}</g></mask>`;
-  const lay=list=>list.map(p=>cord(path(p.points),colors[p.cord%colors.length],width)).join("");
+  const lay=list=>list.map(p=>soak?layers(dyed(p.points,p.from,length[p.cord],t=>soak(t,p.cord)),width):cord(path(p.points),colors[p.cord%colors.length],width)).join("");
   const dark=(list,wider,alpha)=>`<g stroke="#000" stroke-opacity="${alpha}" stroke-width="${f(width*wider)}">${list.map(p=>`<path d="${path(p,.3)}"/>`).join("")}</g>`;
-  return {width,wide,height,svg:`<g fill="none" stroke-linejoin="round">${shadow?`<g transform="translate(0 ${f(height*.025)})" filter="url(#soft)">${dark(lanes.map(l=>l.closed?[...l.points,l.points[0]]:l.points),1,shadow)}</g>`:""}${lay(under)}${limb}<g mask="url(#${id})">${dark(crossing,1.35,.3)}</g>${lay(over)}</g>`};
+  return {width,wide,height,svg:`<g fill="none" stroke-linejoin="round">${shadow?`<g transform="translate(0 ${f(height*.025)})" filter="url(#soft)">${dark(lanes.map(l=>l.closed?[...l.points,l.points[0]]:l.points),1,shadow)}</g>`:""}${lay(under)}${limb}<g mask="url(#${id})">${soak?`<g filter="url(#near)">${dark(crossing,1.3,.5)}</g>`:dark(crossing,1.35,.3)}</g>${lay(over)}</g>`};
 }
 /** A straight bundle from x1 to x2 at height y, as thick as the knot tied on it. */
 export function bundle(colors,x1,x2,y,width){

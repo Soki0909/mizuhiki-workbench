@@ -51,7 +51,7 @@ export async function build(){
     for(const f of files) await cp(new URL("../experiments/"+group+"/"+f,root),new URL(f,target));
   }
   // The bare address of a static host leads to the app.
-  await writeFile(new URL("index.html",out),'<!doctype html><html lang="ja"><meta charset="utf-8"><title>水引工房｜結びの色を変えられるWebアプリ</title><meta http-equiv="refresh" content="0;url=./product/"><a href="./product/">水引工房を開く</a></html>\n');
+  await writeFile(new URL("index.html",out),'<!doctype html><html lang="ja"><meta charset="utf-8"><title>ユイゾメ｜水引の色を変えられるWebアプリ</title><meta http-equiv="refresh" content="0;url=./product/"><a href="./product/">ユイゾメを開く</a></html>\n');
   await writeFile(new URL("library.json",app),JSON.stringify({awaji,local,structure,knots}));
   const modules=(await readdir(new URL("src/",root),{recursive:true})).map(file=>file.replaceAll("\\","/")).filter(file=>file.endsWith(".mjs")).sort();
   // Pages are cached under their folder: some hosts redirect index.html there, and a redirected copy cannot open a page.

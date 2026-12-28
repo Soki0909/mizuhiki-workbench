@@ -13,8 +13,24 @@ const read=path=>readFile(new URL("../knots/shapes/"+path,here));
 const dye=name=>swatches.find(s=>s.name===name).hex;
 const f=v=>String(+v.toFixed(1));
 
-/** 漆黒の地に金砂子。結びは紅・白・紅。束の外側から内側への色で、favicon は外側の色の帯に真ん中の色の芯を通す。 */
-const cords=["紅","白","紅"], lacquer=["#1b191b","#060506"];
+/** 漆黒の地に金砂子。3本とも、白い水引に紅が染みていく途中。色は紐に沿って決まり、向かって左の端が白、右の端が紅になる。 */
+const undyed="#fbfaf6", strands=3, lacquer=["#1b191b","#060506"];
+/** Colour at `t` (0 at the left tip, 1 at the right) of a cord that `color` is soaking into. Each cord of a bundle takes it a little further than the last. */
+export const soaking=(color,from=.3,to=.62)=>(t,cord=1)=>{
+  const u=Math.max(0,Math.min(1,(t+(cord-1)*.03-from)/(to-from)));
+  return mix(undyed,color,Math.round(u*u*(3-2*u)*72)/72);
+};
+/** Cut a stretch of cord where its colour changes. Pieces run on a little, so that no gap shows between them. */
+export function dyed(points,from,length,paint){
+  const pieces=[];let run=from;
+  points.forEach((p,i)=>{
+    if(i===points.length-1)return;
+    const next=run+Math.hypot(points[i+1][0]-p[0],points[i+1][1]-p[1]), color=paint((run+next)/2/length), last=pieces.at(-1);
+    if(last?.color===color)last.end=i+1;else pieces.push({color,start:i,end:i+1,from:run});
+    run=next;
+  });
+  return pieces.map(({color,start,end,from})=>({color,from,points:points.slice(start,Math.min(points.length,end+2))}));
+}
 
 /** Drop points that lie on a straight line between their neighbours. */
 function thin(points,tolerance){
@@ -32,25 +48,28 @@ export async function knot(count,reach){
   const shape=unpack(table.awaji,file.buffer.slice(file.byteOffset,file.byteOffset+file.length),count);
   const lines=shape.lanes.map(l=>Array.from({length:l.length/3},(_,i)=>[l[3*i],-l[3*i+1],l[3*i+2]]));
   const k=reach/(Math.max(...lines.flat().map(p=>Math.hypot(p[0],p[1])))+shape.radius), top=Math.max(...lines.flat().map(p=>p[2]));
-  const under=[], over=[], crossing=[], parting=[];
+  const under=[], over=[], crossing=[], parting=[], length=[];
   lines.forEach((line,cord)=>{
     const points=line.map(p=>[p[0]*k+size/2,p[1]*k+size/2]), run=[0];
     for(let i=1;i<points.length;i++)run[i]=run[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
+    length[cord]=run.at(-1);
     const cut=(test,add)=>{for(let i=0;i<line.length-1;){let j=i+1;const now=test(line[i]);while(j<line.length&&test(line[j])===now)j++;add(now,i,Math.min(j,line.length-1));i=j;}};
     // Lower stretches run on a little beneath the upper ones, so that no gap shows where they meet.
     cut(p=>p[2]>0,(up,i,j)=>{const from=Math.max(0,i-(up?1:3)), to=Math.min(line.length-1,j+(up?0:2));(up?over:under).push({cord,points:points.slice(from,to+1),from:run[from]});});
     for(const [level,list] of [[.93,crossing],[.15,parting]])cut(p=>p[2]>top*level,(up,i,j)=>{if(up)list.push({cord,points:points.slice(i,j+1)});});
   });
-  return {under,over,crossing,parting,width:2*shape.radius*k};
+  return {under,over,crossing,parting,length,width:2*shape.radius*k};
 }
 
 const strokes=(list,color,width,more="")=>`<g stroke="${color}" stroke-width="${f(width)}"${more}>${list.map(p=>`<path d="${path(p.points)}"/>`).join("")}</g>`;
-/** Silk wound round a paper core: a deep edge, a broad soft sheen and fine turns of thread. */
-function cord({points,from},color,width){
-  const pale=luminance(color)>.8, deep=mix(color,mix(ink,color,.35),pale?.3:.5), d=path(points), turn=width*.2;
-  return [[deep,1.02,""],[mix(color,deep,.28),.84,""],[color,.62,""],[mix(color,"#ffffff",.5),.34,' stroke-opacity=".28"'],
-    [deep,.92,` stroke-opacity=".26" stroke-dasharray="${f(turn*.35)} ${f(turn*.65)}" stroke-dashoffset="${f(from%turn)}"`]]
-    .map(([stroke,part,more])=>`<path d="${d}" stroke="${stroke}" stroke-width="${f(width*part)}"${more}/>`).join("");
+/** Silk wound round a paper core: a deep edge, a broad soft sheen and fine turns of thread. Drawn layer by layer, so that pieces of different colours join. */
+function layers(pieces,width){
+  const turn=width*.2, looks=pieces.map(({points,from,color})=>{
+    const deep=mix(color,mix(ink,color,.35),luminance(color)>.8?.3:.5);
+    return {d:path(points),from,deep,strokes:[[deep,1.02],[mix(color,deep,.28),.84],[color,.62],[mix(color,"#ffffff",.14),.34]]};
+  });
+  return [0,1,2,3].map(n=>looks.map(({d,strokes})=>`<path d="${d}" stroke="${strokes[n][0]}" stroke-width="${f(width*strokes[n][1])}"/>`).join("")).join("")
+    +looks.map(({d,from,deep})=>`<path d="${d}" stroke="${deep}" stroke-width="${f(width*.92)}" stroke-opacity=".26" stroke-dasharray="${f(turn*.35)} ${f(turn*.65)}" stroke-dashoffset="${f(from%turn)}"/>`).join("");
 }
 /** Black lacquer with one soft reflection, and cut gold leaf sprinkled in a drift. The same seed gives the same picture. */
 function ground(){
@@ -70,19 +89,19 @@ function ground(){
 }
 const blur=(id,deviation)=>`<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${deviation}"/></filter>`;
 // Paper cut with a blade: 2px at 48px. Launchers cut their own shape, so those files run to the edge.
-const sheet=(body,cut)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><title>水引工房</title>${cut?`<clipPath id="cut"><rect width="${size}" height="${size}" rx="${cut}"/></clipPath><g clip-path="url(#cut)">${body}</g>`:body}</svg>\n`;
+const sheet=(body,cut)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><title>ユイゾメ</title>${cut?`<clipPath id="cut"><rect width="${size}" height="${size}" rx="${cut}"/></clipPath><g clip-path="url(#cut)">${body}</g>`:body}</svg>\n`;
 
-export async function icon(names,{reach=size*.54,cut=0}={}){
-  const shadow="#000000", colors=names.map(dye), {under,over,crossing,width}=await knot(names.length,reach);
-  const lay=list=>list.map(p=>cord(p,colors[p.cord],width)).join("");
+export async function icon(color,{reach=size*.54,cut=0}={}){
+  const shadow="#000000", soak=soaking(dye(color)), {under,over,crossing,length,width}=await knot(strands,reach);
+  const lay=list=>list.map(p=>layers(dyed(p.points,p.from,length[p.cord],t=>soak(t,p.cord)),width)).join("");
   const work=blur("far",12)+blur("near",4.5)+strokes([...under,...over],shadow,width,' stroke-opacity=".5" filter="url(#far)" transform="translate(3 14)"')
     +lay(under)+strokes(crossing,shadow,width*1.25,' stroke-opacity=".85" filter="url(#near)" transform="translate(1 3)"')+lay(over);
   return sheet(blur("mist",34)+ground()+`<g fill="none" stroke-linejoin="round">${work}</g>`,cut);
 }
-/** Each bundle as one band, parted where it goes under. At 16px the partings only blur the knot, so they are left out. */
-export async function favicon(names,parted=true){
-  const [tie,core]=names.map(dye), {under,over,parting,width}=await knot(3,size*.6), band=width*(parted?1.9:1.7), middle=list=>list.filter(p=>p.cord===1);
-  const lay=list=>strokes(middle(list),tie,band)+strokes(middle(list),core,band*.36);
+/** Each bundle as one band with a short soak, parted where it goes under. At 16px the partings only blur the knot, so they are left out. */
+export async function favicon(color,parted=true){
+  const soak=soaking(dye(color),.44,.56), {under,over,parting,length,width}=await knot(3,size*.6), band=width*(parted?1.9:1.7), middle=list=>list.filter(p=>p.cord===1);
+  const lay=list=>middle(list).flatMap(p=>dyed(p.points,p.from,length[1],soak)).map(p=>`<path d="${path(p.points)}" stroke="${p.color}" stroke-width="${f(band)}"/>`).join("");
   return sheet(`<rect width="${size}" height="${size}" fill="${lacquer[1]}"/><g fill="none" stroke-linejoin="round">${lay(under)}${parted?strokes(middle(parting),lacquer[1],width*3):""}${lay(over)}</g>`,64);
 }
 
@@ -98,10 +117,10 @@ export async function rasterize(list,folder){
     }
   }finally{await page.close();}
 }
-export async function files(names=cords){
-  const any=await icon(names,{cut:21}), full=await icon(names), safe=await icon(names,{reach:size*.395});
+export async function files(color="紅"){
+  const any=await icon(color,{cut:21}), full=await icon(color), safe=await icon(color,{reach:size*.395});
   return {svg:any,
-    png:[["app-192.png",any,192],["app-512.png",any,512],["maskable-512.png",safe,512],["apple-180.png",full,180],["favicon-16.png",await favicon(names,false),16],["favicon-32.png",await favicon(names),32]]};
+    png:[["app-192.png",any,192],["app-512.png",any,512],["maskable-512.png",safe,512],["apple-180.png",full,180],["favicon-16.png",await favicon(color,false),16],["favicon-32.png",await favicon(color),32]]};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const {svg,png}=await files();

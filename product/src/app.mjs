@@ -1,4 +1,4 @@
-// 水引工房 controller: one selection model, one commit pipeline, and the
+// ユイゾメ controller: one selection model, one commit pipeline, and the
 // canvas interaction contract. Panels live in ui/inspector.mjs.
 import {palette,serialize,readWorkspace,validateWorkspace,maxImportBytes,recolor,movable,resizePart,resizable,
   addPath,addLoop,duplicatePart,removePart,placementOf,curveScopes,curvePaths,bendAnchors,nearbyBendLock,
@@ -732,7 +732,7 @@ function toolHint(ends){
 function renderChrome(){
   const editing=canEditCanvas();
   $("title").textContent=current().title;
-  document.title=current().title+" — 水引工房";
+  document.title=current().title+" — ユイゾメ";
   $("app").dataset.view=state.panel==="make"?"make":"design";
   const sheetView=compact()?state.sheetView:null;
   for(const b of $("tabs").querySelectorAll("[data-panel]")){

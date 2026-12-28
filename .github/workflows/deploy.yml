@@ -31,4 +31,4 @@ jobs:
             echo "::warning::CLOUDFLARE_API_TOKEN が未登録のため、公開していません。product/RELEASE.md を参照してください。"
             exit 0
           fi
-          node product/deploy.mjs mizuhiki-koubou-3a4f4129
+          node product/deploy.mjs yuizome

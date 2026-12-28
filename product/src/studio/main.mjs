@@ -240,7 +240,6 @@ function renderControls(){
   $("menu-editor").querySelector("span:nth-child(2)").textContent=work?"形の編集に戻る":"形を編集";
   $("open-editor").dataset.tip=work?"形の編集に戻る":"形を編集（ベータ）";
   $("stage").setAttribute("aria-label",titleOf(d)+"、"+colors.length+"本。"+materials(d).slice(0,6).map(m=>nameOf(m.color)+m.cords+"本").join("、"));
-  document.title=titleOf(d)+"｜水引工房";
   root.style.setProperty("--seal",sealOf(colors));
   // The background choices in the menu show what the present colours would give.
   const light=tints(colors,"mist").map(toHex), deep=tints(colors,"night").map(toHex);

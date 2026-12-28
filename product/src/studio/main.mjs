@@ -7,6 +7,7 @@ import {knotTypes,families} from "../knots.mjs";
 import {exportFilename} from "../export-name.mjs";
 import {setupPwa} from "../pwa.mjs";
 import {applyIcons,icon} from "../icons.mjs";
+import {howTo} from "../how-to.mjs";
 import {setupTips} from "../ui/tips.mjs";
 import {showGround} from "./ground.mjs";
 import {createAtmosphere} from "./atmosphere.mjs";
@@ -182,6 +183,9 @@ function renderKnots(d){
     }));
   }
   for(const b of nav.querySelectorAll("[data-knot]"))b.setAttribute("aria-pressed",String(b.dataset.knot===current));
+  const link=$("how-to"), how=current&&howTo(current);
+  link.hidden=!how;
+  if(how)link.href=how.url;
 }
 function renderControls(){
   const d=doc(), colors=colorsOf(d), size=sizeOf(d), work=isWork(d);
@@ -696,6 +700,9 @@ function showAbout(){
   $("about").querySelector(".note").hidden=!type;
   $("about-aka").hidden=!type?.aka;$("about-aka").textContent=type?.aka?"別の呼び名："+type.aka:"";
   $("about-scope").textContent=type?type.note??"交差の上下は、資料の図や写真に合わせています。":"編集で作った作品です。構造の検査と制作の情報は、形の編集画面で確かめられます。";
+  const how=type&&howTo(type.key);
+  $("about-how").hidden=!how;
+  if(how){$("about-how-link").href=how.url;$("about-how-words").textContent="結び方を見る："+how.by;$("about-how-near").hidden=!how.near;}
   if(type){$("about-source").textContent=type.by;$("about-source").href=type.source;}
   $("about").showModal();
 }

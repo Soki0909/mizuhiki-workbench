@@ -9,6 +9,7 @@ import {knotTypes} from "../src/knots.mjs";
 import {encodeSolid} from "../src/solid.mjs";
 import {measure,rope} from "./settle.mjs";
 import {rotate,solids} from "./solids.mjs";
+import {sameWay} from "./topology.mjs";
 
 const out=new URL("solid/",import.meta.url);
 /** 紐どうしの間隔（直径が1）の下限。描くときの太さは tight.mjs の snug（.955）で、残りは保存の丸めに充てる。 */
@@ -62,9 +63,9 @@ if(!isMainThread){
         result=await new Promise((done,fail)=>{const w=new Worker(new URL(import.meta.url),{workerData:job});w.once("message",done);w.once("error",fail);});
         if(file)await writeFile(file,JSON.stringify(result));
       }
-      const {lanes,least,sharpest,size}=result, poor=least<apart-.005||sharpest>1.9;
+      const {lanes,least,sharpest,size}=result, {uneven}=sameWay(lanes,n,solids.find(s=>s.key===key)), poor=least<apart-.005||sharpest>1.9||uneven.length>0;
       if(poor)failed++;
-      console.log(key,n+"本","間隔",least.toFixed(3),"曲げ",sharpest.toFixed(2),"大きさ",size.toFixed(2),Math.round((Date.now()-t)/1000)+"秒",poor?"← 成立していない":"");
+      console.log(key,n+"本","間隔",least.toFixed(3),"曲げ",sharpest.toFixed(2),"大きさ",size.toFixed(2),Math.round((Date.now()-t)/1000)+"秒",poor?"← 成立していない "+uneven.join("、"):"");
       (made[key]??={})[n]=lanes;
       if(Object.keys(made[key]).length===7){
         const {source,note=""}=knotTypes.find(t=>t.key===key);

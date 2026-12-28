@@ -7,6 +7,7 @@ import {fileURLToPath} from "node:url";
 import {build} from "../build.mjs";
 import {serve} from "../serve.mjs";
 import {launch} from "./lib/cdp.mjs";
+import {howTo} from "../src/how-to.mjs";
 import {offered} from "../src/studio/doc.mjs";
 
 await build();
@@ -112,8 +113,13 @@ try{
   assert.equal(await S("document.querySelector('#knot-names [aria-pressed=true]').textContent"),"袈裟結び");
   await click("#show-about");
   assert.match(await S("document.getElementById('about-scope').textContent"),/裏で留めます/);
+  // 結び方のページ：いまの結びに合わせて変わり、別のタブで開く。一部しか見られないときは、そう伝える。
+  assert.deepEqual(await S("['how-to','about-how-link'].map(id=>{const a=document.getElementById(id);return [a.href,a.target,a.rel]})"),Array(2).fill([howTo("kesa6").url,"_blank","noopener noreferrer"]));
+  assert.equal(await S("document.getElementById('about-how-near').hidden"),false);
+  assert.ok(await S("(()=>{const r=document.getElementById('how-to').getBoundingClientRect();return r.width>=44&&r.height>=44})()"));
   await page.key("Escape");await page.key("z",{modifiers:2});await page.wait(200);
   assert.equal((await state()).doc.knot,"awaji");
+  assert.equal(await S("document.getElementById('how-to').href"),howTo("awaji").url);
   ok("knotList");
 
   /* ---------- 結び・本数・控え ---------- */

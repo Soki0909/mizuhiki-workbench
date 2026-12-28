@@ -1,0 +1,61 @@
+// 結び方を見られる外部ページ。リンクするだけで、相手の図や文は載せない。選んだ理由と確認日は product/docs/knots.md の「結び方のページ」。
+const liner="水引ライナー", seimei="政華流水引アート", daruma="ゆらり、ふわり";
+const pages={
+  awaji:["https://mizuhikiliner.com/online-seminar1-awaji/",liner],
+  easy:["https://mizuhikiliner.com/online-seminar1-easy/",liner],
+  ume1:["https://mizuhikiliner.com/plum-flower-knot1/",liner],
+  matsu1:["https://mizuhikiliner.com/pine_tree_knot1/",liner],
+  matsu2:["https://mizuhikiliner.com/pine_tree_knot2/",liner],
+  kame:["https://mizuhikiliner.com/turtle-knot/",liner],
+  kesa:["https://mizuhikiliner.com/sutra-knot/",liner],
+  aioi:["https://mizuhikiliner.com/conjugate_knot/",liner],
+  gokaku:["https://mizuhikiliner.com/pentagonal-knot/",liner],
+  hana:["http://mizuhikiart.jp/2025/01/05/kiso-hana-and-hana_awaji/",seimei],
+  futatsuba:["http://mizuhikiart.jp/2023/03/08/kiso-aioi-musubi/",seimei],
+  ori:["https://mizuhikiliner.com/flower-knot1/",liner],
+  kanou:["https://mizuhikiliner.com/square-cross-knot/",liner]
+};
+/** `near`: the free page shows the knot, or a close relative, but not every step of this one. */
+const how=([url,by],near=false)=>({url,by,near});
+const table={
+  awaji:how(pages.awaji),renzoku3:how(pages.awaji),renzoku5:how(pages.awaji),hugging:how(pages.awaji),hugging3:how(pages.awaji),
+  "awaji-tate":how(["http://mizuhikiart.jp/2022/06/29/kiso-awajitate/",seimei]),
+  "awaji-heart":how(["https://mizuhiki-kaka.com/mizuhiki-process-awaji-heart/","水引工房花果"]),
+  gyaku:how(["https://files.eric.ed.gov/fulltext/ED429023.pdf#page=42","小林一夫の図（Tora no Maki III、PDF 42ページ）"]),
+  "hana-awaji":how(pages.hana),hana:how(pages.hana),
+  ume:how(pages.ume1),"ume-self1":how(pages.ume1,true),"ume-self2":how(pages.ume1,true),"ume-odd":how(pages.ume1,true),
+  hiraume:how(["https://daruma808.com/mizuhiki-hiraume/",daruma]),
+  "ume-rare":how(["https://mizuhikiliner.com/plum-flower-knot2/",liner]),
+  oikake:how(["https://mizuhikiliner.com/plum-flower-knot3/",liner]),
+  nanohana:how(["https://mizuhikiliner.com/online-seminar1-nanohana/",liner]),
+  ha:how(["https://mizuhiki-kaka.com/happa-knot/","水引工房花果"]),
+  matsu:how(pages.matsu1),matsu2:how(pages.matsu1,true),
+  "matsu-old":how(pages.matsu2,true),"matsu-awaji":how(pages.matsu2,true),"matsu-nuki":how(pages.matsu2,true),
+  kame:how(pages.kame),kame3:how(pages.kame,true),kesa:how(pages.kesa),kesa6:how(pages.kesa,true),
+  "aioi-open":how(pages.futatsuba),"aioi-large":how(pages.futatsuba),aioi:how(pages.aioi),aioi2:how(pages.aioi,true),
+  kagome10:how(pages.gokaku),kagome15:how(["https://daruma808.com/mizuhiki-kagome/",daruma]),
+  "kagome10-nuki":how(pages.gokaku,true),"kagome15-nuki":how(pages.gokaku,true),
+  kake:how(["https://mizuhikiliner.com/geometric-knot/",liner]),
+  tama:how(["https://daruma808.com/mizuhiki-tamamusubi/",daruma]),
+  wa:how(["https://handcafe.jp/note/new-year-napkin-ring-mizuhiki/","はんどカフェ"]),
+  "yotsu-maru":how(["http://mizuhikiart.jp/2023/09/19/kiso-yotu_gumi/",seimei]),
+  "yotsu-kaku":how(["https://ameblo.jp/yotubatoneko3232/entry-12298148107.html","yotubatoneko3232（紐の手順）"]),
+  "yotsuami-maru":how(["https://misamisa.me/324","ミサンガミサミサ（紐の手順）"]),
+  "yotsuami-hira":how(["https://www.youtube.com/watch?v=KxE_43lkBuk","和紙にゃぼTOKYO（動画）"]),
+  hira:how(["https://handmade-jikan.com/hiramusubi/","handmade-jikan.com（紐の手順）"]),
+  nejiri:how(["https://handmade-jikan.com/nezirimusubi/","handmade-jikan.com（紐の手順）"]),
+  "hana-ori":how(pages.ori),"hana-ori-hira":how(pages.ori),
+  oinonami:how(["https://mizuhikiya.com/school/kamikazari.html","水引館（髪飾りの「ちりのかけ方」）"]),
+  kanou1:how(pages.kanou),kanou3:how(pages.kanou),
+  agemaki:how(["https://polalop.com/2025/01/28/japanese-agemaki-knot-iri-gata/","polalop.com（紐の手順）"]),
+  kanou2:how(["https://daruma808.com/mizuhiki-double-knot/",daruma]),
+  "agemaki-hito":how(["https://polalop.com/2024/05/27/japanese-agemaki-knot/","polalop.com（紐の手順）"]),
+  kichou:how(["https://polalop.com/2022/10/11/chinese-flower-knot/","polalop.com（紐の手順）"]),
+  kiku:how(["https://polalop.com/2025/09/06/japanese-kiku-musubi/","polalop.com（紐の手順）"]),
+  tsuyu:how(["https://polalop.com/2023/01/23/tibetan-snake-knot/","polalop.com（紐の手順）"]),
+  ishidatami:how(["https://daruma808.com/mizuhiki-little-noshi-2/",daruma]),
+  koma:how(pages.easy),hitotsu:how(pages.easy),eight:how(pages.easy),
+  chou:how(["https://crafters.hrysbasics.com/mizuhiki-bow-knot-guide/","crafters.hrysbasics.com"]),
+  katawana:how(["https://okawakitsuke.blog.jp/archives/28568186.html","キモノつれづれ（腰紐の手順）"])
+};
+export const howTo=key=>table[key]??null;

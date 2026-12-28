@@ -1,142 +1,175 @@
-# 水引デザイン支援：技術研究・プロトタイプ用リポジトリ
+<h1>
+<!-- github-readme-svg:title -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-narrow-dark.svg"><img src="assets/readme/title-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-compact-dark.svg"><img src="assets/readme/title-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-mid-dark.svg"><img src="assets/readme/title-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-dark.svg"><img src="assets/readme/title-light.svg" align="absbottom" alt="水引工房"></picture>
+<!-- /github-readme-svg -->
+</h1>
 
-> 2026-11-24 初期ハーネス。**アプリの製品仕様・技術方式・MVPを決定するものではありません。**
+水引を実際に結ぶ前に、結びの色を画面で確かめられるWebアプリです。
 
-このリポジトリは、Codexに長時間の自律的な「調査→仮説→実験→評価→記録」を委ねるための独立した検証環境です。
-研究用の水引3Dデモをこのフォルダで起動できます。
+<p>
+<!-- github-readme-svg:b-open -->
+<a href="https://mizuhiki-koubou-3a4f4129.pages.dev/product/"><picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/b-open-narrow-dark.svg"><img src="assets/readme/b-open-narrow-light.svg" width="100%" align="absbottom" alt=""></picture></a><a href="https://mizuhiki-koubou-3a4f4129.pages.dev/product/"><picture><source media="(max-width: 480px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/b-open-narrow-dark.svg"><img src="assets/readme/b-open-narrow-light.svg" align="absbottom" alt=""></picture></a><a href="https://mizuhiki-koubou-3a4f4129.pages.dev/product/"><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/b-open-dark.svg"><img src="assets/readme/b-open-light.svg" align="absbottom" alt="水引工房を開く"></picture></a>
+<!-- /github-readme-svg -->
+</p>
 
-## 技術デモを起動する
+<p>
+<!-- github-readme-svg:bar -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/bar-dark.svg"><img src="assets/readme/bar-light.svg" width="100%" height="38" align="absbottom" alt=""></picture>
+<!-- /github-readme-svg -->
+<!-- github-readme-svg:demo -->
+<picture><source media="(prefers-reduced-motion: reduce), (min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/demo-narrow-dark.webp"><img src="assets/readme/demo-narrow-light.webp" width="100%" align="absbottom" alt=""></picture><picture><source media="(prefers-reduced-motion: no-preference), (min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/demo-narrow-dark-still.webp"><img src="assets/readme/demo-narrow-light-still.webp" width="100%" align="absbottom" alt=""></picture><picture><source media="(prefers-reduced-motion: reduce), (max-width: 480px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/demo-compact-dark.webp"><img src="assets/readme/demo-compact-light.webp" width="100%" align="absbottom" alt="水引工房の操作。紅・白・紅の3本のあわじ結びの真ん中を金に染め、プリセットの「朝顔」で全体を青に替え、結び一覧から梅結びを選び、回して見る"></picture><picture><source media="(prefers-reduced-motion: no-preference), (max-width: 480px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/demo-compact-dark-still.webp"><img src="assets/readme/demo-compact-light-still.webp" width="100%" align="absbottom" alt=""></picture>
+<!-- /github-readme-svg -->
+</p>
 
-Node.js 22以上とWebGL対応ブラウザーを用意する。追加パッケージのインストールは不要。
+<h3><a id="背景"></a>
+<!-- github-readme-svg:h-background -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-background-narrow-dark.svg"><img src="assets/readme/h-background-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-background-compact-dark.svg"><img src="assets/readme/h-background-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-background-mid-dark.svg"><img src="assets/readme/h-background-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-background-dark.svg"><img src="assets/readme/h-background-light.svg" align="absbottom" alt="背景"></picture>
+<!-- /github-readme-svg -->
+</h3>
 
-```powershell
-node experiments/awaji/serve.mjs
+水引でオリジナルの作品を作るとき、色の組み合わせがどう見えるかは、実際に束ねて結んでみるまで分かりません。思った色と違えば、水引を選び直してもう一度結ぶことになります。
+
+水引を編んでいる知人から、こうした声を聞いたのがきっかけです。それなら、**結ぶ前に、結んだ姿を画面で見ながら色を選べればよい**。そう考えて水引工房を作りました。
+
+<h3><a id="できること"></a>
+<!-- github-readme-svg:h-features -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-features-narrow-dark.svg"><img src="assets/readme/h-features-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-features-compact-dark.svg"><img src="assets/readme/h-features-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-features-mid-dark.svg"><img src="assets/readme/h-features-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-features-dark.svg"><img src="assets/readme/h-features-light.svg" align="absbottom" alt="できること"></picture>
+<!-- /github-readme-svg -->
+</h3>
+
+<p>
+<!-- github-readme-svg:features -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-narrow-dark.svg"><img src="assets/readme/features-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-compact-dark.svg"><img src="assets/readme/features-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-mid-dark.svg"><img src="assets/readme/features-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-dark.svg"><img src="assets/readme/features-light.svg" align="absbottom" alt="色を変える：水引を1本ずつ選び、色見本や自由な色で染められます。季節の配色など、19種類のプリセットからまとめて選ぶこともできます。 ／ 結びと本数を変える：あわじ結びや梅結びなど37種類の結びから選び、水引の本数を1〜7本に変えられます。 ／ 立体で見る：回す、裏返す、拡大する操作で、結びをいろいろな向きから確かめられます。 ／ 配色を見比べる：気に入った配色をブックマークに残し、並べて比べられます。 ／ 自分の色を追加する：絹巻やラメ入りといった水引の種類と色を組み合わせて、自分用のパレットに登録できます。色は写真からも取れます。"></picture>
+<!-- /github-readme-svg -->
+</p>
+
+<p>
+<!-- github-readme-svg:screens -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/screens-narrow-dark.svg"><img src="assets/readme/screens-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/screens-compact-dark.svg"><img src="assets/readme/screens-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/screens-mid-dark.svg"><img src="assets/readme/screens-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/screens-dark.svg"><img src="assets/readme/screens-light.svg" align="absbottom" alt="結び一覧：結びの型が、いまの配色で並ぶ一覧。スマホの画面：スマホで、上に結び、下に色見本を表示した画面"></picture>
+<!-- /github-readme-svg -->
+</p>
+
+<h3><a id="しくみ"></a>
+<!-- github-readme-svg:h-how -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-how-narrow-dark.svg"><img src="assets/readme/h-how-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-how-compact-dark.svg"><img src="assets/readme/h-how-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-how-mid-dark.svg"><img src="assets/readme/h-how-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-how-dark.svg"><img src="assets/readme/h-how-light.svg" align="absbottom" alt="しくみ"></picture>
+<!-- /github-readme-svg -->
+</h3>
+
+画面には結びを3Dで描いていますが、**3Dモデルのファイルは持っていません**。持っているのは「紐がどこを通り、どこで上下に重なるか」というデータだけです。立体はそのデータからブラウザーの中で組み立てます。
+
+データが軽いのも、色や本数を自由に変えられるのも、結びをデータだけで持っているためです。
+
+<p>
+<!-- github-readme-svg:how -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/how-narrow-dark.svg"><img src="assets/readme/how-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/how-compact-dark.svg"><img src="assets/readme/how-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/how-mid-dark.svg"><img src="assets/readme/how-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/how-dark.svg"><img src="assets/readme/how-light.svg" align="absbottom" alt="紐の束の中心が通る点から、平行な1本ずつの線へ広げ、チューブ状のメッシュにするまでの3段階を、あわじ結びで示した図"></picture>
+<!-- /github-readme-svg -->
+</p>
+
+<h4><a id="結びをデータで持つ"></a>
+<!-- github-readme-svg:s-data -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s-data-dark.svg"><img src="assets/readme/s-data-light.svg" align="absbottom" alt="結びをデータで持つ"></picture>
+<!-- /github-readme-svg -->
+</h4>
+
+結びの型は1つずつJSONで定義しています。たとえば、あわじ結びは次のように書きます（抜粋）。
+
+```json
+{
+  "id": "standard-awaji",
+  "strands": [{
+    "points": [[-50, 39.953], [-44.733, 31.578], [-38.848, 23.632]],
+    "visits": ["1+", "2-", "3+", "4-"]
+  }]
+}
 ```
 
-サーバーを起動したまま [http://127.0.0.1:4173](http://127.0.0.1:4173) を開く。ポートが使用中なら `node experiments/awaji/serve.mjs 4174` で変更できる。
+<p>
+<!-- github-readme-svg:fields -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/fields-narrow-dark.svg"><img src="assets/readme/fields-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/fields-compact-dark.svg"><img src="assets/readme/fields-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/fields-mid-dark.svg"><img src="assets/readme/fields-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/fields-dark.svg"><img src="assets/readme/fields-light.svg" align="absbottom" alt="points：紐の束の中心が通る点。点と点の間は曲線で補間します。 ／ visits：交差を通る順番と、そこで上（+）と下（-）のどちらを通るか。"></picture>
+<!-- /github-readme-svg -->
+</p>
 
-- 「参照資料」で、あわじ結びの工程図・別資料の写真・8の字結びの工程写真を切り替える。工程図のモデルは1本8交差と2本32交差、写真のモデルは各1本であわじ8交差、8の字4交差。
-- 1本の正面では交差番号を表示できる。番号ごとの上下と元資料上の座標は [比較ログ](evidence/research-measurements.json) を参照。
-- ドラッグかスライダーで回転・拡大する。「表」「裏」「側面」で固定視点へ戻せる。
-- M1とM2の色を個別に変更し、「JSONを保存」で構造と配色を保存する。「JSONを読み込む」で保存したモデルを復元する。 [配色済みの保存例](evidence/awaji-two-recolored.json)
+<h4><a id="データを軽くする"></a>
+<!-- github-readme-svg:s-light -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s-light-dark.svg"><img src="assets/readme/s-light-light.svg" align="absbottom" alt="データを軽くする"></picture>
+<!-- /github-readme-svg -->
+</h4>
 
-### 3D構成データを編集する
+水引が5本でも7本でも、本数分の立体は保存していません。共通の中心線と本数ごとの高さだけを持ち、表示するときに平行な1本ずつの線へ広げます。
 
-[自由設計の試験](http://127.0.0.1:4173/scene/?work=spatial-design)では、任意の3D部品の接続、連続した束の本数と配色、材料の曲げ条件をJSONで編集できる。[交差と固定点の試験](http://127.0.0.1:4173/scene/?work=spatial-crossing)では、束ごとの交差と固定先を検証できる。[規格説明と再現手順](docs/12_design_engine.md)
+配信用にはJSONから計算した座標を整数に丸め、バイナリにまとめています。結びの基本の形のデータは全種類の1〜7本分を合わせても約190KBです。
 
-同じサーバーの [3D構成実験](http://127.0.0.1:4173/scene/) で、朝顔モチーフ、オリジナル結び、あわじとオリジナルの連結を試せる。左右の入れ替え、1本ごとの配色、JSONの編集・読込に対応する。任意の経路を作る方法と保存形式は [構成データ形式 v1](docs/09_scene_format.md) を参照。
+<h4><a id="色を形から切り離す"></a>
+<!-- github-readme-svg:s-color -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s-color-dark.svg"><img src="assets/readme/s-color-light.svg" align="absbottom" alt="色を形から切り離す"></picture>
+<!-- /github-readme-svg -->
+</h4>
 
-### 結びの資料集を検索する
+形のデータには色を入れていません。色は水引1本ごとの値として別に持ち、描くときにシェーダーへ渡します。
 
-[結びの資料集](http://127.0.0.1:4173/catalog/) には51項目・14モデルを登録。名前、別名、出典、確認状況から検索できる。3Dで開き、同じ部品を別の構成に追加したり、JSONとして保存できる。採点範囲と今後必要な資料は [資料集の記録](docs/10_knot_catalog.md) を参照。
+そのため、1本だけ染め直しても、立体を作り直す必要はありません。結びや本数を切り替えても、同じ配色をそのまま使えます。
 
-### 本数を変更して東京水引の資料と照らし合わせる
+<h4><a id="3dで描く"></a>
+<!-- github-readme-svg:s-draw -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s-draw-dark.svg"><img src="assets/readme/s-draw-light.svg" align="absbottom" alt="3Dで描く"></picture>
+<!-- /github-readme-svg -->
+</h4>
 
-[本数の展開実験](http://127.0.0.1:4173/tokyo/)で、あわじ・8の字・梅結びの表側を1〜9本に展開し、太さ、間隔、配色を比較できる。抱き淡路は2束を独立に編集できる。再編集用設定、3Dシーン、淡路・抱き淡路の連続配置を保存できる。梅結びは両端を含む別工程図も試せ、[梅結びを重ねる3D配置](http://127.0.0.1:4173/scene/?work=layered-ume)も閲覧できる。東京水引の公開175ページの索引と全94商品の写真所見、出典、未検証箇所は[調査・検証記録](docs/11_tokyo_mizuhiki.md)を参照。
+広げた線に沿ってチューブ状のメッシュを作り、WebGL2で描きます。糸を巻いた質感や金銀の光沢も、画像を貼らずにシェーダーで計算しています。水引どうしが落とす影はシャドウマップで付けています。
 
-### 検証を再実行する
+画面に動きがない間は描画を止め、端末の負荷を抑えています。
 
-```powershell
-node --test tests/awaji.test.mjs tests/research.test.mjs tests/scene.test.mjs tests/catalog.test.mjs tests/bundle.test.mjs
-node experiments/awaji/measure.mjs --write
-node experiments/awaji/research-measure.mjs --write
-node experiments/scene/reproduce.mjs --write
-node experiments/catalog/reproduce.mjs --write
-node experiments/tokyo/reproduce.mjs --write
-node tests/browser-smoke.mjs
-Get-ChildItem experiments/awaji/*.mjs,experiments/scene/*.mjs,experiments/catalog/*.mjs,experiments/tokyo/*.mjs,tests/*.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) { throw "構文チェック失敗" } }
-```
+<h4><a id="保存とオフライン"></a>
+<!-- github-readme-svg:s-offline -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/s-offline-dark.svg"><img src="assets/readme/s-offline-light.svg" align="absbottom" alt="保存とオフライン"></picture>
+<!-- /github-readme-svg -->
+</h4>
 
-自動テスト83件、計測ログ、ブラウザー操作の記録を再現できる。Chrome / Chromium が自動検出されない場合は PowerShell で `$env:CHROME_PATH = 'ブラウザー実行ファイルの絶対パス'` を設定する。数値計測は `node experiments/scene/evaluate-local-bundles.mjs --write` など各実験のコマンドで再生成する。[実験結果](docs/03_findings.md) · [証拠一覧と再現手順](evidence/README.md) · [実物検証票](docs/06_human_validation.md)
+作品と、登録した色は、端末のブラウザー（localStorage）に保存します。アプリ一式はService Workerがキャッシュするので、一度開けばオフラインでも使えます。
 
-異なる紐の移動中の干渉と、同じ目標位置へ迂回する操作を3Dで試せる。[変形・迂回デモ](http://127.0.0.1:4173/scene/?work=swept-design) · [操作と検証手順](docs/12_design_engine.md#d7d10-移動中の紐間干渉と迂回)
+<h3><a id="技術構成"></a>
+<!-- github-readme-svg:h-stack -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-stack-narrow-dark.svg"><img src="assets/readme/h-stack-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-stack-compact-dark.svg"><img src="assets/readme/h-stack-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-stack-mid-dark.svg"><img src="assets/readme/h-stack-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-stack-dark.svg"><img src="assets/readme/h-stack-light.svg" align="absbottom" alt="技術構成"></picture>
+<!-- /github-readme-svg -->
+</h3>
 
-曲線上の点を指定し、接続点や交差の基準を維持する局所編集を試せる。[曲線上の点の編集デモ](http://127.0.0.1:4173/scene/?work=spatial-design) · [方式と操作手順](docs/12_design_engine.md#d12-曲線上の一点から形を編集)
+<p>
+<!-- github-readme-svg:stack -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/stack-narrow-dark.svg"><img src="assets/readme/stack-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/stack-compact-dark.svg"><img src="assets/readme/stack-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/stack-mid-dark.svg"><img src="assets/readme/stack-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/stack-dark.svg"><img src="assets/readme/stack-light.svg" align="absbottom" alt="言語：JavaScript（ES Modules）、HTML、CSS、GLSL ／ 3D描画：WebGL2 ／ 並列処理：Web Worker ／ PWA：Service Worker、Web App Manifest ／ 保存：localStorage ／ テスト：Node.jsの標準テストランナー、Chrome DevTools Protocolによるブラウザー回帰テスト ／ CI：GitHub Actions ／ 配信：Cloudflare Pages"></picture>
+<!-- /github-readme-svg -->
+</p>
 
-局所束で分離・再合流する紐を選び、膨らみを調整できる。[局所束のデモ](http://127.0.0.1:4173/scene/?work=local-bundles-design)
+実行時の外部ライブラリとフレームワークは使っていません。
 
-## 最初に読むもの
+<h3><a id="ベータ版"></a>
+<!-- github-readme-svg:h-beta -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-beta-narrow-dark.svg"><img src="assets/readme/h-beta-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-beta-compact-dark.svg"><img src="assets/readme/h-beta-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-beta-mid-dark.svg"><img src="assets/readme/h-beta-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-beta-dark.svg"><img src="assets/readme/h-beta-light.svg" align="absbottom" alt="ベータ版"></picture>
+<!-- /github-readme-svg -->
+</h3>
 
-1. `AGENTS.md` — Codexの恒久的なルール（短く保つ）
-2. `GOALS.md` — 検証の目的、非目的、成功状態
-3. `PLANS.md` — 研究開発の段階、各段階の出口条件
-4. `docs/00_product_context.md` — ヒアリングから確認した提供価値
-5. `docs/01_technical_questions.md` — 技術的な論点
-6. `docs/02_evaluation_protocol.md` — 実験と証拠の要件
-7. `prompts/START_AUTONOMOUS.md` — 初回のCodexへの依頼文
+決まった結びの色を変えるだけでなく、結びの形そのものを作る機能「形を編集」をベータ版として開発しています。
 
-## Codexの初回起動（例：Windows PowerShell）
+<p>
+<!-- github-readme-svg:beta -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/beta-narrow-dark.svg"><img src="assets/readme/beta-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/beta-compact-dark.svg"><img src="assets/readme/beta-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/beta-mid-dark.svg"><img src="assets/readme/beta-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/beta-dark.svg"><img src="assets/readme/beta-light.svg" align="absbottom" alt="輪や曲線を引いて、紐の形を自由に変える ／ 複数の部品を組み合わせて、1つの作品にする"></picture>
+<!-- /github-readme-svg -->
+</p>
 
-ZIPを展開して、展開後の `mizuhiki-codex-research-kit` フォルダを作業ディレクトリにする。
+編集中も1本ごとのつながりを保てるように、水引には1本ずつIDと、連続した経路を持たせています。束の一部が分かれて、また合流する形も同じ仕組みで表せます。交差や干渉の検査はWeb Workerで行い、画面の操作が止まらないようにしています。
 
-```powershell
-cd .\mizuhiki-codex-research-kit
-# 任意：Gitで差分を追跡する（ローカルのみ）
-git init
-# インタラクティブなCodex CLIまたはCodexのIDE/アプリでフォルダを開く
-codex
-```
+<h3><a id="ライセンス"></a>
+<!-- github-readme-svg:h-license -->
+<picture><source media="(min-width: 481px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-license-narrow-dark.svg"><img src="assets/readme/h-license-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-license-compact-dark.svg"><img src="assets/readme/h-license-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-license-mid-dark.svg"><img src="assets/readme/h-license-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="assets/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/h-license-dark.svg"><img src="assets/readme/h-license-light.svg" align="absbottom" alt="ライセンス"></picture>
+<!-- /github-readme-svg -->
+</h3>
 
-対話型なら `prompts/START_AUTONOMOUS.md` の文章をそのまま渡す。
-非対話型のCLIを使う場合の一例：
+ソースコードはMIT Licenseで公開しています。同梱の書体 Shippori Mincho B1 と Zen Kaku Gothic New は、SIL Open Font License で配布されています（product/fonts/）。
 
-```powershell
-$promptText = Get-Content -Raw -Encoding UTF8 .\prompts\START_AUTONOMOUS.md
-codex exec --full-auto $promptText
-```
-
-PowerShellスクリプトでも起動できます。ログは `logs/` に保存し、セッションが中断してもあとから確認できます。
-
-```powershell
-.\scripts\launch_codex.ps1 -Mode start
-# 別セッションで再開する場合
-.\scripts\launch_codex.ps1 -Mode continue
-```
-
-※ 実行ポリシーや環境によってはPowerShellスクリプトを直接起動できない場合があります。その場合は上の `codex exec` コマンドで起動してください。これは1回のセッションを起動する補助スクリプトであり、失敗時に無制限に再試行するものではありません。
-
-`--full-auto` の詳細な挙動は利用環境の現行ヘルプで確認すること。CLIが未設定なら `codex --help` と `codex exec --help` を確認する。
-デフォルトのサンドボックスでは外部ネットワークが制限されることがある。調査や依存パッケージ取得にアクセスが必要な場合、必要なドメイン・権限だけ人間が許可する。**無制限のアクセスを初期状態で与えない。**
-
-> セッションが途切れた場合は `prompts/CONTINUE.md` を渡す。実装済み・未実施の判定は会話履歴ではなく、リポジトリと証拠ログに従う。
-
-## 期待する成果
-
-- 実際に結べることが確認された水引の例を起点とする、構造データの仮説と比較
-- 紐1本単位の色と、3D上の経路を整合して扱える検証コード
-- 360°から観察できる動作デモ（実現した場合）
-- ユニット/プロパティテスト、再現手順、画像/録画等の証拠
-- 何が確認でき、何が未確認かの技術レポート（憶測を成果と書かない）
-- 制作者に実物で確認してもらうための検証手順
-
-## 調査の状態を確認する場所
-
-- `PLANS.md`：フェーズの状態と次の作業
-- `docs/04_progress.md`：実施したこと、実行コマンド、テスト結果、ブロッカー
-- `docs/03_findings.md`：仮説・証拠・結論
-- `docs/05_decisions.md`：技術上の選択と理由
-- `docs/06_human_validation.md`：実物評価の依頼事項、結果（当初は未実施）
-- `docs/07_handoff.md`：引継ぎ・再開メモ
-
-## 情報の出所
-
-`docs/00_product_context.md` はユーザーの共有と企画の確認結果を記録した、2026-12-03時点の**作業用スナップショット**です。企画の正本はGoogle Driveにあります。[スナップショットと正本一覧](docs/00_product_context.md)
-
-- [02 プロダクト思想・ペルソナ・ペイン・提供価値](https://docs.google.com/document/d/10Y8SPOHxwiuzpshEDXjvS82YgjWKgRDUdIyMK1e0_84/edit)
-- [03 開発プロセス・検証計画](https://docs.google.com/document/d/1e9UqeQNF6NVRDXKBC_e0lllibz8gzAh8VO-qJt0E6BQ/edit)
-- [01 ヒアリング・意思決定ログ](https://docs.google.com/document/d/1YhV3OS6gZ1rLCbLg5BIegW2X9JkypnEtO3fp6-MU-vY/edit)
-
-Gitなどでこの環境を管理し、新しい人間の判断は人間がDriveの正本にも反映させます。Codexは許可なくDriveを編集しません。
-
-
-
-
-
-
-
-
-
-
-
-
-
+<p>
+<!-- github-readme-svg:b-license -->
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/b-license-dark.svg"><img src="assets/readme/b-license-light.svg" align="absbottom" alt="MIT License"></picture></a>
+<!-- /github-readme-svg -->
+<!-- github-readme-svg:b-fonts -->
+<a href="product/fonts/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/b-fonts-dark.svg"><img src="assets/readme/b-fonts-light.svg" align="absbottom" alt="product/fonts/"></picture></a>
+<!-- /github-readme-svg -->
+</p>

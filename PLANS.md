@@ -11,7 +11,7 @@
 | M2 構造モデル | DONE | 単線8交差、並走2本32交差。参照順、ID、連続性、上下、異常系を検査。 |
 | M3 3D・配色 | DONE | Chromeで360°表示、視点による遮蔽、色と構造の保存・読込を確認。 |
 | M4 実物比較 | NEEDS_HUMAN_VALIDATION | 離散中心線の静的検査、撮影条件、実物制作の評価票を準備。製作・実測・安定性確認は未実施。 |
-| M5 統合・報告 | DONE | [README](README.md) の起動と追試コマンド、[数値・画像](evidence/README.md)、[結果と限界](docs/03_findings.md) を整備。 |
+| M5 統合・報告 | DONE | [README](docs/13_research_readme.md) の起動と追試コマンド、[数値・画像](evidence/README.md)、[結果と限界](docs/03_findings.md) を整備。 |
 
 状態は NOT_STARTED / IN_PROGRESS / BLOCKED / DONE / NEEDS_HUMAN_VALIDATION を使い、完了の根拠を記載する。
 

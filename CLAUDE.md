@@ -2,7 +2,7 @@
 
 ## 作業を始める
 
-- 正式な開発先は非公開の [Soki0909/mizuhiki-workbench](https://github.com/Soki0909/mizuhiki-workbench) の `main`。移行時の製品コードは `bbc24aa`。Driveの旧記録にある研究リポジトリと `product-ux-pwa` は移行前の参照先。研究側へのpushは行わない。
+- 正式な開発先は公開リポジトリ [Soki0909/mizuhiki-workbench](https://github.com/Soki0909/mizuhiki-workbench) の `main`。移行時の製品コードは `bbc24aa`。Driveの旧記録にある研究リポジトリと `product-ux-pwa` は移行前の参照先。研究側へのpushは行わない。
 - 最初に `git status --short --branch`、`git remote -v`、`git log -1 --oneline` を確認し、進行中の作業と利用者の変更を保全する。改修は新リポジトリの作業ブランチかworktreeで行う。
 - 下のDrive 21、07、19から現状と次の作業を復元し、01・04の明示合意と照合する。05の統合案は合意の出典までたどる。Driveに接続できない場合はアクセス状況を記録し、ローカルの資料で進められる範囲から着手する。
 - 製品コードは `product/`。開発規則は [product/AGENTS.md](product/AGENTS.md)、仕様は [REQUIREMENTS.md](product/REQUIREMENTS.md) と [PRD.md](product/PRD.md)、見た目と操作は [DESIGN.md](product/DESIGN.md) と [UX設計記録](product/docs/workspace-ux.md)、技術判断は [アーキテクチャ](product/docs/architecture.md) を参照。ルートの `AGENTS.md` と `PLANS.md` は研究時代の資料で、開発範囲とpush先はこの引き継ぎとDrive 21に従う。ビルドが参照する `experiments/` の共通処理を変更する場合は研究側の回帰も確認する。
@@ -19,7 +19,7 @@
 
 ## 公開
 
-`main` の内容が正式版として https://mizuhiki-koubou-3a4f4129.pages.dev に公開される（2026-12-27の利用者決定）。作業ブランチの内容は公開しない。`main` へのマージは公開と同じなので、利用者の承認を得る。手順は [配布と復旧](product/RELEASE.md)。
+`main` の内容が正式版として https://mizuhiki-koubou-3a4f4129.pages.dev に公開される（2026-12-27の利用者決定）。リポジトリは2026-12-28に公開し、アプリも検索に載せる。作業ブランチの内容は公開しない。`main` へのマージは公開と同じなので、利用者の承認を得る。手順は [配布と復旧](product/RELEASE.md)。
 
 ## 起動と検証
 

@@ -15,7 +15,7 @@ rc.2では「輪」と「引く」をパレットから使い、輪の大きさ�
 
 ## 公開（Cloudflare Pages）
 
-正式版は https://mizuhiki-koubou-3a4f4129.pages.dev 。**`main` の内容がそのまま正式版**になる（2026-12-27の利用者決定）。リンクを知っている人は誰でも開ける。検索に載らないよう `X-Robots-Tag: noindex` を付ける（`product/_headers`）。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
+正式版は https://mizuhiki-koubou-3a4f4129.pages.dev 。**`main` の内容がそのまま正式版**になる（2026-12-27の利用者決定）。誰でも開け、検索にも載る（2026-12-28の利用者決定）。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
 
 - `main` に入ると、GitHub Actions（`.github/workflows/deploy.yml`）がビルドとテストを行い、通れば公開する。プルリクエストではビルドとテストだけを行う。
 - 公開には、リポジトリのSecretsに `CLOUDFLARE_API_TOKEN`（権限は Account / Cloudflare Pages / Edit だけ）と `CLOUDFLARE_ACCOUNT_ID` が必要。トークンがない間は警告を出し、公開はしない。

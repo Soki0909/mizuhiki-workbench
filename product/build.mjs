@@ -33,7 +33,7 @@ export async function build(){
   await mkdir(app,{recursive:true});
   await cp(new URL("src/",root),new URL("src/",app),{recursive:true});
   const shell=["index.html","theme.css","studio.css","edit/index.html","style.css","manifest.webmanifest",
-    "icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png",
+    "icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png","icons/favicon-16.png","icons/favicon-32.png",
     "fonts/display.woff2","fonts/text-500.woff2","fonts/text-700.woff2","knots/shapes/index.json","knots/shapes/knots.bin",
     ...standard.filter(key=>!loose.has(key)).map(key=>"knots/tight/"+key+".bin"),
     ...standard.map(key=>"knots/traces/"+key+".json")];

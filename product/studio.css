@@ -2,9 +2,10 @@
    彩度を持つのは水引の色と、そこから染まった背景だけ。道具は薄様（透ける和紙。theme.css）に載せ、名前の要らないものは絵だけにする。
    背景の明るさは src/studio/color.mjs の grounds で帯域を固定しているので、文字色はここの三組で足りる。 */
 *,*::before,*::after{box-sizing:border-box}
-html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 引っ張って更新を止める指定は、body や一覧ではなく html に置かないと効かない（Android の Chrome） */
+html{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{height:100%;margin:0;overflow:hidden;background:var(--page);color:var(--ink);font:500 var(--size-m)/1.6 var(--text);
-  font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+  font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased}
 h1,h2,p,ul,fieldset{margin:0;padding:0;border:0}
 ul{list-style:none}
 button,input{font:inherit;color:inherit;letter-spacing:inherit}

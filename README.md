@@ -79,4 +79,6 @@ JavaScript（ES modules）、WebGL、Web Workerで作っています。実行時
 | [product/docs/](product/docs/architecture.md) | 設計の記録 |
 | [experiments/](experiments/README.md)、[evidence/](evidence/README.md)、[docs/](docs/13_research_readme.md) | アプリを作る前の技術研究と、その記録。研究用の別リポジトリ（非公開）から履歴ごと引き継ぎました |
 
-同梱の書体 Shippori Mincho B1 と Zen Kaku Gothic New は、SIL Open Font License で配布されています（[product/fonts/](product/fonts/)）。
+## ライセンス
+
+ソースコードは[MIT License](LICENSE)で公開しています。同梱の書体 Shippori Mincho B1 と Zen Kaku Gothic New は、SIL Open Font License で配布されています（[product/fonts/](product/fonts/)）。

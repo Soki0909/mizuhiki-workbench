@@ -36,8 +36,9 @@ export async function build(){
     "icons/app-192.png","icons/app-512.png","icons/maskable-512.png","icons/apple-180.png","icons/favicon-16.png","icons/favicon-32.png",
     "fonts/display.woff2","fonts/text-500.woff2","fonts/text-700.woff2","knots/shapes/index.json","knots/shapes/knots.bin",
     ...standard.filter(key=>!loose.has(key)).map(key=>"knots/tight/"+key+".bin"),
+    ...knotTypes.filter(type=>type.solid).map(({key})=>"knots/solid/"+key+".bin"),
     ...standard.map(key=>"knots/traces/"+key+".json")];
-  for(const folder of ["icons/","edit/","fonts/","knots/shapes/","knots/tight/","knots/traces/"])await mkdir(new URL(folder,app),{recursive:true});
+  for(const folder of ["icons/","edit/","fonts/","knots/shapes/","knots/solid/","knots/tight/","knots/traces/"])await mkdir(new URL(folder,app),{recursive:true});
   for(const f of shell) await cp(new URL(f,root),new URL(f,app));
   const libs={
     "awaji":["geometry.mjs","renderer.mjs","model.mjs"],

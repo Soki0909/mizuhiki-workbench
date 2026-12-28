@@ -163,6 +163,25 @@ try{
   assert.equal((await state()).doc.knot,"ume");
   ok("editorRoundTrip");
 
+  /* ---------- 立体の型 ---------- */
+  await choose("yotsu-kaku");await page.wait(2600);
+  assert.equal(await S("document.getElementById('view-tight').disabled"),true);
+  await page.shot(join(out,"studio-solid.png"));
+  const solidDye=[...await dye(0),...await dye(1)];
+  await page.tap("#open-editor");await page.tap("#enter-editor");
+  await page.until("location.pathname.endsWith('/edit/')&&document.documentElement.dataset.ready==='true'",15000);
+  const solid=await S("JSON.parse(JSON.parse(localStorage.getItem('mizuhiki-work:'+new URLSearchParams(location.search).get('work'))).draft).design.scene");
+  assert.deepEqual(solid.cords.map(c=>c.color),solidDye);
+  const depths=solid.parts[0].paths.flatMap(p=>p.segments.map(s=>s.to[2]));
+  assert.ok(Math.max(...depths)-Math.min(...depths)>5*solid.cords[0].radius,"奥行きのある形のまま渡る");
+  await page.wait(600);await page.shot(join(out,"studio-solid-edit.png"));
+  await page.tap("#back-to-colour");
+  await page.until("!location.pathname.includes('edit')&&document.documentElement.dataset.ready==='true'",15000);
+  await choose("tama");await page.wait(300);
+  assert.equal((await state()).doc.knot,"tama");
+  await choose("ume");await page.wait(300);
+  ok("solidKnots");
+
   /* ---------- 以前の下書き ---------- */
   const old=await S(`localStorage.getItem('mizuhiki-work:${id}')`);
   await S(`const old=${JSON.stringify(old)};localStorage.clear();localStorage.setItem('mizuhiki-product-v1',old);true`);

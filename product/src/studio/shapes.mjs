@@ -1,7 +1,7 @@
 import {lanesOf} from "../weave.mjs";
 import {tightLanes,snug} from "../tight.mjs";
-/** Cords of a standard knot are drawn this much thicker than modelled, so that they touch (see loadShape). */
-export const touching=1.16;
+import {solidLanes,solidScale} from "../solid.mjs";
+import {knotTypes,touching} from "../knots.mjs";
 // Cord centre lines ready to draw: the packed standard knots, or the strands of a compiled work.
 const at=name=>new URL("../../knots/shapes/"+name,import.meta.url);
 async function get(url,kind){const r=await fetch(url);if(!r.ok)throw new Error("結びの形を読み込めません。接続を確認して開き直してください。");return r[kind]();}
@@ -25,11 +25,23 @@ export async function loadShape(knot,count){
   packed??=Promise.all([get(at("index.json"),"json"),get(at("knots.bin"),"arrayBuffer")]);
   let table,data;
   try{[table,data]=await packed;}catch(error){packed=undefined;throw error;}
-  return {key:knot+"/"+count,...unpack(table[knot],data,count)};
+  return {key:knot+"/"+count,...table[knot].solid?await solidShape(knot,count):unpack(table[knot],data,count)};
+}
+/** A knot folded in space: its cords as they run, in the same units as the flat ones. */
+const solids=new Map();
+async function solidShape(knot,count){
+  if(!solids.has(knot))solids.set(knot,get(new URL("../../knots/solid/"+knot+".bin",import.meta.url),"arrayBuffer"));
+  let data;
+  try{data=await solids.get(knot);}catch(error){solids.delete(knot);throw error;}
+  const radius=.4, size=solidScale(count,radius*2,touching), lanes=solidLanes(data,count);
+  return centred(lanes.map(l=>l.points.map(p=>p.map(v=>v*size))),count>1?radius*touching:radius,lanes.map(l=>l.closed));
 }
 
-/** Knots whose loops are part of the finished form have no tightened picture (see knots/tighten.mjs). */
-export const loose=new Set(["chou","katawana"]);
+/**
+ * Knots with one picture only: those whose loops are part of the finished form (see knots/tighten.mjs),
+ * and the solid ones, which are drawn tight to begin with.
+ */
+export const loose=new Set(knotTypes.filter(({key,solid})=>solid||key==="chou"||key==="katawana").map(({key})=>key));
 /**
  * The knot pulled tight, for the one count being shown; null for the few that have no such picture.
  * It uses the same cord thickness as the loose shape. `frame` limits how much closer the view comes once it is tight

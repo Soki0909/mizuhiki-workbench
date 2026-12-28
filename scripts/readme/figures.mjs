@@ -112,7 +112,7 @@ function spool(x,color,glitter){
 const features=[
   {name:"色を変える",text:"水引を|1本ずつ|選び、|色見本や|自由な|色で|染められます。|季節の|配色など、|19種類の|プリセットから|まとめて|選ぶことも|できます。",
     picture:theme=>knot("awaji",set("白","白","紅","白","白"),80,shade(theme)).svg},
-  {name:"結びと本数を変える",text:"あわじ結びや|梅結びなど|37種類の|結びから|選び、|水引の|本数を|1〜7本に|変えられます。",
+  {name:"結びと本数を変える",text:"あわじ結びや|梅結びなど|53種類の|結びから|選び、|水引の|本数を|1〜7本に|変えられます。",
     picture:theme=>put(-34,-14,knot("kame",set("常磐"),46,shade(theme)).svg)+put(20,-16,knot("ume",set("瑠璃","藤色","白"),50,shade(theme)).svg)+put(-6,24,knot("nanohana",set("紅","杏色","山吹","杏色","紅"),46,shade(theme)).svg)},
   {name:"立体で見る",text:"回す、|裏返す、|拡大する|操作で、|結びを|いろいろな|向きから|確かめられます。",
     picture:theme=>put(0,-8,knot("ume",set("藤紫","白","藤紫"),68,{...shade(theme),turn:.85}).svg)+arc("M-38 24C-24 42 24 42 38 24M37 34L38 24L28 25",theme)},

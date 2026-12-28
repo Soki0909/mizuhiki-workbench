@@ -1,7 +1,7 @@
 import {dot, add, mul} from "../../experiments/awaji/geometry.mjs";
 import {camera, modelBounds, projectPoint, viewFrame} from "../../experiments/awaji/renderer.mjs";
 import {createCordPainter} from "./studio/cord.mjs";
-import {touching} from "./studio/shapes.mjs";
+import {touching} from "./knots.mjs";
 import {closestOnSegment,pickStrands} from "./picking.mjs";
 import {transformPoint,valueAt} from "../../experiments/scene/format.mjs";
 

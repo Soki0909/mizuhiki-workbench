@@ -27,9 +27,10 @@
 @media (pointer:coarse){:root{--control:var(--target);--text-md:.9375rem;--text-sm:.875rem}}
 
 *,*::before,*::after{box-sizing:border-box}
-html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 引っ張って更新を止める指定は、body や一覧ではなく html に置かないと効かない（Android の Chrome） */
+html{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;height:100%;overflow:hidden;background:var(--page);color:var(--ink);font:400 var(--text-md)/var(--leading) var(--text);
-  font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+  font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 h1,h2,h3,p{margin:0}
 [hidden]{display:none !important}

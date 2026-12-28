@@ -13,7 +13,8 @@ export async function pack(){
   const table={}, chunks=[];
   let offset=0;
   const push=array=>{const bytes=Buffer.from(array.buffer);chunks.push(bytes);offset+=bytes.length;};
-  for(const {key} of knotTypes){
+  for(const {key,solid} of knotTypes){
+    if(solid){table[key]={solid:true};continue;}   // 紐1本ずつの形を knots/solid/<key>.bin に持つ（solid.mjs）
     const trace=await readTrace(key), made=Array.from({length:7},(_,i)=>weave(trace,i+1,{check:false}));
     const step=Math.max(...made[0].lines.flat(2).map(Math.abs))/32000, size=made[0].pitch/(1.125*trace.fill[1]);
     const entry={radius:made[0].radius,pitch:made[0].pitch,lift,step,scale:made.map(m=>Number((m.pitch/(1.125*trace.fill[made.indexOf(m)+1])/size).toFixed(6))),lines:[]};

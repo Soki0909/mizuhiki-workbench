@@ -17,6 +17,9 @@ import {sourceLane,pulling} from "../src/studio/stage.mjs";
 import {pickCord} from "../src/studio/renderer.mjs";
 import {fitView,zoomView,sampleSide,sampleColor} from "../src/studio/eyedropper.mjs";
 import {tightLanes,snug} from "../src/tight.mjs";
+import {solidLanes,lighten,budget} from "../src/solid.mjs";
+import {measure,even} from "../knots/settle.mjs";
+import {solids as solidPaths} from "../knots/solids.mjs";
 import {clearance} from "../knots/tighten.mjs";
 import {loose} from "../src/studio/shapes.mjs";
 import {projectedCrossings} from "../../experiments/awaji/geometry.mjs";
@@ -25,6 +28,8 @@ import {tube} from "../src/studio/cord.mjs";
 
 const memory=(seed={})=>{const m=new Map(Object.entries(seed));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},keys:()=>[...m.keys()]};};
 const standard=knotTypes.map(type=>type.key);
+const solids=knotTypes.filter(type=>type.solid).map(type=>type.key), flats=standard.filter(key=>!solids.includes(key));
+const solidFile=async key=>{const file=await readFile(new URL("../knots/solid/"+key+".bin",import.meta.url));return file.buffer.slice(file.byteOffset,file.byteOffset+file.length);};
 const shapes=new URL("../knots/shapes/",import.meta.url);
 
 test("型の一覧と、線のデータと、同梱の形がそろっている",async()=>{
@@ -38,6 +43,8 @@ test("型の一覧と、線のデータと、同梱の形がそろっている",
     assert.ok(families.some(f=>f.key===type.family),type.key);
     assert.match(type.source,/^https?:/);assert.ok(type.by);
     assert.equal(trace.strands.length,type.bundles??1,type.key);
+    assert.equal(trace.version===3,Boolean(type.solid),type.key);
+    if(type.solid){assert.equal(trace.knot,type.key);assert.equal(trace.source,type.source);continue;}
     // Every crossing is met twice, once over and once under.
     const visits=trace.strands.flatMap(s=>s.visits).sort(), labels=new Set(visits.map(v=>v.slice(0,-1)));
     assert.deepEqual(visits,[...labels].flatMap(l=>[l+"+",l+"-"]).sort(),type.key);
@@ -46,7 +53,7 @@ test("型の一覧と、線のデータと、同梱の形がそろっている",
 test("同梱の形は編集画面と同じ生成結果と一致する",async()=>{
   const index=JSON.parse(await readFile(new URL("index.json",shapes),"utf8")), file=await readFile(new URL("knots.bin",shapes));
   const data=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
-  for(const key of standard)for(const count of [1,3]){
+  for(const key of flats)for(const count of [1,3]){
     const {strands}=weave(await readTrace(key),count,{check:false}), drawn=unpack(index[key],data,count);
     assert.equal(drawn.lanes.length,strands.length);
     assert.deepEqual(drawn.closed,strands.map(s=>s.closed));
@@ -65,7 +72,7 @@ test("締める間は倍率を変えない：締まってから近づき、引�
   assert.ok(pulling({...tight,frame:[10,6,1]},open).shape[0]<=1);
 });
 test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、交差の上下と順が型と同じ",async()=>{
-  assert.deepEqual([...loose],["chou","katawana"]);
+  assert.deepEqual([...loose].sort(),["chou","katawana",...solids].sort());
   for(const key of standard.filter(k=>!loose.has(k))){
     const {strands}=await readTrace(key), file=await readFile(new URL("../knots/tight/"+key+".bin",import.meta.url)), buffer=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
     for(let count=1;count<=7;count++){
@@ -99,6 +106,48 @@ test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、
       };
       assert.ok([0,4,9].some(matches),name+" 交差");
     }
+  }
+});
+test("立体の型は、1〜7本のどれでも紐どうしが食い込まず、急に折れない",async()=>{
+  assert.ok(solids.length>=14);
+  for(const key of solids){
+    const {strands}=await readTrace(key), buffer=await solidFile(key);
+    for(let count=1;count<=7;count++){
+      const lanes=solidLanes(buffer,count), name=key+" "+count+"本", {least,sharpest}=measure(lanes);
+      assert.equal(lanes.length,count*strands.length,name);
+      assert.deepEqual(lanes.map(l=>l.closed),strands.flatMap(s=>Array(count).fill(Boolean(s.closed))),name);
+      assert.ok(least>=snug,name+" 間隔 "+least);
+      assert.ok(sharpest<=1.9,name+" 曲げ "+sharpest);
+      // Folded in space, not laid flat: it is at least two cords deep.
+      const depth=[0,1,2].map(k=>Math.max(...lanes.flatMap(l=>l.points.map(p=>p[k])))-Math.min(...lanes.flatMap(l=>l.points.map(p=>p[k]))));
+      assert.ok(Math.min(...depth)>=(key==="hana-ori-hira"?.9:1),name+" 厚み "+depth);
+    }
+  }
+});
+test("編集へ渡す立体の線は、上限の数に収まり、もとの紐から大きく離れない",async()=>{
+  for(const key of solids)for(const count of [1,3,5,7]){
+    const full=solidLanes(await solidFile(key),count), {lanes,within}=lighten(full), name=key+" "+count+"本";
+    assert.ok(lanes.reduce((n,l)=>n+l.points.length,0)<=budget,name);
+    assert.ok(within<=.2,name+" ずれ "+within);
+    lanes.forEach((l,i)=>{assert.deepEqual(l.points[0],full[i].points[0]);assert.deepEqual(l.points.at(-1),full[i].points.at(-1));});
+  }
+});
+test("立体の紐の道は、締める前と後で絡み方が変わらない",async()=>{
+  // The linking number of two closed cords cannot change unless one passes through the other.
+  const linking=(a,b)=>{
+    let sum=0;
+    for(let i=0;i<a.length-1;i++)for(let j=0;j<b.length-1;j++){
+      const u=a[i+1].map((v,k)=>v-a[i][k]),v=b[j+1].map((w,k)=>w-b[j][k]),r=a[i].map((w,k)=>w+u[k]/2-b[j][k]-v[k]/2),c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      sum+=(c[0]*r[0]+c[1]*r[1]+c[2]*r[2])/Math.hypot(...r)**3;
+    }
+    return sum/(4*Math.PI);
+  };
+  for(const {key,make,closed} of solidPaths.filter(s=>s.closed))for(const count of [2,5]){
+    const ring=l=>{const p=even(l.points,true,.4);return [...p,p[0]];};
+    const before=make(count).lanes.map(ring), after=solidLanes(await solidFile(key),count).map(l=>l.points);
+    const drawn=linking(before[0],before[1]), tight=linking(after[0],after[1]);
+    assert.ok(Math.abs(drawn-Math.round(drawn))<.15&&Math.abs(tight-Math.round(tight))<.15,key+" "+drawn+" "+tight);
+    assert.ok(Math.round(tight)===Math.round(drawn),key+" "+count+"本 "+drawn+" → "+tight);
   }
 });
 test("水引の種類は一つの文字列で表し、読み戻せる",()=>{
@@ -136,8 +185,9 @@ test("見た目の同じ型は一覧に出さず、使っている作品は開�
 });
 test("規定の結びは選んだ色のまま、1〜7本で編集用の作品になる",async()=>{
   for(const key of standard){
-    const trace=await readTrace(key), bundles=D.knotInfo(key).bundles;
+    const read=await readTrace(key), bundles=D.knotInfo(key).bundles;
     for(const count of [1,7]){
+      const trace=read.version===3?{...read,lanes:solidLanes(await solidFile(key),count)}:read;
       const colors=Array.from({length:count*bundles},(_,i)=>swatches[i*3].hex);
       const {model}=validateWorkspace(makeWorkspace({format:"mizuhiki-design",version:1,scene:knotScene(trace,count,{colors})},key));
       assert.deepEqual(model.strands.map(s=>s.color),colors,key+" "+count);

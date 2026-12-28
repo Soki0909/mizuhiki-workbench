@@ -389,8 +389,8 @@ try{
   ok("touchTargetsAtLeast44");
   await page.tap(...await emptyPoint());
   await press("#tool-add");
-  await page.until("[...document.querySelectorAll('#panel button')].some(b=>b.textContent.includes('輪'))");
-  await S("[...document.querySelectorAll('#panel button')].find(b=>b.textContent.includes('輪')).click()");
+  await page.until("!!document.querySelector('#panel button[aria-label^=\"輪を\"]')");
+  await S("document.querySelector('#panel button[aria-label^=\"輪を\"]').click()");
   await page.until("document.getElementById('inspector').dataset.detent==='closed'&&document.getElementById('status').textContent.includes('輪を置きました')");
   ok("phoneAddClosesSheet");
   await shot("phone-loop");

@@ -5,6 +5,7 @@ import {emptyWorkspace,validateWorkspace,addPath,addLoop,addFixation,calibrateUn
 import {strandState,offsetStrands,placeKnot,knotStrands,knotSizing,laneShift,bundleOf} from "../src/strands.mjs";
 import {freeEnds,loopGrips,planPulls,applyPulls} from "../src/shape-pull.mjs";
 import {knotScene,knotTypes} from "../src/knots.mjs";
+import {solidLanes} from "../src/solid.mjs";
 
 const read=path=>readFile(new URL(path,import.meta.url),"utf8").then(JSON.parse);
 const traces={reef:"../../experiments/catalog/traces/reef.json",
@@ -54,8 +55,9 @@ test("固定や交差を登録した部品は本数を変えず、理由を返�
 
 test("結びの型は全て1〜5本で生成でき、出典の交差順を保つ",async()=>{
   for(const {key} of knotTypes){
-    const trace=await read(traces[key]);
+    const kept=await read(traces[key]), file=kept.version===3&&await readFile(new URL("../knots/solid/"+key+".bin",import.meta.url));
     for(const count of [1,3,5]){
+      const trace=file?{...kept,lanes:solidLanes(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),count)}:kept;
       const scene=knotScene(trace,count);
       const groups=Array.isArray(trace.strands)?trace.strands.length:1;
       assert.equal(scene.cords.length,count*groups,key+" "+count);

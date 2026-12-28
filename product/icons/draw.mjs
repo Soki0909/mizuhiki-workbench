@@ -5,7 +5,7 @@ import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
 import {unpack} from "../src/studio/shapes.mjs";
 import {mix,luminance} from "../src/studio/color.mjs";
-import {swatches} from "../src/studio/swatches.mjs";
+import {swatches,isMetal} from "../src/studio/swatches.mjs";
 import {launch} from "../tests/lib/cdp.mjs";
 
 const here=new URL("./",import.meta.url), size=512, ink="#14161c";
@@ -13,16 +13,20 @@ const read=path=>readFile(new URL("../knots/shapes/"+path,here));
 const dye=name=>swatches.find(s=>s.name===name).hex;
 const f=v=>String(+v.toFixed(1));
 
-/** 案。`cords` は束の外側から内側への色、`ground` は上から下への染めと、墨流しの帯の色。 */
+/** 色は祝いの水引の組み合わせ（紅白・金銀・金赤）から取る。`cords` は束の外側から内側への色、`second` は染め分けの右半分、`ground` は上から下への染めと、墨流しの帯の色。 */
 export const designs={
   // 雪の下の、葉の緑を地に、雪の白と紅を結びに。
   yukinoshita:{cords:["白","白","鴇色"],ground:["#0a5236","#1b8c5a"],band:"#04301f",shadow:"#02180f",tie:"#fbfaf6"},
-  // 色の画面を開いたときの姿。
-  paper:{cords:["白","白","石竹","鴇色","常磐"],ground:["#f3aecd","#fbeee9"],band:"#e67fb0",shadow:"#6b2c48",tie:"#12824c"},
-  // 印のように、平らな白抜き。
-  seal:{cords:["白","白","白"],ground:["#c3123a","#c3123a"],flat:true,tie:"#ffffff"}
+  // 紅の地に、白と金。祝いの紅白・金赤を一つに。
+  kohaku:{cords:["白","白","金"],ground:["#8f0a2c","#d7183f"],band:"#5a0319",shadow:"#36000f",tie:"#fbfaf6"},
+  // 左が白、右が紅の染め分けを、金の地に。
+  somewake:{cords:["白","白","白"],second:"紅",ground:["#b98a2e","#ecd08a"],band:"#8f6416",shadow:"#4a2f06",tie:"#c3123a"},
+  // 白い和紙に、紅と金。
+  kinaka:{cords:["紅","紅","金"],ground:["#f0dfc4","#fdf9f0"],band:"#dcb98a",shadow:"#6b3a24",tie:"#c3123a"},
+  // 紅の地に、金と銀。
+  kingin:{cords:["金","金","銀"],ground:["#8f0a2c","#d7183f"],band:"#5a0319",shadow:"#36000f",tie:"#f0d890"}
 };
-export const chosen="yukinoshita";
+export const chosen="kohaku";
 
 /** Drop points that lie on a straight line between their neighbours. */
 function thin(points,tolerance){
@@ -35,18 +39,20 @@ function thin(points,tolerance){
 const path=points=>"M"+thin(points,.12).map(p=>f(p[0])+" "+f(p[1])).join("L");
 
 /** Stretches of each cord that run over and under, in icon units. `reach` is the radius of the circle round the whole knot, tips included. */
-export async function knot(count,reach){
+export async function knot(count,reach,halves=false){
   const table=JSON.parse(await read("index.json")), file=await read("knots.bin");
   const shape=unpack(table.awaji,file.buffer.slice(file.byteOffset,file.byteOffset+file.length),count);
   const lines=shape.lanes.map(l=>Array.from({length:l.length/3},(_,i)=>[l[3*i],-l[3*i+1],l[3*i+2]]));
   const k=reach/(Math.max(...lines.flat().map(p=>Math.hypot(p[0],p[1])))+shape.radius), top=Math.max(...lines.flat().map(p=>p[2]));
   const under=[], over=[], crossing=[], parting=[];
+  const lay=(list,piece,from,middle)=>{const i=halves?piece.points.findIndex((_,n)=>from+n>=middle):-1;if(i<=0||i>=piece.points.length-1){list.push({...piece,half:from+piece.points.length/2>middle?1:0});return;}
+    list.push({...piece,points:piece.points.slice(0,i+1),half:0},{...piece,points:piece.points.slice(i),from:piece.run[from+i],half:1});};
   lines.forEach((line,cord)=>{
     const points=line.map(p=>[p[0]*k+size/2,p[1]*k+size/2]), run=[0];
     for(let i=1;i<points.length;i++)run[i]=run[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
     const cut=(test,add)=>{for(let i=0;i<line.length-1;){let j=i+1;const now=test(line[i]);while(j<line.length&&test(line[j])===now)j++;add(now,i,Math.min(j,line.length-1));i=j;}};
     // Lower stretches run on a little beneath the upper ones, so that no gap shows where they meet.
-    cut(p=>p[2]>0,(up,i,j)=>{const from=Math.max(0,i-(up?1:3)), to=Math.min(line.length-1,j+(up?0:2));(up?over:under).push({cord,points:points.slice(from,to+1),from:run[from]});});
+    cut(p=>p[2]>0,(up,i,j)=>{const from=Math.max(0,i-(up?1:3)), to=Math.min(line.length-1,j+(up?0:2));lay(up?over:under,{cord,points:points.slice(from,to+1),from:run[from],run},from,(line.length-1)/2);});
     for(const [level,list] of [[.93,crossing],[.15,parting]])cut(p=>p[2]>top*level,(up,i,j)=>{if(up)list.push({cord,points:points.slice(i,j+1)});});
   });
   return {under,over,crossing,parting,width:2*shape.radius*k};
@@ -55,8 +61,9 @@ export async function knot(count,reach){
 const strokes=(list,color,width,more="")=>`<g stroke="${color}" stroke-width="${f(width)}"${more}>${list.map(p=>`<path d="${path(p.points)}"/>`).join("")}</g>`;
 /** Silk wound round a paper core: a deep edge, a broad soft sheen and fine turns of thread. */
 function cord({points,from},color,width){
-  const pale=luminance(color)>.8, deep=mix(color,mix(ink,color,.35),pale?.3:.5), d=path(points), turn=width*.2;
-  return [[deep,1.02,""],[mix(color,deep,.28),.84,""],[color,.62,""],[mix(color,"#ffffff",.5),.34,' stroke-opacity=".28"'],
+  const pale=luminance(color)>.8, deep=mix(color,mix(ink,color,.35),pale?.3:isMetal(color)?.38:.5), d=path(points), turn=width*.2;
+  const shine=isMetal(color)?[[mix(color,ink,.12),.7,""],[mix(color,"#fff6d8",.55),.4,"" ],[mix(color,"#ffffff",.8),.16,' stroke-opacity=".7"']]:[[color,.62,""],[mix(color,"#ffffff",.5),.34,' stroke-opacity=".28"']];
+  return [[deep,1.02,""],[mix(color,deep,.28),.84,""],...shine,
     [deep,.92,` stroke-opacity=".26" stroke-dasharray="${f(turn*.35)} ${f(turn*.65)}" stroke-dashoffset="${f(from%turn)}"`]]
     .map(([stroke,part,more])=>`<path d="${d}" stroke="${stroke}" stroke-width="${f(width*part)}"${more}/>`).join("");
 }
@@ -74,20 +81,16 @@ const blur=(id,deviation)=>`<filter id="${id}" x="-30%" y="-30%" width="160%" he
 const sheet=(body,cut)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><title>水引工房</title>${cut?`<clipPath id="cut"><rect width="${size}" height="${size}" rx="${cut}"/></clipPath><g clip-path="url(#cut)">${body}</g>`:body}</svg>\n`;
 
 export async function icon(name,{reach=size*.54,cut=0}={}){
-  const {cords,ground:dyed,band,shadow,flat}=designs[name], colors=cords.map(dye), {under,over,crossing,parting,width}=await knot(cords.length,reach);
-  let work;
-  if(flat)work=strokes(under,"#fff",width*.8)+strokes(parting,dyed[0],width*1.9)+strokes(over,"#fff",width*.8);
-  else{
-    const lay=list=>list.map(p=>cord(p,colors[p.cord],width)).join("");
-    work=blur("far",12)+blur("near",4.5)+strokes([...under,...over],shadow,width,' stroke-opacity=".5" filter="url(#far)" transform="translate(3 14)"')
-      +lay(under)+strokes(crossing,shadow,width*1.1,' stroke-opacity=".6" filter="url(#near)" transform="translate(1 3)"')+lay(over);
-  }
+  const {cords,second,ground:dyed,band,shadow}=designs[name], colors=cords.map(dye), {under,over,crossing,width}=await knot(cords.length,reach,Boolean(second));
+  const lay=list=>list.map(p=>cord(p,p.half&&second?dye(second):colors[p.cord],width)).join("");
+  const work=blur("far",12)+blur("near",4.5)+strokes([...under,...over],shadow,width,' stroke-opacity=".5" filter="url(#far)" transform="translate(3 14)"')
+    +lay(under)+strokes(crossing,shadow,width*1.1,' stroke-opacity=".6" filter="url(#near)" transform="translate(1 3)"')+lay(over);
   return sheet(blur("bleed",15)+ground(dyed,band)+`<g fill="none" stroke-linejoin="round">${work}</g>`,cut);
 }
 /** Each bundle as one band, parted where it goes under. At 16px the partings only blur the knot, so they are left out. */
 export async function favicon(name,parted=true){
   const {ground:dyed,tie}=designs[name], {under,over,parting,width}=await knot(3,size*.6), band=width*(parted?1.9:1.7), middle=list=>list.filter(p=>p.cord===1);
-  const back=name==="paper"?dyed[1]:mix(...dyed,.35);
+  const back=mix(...dyed,.35);
   return sheet(ground([back])+`<g fill="none" stroke-linejoin="round">${strokes(middle(under),tie,band)}${parted?strokes(middle(parting),back,width*3):""}${strokes(middle(over),tie,band)}</g>`,64);
 }
 

@@ -55,3 +55,9 @@ Web検索で読んだ概説記事。流行の確認に使い、画面の形は�
 - 書体：[Shippori Mincho B1](https://fonts.google.com/specimen/Shippori+Mincho+B1)、[Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New)（SIL OFL 1.1、`product/fonts/` に同梱）。
 - [ウィキペディア「襲の色目」](https://ja.wikipedia.org/wiki/襲の色目)（2024-11-13版、出典不足の注意書きあり）と [服飾の色の一覧](https://costume.iz2.or.jp/color/)：重ねる順と季節 → 四季の取り合わせ。二つの資料で季節が違うもの（藤など）があり、画面はウィキペディアの季節に従う。
 - [水引そうきちの解説記事の素材写真](https://www.rakuten.co.jp/mizuhiki1/contents/contents/kaisetu1/)（2026-12-26閲覧）：糸の巻き目、幅の広い艶、束の細い境目 → 水引の描き方の見直しに参照。写真は転載していない。
+
+## 2026-12-28 アプリアイコンの色
+
+- [コトバンク「水引」](https://kotobank.jp/word/水引-138668)（2026-12-28閲覧）：祝い事は紅白・金銀・金赤、弔事は黒白・藍白・白。もとは半分ずつの染め分けで、薄い色を向かって左に置く → 地と紐を紅・白・金に絞った。染め分けの案も試したが、小さくすると結びの形が読めないため見送った。
+- [高島屋「水引」](https://www.takashimaya.co.jp/giftnavi/shinmotu_02.html)（2026-12-28閲覧）：金銀は婚礼と長寿、紅白は一般の慶事、弔事は黒白・黄白・双銀 → 銀だけ、黄と白だけに見える配色を避けた。
+- 比較：[icon-options.png](icon-options.png)

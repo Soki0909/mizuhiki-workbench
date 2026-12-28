@@ -3,6 +3,7 @@
 import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {knot,bundle,dye,lines,path} from "./knots.mjs";
+import {soaking} from "../../product/icons/draw.mjs";
 
 const root=fileURLToPath(new URL("../../",import.meta.url)), glyphs=JSON.parse(await readFile(new URL("glyphs.json",import.meta.url)));
 const f=v=>String(+v.toFixed(1));
@@ -24,13 +25,13 @@ const grounds=Object.fromEntries(await Promise.all(Object.keys(themes).map(async
 const ground=(w,h,theme)=>`<image width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,${grounds[theme]}"/>`;
 
 const kohaku=["紅","白","紅"].map(dye);
-/** 題：祝儀袋のように、束が紙を横切って結ばれる。 */
+/** 題：アプリのアイコンと同じ、白い水引に紅が染みていく結び。 */
 function title(w,theme){
   const phone=w<400, h=phone?380:w<500?340:w<700?370:420, t=themes[theme];
-  const size=phone?46:w<500?54:w<700?62:76, tall=phone?172:w<500?232:w<700?272:320, k=knot("awaji",kohaku,tall,{shadow:theme==="dark"?.6:.28});
+  const size=phone?46:w<500?54:w<700?62:76, tall=phone?172:w<500?232:w<700?272:320, k=knot("awaji",kohaku,tall,{shadow:theme==="dark"?.6:.28,soak:soaking(dye("紅"))});
   const x=phone?14+k.wide/2:w*.4, y=h*.51;
-  const name=letters("水引工房",w-size-(phone?20:w<700?34:70),(h-size*4-8*3)/2,size,t.fg,{vertical:true,gap:8});
-  return sheet(w,h,`<clipPath id="cut"><rect width="${w}" height="${h}" rx="2"/></clipPath><g clip-path="url(#cut)">${ground(w,h,theme)}<g transform="translate(${f(x)} ${f(y)})">${k.svg}</g>${name.svg}</g>`,"水引工房");
+  const name=letters("ユイゾメ",w-size-(phone?20:w<700?34:70),(h-size*4-8*3)/2,size,t.fg,{vertical:true,gap:8});
+  return sheet(w,h,`<clipPath id="cut"><rect width="${w}" height="${h}" rx="2"/></clipPath><g clip-path="url(#cut)">${ground(w,h,theme)}<g transform="translate(${f(x)} ${f(y)})">${k.svg}</g>${name.svg}</g>`,"ユイゾメ");
 }
 /** 節の見出し：束が段を横切り、右端で節ごとに違う結びになる。 */
 const sections={
@@ -178,7 +179,7 @@ function bar(w,theme){
 /* ---------- 小見出しとボタン ---------- */
 const subs={data:"結びをデータで持つ",light:"データを軽くする",color:"色を形から切り離す",draw:"3Dで描く",offline:"保存とオフライン"};
 function sub(text,theme){const l=letters(text,0,42,25,themes[theme].fg);return sheet(Math.ceil(l.length)+4,52,l.svg,text);}
-const buttons={open:{text:"水引工房を開く",href:"https://mizuhiki-koubou-3a4f4129.pages.dev/product/",strong:true},license:{text:"MIT License",href:"LICENSE"},fonts:{text:"product/fonts/",href:"product/fonts/"}};
+const buttons={open:{text:"ユイゾメを開く",href:"https://mizuhiki-koubou-3a4f4129.pages.dev/product/",strong:true},license:{text:"MIT License",href:"LICENSE"},fonts:{text:"product/fonts/",href:"product/fonts/"}};
 function button({text,strong},w,theme){
   const t=themes[theme], h=strong?56:46, dark=theme==="dark", fill=strong?(dark?"#fbfcfd":"#14161c"):"none", ink=strong?(dark?"#14161c":"#ffffff"):t.fg, size=strong?21:16;
   const label=strong?letters(text,0,0,size,ink):null, long=strong?label.length:measure(text,size)*.93, wide=w??Math.ceil(long+(strong?96:76)), x=(wide-long-26)/2;
@@ -189,7 +190,7 @@ function button({text,strong},w,theme){
 const all=draw=>({widths:tiers,draw}), one=draw=>({widths:{wide:838},draw});
 const list=items=>items.map(i=>(i.name?i.name+"："+plain(i.text):plain(i.text))).join(" ／ ");
 const figures={
-  title:{...all(title),alt:"水引工房"},
+  title:{...all(title),alt:"ユイゾメ"},
   "b-open":{widths:{narrow:324,wide:null},draw:(w,theme)=>button(buttons.open,w,theme),alt:buttons.open.text,href:buttons.open.href},
   bar:{...one(bar),decorative:true},
   screens:{...all(screens),alt:"結び一覧：結びの型が、いまの配色で並ぶ一覧。スマホの画面：スマホで、上に結び、下に色見本を表示した画面"},
@@ -213,5 +214,5 @@ const source=(await readFile(root+"README-text.md","utf8")).replaceAll("`","");
 for(const text of [...features,...fields,...making].map(i=>plain(i.text)).concat(stack.map(r=>plain(r[1])),Object.values(sections).map(s=>s.text),Object.values(subs)))
   if(!source.includes(text))throw new Error("README-text.md にない文です: "+text);
 const config={minViewport:320,textLinks:false,figures:Object.fromEntries(Object.entries(figures).map(([name,{alt,href,decorative}])=>[name,{...(alt?{alt}:{}),...(href?{href}:{}),...(decorative?{decorative}:{})}]))};
-config.figures.demo={alt:"水引工房の操作。紅・白・紅の3本のあわじ結びの真ん中を金に染め、プリセットの「朝顔」で全体を青に替え、結び一覧から梅結びを選び、回して見る",borrow:"stretch"};
+config.figures.demo={alt:"ユイゾメの操作。紅・白・紅の3本のあわじ結びの真ん中を金に染め、プリセットの「朝顔」で全体を青に替え、結び一覧から梅結びを選び、回して見る",borrow:"stretch"};
 if(!process.argv[2])await writeFile(root+"github-readme-svg.config.json",JSON.stringify(config,null,2)+"\n");

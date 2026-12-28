@@ -30,7 +30,7 @@ export function setupPwa({install,update,menu,dialog,beforeUpdate,message}){
     if(event.data!=="close-other-windows")return;
     applying=false;
     update.disabled=false;
-    message("開いている水引工房の別タブやウィンドウを閉じてから更新してください。");
+    message("開いているユイゾメの別タブやウィンドウを閉じてから更新してください。");
   });
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(applying)location.reload();});
   navigator.serviceWorker.register(new URL("../sw.js",import.meta.url),{updateViaCache:"none"}).then(worker=>{

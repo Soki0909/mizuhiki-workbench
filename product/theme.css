@@ -1,4 +1,4 @@
-/* 水引工房 — 二つの画面（色・形の編集）で共有する書体・色・形。
+/* ユイゾメ — 二つの画面（色・形の編集）で共有する書体・色・形。
    彩度を持つのは水引の色と、そこから染まった背景だけ。背景の明るさは src/studio/color.mjs の grounds で
    帯域を固定しているので、文字色はここの組で足りる。 */
 @font-face{font-family:"Mizuhiki Display";src:url("./fonts/display.woff2") format("woff2");font-display:swap}

@@ -42,7 +42,7 @@ self.addEventListener("fetch",event=>{
     }catch{
       if(navigation)await self.registration.update().catch(()=>{});
     }
-    return new Response("アプリを復旧できません。接続を確認し、水引工房のすべてのタブやウィンドウを閉じてから開き直してください。",{status:503,
+    return new Response("アプリを復旧できません。接続を確認し、ユイゾメのすべてのタブやウィンドウを閉じてから開き直してください。",{status:503,
       headers:{"Content-Type":"text/plain; charset=utf-8"}});
   })());
 });

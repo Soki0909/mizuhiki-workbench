@@ -20,3 +20,5 @@ Thumbs.db
 /.smoke-chrome-*/
 /experiments/tokyo/.leaf-*
 # Put shareable evidence under evidence/ with review before publish
+# Working captures of the README tools
+/readme-shots/

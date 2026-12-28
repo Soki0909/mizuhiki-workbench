@@ -20,12 +20,12 @@ export const devices={
   landscape:{width:844,height:390,scale:2,mobile:true,touch:true}
 };
 
-export async function launch({headless=true}={}){
+export async function launch({headless=true,gl=["--use-angle=swiftshader","--enable-unsafe-swiftshader"]}={}){
   const chrome=chromePath();
   if(!chrome)throw new Error("Set CHROME_PATH to Chromium");
   const profile=await mkdtemp(join(tmpdir(),"mizuhiki-cdp-"));
   const proc=spawn(chrome,[...(headless?["--headless"]:[]),"--no-first-run","--no-proxy-server","--disable-background-networking",
-    "--use-angle=swiftshader","--enable-unsafe-swiftshader","--hide-scrollbars","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],
+    ...gl,"--hide-scrollbars","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],
     {stdio:"ignore",windowsHide:true});
   let port;
   for(let i=0;i<150&&!port;i++){

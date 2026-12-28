@@ -55,3 +55,9 @@ Web検索で読んだ概説記事。流行の確認に使い、画面の形は�
 - 書体：[Shippori Mincho B1](https://fonts.google.com/specimen/Shippori+Mincho+B1)、[Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New)（SIL OFL 1.1、`product/fonts/` に同梱）。
 - [ウィキペディア「襲の色目」](https://ja.wikipedia.org/wiki/襲の色目)（2024-11-13版、出典不足の注意書きあり）と [服飾の色の一覧](https://costume.iz2.or.jp/color/)：重ねる順と季節 → 四季の取り合わせ。二つの資料で季節が違うもの（藤など）があり、画面はウィキペディアの季節に従う。
 - [水引そうきちの解説記事の素材写真](https://www.rakuten.co.jp/mizuhiki1/contents/contents/kaisetu1/)（2026-12-26閲覧）：糸の巻き目、幅の広い艶、束の細い境目 → 水引の描き方の見直しに参照。写真は転載していない。
+
+## 2026-12-28 アプリアイコンの色
+
+- [コトバンク「水引」](https://kotobank.jp/word/水引-138668)（2026-12-28閲覧）：祝い事は紅白・金銀・金赤、弔事は黒白・藍白・白 → 紅・白・金の案を作ったが、縁起物に寄りすぎるという利用者の意見で見送った。紅の地と金の紐をやめ、黒い地に替えた。
+- [Color Hunt](https://colorhunt.co/) の人気順の配色と、和田三造『配色辞典』の[データ](https://github.com/mattdesl/dictionary-of-colour-combinations)（2026-12-28閲覧）：308組を結びに当てて比べた → 色相を散らすより、色数を絞るほうが小さくても整って見える。色の値は採用していない。
+- 利用者の希望で、色の画面の「漆」と同じ黒と金砂子を地にした。紐は金以外の8通りを比べたうえで、いちばん水引らしい紅白を、紅・白・紅の順で使うと利用者が決めた。比較：[icon-options.png](icon-options.png)

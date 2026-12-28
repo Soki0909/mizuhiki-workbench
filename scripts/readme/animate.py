@@ -41,7 +41,7 @@ for file in files:
     else:
         off = np.abs(now - shown).reshape(height // cell, cell, width // cell, cell, 3)
         drift = np.abs((now - shown).reshape(height // cell, cell, width // cell, cell, 3).mean(axis=(1, 3))).max(axis=2)
-        mask = (drift > limit) | (off.max(axis=(1, 3, 4)) > 24) | (off.mean(axis=(1, 3, 4)) > limit * 2.2)
+        mask = (drift > limit) | (off.max(axis=(1, 3, 4)) > 8) | (off.mean(axis=(1, 3, 4)) > limit * 2.2)
     if not mask.any():
         frames[-1][1] += 1
         continue

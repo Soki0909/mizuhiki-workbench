@@ -16,7 +16,7 @@ const clips={
   pc:{device:{width:1280,height:800,scale:1,mobile:false,touch:false},width:928},
   phone:{device:{width:390,height:760,scale:2,mobile:true,touch:true},width:592}
 };
-const grounds={light:"mist",dark:"night"};
+const grounds={light:"mist",dark:"night"}, icon=JSON.stringify(["#d7123f","#fbfaf6","#d7123f","#d7123f","#d7123f","#d7123f","#d7123f"]);
 
 const clock=`(()=>{
   // 背景の模様を毎回同じにする。
@@ -54,8 +54,8 @@ async function record(name,theme,app){
     await page.call("Page.addScriptToEvaluateOnNewDocument",{source:clock});
     const ready=()=>page.until("document.documentElement?.dataset.ready==='true'",20000);
     await page.goto(app);await ready();
-    // いつ撮っても同じ配色から始める
-    await S(`onpagehide=null;(()=>{const k="mizuhiki-studio-v1",v=JSON.parse(localStorage.getItem(k));v.ground="${grounds[theme]}";localStorage.setItem(k,JSON.stringify(v));})()`);
+    // いつ撮っても、アプリアイコンと同じ紅・白・紅の3本から始める
+    await S(`onpagehide=null;(()=>{const k="mizuhiki-studio-v1",v=JSON.parse(localStorage.getItem(k));v.ground="${grounds[theme]}";v.doc.count=3;v.doc.dye[0]=${icon};localStorage.setItem(k,JSON.stringify(v));})()`);
     await page.call("Page.reload");await page.wait(300);await ready();await page.wait(1500);
     await S("film.hold()");
     let frame=0, at=device.touch?[device.width/2,device.height*.4]:[device.width*.56,device.height*.62], down=false;
@@ -81,7 +81,7 @@ async function record(name,theme,app){
   }finally{await page.close();}
 }
 function encode(name,theme){
-  const {width}=clips[name], dir=root+"readme-shots/film/"+name+"-"+theme+"/", out=root+"assets/readme/", file=out+"demo"+(name==="phone"?"-narrow":"")+"-"+theme;
+  const {width}=clips[name], dir=root+"readme-shots/film/"+name+"-"+theme+"/", out=root+"assets/readme/", file=out+"demo"+(name==="phone"?"-narrow":"-compact")+"-"+theme;
   const r=spawnSync("python",[root+"scripts/readme/animate.py",dir,file+".webp",String(width),String(fps),String(quality),"2.4"],{stdio:"inherit"});
   if(r.status)throw new Error("animate.py failed");
 }
@@ -90,9 +90,9 @@ function encode(name,theme){
 async function story({S,go,move,rest,device,input,set,show,page,place}){
   const pairing=n=>S(`(()=>{const b=[...document.querySelectorAll('#pairings button')].find(b=>b.textContent.includes("${n}"));document.querySelectorAll('[data-film="p"]').forEach(x=>delete x.dataset.film);b.dataset.film="p";b.scrollIntoView({block:"nearest",inline:"nearest"});return true})()`).then(()=>'[data-film="p"]');
   await rest(.7);
-  await go('.cord[data-cord="2"]',.6);await rest(.7);
-  await go('.tone[data-color="#223a70"]',.5);await rest(1.5);
-  await go(await pairing("紅紅葉"),.6);await rest(1.5);
+  await go('.cord[data-cord="1"]',.6);await rest(.7);
+  await go('.tone[data-color="#c9a24a"]',.5);await rest(1.5);
+  await go(await pairing("朝顔"),.6);await rest(1.5);
   await go("#all-knots",.7);await page.wait(1500);await rest(1);
   await S(`document.querySelector('[data-choose="ume"]').scrollIntoView({block:"nearest"})`);
   await go('[data-choose="ume"]',.6);await rest(3);

@@ -20,6 +20,8 @@ import {tightLanes,snug} from "../src/tight.mjs";
 import {solidLanes,lighten,budget} from "../src/solid.mjs";
 import {measure,even} from "../knots/settle.mjs";
 import {solids as solidPaths} from "../knots/solids.mjs";
+import {sameWay} from "../knots/topology.mjs";
+import {howTo} from "../src/how-to.mjs";
 import {clearance} from "../knots/tighten.mjs";
 import {loose} from "../src/studio/shapes.mjs";
 import {projectedCrossings} from "../../experiments/awaji/geometry.mjs";
@@ -72,7 +74,7 @@ test("締める間は倍率を変えない：締まってから近づき、引�
   assert.ok(pulling({...tight,frame:[10,6,1]},open).shape[0]<=1);
 });
 test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、交差の上下と順が型と同じ",async()=>{
-  assert.deepEqual([...loose].sort(),["chou","katawana",...solids].sort());
+  assert.deepEqual([...loose].sort(),["awaji-heart","chou","katawana","tsuyu",...solids].sort());
   for(const key of standard.filter(k=>!loose.has(k))){
     const {strands}=await readTrace(key), file=await readFile(new URL("../knots/tight/"+key+".bin",import.meta.url)), buffer=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
     for(let count=1;count<=7;count++){
@@ -130,6 +132,25 @@ test("編集へ渡す立体の線は、上限の数に収まり、もとの紐�
     assert.ok(lanes.reduce((n,l)=>n+l.points.length,0)<=budget,name);
     assert.ok(within<=.2,name+" ずれ "+within);
     lanes.forEach((l,i)=>{assert.deepEqual(l.points[0],full[i].points[0]);assert.deepEqual(l.points.at(-1),full[i].points.at(-1));});
+  }
+});
+test("どの型にも、結び方のページへのリンクがある",()=>{
+  for(const {key} of knotTypes){
+    const how=howTo(key);
+    assert.ok(how?.by,key);assert.match(how.url,/^https?:\/\/[^\s]+$/,key);
+  }
+  assert.equal(howTo("ない型"),null);
+});
+test("立体の束の紐は、1〜7本のどれでもみな同じ通り方をし、結び目の種類は本数によらない",async()=>{
+  for(const {key,legs} of solidPaths){
+    const file=await solidFile(key), kinds=new Set();
+    for(let count=1;count<=7;count++){
+      const result=sameWay(solidLanes(file,count),count,{legs});
+      assert.deepEqual(result.uneven,[],key+" "+count+"本");
+      kinds.add(result.kinds.join("+"));
+    }
+    // 三つ編みの輪だけは、本数で山の数が変わる。
+    assert.equal(kinds.size,key==="wa"?2:1,key);
   }
 });
 test("立体の紐の道は、締める前と後で絡み方が変わらない",async()=>{

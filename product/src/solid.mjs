@@ -4,7 +4,11 @@ import {snug} from "./tight.mjs";
 
 const plan=200, first=7, axes=[0,1,2];
 /** 隣の点が1バイトの差に収まらないほど離れた所に、曲線上の点を足す。 */
-const dense=points=>points.flatMap((p,i)=>{
+const dense=points=>{
+  const more=once(points);
+  return more.length===points.length?points:dense(more);
+};
+const once=points=>points.flatMap((p,i)=>{
   const q=points[i+1];
   if(!q||Math.max(...axes.map(k=>Math.abs(q[k]-p[k])))<=.6)return [p];
   const a=points[i-1]??p, b=points[i+2]??q;

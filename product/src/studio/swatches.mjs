@@ -24,7 +24,7 @@ const c=name=>swatches.find(s=>s.name===name).hex;
  * 名前・重ねる順・季節は出典の記載に従い、色の値だけを上の色見本から当てた（「青」はいまの緑）。
  * 出典: ウィキペディア「襲の色目」 https://ja.wikipedia.org/wiki/襲の色目 （2026-12-26 参照。諸説ある）
  * 「水引」の組はこのアプリで作った取り合わせ。`blend` は端から端へのぼかし、`halves` は二つに分ける。`turns` は本数ぶん繰り返す。
- * 松の雪・若葉の露・若葉は、利用者の水引の飾り（リース、玉、琵琶結び）の写真から色を当てた。
+ * 松の雪・若葉の露・若葉は、利用者の水引の飾り（相生結び 七つ輪、玉、琵琶結び）の写真から色を当てた。
  */
 const layers=(name,reading,colours)=>({name,reading,kind:"layers",stops:colours.split(" ").map(c)});
 const own=(name,reading,kind,colours)=>({name,reading,kind,stops:colours.split(" ").map(c)});

@@ -35,7 +35,7 @@ const table={
   "aioi-open":how(pages.futatsuba),"aioi-large":how(pages.futatsuba),aioi:how(pages.aioi),aioi2:how(pages.aioi,true),
   kagome10:how(pages.gokaku),kagome15:how(["https://daruma808.com/mizuhiki-kagome/",daruma]),
   "kagome10-nuki":how(pages.gokaku,true),"kagome15-nuki":how(pages.gokaku,true),
-  wreath:how(pages.gokaku,true),
+  "aioi-wa":how(["https://www.youtube.com/watch?v=mc2eSenyrcQ","LA VIE CLAIRE（動画）"]),
   kake:how(["https://mizuhikiliner.com/geometric-knot/",liner]),
   tama:how(["https://daruma808.com/mizuhiki-tamamusubi/",daruma]),
   wa:how(["https://handcafe.jp/note/new-year-napkin-ring-mizuhiki/","はんどカフェ"]),

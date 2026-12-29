@@ -74,7 +74,7 @@ test("締める間は倍率を変えない：締まってから近づき、引�
   assert.ok(pulling({...tight,frame:[10,6,1]},open).shape[0]<=1);
 });
 test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、交差の上下と順が型と同じ",async()=>{
-  assert.deepEqual([...loose].sort(),["awaji-heart","chou","katawana","tsuyu","wreath",...solids].sort());
+  assert.deepEqual([...loose].sort(),["awaji-heart","aioi-wa","chou","katawana","tsuyu",...solids].sort());
   for(const key of standard.filter(k=>!loose.has(k))){
     const {strands}=await readTrace(key), file=await readFile(new URL("../knots/tight/"+key+".bin",import.meta.url)), buffer=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
     for(let count=1;count<=7;count++){

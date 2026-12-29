@@ -104,6 +104,9 @@ const longSide=1600, frame=1000/30, settle=4200;
 export function createAtmosphere(canvas,{still}){
   const gl=canvas.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"low-power"});
   if(!gl)return {dye(){},stir(){},redraw(){},leave(){},canvas};
+  // An opaque canvas is black until it is drawn; keep it out of sight so the page colour shows instead.
+  const show=drawn=>{canvas.style.visibility=drawn?"":"hidden";};
+  show(false);
   let shader=null, before=null, after=null, drop=[0,0], spread=9, dyedAt=0, moving=0, clock=40+Math.random()*60, last=0, request=0, ground="mist";
   let sheet=null, sheetTexture=null, clear=[0,0,1,1];
   const init=()=>{shader=program(gl,cover,fragment);sheet=program(gl,cover,sheetFragment);sheetTexture=null;gl.bindVertexArray(gl.createVertexArray());};
@@ -135,6 +138,7 @@ export function createAtmosphere(canvas,{still}){
     gl.uniform3fv(u.before,before.flat());gl.uniform3fv(u.after,after.flat());
     gl.uniform2fv(u.drop,drop);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    show(true);
   }
   function tick(now){
     request=0;
@@ -151,11 +155,11 @@ export function createAtmosphere(canvas,{still}){
   function resize(){
     const k=Math.min(1,longSide/Math.max(canvas.clientWidth,canvas.clientHeight,1));
     const w=Math.max(1,Math.round(canvas.clientWidth*k)), h=Math.max(1,Math.round(canvas.clientHeight*k));
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;sheetTexture=null;}
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;sheetTexture=null;draw();} // Resizing clears it to black: draw before this frame is shown.
     wake();
   }
   new ResizeObserver(resize).observe(canvas);
-  canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();shader=null;});
+  canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();shader=null;show(false);});
   canvas.addEventListener("webglcontextrestored",()=>{init();wake();});
   return {
     canvas,

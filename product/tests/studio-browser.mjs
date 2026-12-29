@@ -427,6 +427,37 @@ try{
   assert.ok(await S("window.frames_")<3,"触らなければ描画が止まる");
   ok("idleStopsDrawing");
 
+  /* ---------- 描く前の黒い背景を見せない ---------- */
+  // After every painted frame, count it when the opaque background canvas is in sight without having been drawn.
+  const {identifier}=await page.call("Page.addScriptToEvaluateOnNewDocument",{source:`(()=>{
+    window.black_=0;window.sized_=0;let drawn=true;
+    const back=c=>c.id==="atmosphere", get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(...a){const gl=get.apply(this,a);
+      if(back(this)&&gl&&!this.seen_){this.seen_=true;drawn=false;const draw=gl.drawArrays;
+        gl.drawArrays=function(...b){if(!gl.getParameter(gl.FRAMEBUFFER_BINDING))drawn=true;return draw.apply(gl,b);};}
+      return gl;};
+    const width=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,"width");
+    Object.defineProperty(HTMLCanvasElement.prototype,"width",{...width,set(v){if(back(this)){drawn=false;window.sized_++;}width.set.call(this,v);}});
+    const after=new MessageChannel();
+    after.port1.onmessage=()=>{const c=document.getElementById("atmosphere");if(c&&!drawn&&getComputedStyle(c).visibility==="visible")window.black_++;};
+    const watch=()=>{after.port2.postMessage(0);requestAnimationFrame(watch);};requestAnimationFrame(watch);
+  })()`});
+  await open("phone");
+  assert.equal(await S("window.black_"),0,"読み込み中に黒い背景を見せない");
+  const sized=await S("window.sized_");
+  for(const height of [700,780,844]){await page.emulate("phone",{height});await page.wait(150);}
+  assert.ok(await S("window.sized_")>sized);
+  assert.equal(await S("window.black_"),0,"大きさが変わっても黒い背景を見せない");
+  await S("window.lose_=document.getElementById('atmosphere').getContext('webgl2').getExtension('WEBGL_lose_context');lose_.loseContext();true");
+  await page.until("document.getElementById('atmosphere').style.visibility==='hidden'",3000);
+  await S("lose_.restoreContext();true");
+  await page.until("document.getElementById('atmosphere').style.visibility===''",3000);
+  await page.call("Page.removeScriptToEvaluateOnNewDocument",{identifier});
+  // Pulling a list down past its top must not reload the page; Chrome reads this from the root element only.
+  assert.equal(await S("getComputedStyle(document.documentElement).overscrollBehaviorY"),"none");
+  ok("noBlackBackground");
+  await open("desktop");
+
   await page.until("Boolean(navigator.serviceWorker.controller)",15000);
   /* ---------- 新しい版の知らせ ---------- */
   const menuName=()=>S("document.getElementById('open-menu').getAttribute('aria-label')");

@@ -270,7 +270,7 @@ try{
   await choose("awaji");await page.wait(400);
   await page.tap("#all-pairings");await page.wait(500);
   const plain=await dye();
-  assert.equal(await S("document.querySelectorAll('#pairing-list [data-pairing]').length"),19);
+  assert.equal(await S("document.querySelectorAll('#pairing-list [data-pairing]').length"),22);
   // The sheet leaves the work in sight, and trying one keeps the sheet open.
   assert.ok(await S("document.getElementById('pairing-sheet').getBoundingClientRect().top>document.getElementById('stage').getBoundingClientRect().bottom-60"));
   assert.ok(await S("(()=>{const s=document.getElementById('pairing-sheet');return s.scrollHeight>s.clientHeight&&s.scrollWidth<=s.clientWidth})()"),"縦にだけ送れる");

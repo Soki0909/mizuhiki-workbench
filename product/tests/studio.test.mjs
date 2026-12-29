@@ -74,7 +74,7 @@ test("締める間は倍率を変えない：締まってから近づき、引�
   assert.ok(pulling({...tight,frame:[10,6,1]},open).shape[0]<=1);
 });
 test("締めた姿は、1〜7本のどれでも紐どうしが食い込まず、交差の上下と順が型と同じ",async()=>{
-  assert.deepEqual([...loose].sort(),["awaji-heart","chou","katawana","tsuyu",...solids].sort());
+  assert.deepEqual([...loose].sort(),["awaji-heart","chou","katawana","tsuyu","wreath",...solids].sort());
   for(const key of standard.filter(k=>!loose.has(k))){
     const {strands}=await readTrace(key), file=await readFile(new URL("../knots/tight/"+key+".bin",import.meta.url)), buffer=file.buffer.slice(file.byteOffset,file.byteOffset+file.length);
     for(let count=1;count<=7;count++){
@@ -142,10 +142,10 @@ test("どの型にも、結び方のページへのリンクがある",()=>{
   assert.equal(howTo("ない型"),null);
 });
 test("立体の束の紐は、1〜7本のどれでもみな同じ通り方をし、結び目の種類は本数によらない",async()=>{
-  for(const {key,legs} of solidPaths){
+  for(const {key,legs,hidden} of solidPaths){
     const file=await solidFile(key), kinds=new Set();
     for(let count=1;count<=7;count++){
-      const result=sameWay(solidLanes(file,count),count,{legs});
+      const result=sameWay(solidLanes(file,count),count,{legs,hidden});
       assert.deepEqual(result.uneven,[],key+" "+count+"本");
       kinds.add(result.kinds.join("+"));
     }
@@ -283,6 +283,11 @@ test("ぼかしは両端の色を保ち、取り合わせは本数ぶんの色�
   for(const p of pairings)for(let n=1;n<=7;n++){const c=arrange(p,n);assert.equal(c.length,n);assert.ok(c.every(x=>/^#[0-9a-f]{6}$/.test(x)),p.name);}
   assert.equal(new Set(swatches.map(s=>s.hex)).size,60);
   assert.equal(nameOf("#D7123F"),"紅");
+  // 写真の飾りと同じ本数では、同じ並びになる。
+  const worn=(name,n)=>arrange(pairings.find(p=>p.name===name),n).map(nameOf).join(" ");
+  assert.equal(worn("松の雪",4),"常磐 銀 常磐 銀");
+  assert.equal(worn("若葉",3),"常磐 萌黄 白緑");
+  assert.equal(worn("若葉の露",5),"常磐 萌黄 白緑 白緑 銀");
 });
 test("四季の取り合わせは、表と単の色が両端に残る",()=>{
   for(const p of pairings.filter(p=>p.kind==="layers"))for(const n of [2,5,6,7]){

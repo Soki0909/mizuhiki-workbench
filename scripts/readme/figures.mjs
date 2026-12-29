@@ -110,9 +110,9 @@ function spool(x,color,glitter){
   return `<linearGradient id="${id}"><stop stop-color="#000" stop-opacity=".32"/><stop offset=".38" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><rect x="${x}" y="${-h/2}" width="${w}" height="${h}" fill="${color}"/><path d="${wound}" stroke="#000" stroke-opacity=".14" stroke-width="1"/>${glitter?`<path fill="#fff" fill-opacity=".9" d="${Array.from({length:22},(_,i)=>`M${f(x+2+(i*7.3)%18)} ${f(-h/2+3+(i*13.7)%52)}h1.6v1.6h-1.6z`).join("")}"/>`:""}<rect x="${x}" y="${-h/2}" width="${w}" height="${h}" fill="url(#${id})"/>`;
 }
 const features=[
-  {name:"色を変える",text:"水引を|1本ずつ|選び、|色見本や|自由な|色で|染められます。|季節の|配色など、|19種類の|プリセットから|まとめて|選ぶことも|できます。",
+  {name:"色を変える",text:"水引を|1本ずつ|選び、|色見本や|自由な|色で|染められます。|季節の|配色など、|22種類の|プリセットから|まとめて|選ぶことも|できます。",
     picture:theme=>knot("awaji",set("白","白","紅","白","白"),80,shade(theme)).svg},
-  {name:"結びと本数を変える",text:"あわじ結びや|梅結びなど|61種類の|結びから|選び、|水引の|本数を|1〜7本に|変えられます。",
+  {name:"結びと本数を変える",text:"あわじ結びや|梅結びなど|63種類の|結びから|選び、|水引の|本数を|1〜7本に|変えられます。",
     picture:theme=>put(-34,-14,knot("kame",set("常磐"),46,shade(theme)).svg)+put(20,-16,knot("ume",set("瑠璃","藤色","白"),50,shade(theme)).svg)+put(-6,24,knot("nanohana",set("紅","杏色","山吹","杏色","紅"),46,shade(theme)).svg)},
   {name:"立体で見る",text:"回す、|裏返す、|拡大する|操作で、|結びを|いろいろな|向きから|確かめられます。",
     picture:theme=>put(0,-8,knot("ume",set("藤紫","白","藤紫"),68,{...shade(theme),turn:.85}).svg)+arc("M-38 24C-24 42 24 42 38 24M37 34L38 24L28 25",theme)},

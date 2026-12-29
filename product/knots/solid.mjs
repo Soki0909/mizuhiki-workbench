@@ -17,7 +17,7 @@ export const apart=.966;
 /** 締まってきたら、曲げがここまで来た所で止める（1直径あたりのラジアン）。 */
 const bent=1.6;
 export function settle({make,press,to=.3,room=()=>1,exact,closed,turn=[0,0,0]},n){
-  const start=room(n), {lanes,R,surface}=make(n);
+  const least=typeof to==="function"?to(n):to, start=room(n), {lanes,R,surface}=make(n);
   let radius=R*start, size=start;
   const keep=surface&&(p=>{
     const flat=surface==="hoop", l=flat?Math.hypot(p[0],p[2]):Math.hypot(...p), want=Math.max(radius-.62,Math.min(radius+.62,l)), f=want/l;
@@ -31,7 +31,7 @@ export function settle({make,press,to=.3,room=()=>1,exact,closed,turn=[0,0,0]},n
     for(let k=0;k<20&&poor();k++)r.relax(250,k<4?{}:{close:.06});
     if(press&&r.clear()>=apart){
       let good=r.save(), was=size;
-      while(size*press>=to){
+      while(size*press>=least){
         radius*=press;size*=press;r.scale(press);r.relax(90);
         if(r.clear()<apart){r.relax(260);if(r.clear()<apart)break;}
         if(measure(r.lines()).sharpest>bent)break;

@@ -23,7 +23,8 @@ const c=name=>swatches.find(s=>s.name===name).hex;
  * 取り合わせ。`layers` は平安装束の「襲の色目」で、表の衣から単まで外側から順に並ぶ色を、そのまま水引の並びに置く。
  * 名前・重ねる順・季節は出典の記載に従い、色の値だけを上の色見本から当てた（「青」はいまの緑）。
  * 出典: ウィキペディア「襲の色目」 https://ja.wikipedia.org/wiki/襲の色目 （2026-12-26 参照。諸説ある）
- * 「水引」の組はこのアプリで作った取り合わせ。`blend` は端から端へのぼかし、`halves` は二つに分ける。
+ * 「水引」の組はこのアプリで作った取り合わせ。`blend` は端から端へのぼかし、`halves` は二つに分ける。`turns` は本数ぶん繰り返す。
+ * 松の雪・若葉の露・若葉は、利用者の水引の飾り（相生結び 七つ輪、玉、琵琶結び）の写真から色を当てた。
  */
 const layers=(name,reading,colours)=>({name,reading,kind:"layers",stops:colours.split(" ").map(c)});
 const own=(name,reading,kind,colours)=>({name,reading,kind,stops:colours.split(" ").map(c)});
@@ -51,12 +52,16 @@ export const seasons=[
     own("紅白","こうはく","halves","紅 白"),
     own("金銀","きんぎん","halves","金 銀"),
     own("朝顔","あさがお","blend","瑠璃 紅碧 藤色 白"),
-    own("墨流し","すみながし","blend","墨 鼠 白")]}
+    own("墨流し","すみながし","blend","墨 鼠 白"),
+    own("松の雪","まつのゆき","turns","常磐 銀"),
+    own("若葉","わかば","layers","常磐 萌黄 白緑"),
+    own("若葉の露","わかばのつゆ","layers","常磐 萌黄 白緑 白緑 銀")]}
 ];
 export const pairings=seasons.flatMap(season=>season.pairings);
 export const pairingNamed=name=>pairings.find(p=>p.name===name);
 export function arrange({kind,stops},count){
   if(kind==="blend")return blend(stops,count);
+  if(kind==="turns")return Array.from({length:count},(_,i)=>stops[i%stops.length]);
   // The first and last layers stay at the edges whatever the number of cords.
   if(kind==="layers")return Array.from({length:count},(_,i)=>stops[count===1?0:Math.round(i*(stops.length-1)/(count-1))]);
   return Array.from({length:count},(_,i)=>stops[Math.min(stops.length-1,Math.floor(i*stops.length/count))]);

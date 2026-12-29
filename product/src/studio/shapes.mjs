@@ -41,7 +41,7 @@ async function solidShape(knot,count){
  * Knots with one picture only: those whose loops are part of the finished form (see knots/tighten.mjs),
  * and the solid ones, which are drawn tight to begin with.
  */
-export const loose=new Set(knotTypes.filter(({key,solid})=>solid||["chou","katawana","tsuyu","awaji-heart"].includes(key)).map(({key})=>key));
+export const loose=new Set(knotTypes.filter(({key,solid})=>solid||["chou","katawana","tsuyu","awaji-heart","aioi-wa"].includes(key)).map(({key})=>key));
 /**
  * The knot pulled tight, for the one count being shown; null for the few that have no such picture.
  * It uses the same cord thickness as the loose shape. `frame` limits how much closer the view comes once it is tight

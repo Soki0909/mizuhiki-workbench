@@ -197,7 +197,9 @@ export function make(d,{rounds=d.rounds??7000}={}){
     s.want=want;
     seen[k].forEach(({label},i)=>{if(sides.get(label)===want[i])throw new Error(d.key+": 交差の上下が合いません（"+(i+1)+"番目、"+(sides.get(label+"/")+1)+"番目と同じ）");sides.set(label,want[i]);sides.set(label+"/",i);});
   });
-  const n=Math.max(120,Math.min(240,Math.ceil(Math.max(...seen.map(v=>v.length))*4.4/60)*60));
+  const even60=Math.max(120,Math.min(240,Math.ceil(Math.max(...seen.map(v=>v.length))*4.4/60)*60)), fold=d.symmetry?.startsWith("spin")?Number(d.symmetry.slice(4)):1;
+  // A knot that repeats around its middle needs the same number of points in every part.
+  const n=Math.ceil(even60/fold)*fold;
   let paths=raw.map((line,k)=>resample(line,n,strands[k].closed));
   // Hidden ends are named by control point; carry them over as a share of the length.
   const cuts=strands.map((s,k)=>{const l=arcLengths(raw[k]);return s.tuck?[l[s.tuck[0]*12]/l.at(-1),1-l[l.length-1-s.tuck[1]*12]/l.at(-1)]:[0,0];});

@@ -66,8 +66,14 @@ function survey(lanes,n,legs){
   }
   return {uneven,kinds:Array.from({length:bundles},(_,a)=>kinds[a*n])};
 }
+/** 隠れた端を、真裏へ抜いてから外へ逃がす。始めの端は下へ、終わりの端は右へ。 */
+const drawOut=l=>{
+  const go=(a,b)=>Array.from({length:12},(_,i)=>a.map((v,k)=>v+(b[k]-v)*(i+1)/12)), away=([x,y,z],dx,dy)=>[...go([x,y,z],[x,y,z-60]),...go([x,y,z-60],[x+dx,y+dy,z-60])];
+  return {...l,points:[...away(l.points[0],0,-300).reverse(),...l.points,...away(l.points.at(-1),300,0)]};
+};
 /** `lanes`：束ごとに n 本ずつ、並び順。`uneven` が空なら、束の紐はみな同じ通り方をしている。 */
-export function sameWay(lanes,n,{legs=false}={}){
+export function sameWay(lanes,n,{legs=false,hidden=false}={}){
+  if(hidden)lanes=lanes.map(drawOut);
   let first;
   for(const turn of [[0,0,0],[70,0,0],[0,70,0],[90,45,0],[90,25,0],[0,45,0],[-70,20,0],[90,0,33],[25,10,0],[0,20,15],[-30,-15,40],[60,30,10]]){
     const result=survey(rotate(lanes,turn),n,legs);

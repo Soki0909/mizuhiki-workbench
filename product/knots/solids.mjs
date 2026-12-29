@@ -201,6 +201,46 @@ function kiku(n){
   });
 }
 
+/**
+ * 琵琶：八の字を三回、前の輪の内側へ重ね、首に巻き下ろす。首の表は六十度の綾で、折り返すと裏ではほぼ水平に渡る。
+ * 綾の目は、右上から左下への線 I（1〜4）と、右下から左上への線 J（1〜3）で数える。J は I≦J の線の上、ほかは下。
+ */
+function biwa(n){
+  const p=n+1, ux=p/Math.sqrt(3), low=1.1, high=2.2, back=-1.15, tight=(n-1)/2/p, edge=1.15/p, r3=n*.8+3.2;
+  const at=(i,j,z)=>[(i-j)*ux,-(i+j)*p,z];
+  // 紐1本ずつ、線と線のちょうど間で上下を移す。
+  const step=t=>{const v=Math.max(-1,Math.min(1,t/.42));return (low+high)/2+(high-low)/2*Math.sin(PI/2*v);};
+  const run=(from,to,f)=>{const m=Math.max(1,Math.ceil(Math.abs(to-from)*10));return Array.from({length:m+1},(_,k)=>f(from+(to-from)*k/m));};
+  return Array.from({length:n},(_,k)=>{
+    const o=k-(n-1)/2, q=o/p, f=1-tight-edge, path=[];
+    const arc=(cx,cy,r,a,b,z)=>{const m=Math.max(6,Math.ceil(Math.abs(b-a)/12));return Array.from({length:m+1},(_,i)=>{const t=(a+(b-a)*i/m)*deg;return [cx+r*cos(t),cy+r*sin(t),z(i/m)];});};
+    // 始めの端は首の芯。上へ抜けて小さい輪になり、最初の渡りへ下りる。
+    path.push([-o,-6.5*p,0],[-o,-4*p,0],[-o,-2.2*p,0]);
+    const r=n*.6+3.4, lean=100, half=(lean-60)/2, reach=r/sin(half*deg), axis=(lean-half)*deg, cx=reach*cos(axis), cy=-2*p+reach*sin(axis);
+    path.push(...arc(cx,cy,r+o,lean+90,-30,t=>high*t));
+    // 折り返しは、綾の端だけでなく、芯の紐もすべて抱える所まで出る。
+    const fold=(t,more=0)=>Math.min(f,t-(n/2+.75+more)/ux);
+    let from=.35;
+    for(let i=1;i<=3;i++){
+      const left=fold(i+q,i===1?.25*p:0), right=fold(i+1+q);
+      path.push(...run(from,3+tight+.35,j=>at(i+q,j,step(i-.5-j))));
+      // 大きい輪は同心で、後の輪ほど内側。
+      const R=r3+(3-i)*p-o, y=-6*p-2*r3;
+      path.push(...arc(0,y,R,150,390,()=>.6));
+      path.push(...run(4+tight+.35,left,m=>at(m,i+q,step(i+.5-m))));
+      // 左で折って裏を渡り、一段下の右端から表へ戻る。
+      const a=at(left-edge*.5,i+q,0), b=at(i+1+q,right-edge*.5,0);
+      path.push([a[0]-.5,a[1],.6],[a[0]+.5,a[1],back],[(a[0]+b[0])/2,(a[1]+b[1])/2,back],[b[0]-.5,b[1],back],[b[0]+.5,b[1],.6]);
+      from=right;
+    }
+    const last=3+tight+edge;
+    path.push(...run(from,last,j=>at(4+q,j,high)));
+    const e=at(4+q,last+edge*.5,0);
+    path.push([e[0]-.5,e[1],.5],[e[0]+.5,e[1],back],[e[0]+p*.45,e[1],back],[e[0]+p*.9,e[1],back]);
+    return {closed:false,bundle:0,points:spline(path.map(v=>[...v,0,0,0]),false,4).map(v=>v.slice(0,3))};
+  });
+}
+
 /* ---------- 折りたたむ花 ---------- */
 /** 五角に組んだ五本の間を、一枚ずつの花びらでつなぐ。`stand`：帯を立てる／寝かせて同心の輪に開く。 */
 function petals(n,stand){
@@ -293,9 +333,10 @@ function coil(n){
 /**
  * `press`：一度に縮める割合。全体を少しずつ縮めては、食い込みを解く。なければ、縮めずに食い込みだけを解く。
  * `room`：始めに広げておく割合。本数が多いほど、広い所から始めないと解けない。
- * `to`：縮めるのをやめる大きさ（通り道の寸法を1とする）。
+ * `to`：縮めるのをやめる大きさ（通り道の寸法を1とする）。本数ごとに変えるなら式で書く。
  * `exact`：式がそのまま食い込みのない形なので、締めない。
  * `legs`：脚が最後の交差の途中で終わる。端での絡み数が紐ごとに変わるので、比べない（topology.mjs）。
+ * `hidden`：端が裏の、綾の途中に隠れている。端を真裏へ抜いてから絡み数を比べる（topology.mjs）。
  * `turn`：正面の向き。`surface`：巻き付ける面。`closed`：端を留めて一周し、長さが変わらない。
  */
 const wider=(from,by)=>n=>1+Math.max(0,n-from)*by;
@@ -316,6 +357,7 @@ export const solids=[
   {key:"agemaki-hito",make:n=>({lanes:flipped(agemaki(n))})},
   {key:"kichou",make:n=>({lanes:kichou(n)})},
   {key:"kiku",make:n=>({lanes:flipped(kiku(n))}),room:n=>({5:1.2,6:1.45,7:1.6})[n]??1},
+  {key:"biwa",make:n=>({lanes:biwa(n)}),press:.992,to:n=>Math.max(.8,(n+.3)/(n+1)),hidden:true},
   {key:"ishidatami",make:n=>({lanes:stacked(n,1,()=>1,true)}),turn:[0,180,0]},
   {key:"hana-ori",make:n=>({lanes:petals(n,true)}),turn:[-38,0,0],closed:true},
   {key:"hana-ori-hira",make:n=>({lanes:petals(n,false)}),closed:true},

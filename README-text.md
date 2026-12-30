@@ -2,7 +2,7 @@
 
 水引を実際に結ぶ前に、結びの色を画面で確かめられるWebアプリです。
 
-**[ユイゾメを開く](https://yuizome.pages.dev/product/)**
+**[ユイゾメを開く](https://yuizome.9me.dev/product/)**
 
 ## 背景
 

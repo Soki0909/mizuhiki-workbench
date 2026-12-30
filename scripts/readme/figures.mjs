@@ -174,12 +174,12 @@ function screens(w,theme){
 /** 録画の上に付けるアドレス欄。幅に合わせて伸び、字は縮まない。 */
 function bar(w,theme){
   const t=themes[theme], ground=theme==="dark"?"#22252c":"#e6e8eb";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="38"><title>アドレス欄</title><style>${font}</style><rect width="100%" height="42" rx="2" fill="${ground}"/><text x="14" y="24" font-size="13" fill="${t.fg}">yuizome.pages.dev</text></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="38"><title>アドレス欄</title><style>${font}</style><rect width="100%" height="42" rx="2" fill="${ground}"/><text x="14" y="24" font-size="13" fill="${t.fg}">yuizome.9me.dev</text></svg>\n`;
 }
 /* ---------- 小見出しとボタン ---------- */
 const subs={data:"結びをデータで持つ",light:"データを軽くする",color:"色を形から切り離す",draw:"3Dで描く",offline:"保存とオフライン"};
 function sub(text,theme){const l=letters(text,0,42,25,themes[theme].fg);return sheet(Math.ceil(l.length)+4,52,l.svg,text);}
-const buttons={open:{text:"ユイゾメを開く",href:"https://yuizome.pages.dev/product/",strong:true},license:{text:"MIT License",href:"LICENSE"},fonts:{text:"product/fonts/",href:"product/fonts/"}};
+const buttons={open:{text:"ユイゾメを開く",href:"https://yuizome.9me.dev/product/",strong:true},license:{text:"MIT License",href:"LICENSE"},fonts:{text:"product/fonts/",href:"product/fonts/"}};
 function button({text,strong},w,theme){
   const t=themes[theme], h=strong?56:46, dark=theme==="dark", fill=strong?(dark?"#fbfcfd":"#14161c"):"none", ink=strong?(dark?"#14161c":"#ffffff"):t.fg, size=strong?21:16;
   const label=strong?letters(text,0,0,size,ink):null, long=strong?label.length:measure(text,size)*.93, wide=w??Math.ceil(long+(strong?96:76)), x=(wide-long-26)/2;

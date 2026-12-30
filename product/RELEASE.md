@@ -15,7 +15,7 @@ rc.2では「輪」と「引く」をパレットから使い、輪の大きさ�
 
 ## 公開（Cloudflare Pages）
 
-正式版は https://yuizome.pages.dev 。**`main` の内容がそのまま正式版**になる（2026-12-27の利用者決定）。誰でも開け、検索にも載る（2026-12-28の利用者決定）。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
+正式版は https://yuizome.9me.dev （2026-12-29に `yuizome.pages.dev` から変更）。**`main` の内容がそのまま正式版**になる（2026-12-27の利用者決定）。誰でも開け、検索にも載る（2026-12-28の利用者決定）。閲覧の制限はないので、非公開の作品やファイルは `product/dist` に入れない。作品は開いた人の端末にだけ保存される。
 
 - `main` に入ると、GitHub Actions（`.github/workflows/deploy.yml`）がビルドとテストを行い、通れば公開する。プルリクエストではビルドとテストだけを行う。
 - 公開には、リポジトリのSecretsに `CLOUDFLARE_API_TOKEN`（権限は Account / Cloudflare Pages / Edit だけ）と `CLOUDFLARE_ACCOUNT_ID` が必要。トークンがない間は警告を出し、公開はしない。
@@ -26,7 +26,11 @@ npx wrangler login --device --scopes account:read user:read pages:write   # 初�
 node product/deploy.mjs yuizome
 ```
 
-前のURL `mizuhiki-koubou-3a4f4129.pages.dev` は、2026-12-28から今のURLへの転送だけを行う（`node product/redirect-old-host.mjs`）。前のURLで端末に保存した作品は、新しいURLには移らない。
+独自ドメインは、Cloudflareの管理画面の Workers & Pages → `yuizome` → Custom domains で `yuizome.9me.dev` を足したもの。DNSの設定も同時に入る。配信先のプロジェクトは同じなので、公開の手順は変わらない。
+
+`yuizome.pages.dev` も同じ内容を配信する（Pagesの元のURLなので消せない）。検索には、各画面の `canonical` で新しいURLを伝える。前のURLで端末に保存した作品は、新しいURLには移らない。
+
+最初のURL `mizuhiki-koubou-3a4f4129.pages.dev` は、今のURLへの転送だけを行う（`node product/redirect-old-host.mjs`）。そこで端末に保存した作品は移らない。
 
 前の版に戻すときは、`main` で取り消しのコミットを作る。公開を止めるときは、Cloudflareの管理画面でプロジェクトを削除する。配信先が変わると端末内の保存領域も変わるため、作品は書き出して移す。
 

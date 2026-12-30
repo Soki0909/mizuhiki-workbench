@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 
-const old="mizuhiki-koubou-3a4f4129", now="https://yuizome.pages.dev";
+const old="mizuhiki-koubou-3a4f4129", now="https://yuizome.9me.dev";
 const folder=await mkdtemp(join(tmpdir(),"yuizome-redirect-"));
 try{
   await mkdir(join(folder,"product"));

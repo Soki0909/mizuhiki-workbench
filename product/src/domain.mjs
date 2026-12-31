@@ -41,6 +41,8 @@ export function validateWorkspace(value) {
   const segments=scene.parts.reduce((n,p)=>n+p.paths.reduce((sum,path)=>sum+path.segments.length,0),0);
   if (segments>8000) failure("作品の経路がこの版の上限を超えています。");
   const cords = new Set(scene.cords.map(c=>c.id)), parts = new Set(scene.instances.map(i=>i.id));
+  // An ID such as "constructor" would read a built-in property where a name or an allowance is looked up.
+  if ([...cords,...parts].some(id=>id in {})) failure("部品か水引のIDに使えない名前があります。");
   if (Object.entries(value.names).some(([k,v])=>!parts.has(k)||typeof v!=="string"||v.length>80) ||
       Object.entries(value.allowance).some(([k,v])=>!cords.has(k)||!number(v)||v<0) ||
       Object.entries(value.groups).some(([k,v])=>!refId.test(k)||!Array.isArray(v)||!v.length||

@@ -21,5 +21,5 @@ self.addEventListener("activate",event=>event.waitUntil((async()=>{
     .concat(["/product/edit","/product/edit/","/product/edit/index.html"].map(p=>`${p} ${now}/product/edit/ 302`)).join("\n")+"\n");
   await writeFile(join(folder,"_headers"),"/*\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n");
   await writeFile(join(folder,"404.html"),`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ユイゾメ</title><p>ユイゾメは<a href="${now}/product/">新しいURL</a>に移りました。</p></html>\n`);
-  execFileSync("npx",["--yes","wrangler@4","pages","deploy","--force",`"${folder}"`,"--project-name",old,"--branch","main","--commit-dirty=true"],{stdio:"inherit",shell:true});
+  execFileSync("npx",["--yes","wrangler@4.177.0","pages","deploy","--force",`"${folder}"`,"--project-name",old,"--branch","main","--commit-dirty=true"],{stdio:"inherit",shell:true});
 }finally{await rm(folder,{recursive:true,force:true});}

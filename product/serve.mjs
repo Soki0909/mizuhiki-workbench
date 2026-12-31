@@ -5,6 +5,9 @@ import {extname} from "node:path";
 import {pathToFileURL} from "node:url";
 import {networkInterfaces} from "node:os";
 const root=new URL("dist/",import.meta.url);
+// The same headers as the published site, so that the browser checks run under its policy.
+const headers=Object.fromEntries((await readFile(new URL("_headers",import.meta.url),"utf8")).split(/\r?\n/)
+  .filter(line=>/^\s+\S/.test(line)).map(line=>{const at=line.indexOf(":");return [line.slice(0,at).trim(),line.slice(at+1).trim()];}));
 const types={".html":"text/html",".css":"text/css",".mjs":"text/javascript",".js":"text/javascript",
   ".json":"application/json",".webmanifest":"application/manifest+json",".png":"image/png",
   ".woff2":"font/woff2",".bin":"application/octet-stream"};
@@ -29,9 +32,7 @@ export async function serve(port=4180,{tls,host="127.0.0.1"}={}){
     }
     try{
       const data=await readFile(new URL("."+path,root));
-      res.writeHead(200,{"Content-Type":type+(/^(image|font)|octet/.test(type)?"":"; charset=utf-8"),"X-Content-Type-Options":"nosniff",
-        "Content-Security-Policy":"default-src 'self'; connect-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
-        "Cache-Control":"no-cache","Content-Length":data.length}).end(req.method==="HEAD"?undefined:data);
+      res.writeHead(200,{"Content-Type":type+(/^(image|font)|octet/.test(type)?"":"; charset=utf-8"),...headers,"Content-Length":data.length}).end(req.method==="HEAD"?undefined:data);
     }catch(error){res.writeHead(error.code==="ENOENT"?404:500).end();}
   };
   const server=tls?createHttpsServer(tls,handler):createServer(handler);

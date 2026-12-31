@@ -78,6 +78,8 @@ async function rightClick(x,y){
   await delay(80);
 }
 const menuOpen=()=>S("document.getElementById('item-menu').matches(':popover-open')");
+/** A fixed wait is too short on a busy machine: ask whether the sheet still moves. */
+const sheetStill=()=>page.until("document.getElementById('inspector').getAnimations().length===0");
 async function emptyPoint(){
   const c=await page.box("#canvas");
   return [c.left+c.width*.5,c.top+c.height*.25];
@@ -378,8 +380,9 @@ try{
   await S("document.getElementById('sheet-handle').click()");
   await page.until("document.getElementById('inspector').dataset.detent==='full'");
   // A pointer press cycles once, not twice (pointerup and the click that follows).
-  await delay(400); // let the sheet finish moving so the tap lands on the grip
-  await page.tap("#sheet-handle");await delay(200);
+  await sheetStill(); // so that the tap lands on the grip
+  await page.tap("#sheet-handle");
+  await page.until("document.getElementById('inspector').dataset.detent==='half'");await delay(200);
   assert.equal(await S("document.getElementById('inspector').dataset.detent"),"half");
   await page.key("ArrowDown");
   ok("sheetDetentsByKeyboard");
@@ -387,6 +390,7 @@ try{
     .filter(n=>n.getClientRects().length&&!n.closest('[hidden]')).map(n=>{const r=n.getBoundingClientRect();return [n.id||n.textContent,Math.round(r.width),Math.round(r.height)]}).filter(([,w,h])=>w<44||h<44)`);
   assert.deepEqual(small,[]);
   ok("touchTargetsAtLeast44");
+  await sheetStill();
   await page.tap(...await emptyPoint());
   await press("#tool-add");
   await page.until("!!document.querySelector('#panel button[aria-label^=\"輪を\"]')");

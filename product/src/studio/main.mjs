@@ -2,7 +2,7 @@
 import {createHistory} from "../history.mjs";
 import {loadDraft,saveDraft,storageKey} from "../storage.mjs";
 import {createModelWorker} from "../worker-client.mjs";
-import {makeWorkspace,parseWorkspace,recolor as recolorWorkspace,serialize,maxImportBytes} from "../domain.mjs";
+import {makeWorkspace,readWorkspace,recolor as recolorWorkspace,serialize,maxImportBytes} from "../domain.mjs";
 import {knotTypes,families} from "../knots.mjs";
 import {exportFilename} from "../export-name.mjs";
 import {setupPwa} from "../pwa.mjs";
@@ -670,7 +670,10 @@ async function importFile(){
   try{
     if(!hasRoom())return;
     if(file.size>maxImportBytes)throw new Error("読み込めるファイルは12 MBまでです。");
-    const {workspace,compiled}=parseWorkspace(await file.text());
+    const workspace=readWorkspace(await file.text());
+    say("作品ファイルを確かめています…",{time:25_000});
+    // In the worker, so that a file too heavy to check is given up instead of freezing the screen.
+    const compiled=await runWorker("inspect",workspace);
     if(!compiled.model.strands.length)throw new Error("この作品にはまだ水引がありません。");
     const made=addWork(workspace,compiled.model.strands.map(s=>s.color.toLowerCase()));
     if(!made)return;

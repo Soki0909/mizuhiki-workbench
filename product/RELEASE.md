@@ -19,7 +19,9 @@ rc.2では「輪」と「引く」をパレットから使い、輪の大きさ�
 
 - `main` に入ると、GitHub Actions（`.github/workflows/deploy.yml`）がビルドとテストを行い、通れば公開する。プルリクエストではビルドとテストだけを行う。
 - 公開には、リポジトリのSecretsに `CLOUDFLARE_API_TOKEN`（権限は Account / Cloudflare Pages / Edit だけ）と `CLOUDFLARE_ACCOUNT_ID` が必要。トークンがない間は警告を出し、公開はしない。
-- 手元から公開するときは、最新の `main` を変更のない状態で取り出して実行する。`main` と違う内容なら止まる。
+- 公開に使う wrangler の版は `deploy.mjs` と `redirect-old-host.mjs` に、GitHub Actions の各 Action は `deploy.yml` にコミットで固定してある。Action の更新は Dependabot が月1回プルリクエストで知らせる。wrangler は手で上げる。
+- 応答ヘッダーは `product/_headers`。`serve.mjs` も同じファイルを読むので、ブラウザー回帰は本番と同じCSPで動く。CSPに止められたものがあれば回帰が失敗する。インラインのスタイル（`style` 属性と `<style>`）は使えない。
+- 手元から公開するときは、最新の `main` を変更のない状態で取り出して実行する。`main` と違う内容のときと、`product/src` にコミットしていないファイルがあるときは止まる。
 
 ```powershell
 npx wrangler login --device --scopes account:read user:read pages:write   # 初回と期限切れのとき。表示されたコードはスマホでも承認できる

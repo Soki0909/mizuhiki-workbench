@@ -43,6 +43,8 @@ export async function launch({headless=true,gl=["--use-angle=swiftshader","--ena
   socket.addEventListener("message",e=>{
     const msg=JSON.parse(e.data);
     if(msg.method==="Runtime.exceptionThrown")errors.push(msg.params.exceptionDetails.exception?.description??msg.params.exceptionDetails.text);
+    // What the Content-Security-Policy stops is reported here and nowhere else.
+    if(msg.method==="Log.entryAdded"&&msg.params.entry.source==="security")errors.push(msg.params.entry.text);
     if(msg.method==="Runtime.consoleAPICalled")logs.push(msg.params.type+": "+msg.params.args.map(a=>a.value??a.description).join(" "));
     pending.get(msg.id)?.(msg);
   });
@@ -52,7 +54,7 @@ export async function launch({headless=true,gl=["--use-angle=swiftshader","--ena
     pending.set(id,msg=>{clearTimeout(timer);pending.delete(id);msg.error?reject(new Error(method+": "+msg.error.message)):resolve(msg.result);});
     socket.send(JSON.stringify({id,method,params}));
   });
-  await call("Page.enable");await call("Runtime.enable");
+  await call("Page.enable");await call("Runtime.enable");await call("Log.enable");
   let device=devices.desktop;
   const page={
     call,errors,logs,

@@ -410,6 +410,27 @@ try{
   assert.ok(await S("(()=>{const r=document.getElementById('keep').getBoundingClientRect();return r.bottom<=innerHeight+1&&r.right<=innerWidth+1})()"));
   ok("textAt200Percent");
 
+  /* ---------- 検査しきれないファイル ---------- */
+  await open();
+  const kept=await state();
+  // Within every stated limit, but far too heavy to check: the screen must go on answering meanwhile.
+  await S(`(()=>{
+    const parts=Array.from({length:8},(_,c)=>({id:"p"+c,crossings:[],paths:[{id:"route",start:[0,0,c*5],segments:Array.from({length:1000},(_,i)=>{
+      const x=i*2, to=[x+2,i%2*3,c*5], from=i?(i-1)%2*3:0;
+      return {id:"s"+i,kind:"cubic",to,controls:[[x+.5,from+1,c*5],[x+1.5,to[1]+1,c*5]]};})}]}));
+    const work={format:"mizuhiki-workspace",version:2,title:"重い作品",names:{},groups:{},allowance:{},assets:[],stock:{},design:{format:"mizuhiki-design",version:1,
+      scene:{format:"mizuhiki-scene",version:1,units:"design",parts,crossings:[],
+        instances:parts.map(({id})=>({id,part:id,translation:[0,0,0],rotation:[0,0,0,1],scale:1})),
+        cords:parts.map(({id},i)=>({id:"cord"+i,radius:.45,color:"#aa3344",closed:false,route:[{instance:id,path:"route"}]}))}}};
+    const data=new DataTransfer();data.items.add(new File([JSON.stringify(work)],"heavy.json"));
+    const input=document.getElementById("file");input.files=data.files;input.dispatchEvent(new Event("change"));return true;})()`);
+  await page.wait(1500);
+  await page.tap('.cord[data-cord="1"]');
+  assert.equal(await S("document.querySelector('.cord[data-cord=\"1\"]').getAttribute('aria-pressed')"),"true");
+  await page.until("document.getElementById('status').textContent.includes('時間内に終わりませんでした')",30000);
+  assert.deepEqual(await state(),kept);
+  ok("heavyFileIsGivenUp");
+
   /* ---------- 動きを減らす設定・強制配色 ---------- */
   await open("desktop",{reducedMotion:true});
   await page.tap("#view-turn");assert.equal(await S("document.getElementById('view-turn').getAttribute('aria-pressed')"),"false");

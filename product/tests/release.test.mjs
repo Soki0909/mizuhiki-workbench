@@ -25,6 +25,14 @@ test("書き出しファイル名は作品を識別でき、端末で使える�
   assert.equal(long,"🪢".repeat(55)+"-制作メモ.txt");
   assert.ok(utf8Length(long)<255);
 });
+test("組み込みの名前をIDに使う作品ファイルを断り、オブジェクトの原型を変えない",()=>{
+  const file=serialize(journey());
+  for(const id of ["constructor","toString"])
+    assert.throws(()=>parseWorkspace(file.replaceAll('"c1"',JSON.stringify(id))),/IDに使えない名前/);
+  assert.throws(()=>parseWorkspace(file.replace('"names":{','"names":{"__proto__":{"polluted":true}')),/参照が壊れ/);
+  parseWorkspace(file.replace('{','{"__proto__":{"polluted":true},'));
+  assert.equal({}.polluted,undefined);
+});
 test("実際の交点を検出し、方向と上下を保ったまま登録と解除ができる",()=>{
   const a=addPath(rings(),[[25,-7,5],[45,7,5]],"上");
   const b=addPath(a.workspace,[[25,7,2],[45,-7,2]],"下");

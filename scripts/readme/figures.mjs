@@ -1,5 +1,5 @@
 // READMEの図を描く。  node scripts/readme/figures.mjs [出力先] [図の名前...]
-// 図の代替テキストは github-readme-svg.config.json にも書き出す。文章を変えるときは README-text.md と README.md も合わせて直す。
+// 図の代替テキストは draw-readme.config.json にも書き出す。文章を変えるときは README-text.md と README.md も合わせて直す。
 import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import {knot,bundle,dye,lines,path} from "./knots.mjs";
@@ -215,4 +215,4 @@ for(const text of [...features,...fields,...making].map(i=>plain(i.text)).concat
   if(!source.includes(text))throw new Error("README-text.md にない文です: "+text);
 const config={minViewport:320,textLinks:false,figures:Object.fromEntries(Object.entries(figures).map(([name,{alt,href,decorative}])=>[name,{...(alt?{alt}:{}),...(href?{href}:{}),...(decorative?{decorative}:{})}]))};
 config.figures.demo={alt:"ユイゾメの操作。紅・白・紅の3本のあわじ結びの真ん中を金に染め、プリセットの「朝顔」で全体を青に替え、結び一覧から梅結びを選び、回して見る",borrow:"stretch"};
-if(!process.argv[2])await writeFile(root+"github-readme-svg.config.json",JSON.stringify(config,null,2)+"\n");
+if(!process.argv[2])await writeFile(root+"draw-readme.config.json",JSON.stringify(config,null,2)+"\n");
